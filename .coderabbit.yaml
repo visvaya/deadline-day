@@ -36,7 +36,11 @@ reviews:
           checked or not run (a section saying nothing was left out counts), and states whether the golden
           master traces changed. Fail when it claims checks passed without naming them.
   auto_review:
-    # Keep reviewing every push: a paused review still reports a green status.
+    # Reviews on request only (`@coderabbitai review`), for key pull requests: the open-source plan allows
+    # one review an hour below ten stars. Without a request the CodeRabbit check ends as skipped, which
+    # the required check accepts.
+    enabled: false
+    # Never paused after a number of reviewed commits: a paused review still reports a green status.
     auto_pause_after_reviewed_commits: 0
   # The gate runs these on every pull request with the project's pinned versions and configs (oxlint with
   # type-aware rules in pnpm verify; gitleaks and zizmor in the Security workflow). There is no Biome or

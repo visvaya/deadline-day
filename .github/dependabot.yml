@@ -8,10 +8,13 @@ version: 2
 # no subject-case rule), so a Dependabot commit passes the same gate as any
 # other.
 #
-# `cooldown` waits three days after a version is published before proposing it,
+# `cooldown` waits seven days after a version is published before proposing it,
 # matching `minimumReleaseAge` in pnpm-workspace.yaml. Security updates skip
-# the cooldown, but pnpm still refuses a version younger than three days: a patch
+# the cooldown, but pnpm still refuses a version younger than seven days: a patch
 # that cannot wait goes into `minimumReleaseAgeExclude` by hand.
+#
+# Direct dependencies are pinned to exact versions; `versioning-strategy:
+# increase` makes Dependabot raise the pin instead of writing a range.
 updates:
   - package-ecosystem: npm
     directory: /
@@ -20,8 +23,9 @@ updates:
       day: monday
       timezone: Europe/Warsaw
     open-pull-requests-limit: 5
+    versioning-strategy: increase
     cooldown:
-      default-days: 3
+      default-days: 7
     commit-message:
       prefix: build
       prefix-development: build
@@ -58,12 +62,13 @@ updates:
   # The deployment tool, a project of its own with its own lockfile (deploy/).
   - package-ecosystem: npm
     directory: /deploy
+    versioning-strategy: increase
     schedule:
       interval: weekly
       day: monday
       timezone: Europe/Warsaw
     cooldown:
-      default-days: 3
+      default-days: 7
     commit-message:
       prefix: build
       prefix-development: build
@@ -79,7 +84,7 @@ updates:
       day: monday
       timezone: Europe/Warsaw
     cooldown:
-      default-days: 3
+      default-days: 7
     commit-message:
       prefix: ci
       include: scope

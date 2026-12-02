@@ -47,11 +47,11 @@ describe("quality gates only tighten", () => {
     expect(BUNDLE_SIZE_BUDGETS.cssGzipBytesBudget).toBeLessThanOrEqual(12 * 1024);
   });
 
-  test("dependencies wait at least three days in the game and in deploy/", () => {
-    // Owner's decision of 2026-11-14: three days, in pnpm and in Dependabot's cooldown.
+  test("dependencies wait at least seven days in the game and in deploy/", () => {
+    // Owner's rule of 2026-11-15 (replacing three days): seven days, in pnpm and in Dependabot's cooldown.
     for (const path of ["pnpm-workspace.yaml", "deploy/pnpm-workspace.yaml"]) {
       const minutes = Number(/^minimumReleaseAge:\s*(\d+)/m.exec(read(path))?.[1]);
-      expect(minutes, path).toBeGreaterThanOrEqual(3 * 24 * 60);
+      expect(minutes, path).toBeGreaterThanOrEqual(7 * 24 * 60);
     }
     // A semver-specific cooldown overrides the default for its update type.
     const cooldowns = [
@@ -60,7 +60,11 @@ describe("quality gates only tighten", () => {
       ),
     ].map(([, days]) => Number(days));
     expect(cooldowns.length).toBeGreaterThan(0);
-    for (const days of cooldowns) expect(days).toBeGreaterThanOrEqual(3);
+    for (const days of cooldowns) expect(days).toBeGreaterThanOrEqual(7);
+    // Exact versions stay exact: Dependabot raises the pin instead of widening it into a range.
+    const npmEntries = read(".github/dependabot.yml").split("- package-ecosystem: npm").slice(1);
+    expect(npmEntries.length).toBeGreaterThan(0);
+    for (const entry of npmEntries) expect(entry).toMatch(/versioning-strategy: increase/);
   });
 
   test("the documentation link check keeps its exception list from growing", () => {

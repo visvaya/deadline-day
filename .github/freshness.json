@@ -1,0 +1,91 @@
+{
+  "minimumReleaseAgeDays": 7,
+  "items": [
+    {
+      "name": "npm packages of the game",
+      "mechanism": "dependabot",
+      "where": ".github/dependabot.yml, npm, /"
+    },
+    {
+      "name": "npm packages of the deployment tool",
+      "mechanism": "dependabot",
+      "where": ".github/dependabot.yml, npm, /deploy"
+    },
+    {
+      "name": "Actions in workflows",
+      "mechanism": "dependabot",
+      "where": ".github/dependabot.yml, github-actions, /"
+    },
+    {
+      "name": "Node patch release",
+      "mechanism": "check-latest",
+      "where": ".nvmrc major line; actions/setup-node check-latest: true"
+    },
+    { "name": "Node floor", "mechanism": "job", "check": { "nodeFloor": true } },
+    {
+      "name": "Node major line",
+      "mechanism": "manual",
+      "where": ".nvmrc and engines.node in package.json; act when a new LTS line starts or the current one leaves support"
+    },
+    {
+      "name": "pnpm of the game",
+      "mechanism": "job",
+      "check": {
+        "file": "package.json",
+        "pattern": "\"packageManager\": \"pnpm@([0-9.]+)\"",
+        "npm": "pnpm"
+      },
+      "howToBump": "set packageManager to the new version, read its release notes, pnpm install, run pnpm verify"
+    },
+    {
+      "name": "pnpm of the deployment tool",
+      "mechanism": "job",
+      "check": {
+        "file": "deploy/package.json",
+        "pattern": "\"packageManager\": \"pnpm@([0-9.]+)\"",
+        "npm": "pnpm"
+      },
+      "howToBump": "set packageManager to the same version as the game's package.json, pnpm install in deploy/"
+    },
+    {
+      "name": "zizmor",
+      "mechanism": "job",
+      "check": {
+        "file": ".github/workflows/security.yml",
+        "pattern": "zizmor==([0-9.]+)",
+        "pypi": "zizmor"
+      },
+      "howToBump": "update the version in security.yml and fix or justify new findings in the same pull request"
+    },
+    {
+      "name": "gitleaks",
+      "mechanism": "job",
+      "check": {
+        "file": ".github/scripts/install-scanners.sh",
+        "pattern": "GITLEAKS_VERSION=([0-9.]+)",
+        "github": "gitleaks/gitleaks"
+      },
+      "howToBump": "update GITLEAKS_VERSION and GITLEAKS_SHA256 from the release's checksums.txt"
+    },
+    {
+      "name": "actionlint",
+      "mechanism": "job",
+      "check": {
+        "file": ".github/scripts/install-scanners.sh",
+        "pattern": "ACTIONLINT_VERSION=([0-9.]+)",
+        "github": "rhysd/actionlint"
+      },
+      "howToBump": "update ACTIONLINT_VERSION and ACTIONLINT_SHA256 from the release's checksums file"
+    },
+    {
+      "name": "ShellCheck",
+      "mechanism": "job",
+      "check": {
+        "file": ".github/scripts/install-scanners.sh",
+        "pattern": "SHELLCHECK_VERSION=([0-9.]+)",
+        "github": "koalaman/shellcheck"
+      },
+      "howToBump": "update SHELLCHECK_VERSION and SHELLCHECK_SHA256 from the asset digest of the linux.x86_64.tar.gz release file"
+    }
+  ]
+}
