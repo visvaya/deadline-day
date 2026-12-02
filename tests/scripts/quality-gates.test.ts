@@ -53,18 +53,33 @@ describe("quality gates only tighten", () => {
       const minutes = Number(/^minimumReleaseAge:\s*(\d+)/m.exec(read(path))?.[1]);
       expect(minutes, path).toBeGreaterThanOrEqual(7 * 24 * 60);
     }
-    // A semver-specific cooldown overrides the default for its update type.
-    const cooldowns = [
-      ...read(".github/dependabot.yml").matchAll(
-        /["']?(?:default|semver-major|semver-minor|semver-patch)-days["']?\s*:\s*["']?(\d+)/g
-      ),
-    ].map(([, days]) => Number(days));
-    expect(cooldowns.length).toBeGreaterThan(0);
-    for (const days of cooldowns) expect(days).toBeGreaterThanOrEqual(7);
-    // Exact versions stay exact: Dependabot raises the pin instead of widening it into a range.
-    const npmEntries = read(".github/dependabot.yml").split("- package-ecosystem: npm").slice(1);
-    expect(npmEntries.length).toBeGreaterThan(0);
-    for (const entry of npmEntries) expect(entry).toMatch(/versioning-strategy: increase/);
+    // Each update entry on its own, comments dropped, so one entry losing its cooldown fails the test.
+    const entries = read(".github/dependabot.yml")
+      .split("\n")
+      .filter((line) => !line.trimStart().startsWith("#"))
+      .join("\n")
+      .split("- package-ecosystem:")
+      .slice(1);
+    expect(entries.length).toBeGreaterThan(0);
+    for (const entry of entries) {
+      const ecosystem = entry.trim().split(/\s/)[0];
+      expect(entry, ecosystem).toMatch(/default-days:\s*\d+/);
+      // A semver-specific cooldown overrides the default for its update type.
+      const days = [
+        ...entry.matchAll(
+          /(?:default|semver-major|semver-minor|semver-patch)-days["']?\s*:\s*["']?(\d+)/g
+        ),
+      ];
+      for (const [, value] of days) expect(Number(value), ecosystem).toBeGreaterThanOrEqual(7);
+      // Exact versions stay exact: Dependabot raises the pin instead of widening it into a range.
+      if (ecosystem === "npm") expect(entry).toMatch(/versioning-strategy: increase/);
+    }
+  });
+
+  test("the game and deploy/ refuse the same Node versions", () => {
+    const engines = (path: string): unknown =>
+      (JSON.parse(read(path)) as { engines?: { node?: string } }).engines?.node;
+    expect(engines("deploy/package.json")).toBe(engines("package.json"));
   });
 
   test("the documentation link check keeps its exception list from growing", () => {

@@ -1,7 +1,6 @@
 #!/usr/bin/env node
-// Weekly freshness check for the versioned items no dependency bot updates (project-baseline,
-// references/freshness.md). Copy into the project's scripts/ and run it from a scheduled workflow.
-// Reads .github/freshness.json, the project's one list of versioned items and their mechanisms, and
+// Weekly freshness check for the versioned items no dependency bot updates, run by
+// .github/workflows/freshness.yml. Reads .github/freshness.json, the project's one list of versioned items and their mechanisms, and
 // checks every item whose mechanism is "job":
 //   - a pin (file + pattern, first capture group is the version) against the newest stable release on
 //     GitHub or npm that is at least minimumReleaseAgeDays old;

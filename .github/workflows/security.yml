@@ -38,20 +38,31 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: pipx run zizmor==1.33.1 --format=github .github/workflows
-      # Versions and checksums in the script; the weekly freshness job reports newer releases.
-      - name: Install gitleaks, actionlint and ShellCheck
+      # Versions and checksums in the script; the weekly freshness job reports newer releases. One step
+      # per tool, so a failed download stops only the scan that needs it.
+      - name: Install gitleaks
+        id: gitleaks
         if: ${{ !cancelled() }}
-        run: bash .github/scripts/install-scanners.sh gitleaks actionlint shellcheck
+        run: bash .github/scripts/install-scanners.sh gitleaks
       - name: Scan the full history for secrets
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.gitleaks.outcome == 'success' }}
         run: gitleaks git . --redact --no-banner
-      # actionlint also runs ShellCheck on the run: blocks, because shellcheck is on PATH.
+      # ShellCheck first: actionlint runs it on the run: blocks when it is on PATH.
+      - name: Install ShellCheck
+        id: shellcheck
+        if: ${{ !cancelled() }}
+        run: bash .github/scripts/install-scanners.sh shellcheck
+      - name: Install actionlint
+        id: actionlint
+        if: ${{ !cancelled() }}
+        run: bash .github/scripts/install-scanners.sh actionlint
       - name: Lint workflows with actionlint
-        if: ${{ !cancelled() }}
-        run: actionlint
+        if: ${{ !cancelled() && steps.actionlint.outcome == 'success' }}
+        run: actionlint -verbose
+      # The tracked *.sh files and the committed git hooks, which are shell scripts without the extension.
       - name: Check shell scripts with ShellCheck
-        if: ${{ !cancelled() }}
-        run: git ls-files -z '*.sh' | xargs -0 --no-run-if-empty shellcheck -x
+        if: ${{ !cancelled() && steps.shellcheck.outcome == 'success' }}
+        run: git ls-files -z '*.sh' '.githooks/*' | xargs -0 --no-run-if-empty shellcheck -x
       # The CI workflow audits production dependencies on every push and pull
       # request; the scheduled run repeats it for advisories published since.
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1

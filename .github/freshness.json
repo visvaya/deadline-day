@@ -25,7 +25,17 @@
     {
       "name": "Node major line",
       "mechanism": "manual",
-      "where": ".nvmrc and engines.node in package.json; act when a new LTS line starts or the current one leaves support"
+      "where": ".nvmrc and engines.node in package.json and deploy/package.json (a test keeps the two equal); act when a new LTS line starts or the current one leaves support"
+    },
+    {
+      "name": "Workers compatibility date",
+      "mechanism": "manual",
+      "where": "compatibility_date in deploy/wrangler.jsonc; move it when a Workers runtime change the game needs is behind a newer date, after a dry run of the deploy"
+    },
+    {
+      "name": "pnpm overrides and trust exceptions",
+      "mechanism": "manual",
+      "where": "overrides and trustPolicyExclude in pnpm-workspace.yaml, each with its removal condition; check them when Dependabot or pnpm audit reports an advisory in an overridden package and in every dependency update of the package that pulls it in"
     },
     {
       "name": "pnpm of the game",
