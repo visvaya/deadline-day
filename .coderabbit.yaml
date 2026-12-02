@@ -36,11 +36,13 @@ reviews:
           checked or not run (a section saying nothing was left out counts), and states whether the golden
           master traces changed. Fail when it claims checks passed without naming them.
   auto_review:
-    # Keep reviewing every push: a paused review still reports a green status.
-    auto_pause_after_reviewed_commits: 0
+    # Reviews on request only (`@coderabbitai review`), for key pull requests: the open-source plan allows
+    # one review an hour below ten stars. Without a request the CodeRabbit check ends as skipped, which
+    # the required check accepts.
+    enabled: false
   # The gate runs these on every pull request with the project's pinned versions and configs (oxlint with
-  # type-aware rules in pnpm verify; gitleaks and zizmor in the Security workflow). There is no Biome or
-  # ESLint config. actionlint and shellcheck stay on: the gate does not run them.
+  # type-aware rules in pnpm verify; gitleaks, zizmor, actionlint and ShellCheck in the Security
+  # workflow). There is no Biome or ESLint config.
   tools:
     oxc:
       enabled: false
@@ -51,6 +53,10 @@ reviews:
     gitleaks:
       enabled: false
     zizmor:
+      enabled: false
+    actionlint:
+      enabled: false
+    shellcheck:
       enabled: false
   # Generated files: their diffs are reviewed through the change that produced them.
   path_filters:

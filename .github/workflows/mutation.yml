@@ -32,8 +32,15 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm mutation
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      # always() stays true after a failed scan, so the upload also needs the scan's own success.
+      - name: Scan the mutation report for secrets
+        id: report-scan
         if: always()
+        run: |
+          bash .github/scripts/install-scanners.sh gitleaks
+          "$RUNNER_TEMP/bin/gitleaks" dir reports/mutation --max-archive-depth 2 --redact --no-banner
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always() && steps.report-scan.outcome == 'success'
         with:
           name: mutation-report
           path: reports/mutation/
