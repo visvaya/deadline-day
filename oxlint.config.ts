@@ -371,7 +371,8 @@ export default defineConfig({
     // prefer-tag-over-role is not in the plugin's recommended preset and
     // fires on intended role="group"/"status" containers. set-state-in-effect
     // is the one React Compiler rule live code does not pass (three effects
-    // that sync state on purpose); the rest of that family passes and stays.
+    // that sync state on purpose); the rest of that family passes and stays, except refs in
+    // src/ui/app.tsx (override below).
     "jsx-a11y/prefer-tag-over-role": "off",
     "react/set-state-in-effect": "off",
     // From `suspicious`: an extra effect dependency is how this code says
@@ -432,6 +433,16 @@ export default defineConfig({
     "import/no-cycle": "error",
   },
   overrides: [
+    {
+      // App reads refs during render on purpose (the notification hold and the screen-change
+      // focus need last commit's values synchronously; the timer mirror is written inline).
+      // An old eslint-disable comment made the React Compiler rules skip the whole component
+      // until oxlint 1.95 stopped honouring it (2026-12-03): 30 findings, all in this file.
+      // Exception for this file only, until App is refactored (useEffectEvent for the timer,
+      // the previous phase kept in state); the rest of src/ui stays under the rule.
+      files: ["src/ui/app.tsx"],
+      rules: { "react/refs": "off" },
+    },
     // Size and complexity limits: the general ones for src/, then each listed
     // file at its own measured ceiling (see SIZE_LIMITS).
     { files: ["src/**"], rules: sizeRules(SIZE_LIMITS) },
