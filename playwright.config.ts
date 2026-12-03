@@ -11,14 +11,14 @@ export default defineConfig({
   // Two workers on CI, one per core of the runner: each test has its own
   // browser context and storage, so they share nothing but the static
   // preview server. Locally one, so a run does not crowd out other work.
-  workers: process.env.CI ? 2 : 1,
+  workers: process.env["CI"] ? 2 : 1,
   // One retry on CI only. A test that passes on retry is reported as flaky
   // rather than hidden, and costs seconds instead of a rerun of the whole
   // job. Locally a failure stays a failure.
-  retries: process.env.CI ? 1 : 0,
+  retries: process.env["CI"] ? 1 : 0,
   // CI keeps an HTML report so a failed run can be read from the uploaded
   // artifact (.github/workflows/ci.yml); locally the list is enough.
-  reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
+  reporter: process.env["CI"] ? [["list"], ["html", { open: "never" }]] : "list",
   use: {
     baseURL: "http://localhost:4173",
     // Free when the run passes, and the only way to diagnose a failure that
@@ -49,7 +49,7 @@ export default defineConfig({
   webServer: {
     command: "pnpm build && pnpm preview --port 4173 --strictPort",
     url: "http://localhost:4173",
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: !process.env["CI"],
     timeout: 120_000,
   },
 });

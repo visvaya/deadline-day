@@ -78,17 +78,17 @@ describe("StaffConfidenceHelp", () => {
 
   test("a mouse opens it by hovering and closes it by leaving", () => {
     const { trigger, help } = parts(render({ assessment: assessment(), currentOvr: 64 }));
-    expect(help.dataset.open).toBe("false");
+    expect(help.dataset["open"]).toBe("false");
 
     act(() => {
       trigger.dispatchEvent(pointer("pointerover", "mouse"));
     });
-    expect(help.dataset.open).toBe("true");
+    expect(help.dataset["open"]).toBe("true");
 
     act(() => {
       trigger.dispatchEvent(pointer("pointerout", "mouse"));
     });
-    expect(help.dataset.open).toBe("false");
+    expect(help.dataset["open"]).toBe("false");
   });
 
   test("a mouse click does not close what the hover opened", () => {
@@ -102,7 +102,7 @@ describe("StaffConfidenceHelp", () => {
       trigger.click();
     });
 
-    expect(help.dataset.open).toBe("true");
+    expect(help.dataset["open"]).toBe("true");
   });
 
   test("one tap opens it, the next closes it", () => {
@@ -116,7 +116,7 @@ describe("StaffConfidenceHelp", () => {
       trigger.focus();
       trigger.click();
     });
-    expect(help.dataset.open).toBe("true");
+    expect(help.dataset["open"]).toBe("true");
     expect(trigger.getAttribute("aria-expanded")).toBe("true");
 
     // Second tap: the button already holds focus, so no focus event re-opens it.
@@ -124,23 +124,23 @@ describe("StaffConfidenceHelp", () => {
       trigger.dispatchEvent(pointer("pointerdown", "touch"));
       trigger.click();
     });
-    expect(help.dataset.open).toBe("false");
+    expect(help.dataset["open"]).toBe("false");
   });
 
   test("keyboard focus opens it and blur closes it", () => {
     const { trigger, help } = parts(render({ assessment: assessment(), currentOvr: 64 }));
 
     act(() => trigger.focus());
-    expect(help.dataset.open).toBe("true");
+    expect(help.dataset["open"]).toBe("true");
 
     act(() => trigger.blur());
-    expect(help.dataset.open).toBe("false");
+    expect(help.dataset["open"]).toBe("false");
   });
 
   test("Escape closes it", () => {
     const { trigger, help } = parts(render({ assessment: assessment(), currentOvr: 64 }));
     act(() => trigger.focus());
-    expect(help.dataset.open).toBe("true");
+    expect(help.dataset["open"]).toBe("true");
 
     // `document`, not `window`: InfoPopover listens on `document` (a11y fix,
     // 2026-09-24) so its own Escape handling runs before a persistent
@@ -150,7 +150,7 @@ describe("StaffConfidenceHelp", () => {
       document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
     });
 
-    expect(help.dataset.open).toBe("false");
+    expect(help.dataset["open"]).toBe("false");
   });
 
   test("a pointer landing anywhere else dismisses it", () => {
@@ -161,13 +161,13 @@ describe("StaffConfidenceHelp", () => {
     act(() => {
       trigger.dispatchEvent(pointer("pointerdown", "touch"));
     });
-    expect(help.dataset.open).toBe("true");
+    expect(help.dataset["open"]).toBe("true");
 
     act(() => {
       document.body.dispatchEvent(pointer("pointerdown", "touch"));
     });
 
-    expect(help.dataset.open).toBe("false");
+    expect(help.dataset["open"]).toBe("false");
   });
 
   test("the popover carries the class its width and clamping are written against", () => {

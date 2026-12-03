@@ -197,10 +197,10 @@ test(
     // Nothing in this cohort can earn `high`: six years from the peak, first
     // observation. If that ever stops being true the test below would silently
     // start measuring the guaranteed channel instead.
-    expect(byConfidence.high).toHaveLength(0);
+    expect(byConfidence["high"]).toHaveLength(0);
 
     const mean = (values: number[]) => values.reduce((sum, x) => sum + x, 0) / values.length;
-    expect(Math.abs(mean(byConfidence.medium!) - mean(byConfidence.low!))).toBeLessThan(0.25);
+    expect(Math.abs(mean(byConfidence["medium"]!) - mean(byConfidence["low"]!))).toBeLessThan(0.25);
   },
   STATISTICAL_TEST_TIMEOUT_MS
 );
@@ -281,17 +281,17 @@ test(
     // Compute mean residual for each outlook
     const residualMeans = {
       limited:
-        residualsByOutlook.limited!.reduce((sum, x) => sum + x, 0) /
-        Math.max(residualsByOutlook.limited!.length, 1),
+        residualsByOutlook["limited"]!.reduce((sum, x) => sum + x, 0) /
+        Math.max(residualsByOutlook["limited"]!.length, 1),
       leagueLevel:
-        residualsByOutlook.leagueLevel!.reduce((sum, x) => sum + x, 0) /
-        Math.max(residualsByOutlook.leagueLevel!.length, 1),
+        residualsByOutlook["leagueLevel"]!.reduce((sum, x) => sum + x, 0) /
+        Math.max(residualsByOutlook["leagueLevel"]!.length, 1),
       leadingLeague:
-        residualsByOutlook.leadingLeague!.reduce((sum, x) => sum + x, 0) /
-        Math.max(residualsByOutlook.leadingLeague!.length, 1),
+        residualsByOutlook["leadingLeague"]!.reduce((sum, x) => sum + x, 0) /
+        Math.max(residualsByOutlook["leadingLeague"]!.length, 1),
       aboveLeague:
-        residualsByOutlook.aboveLeague!.reduce((sum, x) => sum + x, 0) /
-        Math.max(residualsByOutlook.aboveLeague!.length, 1),
+        residualsByOutlook["aboveLeague"]!.reduce((sum, x) => sum + x, 0) /
+        Math.max(residualsByOutlook["aboveLeague"]!.length, 1),
     };
 
     // Key assertion: aboveLeague residual must exceed limited by at least 6.0 OVR

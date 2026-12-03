@@ -94,8 +94,8 @@ describe("buildRngSnapshot - what it records", () => {
     expect(snapshot.schemaVersion).toBe(RNG_SNAPSHOT_SCHEMA_VERSION);
     expect(snapshot.careerCount).toBe(6);
     expect(Object.keys(snapshot.careers).sort()).toEqual([...CLUBS].sort());
-    expect(snapshot.careers.Legia!["1"]).toEqual([4111, 1, 5, 0, 3.5, 210]);
-    expect(snapshot.careers.Wieczysta!["2"]![0]!).toBe(4666);
+    expect(snapshot.careers["Legia"]!["1"]).toEqual([4111, 1, 5, 0, 3.5, 210]);
+    expect(snapshot.careers["Wieczysta"]!["2"]![0]!).toBe(4666);
   });
 
   test("records whether the verdict itself drew, which is what attributes a later difference", () => {
@@ -114,8 +114,8 @@ describe("buildRngSnapshot - what it records", () => {
       ])
     );
 
-    expect(snapshot.careers.Legia!["1"]![1]!).toBe(0);
-    expect(snapshot.careers.Legia!["2"]![1]!).toBe(1);
+    expect(snapshot.careers["Legia"]!["1"]![1]!).toBe(0);
+    expect(snapshot.careers["Legia"]!["2"]![1]!).toBe(1);
   });
 
   test("records the tenure, so a later report can claim rather than assume it held", () => {
@@ -138,8 +138,8 @@ describe("buildRngSnapshot - what it records", () => {
       "kasa",
       "leaguePoints",
     ]);
-    expect(snapshot.careers.Legia!["1"]).toEqual([10, 1, 3, 1, 3.5, 210]);
-    expect(snapshot.careers.Legia!["2"]).toEqual([20, 1, 5, 0, 3.5, 210]);
+    expect(snapshot.careers["Legia"]!["1"]).toEqual([10, 1, 3, 1, 3.5, 210]);
+    expect(snapshot.careers["Legia"]!["2"]).toEqual([20, 1, 5, 0, 3.5, 210]);
   });
 
   test("serialises each career on one line, so the file stays readable and small", () => {

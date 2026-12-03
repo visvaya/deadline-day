@@ -151,8 +151,8 @@ test("PANIC only ever draws as a window's last card, never on an obfity position
   // statistical estimate of the 25% design target.
   expect(panicSeen / lastCardCount).toBeGreaterThan(0.05);
   expect(panicSeen / lastCardCount).toBeLessThan(0.6);
-  expect(typeCounts.PANIC).toBeLessThan(typeCounts.KUPNO!);
-  expect(typeCounts.PANIC).toBeLessThan(typeCounts.SPRZEDAZ!);
+  expect(typeCounts["PANIC"]).toBeLessThan(typeCounts["KUPNO"]!);
+  expect(typeCounts["PANIC"]).toBeLessThan(typeCounts["SPRZEDAZ"]!);
 });
 
 /**

@@ -48,7 +48,7 @@ export default defineConfig({
     // two-core CI runner means a single worker and a serial suite. CI gets
     // every core; locally the default stays, because the machine is often
     // shared with other work.
-    ...(process.env.CI ? { maxWorkers: availableParallelism() } : {}),
+    ...(process.env["CI"] ? { maxWorkers: availableParallelism() } : {}),
     // .tsx too: a component whose whole subject is interaction reads far
     // better as JSX than as nested createElement calls.
     //

@@ -298,8 +298,11 @@ test("selection minimises relative squared anchor errors on the joint grid", () 
 test("the canonical examples come from the fitted parameters", () => {
   const fit = bestFit(jointSets);
   const examples = canonicalExamples(fit.params, fit.knee);
-  expect(examples.topAnchorBase).toBeCloseTo(marketValueAt(90, 22, DEFAULT_PROFILE, fit.params), 9);
-  expect(examples.afterHaggleHigh).toBeLessThan(11);
+  expect(examples["topAnchorBase"]).toBeCloseTo(
+    marketValueAt(90, 22, DEFAULT_PROFILE, fit.params),
+    9
+  );
+  expect(examples["afterHaggleHigh"]).toBeLessThan(11);
 });
 
 test("every example the report quotes is a finite number", () => {

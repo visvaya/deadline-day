@@ -13,7 +13,7 @@ const MAX_ATTEMPTS = 200;
 
 // pnpm sets this to the script name being run. Recording is a manual,
 // deliberate act - skipped under plain `pnpm test`, which does not set it.
-const recording = process.env.npm_lifecycle_event === "golden:record";
+const recording = process.env["npm_lifecycle_event"] === "golden:record";
 
 const replaysDir = join(process.cwd(), "tests", "golden", "replays");
 if (recording && !existsSync(replaysDir)) mkdirSync(replaysDir, { recursive: true });

@@ -195,10 +195,10 @@ describe("confidence", () => {
       if (said === band(reachable(ovr, sufit, 21, "ŚP"))) bucket.hits += 1;
     }
 
-    expect(readings.medium!.n).toBeGreaterThan(500);
-    expect(readings.low!.n).toBeGreaterThan(500);
-    expect(readings.medium!.hits / readings.medium!.n).toBeGreaterThan(
-      readings.low!.hits / readings.low!.n + 0.05
+    expect(readings["medium"]!.n).toBeGreaterThan(500);
+    expect(readings["low"]!.n).toBeGreaterThan(500);
+    expect(readings["medium"]!.hits / readings["medium"]!.n).toBeGreaterThan(
+      readings["low"]!.hits / readings["low"]!.n + 0.05
     );
   });
 });

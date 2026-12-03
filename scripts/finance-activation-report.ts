@@ -257,7 +257,7 @@ const main = (argv: readonly string[]): number => {
   const controlSeasons = parseSeasonDump(readFileSync(controlSeasonsPath, "utf8"), {
     incomeMode: "finance-control",
   });
-  artefacts.controlSeasons = artefact(controlSeasonsPath, controlSeasons.length);
+  artefacts["controlSeasons"] = artefact(controlSeasonsPath, controlSeasons.length);
 
   const scale = moneyScaleStep(controlSeasons);
   gates.push({
@@ -291,7 +291,7 @@ const main = (argv: readonly string[]): number => {
   if (flags.has("--control-raw")) {
     const path = flags.get("--control-raw")!;
     controlCareers = parseCareerDump(readFileSync(path, "utf8"), "finance-control");
-    artefacts.controlRaw = artefact(path, controlCareers.length);
+    artefacts["controlRaw"] = artefact(path, controlCareers.length);
   }
 
   let rngPairing: ReturnType<typeof pairRngCounts> | null = null;
@@ -362,7 +362,7 @@ const main = (argv: readonly string[]): number => {
       VERDICT_KASA,
       [NO_DRAW_VERDICT, ANY_DRAWING_VERDICT]
     );
-    artefacts.preactivationRng = artefact(path, rngPairing.pairs);
+    artefacts["preactivationRng"] = artefact(path, rngPairing.pairs);
     gates.push({
       name: "rng attribution",
       passed: rngPairing.allAttributed,
@@ -378,13 +378,13 @@ const main = (argv: readonly string[]): number => {
   if (flags.has("--active-raw")) {
     const path = flags.get("--active-raw")!;
     activeCareers = parseCareerDump(readFileSync(path, "utf8"), "normal");
-    artefacts.activeRaw = artefact(path, activeCareers.length);
+    artefacts["activeRaw"] = artefact(path, activeCareers.length);
   }
   let activeSeasons: SeasonRow[] | null = null;
   if (flags.has("--active-seasons")) {
     const path = flags.get("--active-seasons")!;
     activeSeasons = parseSeasonDump(readFileSync(path, "utf8"), { incomeMode: "normal" });
-    artefacts.activeSeasons = artefact(path, activeSeasons.length);
+    artefacts["activeSeasons"] = artefact(path, activeSeasons.length);
   }
 
   let freeAgents: ReturnType<typeof freeAgentRatios> | null = null;
@@ -392,7 +392,7 @@ const main = (argv: readonly string[]): number => {
   if (flags.has("--signings")) {
     const path = flags.get("--signings")!;
     const signings = parseSignings(readFileSync(path, "utf8"));
-    artefacts.signings = artefact(path, signings.length);
+    artefacts["signings"] = artefact(path, signings.length);
 
     const purchases = signings.filter((row) => row.offerType === "KUPNO");
     if (purchases.length === 0) throw new Error("the signing export contains no KUPNO cards");
@@ -443,7 +443,7 @@ const main = (argv: readonly string[]): number => {
     const baseline = validateLegacyBaseline(JSON.parse(readFileSync(path, "utf8"))) as {
       invariants: Record<string, { product: number; historicalMultiplier: number }>;
     };
-    artefacts.baseline = artefact(path, 1);
+    artefacts["baseline"] = artefact(path, 1);
     if (!controlCareers || !activeCareers) {
       throw new Error("--baseline needs both --control-raw and --active-raw");
     }

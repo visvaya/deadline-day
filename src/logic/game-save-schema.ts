@@ -105,14 +105,14 @@ const isLeagueClub = (v: unknown): v is LeagueClub => {
   if (!v || typeof v !== "object") return false;
   const c = v as Record<string, unknown>;
   return (
-    typeof c.clubId === "string" &&
-    KNOWN_CLUB_IDS.has(c.clubId) &&
-    typeof c.name === "string" &&
-    typeof c.shortName === "string" &&
-    typeof c.baseAttack === "number" &&
-    typeof c.baseDefence === "number" &&
-    (c.tier === "league" || c.tier === "pool") &&
-    typeof c.swaps === "number"
+    typeof c["clubId"] === "string" &&
+    KNOWN_CLUB_IDS.has(c["clubId"]) &&
+    typeof c["name"] === "string" &&
+    typeof c["shortName"] === "string" &&
+    typeof c["baseAttack"] === "number" &&
+    typeof c["baseDefence"] === "number" &&
+    (c["tier"] === "league" || c["tier"] === "pool") &&
+    typeof c["swaps"] === "number"
   );
 };
 
@@ -123,7 +123,7 @@ const isLeagueClub = (v: unknown): v is LeagueClub => {
  * not surface until the middle of a season. */
 const isMembership = (v: unknown): v is LeagueMembership => {
   if (!v || typeof v !== "object") return false;
-  const clubs = (v as Record<string, unknown>).clubs;
+  const clubs = (v as Record<string, unknown>)["clubs"];
   if (!Array.isArray(clubs) || !clubs.every(isLeagueClub)) return false;
   const inLeague = clubs.filter((c) => c.tier === "league");
   const names = clubs.map((c) => c.shortName);
@@ -155,16 +155,16 @@ const isStaffMemory = (value: unknown): value is Record<string, StaffMemo> => {
     if (!entry || typeof entry !== "object") return false;
     const memo = entry as Record<string, unknown>;
     return (
-      typeof memo.season === "number" &&
-      Number.isInteger(memo.season) &&
-      memo.season > 0 &&
-      typeof memo.seasonsObserved === "number" &&
-      Number.isInteger(memo.seasonsObserved) &&
-      memo.seasonsObserved >= 0 &&
-      typeof memo.outlook === "string" &&
-      OUTLOOKS.includes(memo.outlook) &&
-      typeof memo.confidence === "string" &&
-      CONFIDENCES.includes(memo.confidence)
+      typeof memo["season"] === "number" &&
+      Number.isInteger(memo["season"]) &&
+      memo["season"] > 0 &&
+      typeof memo["seasonsObserved"] === "number" &&
+      Number.isInteger(memo["seasonsObserved"]) &&
+      memo["seasonsObserved"] >= 0 &&
+      typeof memo["outlook"] === "string" &&
+      OUTLOOKS.includes(memo["outlook"]) &&
+      typeof memo["confidence"] === "string" &&
+      CONFIDENCES.includes(memo["confidence"])
     );
   });
 };
@@ -182,24 +182,24 @@ const isCurrentClubRecord = (value: unknown): value is ClubRecord => {
   if (!value || typeof value !== "object") return false;
   const record = value as Record<string, unknown>;
   if (
-    typeof record.clubId !== "string" ||
-    typeof record.name !== "string" ||
-    typeof record.shortName !== "string" ||
-    typeof record.character !== "string" ||
+    typeof record["clubId"] !== "string" ||
+    typeof record["name"] !== "string" ||
+    typeof record["shortName"] !== "string" ||
+    typeof record["character"] !== "string" ||
     Object.keys(record).length !== 4
   ) {
     return false;
   }
   let canonical: ClubRecord;
   try {
-    canonical = clubById(record.clubId);
+    canonical = clubById(record["clubId"]);
   } catch {
     return false;
   }
   return (
-    record.name === canonical.name &&
-    record.shortName === canonical.shortName &&
-    record.character === canonical.character
+    record["name"] === canonical.name &&
+    record["shortName"] === canonical.shortName &&
+    record["character"] === canonical.character
   );
 };
 
@@ -213,8 +213,8 @@ const isNormalizedManagerIdentity = (value: unknown): value is ManagerIdentity =
   if (!value || typeof value !== "object") return false;
   const record = value as Record<string, unknown>;
   if (
-    typeof record.firstName !== "string" ||
-    typeof record.lastName !== "string" ||
+    typeof record["firstName"] !== "string" ||
+    typeof record["lastName"] !== "string" ||
     Object.keys(record).length !== 2
   ) {
     return false;
@@ -222,8 +222,8 @@ const isNormalizedManagerIdentity = (value: unknown): value is ManagerIdentity =
   const result = validateManagerIdentity(record);
   return (
     result.ok &&
-    result.value.firstName === record.firstName &&
-    result.value.lastName === record.lastName
+    result.value.firstName === record["firstName"] &&
+    result.value.lastName === record["lastName"]
   );
 };
 
@@ -240,12 +240,12 @@ const isFrozenCareerBaseline = (value: unknown, clubId: string): value is Career
   if (!value || typeof value !== "object") return false;
   const record = value as Record<string, unknown>;
   if (
-    record.clubId !== clubId ||
-    !isFiniteNumber(record.baselineExpectedSeasonPoints) ||
-    !isFiniteNumber(record.advantageScore) ||
-    !isFiniteNumber(record.tenureHandicap) ||
-    !isFiniteNumber(record.legacyHandicap) ||
-    !(record.initialEuropeanCup === null || typeof record.initialEuropeanCup === "string") ||
+    record["clubId"] !== clubId ||
+    !isFiniteNumber(record["baselineExpectedSeasonPoints"]) ||
+    !isFiniteNumber(record["advantageScore"]) ||
+    !isFiniteNumber(record["tenureHandicap"]) ||
+    !isFiniteNumber(record["legacyHandicap"]) ||
+    !(record["initialEuropeanCup"] === null || typeof record["initialEuropeanCup"] === "string") ||
     Object.keys(record).length !== 6
   ) {
     return false;
@@ -258,11 +258,11 @@ const isFrozenCareerBaseline = (value: unknown, clubId: string): value is Career
     return false;
   }
   return (
-    record.baselineExpectedSeasonPoints === expected.baselineExpectedSeasonPoints &&
-    record.advantageScore === expected.advantageScore &&
-    record.tenureHandicap === expected.tenureHandicap &&
-    record.legacyHandicap === expected.legacyHandicap &&
-    record.initialEuropeanCup === expected.initialEuropeanCup
+    record["baselineExpectedSeasonPoints"] === expected.baselineExpectedSeasonPoints &&
+    record["advantageScore"] === expected.advantageScore &&
+    record["tenureHandicap"] === expected.tenureHandicap &&
+    record["legacyHandicap"] === expected.legacyHandicap &&
+    record["initialEuropeanCup"] === expected.initialEuropeanCup
   );
 };
 
@@ -282,15 +282,15 @@ const isSaleBuyer = (
 ): v is SaleBuyer => {
   if (!v || typeof v !== "object") return false;
   const b = v as Record<string, unknown>;
-  if (typeof b.clubId !== "string" || typeof b.name !== "string") return false;
-  if (b.origin === "domestic") {
+  if (typeof b["clubId"] !== "string" || typeof b["name"] !== "string") return false;
+  if (b["origin"] === "domestic") {
     return (
-      b.clubId !== ownClubId &&
-      membership.clubs.some((c) => c.clubId === b.clubId && c.shortName === b.name)
+      b["clubId"] !== ownClubId &&
+      membership.clubs.some((c) => c.clubId === b["clubId"] && c.shortName === b["name"])
     );
   }
-  if (b.origin === "foreign") {
-    return FOREIGN_CLUBS.some((c) => c.clubId === b.clubId && c.name === b.name);
+  if (b["origin"] === "foreign") {
+    return FOREIGN_CLUBS.some((c) => c.clubId === b["clubId"] && c.name === b["name"]);
   }
   return false;
 };
@@ -302,9 +302,9 @@ const isActiveCard = (v: unknown, membership: LeagueMembership, ownClubId: strin
   if (!v || typeof v !== "object") return false;
   const card = v as Record<string, unknown>;
   if (!("buyer" in card)) return false;
-  return card.typ === "SPRZEDAZ"
-    ? isSaleBuyer(card.buyer, membership, ownClubId)
-    : card.buyer === null;
+  return card["typ"] === "SPRZEDAZ"
+    ? isSaleBuyer(card["buyer"], membership, ownClubId)
+    : card["buyer"] === null;
 };
 
 /**
@@ -331,7 +331,7 @@ const isCurrentGameStateShape = (value: unknown): value is GameState => {
   // silently stripped.
   if ("poziom" in s || "budzet" in s) return false;
 
-  const isKnownPhase = typeof s.faza === "string" && KNOWN_PHASES.includes(s.faza as Phase);
+  const isKnownPhase = typeof s["faza"] === "string" && KNOWN_PHASES.includes(s["faza"] as Phase);
   const numberFields = [
     "krok",
     "ruchy",
@@ -363,24 +363,24 @@ const isCurrentGameStateShape = (value: unknown): value is GameState => {
     !numberFields.every((field) => typeof s[field] === "number") ||
     !arrayFields.every((field) => Array.isArray(s[field])) ||
     !booleanFields.every((field) => typeof s[field] === "boolean") ||
-    typeof s.rynek !== "object" ||
-    s.rynek === null ||
-    !isMembership(s.membership) ||
-    !isStaffMemory(s.staffMemory)
+    typeof s["rynek"] !== "object" ||
+    s["rynek"] === null ||
+    !isMembership(s["membership"]) ||
+    !isStaffMemory(s["staffMemory"])
   ) {
     return false;
   }
 
-  if (!isCurrentClubRecord(s.club)) return false;
-  const clubId = s.club.clubId;
-  const membership = s.membership;
+  if (!isCurrentClubRecord(s["club"])) return false;
+  const clubId = s["club"].clubId;
+  const membership = s["membership"];
 
   return (
     membership.clubs.some((c) => c.clubId === clubId) &&
-    isActiveCard(s.karta, membership, clubId) &&
-    isNormalizedManagerIdentity(s.manager) &&
-    isFrozenCareerBaseline(s.careerBaseline, clubId) &&
-    s.careerBaseline.clubId === clubId
+    isActiveCard(s["karta"], membership, clubId) &&
+    isNormalizedManagerIdentity(s["manager"]) &&
+    isFrozenCareerBaseline(s["careerBaseline"], clubId) &&
+    s["careerBaseline"].clubId === clubId
   );
 };
 
@@ -392,7 +392,7 @@ const isCurrentGameStateShape = (value: unknown): value is GameState => {
  * back into the simulation to notice.
  */
 const hasRngDrawCount = (value: unknown): value is GameState => {
-  const count = (value as Record<string, unknown>).rngDrawCount;
+  const count = (value as Record<string, unknown>)["rngDrawCount"];
   return typeof count === "number" && Number.isSafeInteger(count) && count >= 0;
 };
 
@@ -404,38 +404,38 @@ const hasRngDrawCount = (value: unknown): value is GameState => {
 const hasFrozenForecast = (value: unknown): value is GameState => {
   const record = value as Record<string, unknown>;
   return (
-    typeof record.seasonForecastExpectedPlace === "number" &&
-    Number.isFinite(record.seasonForecastExpectedPlace) &&
-    typeof record.seasonForecastEuropeanIncome === "number" &&
-    Number.isFinite(record.seasonForecastEuropeanIncome)
+    typeof record["seasonForecastExpectedPlace"] === "number" &&
+    Number.isFinite(record["seasonForecastExpectedPlace"]) &&
+    typeof record["seasonForecastEuropeanIncome"] === "number" &&
+    Number.isFinite(record["seasonForecastEuropeanIncome"])
   );
 };
 
 const normalizeAnalystReport = (report: unknown): AnalystReport | null => {
   if (!report || typeof report !== "object") return null;
   const candidate = report as Record<string, unknown>;
-  if (!Array.isArray(candidate.metrics) || candidate.metrics.length !== 2) return null;
+  if (!Array.isArray(candidate["metrics"]) || candidate["metrics"].length !== 2) return null;
 
   const metrics: AnalystReport["metrics"][number][] = [];
-  for (const rawMetric of candidate.metrics) {
+  for (const rawMetric of candidate["metrics"]) {
     if (!rawMetric || typeof rawMetric !== "object") return null;
     const metric = rawMetric as Record<string, unknown>;
-    const metricId = metric.metricId;
+    const metricId = metric["metricId"];
     if (
       typeof metricId !== "string" ||
       !Object.prototype.hasOwnProperty.call(ANALYST_METRICS, metricId) ||
-      typeof metric.percentile !== "number" ||
-      !Number.isInteger(metric.percentile) ||
-      metric.percentile < 3 ||
-      metric.percentile > 99
+      typeof metric["percentile"] !== "number" ||
+      !Number.isInteger(metric["percentile"]) ||
+      metric["percentile"] < 3 ||
+      metric["percentile"] > 99
     ) {
       return null;
     }
     metrics.push({
       metricId: metricId as AnalystReport["metrics"][number]["metricId"],
-      percentile: metric.percentile,
+      percentile: metric["percentile"],
       value: analystMetricValueFromPercentile(
-        metric.percentile,
+        metric["percentile"],
         metricId as AnalystReport["metrics"][number]["metricId"]
       ),
     });
