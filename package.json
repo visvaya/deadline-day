@@ -1,9 +1,9 @@
 {
   "name": "deadline-day",
-  "version": "0.38.8",
+  "version": "0.38.9",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@12.15.0",
+  "packageManager": "pnpm@12.23.0",
   "engines": {
     "node": "^26.13.1"
   },
