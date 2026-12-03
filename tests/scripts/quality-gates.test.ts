@@ -57,6 +57,22 @@ describe("quality gates only tighten", () => {
     });
   });
 
+  test("the Playwright guards stay on for the browser tests", () => {
+    const e2e = oxlintConfig.overrides?.find((entry) => entry.files.includes("tests/e2e/**"));
+    expect(e2e?.jsPlugins).toContain("eslint-plugin-playwright");
+    const rules: Record<string, unknown> = e2e?.rules ?? {};
+    for (const rule of [
+      "playwright/expect-expect",
+      "playwright/no-focused-test",
+      "playwright/no-wait-for-timeout",
+      "playwright/no-networkidle",
+      "playwright/missing-playwright-await",
+    ]) {
+      expect(rules[rule], rule).toBe("error");
+    }
+    expect(rules["playwright/no-skipped-test"]).toEqual(["error", { allowConditional: true }]);
+  });
+
   test("bundle budgets stay at or below their pins", () => {
     expect(BUNDLE_SIZE_BUDGETS.jsGzipBytesBudget).toBeLessThanOrEqual(140 * 1024);
     expect(BUNDLE_SIZE_BUDGETS.cssGzipBytesBudget).toBeLessThanOrEqual(12 * 1024);
