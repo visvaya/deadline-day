@@ -13,6 +13,8 @@ import { afterEach, expect, test, vi } from "vitest";
 
 import { ScreenSettings } from "../../src/ui/components/screen-settings";
 
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
 const mounted: { container: HTMLElement; root: Root }[] = [];
 // jsdom has no Fullscreen API and no matchMedia: each test defines what its browser has.
 const defined: { target: object; key: string }[] = [];

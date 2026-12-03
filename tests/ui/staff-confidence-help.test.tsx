@@ -16,6 +16,8 @@ import {
   staffConfidenceHelpText,
 } from "../../src/ui/components/staff-confidence-help";
 
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
 const mounted: { container: HTMLElement; root: Root }[] = [];
 
 afterEach(() => {
