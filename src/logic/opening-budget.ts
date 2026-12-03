@@ -20,7 +20,7 @@ import { at } from "./invariant";
 
 /** The four names a component can bind under, in the order the report lists
  * them. */
-type OpeningBudgetComponentName =
+export type OpeningBudgetComponentName =
   | "absoluteFloor"
   | "shareBudget"
   | "usefulPurchaseCost"

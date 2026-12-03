@@ -30,7 +30,7 @@ import { at } from "../src/logic/invariant";
  * mapping, no proxy.
  */
 
-export const CAREER_POLICIES: Record<string, Policy> = {
+export const CAREER_POLICIES = {
   /** This policy is an outlier, not a baseline - on
    * `trudny` it is relegated in 94.2% of games, so it contributes few late
    * seasons and almost no european campaigns. Kept because it brackets the
@@ -40,7 +40,7 @@ export const CAREER_POLICIES: Record<string, Policy> = {
   alwaysTake,
   youngOnlyBuy,
   veteranOnlyBuy,
-};
+} satisfies Record<string, Policy>;
 
 /** The four-club anchor set shared with the balance CLI's default `--clubs`,
  * reused here so a career sweep sees the same spread of club strengths

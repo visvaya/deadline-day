@@ -15,7 +15,8 @@ import {
 } from "./opening-budget-fit-core";
 import { NO_DRAW_VERDICT } from "./rng-control-snapshot";
 import { median, quantile } from "./stats";
-import { at, recordAt } from "../src/logic/invariant";
+import { at } from "../src/logic/invariant";
+import type { OpeningBudgetComponentName } from "../src/logic/opening-budget";
 
 /**
  * The scan behind `pnpm fit:opening-budget`: the grid, the paired reading of
@@ -535,7 +536,7 @@ export const candidateCash = (
 
 export type ClubVariantRow = ClubOpeningBudget & {
   readonly backerTier: BackerSupportTier;
-  readonly binding: readonly string[];
+  readonly binding: readonly OpeningBudgetComponentName[];
   /** The budget the game hands out today, for the delta axis of the front. */
   readonly currentInitialBudget: number;
   readonly budgetShareOfRevenue: number;
@@ -567,7 +568,7 @@ export type VariantResult = {
 };
 
 export type VariantAggregate = {
-  readonly boundByComponent: Readonly<Record<string, number>>;
+  readonly boundByComponent: Readonly<Record<OpeningBudgetComponentName, number>>;
   readonly minBudget: number;
   readonly medianBudget: number;
   readonly iqrBudget: number;
@@ -661,7 +662,7 @@ export const evaluateCandidate = (input: {
   });
 
   const budgets = clubs.map((club) => club.initialBudget);
-  const boundByComponent: Record<string, number> = {
+  const boundByComponent: Record<OpeningBudgetComponentName, number> = {
     absoluteFloor: 0,
     shareBudget: 0,
     usefulPurchaseCost: 0,
@@ -669,7 +670,7 @@ export const evaluateCandidate = (input: {
   };
   for (const club of clubs) {
     for (const name of club.binding) {
-      boundByComponent[name] = recordAt(boundByComponent, name, "binding component") + 1;
+      boundByComponent[name] += 1;
     }
   }
 
@@ -720,7 +721,7 @@ export const evaluateCandidate = (input: {
       `only ${aggregate.clubsCoveringUsefulCost}/${FIT_CLUB_IDS.length} clubs cover a representative useful signing`
     );
   }
-  const floorBound = recordAt(boundByComponent, "absoluteFloor", "binding component");
+  const floorBound = boundByComponent.absoluteFloor;
   if (floorBound > MAX_FLOOR_BOUND_CLUBS) {
     infeasibleReasons.push(
       `the playability floor binds at ${floorBound} clubs, more than ${MAX_FLOOR_BOUND_CLUBS}`
