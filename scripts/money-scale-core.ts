@@ -1089,7 +1089,7 @@ export type BudgetClub = {
   readonly shortName: string;
   readonly recurringRevenuePln: number;
   /** Present only for a club whose budget is an owner exception. */
-  readonly backerBudgetPercentile?: number;
+  readonly backerBudgetPercentile?: number | undefined;
   /** Reported budget share, when one exists. None does today. */
   readonly reportedBudgetShare?: number;
 };

@@ -25,7 +25,7 @@ export type PlayOptions = {
   clubId: string;
   /** Defaults to HEADLESS_MANAGER - see the comment above. */
   manager?: ManagerIdentity;
-  policy?: Policy;
+  policy?: Policy | undefined;
   replay?: string[];
   /** Measurement only: withholds the one-off income streams. Mapped onto the
    * reducer's context in exactly one place, below. See src/logic/income-mode.ts. */

@@ -41,8 +41,8 @@ export const Hud = ({
    * left to forecast, and the season-end screen still renders behind that -
    * the only place it can happen, because the tenure ends there. */
   forecast: SeasonForecast | null;
-  currentOffer?: number;
-  totalOffers?: number;
+  currentOffer?: number | undefined;
+  totalOffers?: number | undefined;
 }) => {
   // The HUD shows the BUDGET change, because that is the player's tool of
   // work - the club's full operating result is on the market screen, where

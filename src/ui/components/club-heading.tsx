@@ -18,7 +18,7 @@ export const ClubHeading = ({
   details?: string;
   /** Shown as a plain word, not a color - design-system.md reserves the
    * colored badge for the league table only. */
-  cup?: EuropeanCup | null;
+  cup?: EuropeanCup | null | undefined;
 }) => (
   <div className="dd-club-heading">
     <span className="dd-club-crest" aria-hidden="true">

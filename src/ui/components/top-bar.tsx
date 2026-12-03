@@ -7,7 +7,7 @@ export const TopBar = ({
   cup,
 }: {
   prawa: string;
-  club?: ClubRecord;
+  club?: ClubRecord | undefined;
   cup?: EuropeanCup | null;
 }) =>
   club ? (

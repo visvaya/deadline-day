@@ -220,11 +220,17 @@ const BACKER_PERCENTILES: Readonly<Record<string, number>> = {
   "korona-kielce": 0.8,
 };
 
+/** The backer floor as an optional-property spread: no key at all for an unbacked club. */
+const backerFloor = (clubId: string): { backerBudgetPercentile?: number } => {
+  const percentile = BACKER_PERCENTILES[clubId];
+  return percentile === undefined ? {} : { backerBudgetPercentile: percentile };
+};
+
 const fromReport = (row: ReportedClubFinance): ClubFinanceProfile => {
   const correction = CORRECTIONS[row.clubId] ?? {};
   return withDerived({
     clubId: row.clubId,
-    backerBudgetPercentile: BACKER_PERCENTILES[row.clubId],
+    ...backerFloor(row.clubId),
     totalRevenuePln: row.totalRevenuePln,
     transferRevenuePln: row.transferRevenuePln,
     europeanRevenuePln: correction.europeanRevenuePln ?? 0,
@@ -235,7 +241,7 @@ const fromReport = (row: ReportedClubFinance): ClubFinanceProfile => {
     sourceTier: tierFor(row.report),
     sourceLeaguePlace: row.leaguePlace,
     sourceUrl: urlFor(row.report),
-    note: correction.note,
+    ...(correction.note === undefined ? {} : { note: correction.note }),
   });
 };
 
@@ -279,7 +285,7 @@ const CONSTRUCTED: readonly ProfileDraft[] = [
     europeanRevenuePln: 0,
     oneOffRevenuePln: 19_960_000,
     wageToRevenueRatio: 0.95,
-    backerBudgetPercentile: BACKER_PERCENTILES["wieczysta-krakow"],
+    ...backerFloor("wieczysta-krakow"),
     provenance: "estimated",
     sourceSeason: "2025",
     sourceTier: "outside-reported-league",

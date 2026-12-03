@@ -87,7 +87,7 @@ const PlayerRow = ({
   contextOvr: number;
   /** What the club remembers about this player, or null if nothing yet. */
   memo: StaffMemo | null;
-  seasonalChange?: number;
+  seasonalChange?: number | undefined;
   changeMeasured: boolean;
   changePeriod: SeasonChangePeriod;
   expanded: boolean;

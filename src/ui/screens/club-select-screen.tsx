@@ -218,7 +218,7 @@ type ClubStat = {
    * European berth: the cup-free figure, shown in parentheses next to the
    * cup-inclusive main value. Absent for the other thirteen, where it would
    * just repeat the main value. */
-  readonly cupFreeValue?: string;
+  readonly cupFreeValue?: string | undefined;
 };
 
 /**

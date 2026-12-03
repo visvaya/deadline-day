@@ -531,7 +531,7 @@ export type OutcomeExperimentProfile = CoupledOutcomeAudit &
 export type OutcomeExperimentVariant = {
   id: string;
   label: string;
-  impliedConstants?: CalibratedLambdaFit["impliedConstants"];
+  impliedConstants?: CalibratedLambdaFit["impliedConstants"] | undefined;
   absolute: OutcomeExperimentProfile;
   delta: OutcomeExperimentProfile;
 };

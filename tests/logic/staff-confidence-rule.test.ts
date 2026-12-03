@@ -23,6 +23,7 @@ import {
   staffOutlookBoundaryReason,
   staffOutlookFromOvr,
 } from "../../src/logic/staff-assessment";
+import { at } from "../../src/logic/invariant";
 import { peakOvrRange } from "../../src/logic/staff-projection";
 
 const STEP: Record<StaffOutlook, number> = {
@@ -54,7 +55,7 @@ const youngPlayers = (count: number): Player[] =>
   Array.from({ length: count }, (_, i) =>
     player({
       id: `young-${i}`,
-      poz: (["BR", "ŚO", "ŚPD", "ŚP", "LS"] as PositionCode[])[i % 5],
+      poz: at(["BR", "ŚO", "ŚPD", "ŚP", "LS"] as PositionCode[], i % 5, "position"),
       wiek: 17 + (i % 6),
       ovr: 54 + (i % 14),
       sufit: 60 + (i % 30),

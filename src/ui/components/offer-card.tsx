@@ -213,7 +213,7 @@ const PositionSquad = ({
   inEurope: boolean;
   seasonalChanges: OvrChange;
   changePeriod: SeasonChangePeriod;
-  offerPlayerId?: string;
+  offerPlayerId?: string | undefined;
   onOpen: () => void;
 }) => {
   const position = offer.zawodnik.poz;

@@ -142,8 +142,8 @@ export const Tile = ({
   /** The player this offer is about, when he is one of ours and therefore
    * somewhere in this tile. Undefined everywhere else - a purchase offer's
    * player is not in the squad, so there is nobody here to mark. */
-  offerPlayerId?: string;
-  onOpenPosition?: (_position: PositionCode) => void;
+  offerPlayerId?: string | undefined;
+  onOpenPosition?: ((_position: PositionCode) => void) | undefined;
 }) => {
   const descriptionId = useId();
   const className = `dd-player-tile ${getOvrTone(player.ovr)}${highlighted ? " is-highlighted" : ""}`;

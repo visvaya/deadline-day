@@ -10,6 +10,7 @@ import {
   youngBuySellStars,
   youngOnlyBuy,
 } from "../../src/logic/simulate-policies";
+import { at } from "../../src/logic/invariant";
 import { makeTestPlayer } from "./fixtures";
 
 /**
@@ -77,7 +78,7 @@ const makeSquadOf = (
   count: number
 ): ReturnType<typeof makeTestPlayer>[] =>
   Array.from({ length: count }, (_, i) =>
-    makeTestPlayer(`p${i + 1}`, { poz: positions[i % positions.length] })
+    makeTestPlayer(`p${i + 1}`, { poz: at(positions, i % positions.length, "position") })
   );
 
 const runDepthFirstTest = (
