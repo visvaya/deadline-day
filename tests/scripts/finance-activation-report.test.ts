@@ -53,7 +53,7 @@ type SeasonOverrides = Partial<{
   ladder: number;
   payroll: number;
   scalablePln: number;
-  handover: number | null;
+  handover: number | null | undefined;
   europeanPrize: number;
   polishCupPrize: number;
   superCupPrize: number;

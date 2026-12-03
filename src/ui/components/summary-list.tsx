@@ -15,7 +15,7 @@ export type SummaryRow =
   | {
       label: string;
       value: ReactNode;
-      tone?: SummaryTone;
+      tone?: SummaryTone | undefined;
       emphasis?: false;
     }
   | {

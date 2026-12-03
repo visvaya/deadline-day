@@ -31,7 +31,7 @@ const TableRows = ({
   tableSize,
 }: {
   rows: readonly [LeagueStanding, number][];
-  spots?: readonly EuropeanSpot[];
+  spots?: readonly EuropeanSpot[] | undefined;
   final: boolean;
   /** Size of the WHOLE table, not of the slice being rendered: the preview
    * shows five rows around the player, so counting the drop zone off the
@@ -71,7 +71,7 @@ const LeagueTableMarkup = ({
   rows: readonly [LeagueStanding, number][];
   caption: string;
   className: string;
-  spots?: readonly EuropeanSpot[];
+  spots?: readonly EuropeanSpot[] | undefined;
   final: boolean;
   tableSize: number;
 }) => (
@@ -107,7 +107,7 @@ export const LeagueTable = ({
   /** European-cup assignment for this table's season, shown as a small
    * badge next to the club name. Only the season-end screen has this data -
    * the half-season table has no assignment yet, so it renders unbadged. */
-  spots?: readonly EuropeanSpot[];
+  spots?: readonly EuropeanSpot[] | undefined;
   /** Whether these standings are the ones that decide anything.
    *
    * The relegation badge used to render off the position alone, so the

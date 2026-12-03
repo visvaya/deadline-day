@@ -183,9 +183,9 @@ type Summary = ReturnType<typeof buildSummary>;
 const buildSummary = (input: {
   controlRawPath: string;
   controlSeasonsPath: string;
-  activeRawPath?: string;
-  activeSeasonsPath?: string;
-  preactivationRngPath?: string;
+  activeRawPath?: string | undefined;
+  activeSeasonsPath?: string | undefined;
+  preactivationRngPath?: string | undefined;
   baselinePath: string;
   /**
    * The matrix the dumps are required to cover. Defaulted to the production

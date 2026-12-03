@@ -18,6 +18,7 @@ import {
   type PendingDecisionNotification,
 } from "../../src/ui/screens/offer-window-screen";
 import { pl } from "../../src/logic/format";
+import { at } from "../../src/logic/invariant";
 import { totalPayroll } from "../../src/logic/wages";
 import { makeTestPlayer, quietMarket, testCareerBaseline, testClub } from "../logic/fixtures";
 
@@ -368,7 +369,7 @@ describe("squad eviction confirmation", () => {
         squad,
         card({
           typ: "SPRZEDAZ",
-          zawodnik: squad[0],
+          zawodnik: at(squad, 0, "sold player"),
           cena: 5,
           buyer: { clubId: "lech-poznan", name: "Lech", origin: "domestic" },
         })
@@ -384,7 +385,10 @@ describe("squad eviction confirmation", () => {
   test("an extension never asks, however full the position is", async () => {
     const squad = fullSquad();
     const { container, actions } = await render(
-      stateWith(squad, card({ typ: "PRZEDLUZENIE", zawodnik: squad[0], cena: 1 }))
+      stateWith(
+        squad,
+        card({ typ: "PRZEDLUZENIE", zawodnik: at(squad, 0, "extended player"), cena: 1 })
+      )
     );
 
     await click(button(container, "bierz")!);
