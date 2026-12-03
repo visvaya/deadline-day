@@ -33,14 +33,14 @@ type State = { readonly failed: boolean };
 const reloadPage = (): void => window.location.reload();
 
 export class ErrorBoundary extends Component<Props, State> {
-  state: State = { failed: false };
+  override state: State = { failed: false };
 
   static getDerivedStateFromError(): State {
     // React itself reports the error to the console; nothing to add here.
     return { failed: true };
   }
 
-  render() {
+  override render() {
     if (!this.state.failed) return this.props.children;
 
     const reload = this.props.onReload ?? reloadPage;
