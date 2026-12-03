@@ -136,7 +136,6 @@ Każdy wariant raportuje gole, remisy, wygrane dom/wyjazd, przewagę punktową, 
 
 Mechaniczna etykieta `przechodzi` wymaga nie tylko znaku i `2 SE` symulacji. Wzrost remisów oraz przewagi gospodarza musi przekroczyć również jedną czwartą SE ośmiosezonowego punktu odniesienia. Przy `n=20 000` sam mikroskopijny efekt może być bardzo istotny statystycznie; ten próg oddziela precyzję symulatora od materialności wobec rzeczywistości.
 
-
 Istnieje granica identyfikowalności: w obecnej lambdzie poszerzenie ocen `x → x^k` jest algebraicznie równoważne podniesieniu ilorazu ocen do potęgi `k`. Pomiar wskazuje potrzebną efektywną czułość, ale bez niezależnej kalibracji skali ocen nie rozstrzyga, czy zmiana powinna trafić do źródła ocen, czy do lambdy.
 
 ## Trzy narzędzia, trzy różne pytania

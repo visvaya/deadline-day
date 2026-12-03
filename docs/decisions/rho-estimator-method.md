@@ -91,6 +91,7 @@ Plan (2.2) żąda podania ich **przed** uruchomieniem, bo „dolosuję jeszcze s
 **Replikacja, która zawiodła, nie jest replikacją, która wypadła nisko.** Nieudane dopasowanie jest najpierw **ponawiane z trzech świeżych losowych startów**; dopiero potem liczy się jako awaria. Kwantyle i `p` liczy się wtedy wobec liczby **zamówionej**, nie ocalałej, a `p` raportuje się jako **przedział**: dolny koniec zakłada, że wszystkie awarie wypadłyby poniżej statystyki obserwowanej, górny — że powyżej. Przedział przekraczający próg 0,01 znaczy, że przebieg **nic nie rozstrzygnął** i trzeba go powtórzyć. Do 2026-08-31 kod liczył z krótszej tablicy, czyli robił dokładnie to pominięcie, którego ten dokument zakazuje akapit wyżej.
 
 **Liczby replikacji są te z tabeli wyżej i są wiążące.**
+
 - **Ziarna są jawne i deterministyczne**: replikacja `r` przebiegu `X` dostaje ziarno `BASE_X + r`, gdzie `BASE_LRT = 0x1d3c0de`, `BASE_BLOCK = 0x1d3c0de + 1_000_000`, `BASE_POWER = 0x1d3c0de + 2_000_000`. Ta sama baza co w pomiarze kosztu z 2026-08-28, żeby ziarna całego badania dały się odtworzyć z jednej liczby. Generatorem jest `src/logic/rng.ts` (Mulberry32), nigdy `Math.random()`.
 - **Reguła zatrzymania — zmieniona 2026-09-01 decyzją właściciela produktu. Pierwotne brzmienie zostaje niżej, bo protokół, którego historii nie widać, nie jest protokołem.**
 
@@ -105,7 +106,6 @@ Plan (2.2) żąda podania ich **przed** uruchomieniem, bo „dolosuję jeszcze s
   **Kiedy zapadła.** Nie „przed poznaniem `p`". Statystyka `LRT = 6,726` była już policzona ostatecznie (nie zależy od liczby replikacji), a przebieg mocy dał przybliżony rozkład zerowy ze skalibrowanym kwantylem 99% równym 6,354 — czyli **mocną przesłankę, że `p` wypadnie w pasie eskalacji**. Decyzja zapadła przed właściwym bootstrapem, ale **po zobaczeniu tej przesłanki**, i tak trzeba ją czytać. Nie wprowadza nowego stopnia swobody, bo nie zależy od tego, po której stronie progu `p` ostatecznie wypadnie — ale nie wolno jej opisywać jako podjętej w nieświadomości.
 
   **Brak trzeciego przebiegu, w obie strony.** Jeżeli awarie replikacji dadzą przedziałowe `p` przecinające 0,01, wynik jest **nierozstrzygnięty** i nie ma kolejnej próby. Narzędzie samo to stwierdza (`reportStatus` → `inconclusive`), zamiast zostawiać ocenę czytającemu.
-
 
 ## 5. Czego ten dokument nie rozstrzyga
 

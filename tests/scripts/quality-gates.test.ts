@@ -44,6 +44,16 @@ describe("quality gates only tighten", () => {
     expect(jscpd.minLines).toBeLessThanOrEqual(30);
   });
 
+  test("Markdown lint runs in the gate and on documentation-only pull requests", () => {
+    const scripts = (JSON.parse(read("package.json")) as { scripts: Record<string, string> })
+      .scripts;
+    expect(scripts["lint:md"]).toMatch(/^markdownlint-cli2 /);
+    expect(scripts["verify"]).toContain("pnpm lint:md");
+    expect(read(".github/workflows/ci.yml")).toMatch(
+      /docs_only == 'true'\n\s+run: \|(?:\n {10}\S.*)*\n {10}pnpm lint:md\n/
+    );
+  });
+
   test("lint options and categories stay on", () => {
     expect(oxlintConfig.options).toMatchObject({
       typeAware: true,

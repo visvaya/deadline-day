@@ -23,7 +23,7 @@ Ten raport **niczego nie aktywuje**. Mierzy wykonalne warianty budżetu pierwsze
 
 Gotówka pod każdą stopą reinwestycji jest odtworzona **post hoc** z sezonów, które silnik naprawdę rozegrał polityką `alwaysPass`:
 
-```
+```text
 candidateCashAfterN = candidateInitialBudget
                     + rate x sum(actualBalanceWithoutTransfersAndCups[1..n] + creditedCupIncome[1..n])
 ```
@@ -182,7 +182,6 @@ Zmierzony przebieg osobno dla każdego nazwanego przekroju; zmienia się wyłąc
 | 0,75 | 5 | 27,62 | 3,860 | 0,5427 |
 | 0,80 | 5 | 29,33 | 3,860 | 0,5427 |
 | 1,00 | 5 | 36,20 | 3,860 | 0,5427 |
-
 
 **Wniosek dla pytania 3:** front jej nie wskaże. Stopa reinwestycji jest wyborem między bezpieczeństwem gotówkowym słabszych klubów a wielkością puli, jaką gracz obraca w kolejnych oknach — i tego drugiego ten pomiar nie punktuje wcale, bo bierna polityka `alwaysPass` niczego nie kupuje. Odpowiedź na nie jest decyzją projektową, nie odczytem z tabeli.
 
