@@ -1,0 +1,12 @@
+// Markdown rules. No formatter touches *.md (oxfmt.config.ts ignores it): oxfmt would renumber ordered
+// lists and realign whole tables. `pnpm lint:md` runs in `pnpm verify`.
+{
+  "config": {
+    "default": true,
+    "MD013": false, // line length: prose and tables keep their lines
+    "MD024": { "siblings_only": true }, // the same heading under different parents (changelogs, dated notes)
+    "MD060": { "style": "compact" }, // tables: one changed cell changes one line
+  },
+  "gitignore": true,
+  "ignores": ["node_modules/**", "dist/**", "coverage/**"],
+}

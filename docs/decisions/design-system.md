@@ -119,7 +119,7 @@ Nazwa klubu i rozgrywki europejskie stoją nad HUD-em jako **słowa**, więc lim
 
 Jedna gramatyka dla wszystkich czterech typów, w tej kolejności:
 
-```
+```text
 pasek nadawcy: herb klubu + zdanie + zegar
 ─────────────────────────────────────────
 typ · pozycja (skrótem: POM, ŚO, ŚN)
