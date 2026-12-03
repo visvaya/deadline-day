@@ -11,7 +11,7 @@ losowego mnożnika `1,0–1,6`. Ten dokument jest pomiarem kontrolnym aktywacji 
 **Przebieg bazowy** — silnik z Taska 2 (terminarz po `clubId`), obserwator sprzedaży z Taska 5, kupiec jeszcze
 niepodłączony:
 
-```text
+```sh
 pnpm balance --clubs all --runs 1000 --seed 0x5eed0001 --dump-raw baseline-raw.csv --dump-sales baseline-sales.csv --md baseline.md
 ```
 
@@ -164,7 +164,7 @@ Skompresowane dumpy `--dump-raw` i `--dump-sales` obu przebiegów leżą w
 
 Odtworzenie (rozpakowuje do `<plik>.csv` obok, sha256 nieskompresowanych plików podane w sekcji „Przebiegi” wyżej):
 
-```text
+```sh
 gunzip -k scripts/data/buyer-capacity-2026-09-22/baseline-raw.csv.gz
 gunzip -k scripts/data/buyer-capacity-2026-09-22/baseline-sales.csv.gz
 gunzip -k scripts/data/buyer-capacity-2026-09-22/activation-raw.csv.gz

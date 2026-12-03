@@ -50,7 +50,7 @@ describe("quality gates only tighten", () => {
     expect(scripts["lint:md"]).toMatch(/^markdownlint-cli2 /);
     expect(scripts["verify"]).toContain("pnpm lint:md");
     expect(read(".github/workflows/ci.yml")).toMatch(
-      /docs_only == 'true'[^]*?pnpm lint:md[^]*?pnpm verify/
+      /docs_only == 'true'\n\s+run: \|(?:\n {10}\S.*)*\n {10}pnpm lint:md\n/
     );
   });
 
