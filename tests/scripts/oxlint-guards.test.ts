@@ -1,5 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import path from "node:path";
 
 import { describe, expect, test } from "vitest";
@@ -23,6 +24,7 @@ const EM_DASH = String.fromCodePoint(0x2014);
 const repoRoot = process.cwd();
 const oxlintBin = path.join(repoRoot, "node_modules", "oxlint", "bin", "oxlint");
 const pluginPath = path.join(repoRoot, "scripts", "oxlint-plugin-deadline-day.mjs");
+const resolvePlugin = (name: string): string => createRequire(import.meta.url).resolve(name);
 
 type Diagnostic = { code: string; filename: string; message: string };
 
@@ -94,6 +96,13 @@ const lintFixtures = (): Diagnostic[] => {
     JSON.stringify({
       ...config,
       options: { ...config.options, typeAware: false },
+      // A JS plugin named by package resolves from the config file, and the fixture tree has no
+      // node_modules, so overrides get the resolved path.
+      overrides: config.overrides?.map((entry) =>
+        entry.jsPlugins === undefined
+          ? entry
+          : { ...entry, jsPlugins: entry.jsPlugins.map((name) => resolvePlugin(name)) }
+      ),
       jsPlugins: [pluginPath],
     })
   );
