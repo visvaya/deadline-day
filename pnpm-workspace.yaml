@@ -8,6 +8,14 @@ allowBuilds:
 # PRs never propose a version this setting would reject.
 minimumReleaseAge: 10080 # minutes, 7 days
 
+# Security fixes younger than the window, each one exact version with its advisory and removal date:
+# - cross-spawn@7.1.2: 7.1.0 fixes GHSA-ghv9-86vm-4v8m (critical, command injection on Windows),
+#   reached through cross-env and Stryker's execa, but runs .cmd shims with the wrong %~dp0, so
+#   `cross-env ... knip` fails on Windows; 7.1.2 fixes that (upstream issue 203). Same publisher and
+#   dependencies as 7.0.6. Remove on 2026-12-06, when it turns seven days old.
+minimumReleaseAgeExclude:
+  - cross-spawn@7.1.2 # GHSA-ghv9-86vm-4v8m, remove 2026-12-06
+
 # Refuse a version published with weaker provenance than an earlier one of the
 # same package (for example trusted publishing dropped to a plain token).
 trustPolicy: no-downgrade
@@ -30,7 +38,8 @@ pmOnFail: ignore
 # not use) pins qs 6.15.1, which has four advisories fixed in 6.16.1 (GHSA-6pq8-jhm2-2vcw and others).
 # Remove once the pinned Stryker no longer depends on qs 6.15.1.
 # Stryker 10.1.1 (the latest on 2026-11-14) pins minimatch ~10.2.4; GHSA-g3hv-75wg-m249 is fixed only
-# in 11.0.1. Stryker uses it to match the `mutate` globs. Remove once Stryker allows a fixed version.
+# in 11.x, and GHSA-cf2h-pxjq-68xw and GHSA-c859-jr93-m5j4 only in 11.0.8. Stryker uses it to match
+# the `mutate` globs. Remove once Stryker allows a fixed version.
 overrides:
   "qs@6.15.1": 6.16.1
-  "minimatch@10.2.6": 11.0.1
+  "minimatch@10.2.6": 11.0.8
