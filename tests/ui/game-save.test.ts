@@ -162,9 +162,9 @@ describe("game-save: schemas 7-12 are refused, not migrated", () => {
     // closest honest stand-in is the current state with those three fields
     // stripped, exactly what an old save actually looked like.
     const asV12: Record<string, unknown> = { ...state };
-    delete asV12.club;
-    delete asV12.manager;
-    delete asV12.careerBaseline;
+    delete asV12["club"];
+    delete asV12["manager"];
+    delete asV12["careerBaseline"];
     storeRaw({
       schemaVersion: 12,
       engineVersion: ENGINE_REVISION,
@@ -265,8 +265,8 @@ describe("game-save schema 16: guard rejections", () => {
   ])("rejects a save whose draw tally is %s", (_label, rngDrawCount) => {
     const state = reachOpenOffer(0x3000_0021);
     const broken: Record<string, unknown> = { ...state };
-    if (rngDrawCount === undefined) delete broken.rngDrawCount;
-    else broken.rngDrawCount = rngDrawCount;
+    if (rngDrawCount === undefined) delete broken["rngDrawCount"];
+    else broken["rngDrawCount"] = rngDrawCount;
     storeCurrent(broken);
     expect(readGameSave()).toBeNull();
   });

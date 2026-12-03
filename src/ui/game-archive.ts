@@ -128,21 +128,21 @@ const isLegacyDifficultyId = (value: unknown): value is LegacyDifficultyId =>
   value === "latwy" || value === "sredni" || value === "trudny";
 
 const isArchiveEntryV1Shape = (entry: Record<string, unknown>): boolean => {
-  const replay = entry.replay as Record<string, unknown> | undefined;
+  const replay = entry["replay"] as Record<string, unknown> | undefined;
   return (
-    typeof entry.id === "string" &&
-    typeof entry.finishedAt === "number" &&
-    isLegacyDifficultyId(entry.difficulty) &&
-    typeof entry.clubName === "string" &&
-    typeof entry.legacyTitle === "string" &&
-    typeof entry.legacyScore === "number" &&
-    typeof entry.signedPlayers === "number" &&
+    typeof entry["id"] === "string" &&
+    typeof entry["finishedAt"] === "number" &&
+    isLegacyDifficultyId(entry["difficulty"]) &&
+    typeof entry["clubName"] === "string" &&
+    typeof entry["legacyTitle"] === "string" &&
+    typeof entry["legacyScore"] === "number" &&
+    typeof entry["signedPlayers"] === "number" &&
     !!replay &&
-    typeof replay.seed === "number" &&
-    isLegacyDifficultyId(replay.difficulty) &&
-    Array.isArray(replay.actions) &&
-    replay.actions.every((action) => typeof action === "string") &&
-    typeof replay.engineVersion === "string"
+    typeof replay["seed"] === "number" &&
+    isLegacyDifficultyId(replay["difficulty"]) &&
+    Array.isArray(replay["actions"]) &&
+    replay["actions"].every((action) => typeof action === "string") &&
+    typeof replay["engineVersion"] === "string"
   );
 };
 
@@ -165,39 +165,39 @@ const isArchiveEntryV1Shape = (entry: Record<string, unknown>): boolean => {
 const isManagerShape = (value: unknown): value is ManagerIdentity => {
   if (!value || typeof value !== "object") return false;
   const record = value as Record<string, unknown>;
-  return typeof record.firstName === "string" && typeof record.lastName === "string";
+  return typeof record["firstName"] === "string" && typeof record["lastName"] === "string";
 };
 
 const isReplayV2Shape = (value: unknown): value is ReplayV2 => {
   if (!value || typeof value !== "object") return false;
   const replay = value as Record<string, unknown>;
   return (
-    typeof replay.seed === "number" &&
-    typeof replay.clubId === "string" &&
-    isManagerShape(replay.manager) &&
-    Array.isArray(replay.actions) &&
-    replay.actions.every((action) => typeof action === "string") &&
-    typeof replay.engineVersion === "string"
+    typeof replay["seed"] === "number" &&
+    typeof replay["clubId"] === "string" &&
+    isManagerShape(replay["manager"]) &&
+    Array.isArray(replay["actions"]) &&
+    replay["actions"].every((action) => typeof action === "string") &&
+    typeof replay["engineVersion"] === "string"
   );
 };
 
 const isArchiveEntryV2Shape = (entry: Record<string, unknown>): boolean =>
-  typeof entry.id === "string" &&
-  typeof entry.finishedAt === "number" &&
-  typeof entry.clubId === "string" &&
-  typeof entry.clubName === "string" &&
-  isManagerShape(entry.manager) &&
-  typeof entry.legacyTitle === "string" &&
-  typeof entry.legacyScore === "number" &&
-  typeof entry.signedPlayers === "number" &&
-  isReplayV2Shape(entry.replay);
+  typeof entry["id"] === "string" &&
+  typeof entry["finishedAt"] === "number" &&
+  typeof entry["clubId"] === "string" &&
+  typeof entry["clubName"] === "string" &&
+  isManagerShape(entry["manager"]) &&
+  typeof entry["legacyTitle"] === "string" &&
+  typeof entry["legacyScore"] === "number" &&
+  typeof entry["signedPlayers"] === "number" &&
+  isReplayV2Shape(entry["replay"]);
 
 /** Guards a schema-2 wrapper's own entries, which already carry `kind`. */
 const isArchiveEntry = (value: unknown): value is ArchiveEntry => {
   if (!value || typeof value !== "object") return false;
   const entry = value as Record<string, unknown>;
-  if (entry.kind === "v1") return isArchiveEntryV1Shape(entry);
-  if (entry.kind === "v2") return isArchiveEntryV2Shape(entry);
+  if (entry["kind"] === "v1") return isArchiveEntryV1Shape(entry);
+  if (entry["kind"] === "v2") return isArchiveEntryV2Shape(entry);
   return false;
 };
 
@@ -207,21 +207,21 @@ const migrateLegacyEntry = (value: unknown): ArchiveEntryV1 | null => {
   if (!value || typeof value !== "object") return null;
   const entry = value as Record<string, unknown>;
   if (!isArchiveEntryV1Shape(entry)) return null;
-  const replay = entry.replay as Record<string, unknown>;
+  const replay = entry["replay"] as Record<string, unknown>;
   return {
     kind: "v1",
-    id: entry.id as string,
-    finishedAt: entry.finishedAt as number,
-    difficulty: entry.difficulty as LegacyDifficultyId,
-    clubName: entry.clubName as string,
-    legacyTitle: entry.legacyTitle as string,
-    legacyScore: entry.legacyScore as number,
-    signedPlayers: entry.signedPlayers as number,
+    id: entry["id"] as string,
+    finishedAt: entry["finishedAt"] as number,
+    difficulty: entry["difficulty"] as LegacyDifficultyId,
+    clubName: entry["clubName"] as string,
+    legacyTitle: entry["legacyTitle"] as string,
+    legacyScore: entry["legacyScore"] as number,
+    signedPlayers: entry["signedPlayers"] as number,
     replay: {
-      seed: replay.seed as number,
-      difficulty: replay.difficulty as LegacyDifficultyId,
-      actions: replay.actions as readonly string[],
-      engineVersion: replay.engineVersion as string,
+      seed: replay["seed"] as number,
+      difficulty: replay["difficulty"] as LegacyDifficultyId,
+      actions: replay["actions"] as readonly string[],
+      engineVersion: replay["engineVersion"] as string,
     },
   };
 };

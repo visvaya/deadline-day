@@ -703,9 +703,9 @@ export const loadCareers = async (path: string, expectedSha256?: string): Promis
       }
       headerChecked = true;
     }
-    const kasa = Number(row.kasa);
-    const wartoscKadryMoj = Number(row.wartoscKadryMoj);
-    const seed = Number(row.seed);
+    const kasa = Number(row["kasa"]);
+    const wartoscKadryMoj = Number(row["wartoscKadryMoj"]);
+    const seed = Number(row["seed"]);
     if (!Number.isFinite(kasa) || !Number.isFinite(wartoscKadryMoj) || !Number.isFinite(seed)) {
       throw new Error(`career row ${index}: kasa, wartoscKadryMoj or seed is not a finite number`);
     }
@@ -843,14 +843,14 @@ export const validateLegacyBaseline = (raw: unknown): Record<string, unknown> =>
       fail(field);
   };
   const root = record(raw, "root");
-  equal(root.schemaVersion, 1, "schemaVersion");
-  equal(record(root.aggregation, "aggregation").definition, "pooledMedian", "aggregation");
-  const source = record(root.source, "source");
-  equal(source.engineCommit, "81d611a6c50e2e7c718e7c949aba2339ea4a8d15", "engineCommit");
-  equal(source.engineRevision, "2026-09-07.1", "engineRevision");
-  equal(source.dumpSchemaVersion, 2, "dumpSchemaVersion");
-  equal(source.seed, "0x5eed0001", "seed");
-  equal(source.runsPerCell, 1000, "runsPerCell");
+  equal(root["schemaVersion"], 1, "schemaVersion");
+  equal(record(root["aggregation"], "aggregation")["definition"], "pooledMedian", "aggregation");
+  const source = record(root["source"], "source");
+  equal(source["engineCommit"], "81d611a6c50e2e7c718e7c949aba2339ea4a8d15", "engineCommit");
+  equal(source["engineRevision"], "2026-09-07.1", "engineRevision");
+  equal(source["dumpSchemaVersion"], 2, "dumpSchemaVersion");
+  equal(source["seed"], "0x5eed0001", "seed");
+  equal(source["runsPerCell"], 1000, "runsPerCell");
   const clubs = [
     "Cracovia",
     "GKS",
@@ -886,60 +886,64 @@ export const validateLegacyBaseline = (raw: unknown): Record<string, unknown> =>
     "youngOnly",
     "youngOnlyBuy",
   ];
-  const artefacts = record(root.artefacts, "artefacts");
-  const invariants = record(root.invariants, "invariants");
+  const artefacts = record(root["artefacts"], "artefacts");
+  const invariants = record(root["invariants"], "invariants");
   for (const key of ["control", "active"] as const) {
     const control = key === "control";
     const policies = control ? ["alwaysPass"] : activePolicies;
     const countPerClub = 1000 * policies.length;
     const count = clubs.length * countPerClub;
     const artefact = record(artefacts[key], `artefacts.${key}`);
-    equal(artefact.sha256, FINANCE_BASELINE_SHA256[key], `${key}.sha256`);
-    equal(artefact.rowCount, count, `${key}.rowCount`);
-    sameMembers(artefact.policies, policies, `${key}.policies`);
-    sameMembers(artefact.clubs, clubs, `${key}.clubs`);
+    equal(artefact["sha256"], FINANCE_BASELINE_SHA256[key], `${key}.sha256`);
+    equal(artefact["rowCount"], count, `${key}.rowCount`);
+    sameMembers(artefact["policies"], policies, `${key}.policies`);
+    sameMembers(artefact["clubs"], clubs, `${key}.clubs`);
     sameMembers(
-      artefact.incomeModes,
+      artefact["incomeModes"],
       [control ? "finance-control" : "normal"],
       `${key}.incomeModes`
     );
-    sameMembers(artefact.dumpSchemaVersions, ["2"], `${key}.dumpSchemaVersions`);
+    sameMembers(artefact["dumpSchemaVersions"], ["2"], `${key}.dumpSchemaVersions`);
     const invariant = record(invariants[control ? "cash" : "squadValue"], `${key}.invariant`);
     const quantity = control ? "kasa" : "wartoscKadryMoj";
-    equal(invariant.quantity, quantity, `${key}.quantity`);
-    equal(invariant.run, control ? "finance-control" : "active", `${key}.run`);
+    equal(invariant["quantity"], quantity, `${key}.quantity`);
+    equal(invariant["run"], control ? "finance-control" : "active", `${key}.run`);
     equal(
-      invariant.historicalMultiplier,
+      invariant["historicalMultiplier"],
       HISTORICAL_LEGACY_MULTIPLIERS[quantity],
       `${key}.multiplier`
     );
-    const measurement = record(invariant.measurement, `${key}.measurement`);
-    equal(measurement.count, count, `${key}.count`);
-    const median = finite(measurement.pooledMedian, `${key}.pooledMedian`);
+    const measurement = record(invariant["measurement"], `${key}.measurement`);
+    equal(measurement["count"], count, `${key}.count`);
+    const median = finite(measurement["pooledMedian"], `${key}.pooledMedian`);
     if (median <= 0) fail(`${key}.pooledMedian must be positive`);
     equal(median, PINNED_LEGACY_INVARIANTS[key].pooledMedian, `${key}.pooledMedian pin`);
-    equal(invariant.product, HISTORICAL_LEGACY_MULTIPLIERS[quantity] * median, `${key}.product`);
-    equal(invariant.product, PINNED_LEGACY_INVARIANTS[key].product, `${key}.product pin`);
-    if (!Array.isArray(measurement.perClub)) fail(`${key}.perClub`);
-    const perClub = (measurement.perClub as unknown[]).map((entry) =>
+    equal(invariant["product"], HISTORICAL_LEGACY_MULTIPLIERS[quantity] * median, `${key}.product`);
+    equal(invariant["product"], PINNED_LEGACY_INVARIANTS[key].product, `${key}.product pin`);
+    if (!Array.isArray(measurement["perClub"])) fail(`${key}.perClub`);
+    const perClub = (measurement["perClub"] as unknown[]).map((entry) =>
       record(entry, `${key}.perClub`)
     );
     sameMembers(
-      perClub.map((entry) => entry.club),
+      perClub.map((entry) => entry["club"]),
       clubs,
       `${key}.perClub clubs`
     );
     const medians = perClub
       .map((entry) => {
-        equal(entry.count, countPerClub, `${key}.perClub count`);
-        const value = finite(entry.median, `${key}.perClub median`);
+        equal(entry["count"], countPerClub, `${key}.perClub count`);
+        const value = finite(entry["median"], `${key}.perClub median`);
         if (!control && value < 0) fail(`${key}.perClub negative squad value`);
         return value;
       })
       .sort((a, b) => a - b);
-    equal(measurement.medianOfClubMedians, quantileOf(medians, 0.5), `${key}.medianOfClubMedians`);
     equal(
-      measurement.medianOfClubMedians,
+      measurement["medianOfClubMedians"],
+      quantileOf(medians, 0.5),
+      `${key}.medianOfClubMedians`
+    );
+    equal(
+      measurement["medianOfClubMedians"],
       PINNED_LEGACY_INVARIANTS[key].medianOfClubMedians,
       `${key}.medianOfClubMedians pin`
     );

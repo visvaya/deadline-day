@@ -20,7 +20,7 @@ import { onTestFinished } from "vitest";
  * configured-but-missing directory still works.
  */
 export const testTempRoot = (): string => {
-  const configured = process.env.DD_TEST_TMPDIR;
+  const configured = process.env["DD_TEST_TMPDIR"];
   const root = configured && configured.trim() !== "" ? configured : tmpdir();
   mkdirSync(root, { recursive: true });
   return root;

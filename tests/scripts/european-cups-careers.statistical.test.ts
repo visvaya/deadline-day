@@ -16,7 +16,7 @@ import {
 
 const SEED = 0x4e05_7c01;
 const CLUBS = ["legia-warszawa", "zaglebie-lubin", "wisla-krakow"] as const;
-const POLICIES = { mixed: CAREER_POLICIES.mixed!, alwaysTake: CAREER_POLICIES.alwaysTake! };
+const POLICIES = { mixed: CAREER_POLICIES["mixed"]!, alwaysTake: CAREER_POLICIES["alwaysTake"]! };
 
 /**
  * The claim this defends: `sila` on the season line IS the strength the

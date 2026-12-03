@@ -162,7 +162,7 @@ describe("validateSnapshot", () => {
   it("refuses another schema, another economy and a missing draw class", () => {
     expect(() => validateSnapshot({ ...good(), schemaVersion: 99 })).toThrow(/schema 99/);
     expect(() =>
-      validateSnapshot({ ...good(), run: { ...(good().run as object), incomeMode: "normal" } })
+      validateSnapshot({ ...good(), run: { ...(good()["run"] as object), incomeMode: "normal" } })
     ).toThrow(/is not controlled/);
     expect(() => validateSnapshot({ ...good(), verdicts: ["KLUB Z CZOŁÓWKI"] })).toThrow(
       /draw class is unusable/

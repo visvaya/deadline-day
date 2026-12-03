@@ -224,8 +224,8 @@ test("advantage quartiles count careers and give title shares that sum to one", 
   const rows = titlesByAdvantageQuartile(raw);
   const q1 = rows[0];
   expect(q1!.careers).toBe(3);
-  expect(q1!.titleShares.MISTRZ).toBeCloseTo(2 / 3);
-  expect(q1!.titleShares.ARCHITEKT).toBeCloseTo(1 / 3);
+  expect(q1!.titleShares["MISTRZ"]).toBeCloseTo(2 / 3);
+  expect(q1!.titleShares["ARCHITEKT"]).toBeCloseTo(1 / 3);
   const q1ShareSum = Object.values(q1!.titleShares).reduce((total, share) => total + share, 0);
   expect(q1ShareSum).toBeCloseTo(1);
   const q3 = rows[2];

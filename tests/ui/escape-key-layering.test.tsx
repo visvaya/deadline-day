@@ -245,13 +245,13 @@ describe("Escape closes only the topmost layer", () => {
     await act(async () => {
       trigger.focus();
     });
-    expect(panel.dataset.open).toBe("true");
+    expect(panel.dataset["open"]).toBe("true");
     expect(notification(container)).not.toBeNull();
 
     // First Escape: the popover is open, so it is the topmost layer and
     // marks the press as handled - the banner underneath must stay.
     await escape();
-    expect(panel.dataset.open).toBe("false");
+    expect(panel.dataset["open"]).toBe("false");
     expect(onDismiss).not.toHaveBeenCalled();
     expect(notification(container)).not.toBeNull();
 
@@ -417,7 +417,7 @@ describe("Escape closes only the topmost layer, three deep", () => {
     await act(async () => {
       popoverTrigger!.focus();
     });
-    expect(popoverPanel?.dataset.open).toBe("true");
+    expect(popoverPanel?.dataset["open"]).toBe("true");
 
     // First Escape, dispatched on the popover's own trigger - the actual
     // focused element, the real path a keypress takes (not `document`
@@ -428,7 +428,7 @@ describe("Escape closes only the topmost layer, three deep", () => {
     // bubble-phase `document` listener - registered long before this
     // popover ever opened - gets a turn. Only the popover closes.
     await escape(popoverTrigger!);
-    expect(popoverPanel?.dataset.open).toBe("false");
+    expect(popoverPanel?.dataset["open"]).toBe("false");
     expect(squadDrawer(container)).not.toBeNull();
     expect(notification(container)).not.toBeNull();
 

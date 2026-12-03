@@ -79,15 +79,15 @@ const sanitizeStep = (value: unknown): SetupDraftStep => (value === "club" ? "cl
 export const parseSetupDraft = (value: unknown): SetupDraft | null => {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
   const record = value as Record<string, unknown>;
-  if (record.schemaVersion !== 1) return null;
+  if (record["schemaVersion"] !== 1) return null;
 
   return {
     schemaVersion: 1,
-    firstName: sanitizeRawName(record.firstName),
-    lastName: sanitizeRawName(record.lastName),
-    timerWl: typeof record.timerWl === "boolean" ? record.timerWl : DEFAULT_DRAFT.timerWl,
-    step: sanitizeStep(record.step),
-    clubId: isValidClubId(record.clubId) ? record.clubId : null,
+    firstName: sanitizeRawName(record["firstName"]),
+    lastName: sanitizeRawName(record["lastName"]),
+    timerWl: typeof record["timerWl"] === "boolean" ? record["timerWl"] : DEFAULT_DRAFT.timerWl,
+    step: sanitizeStep(record["step"]),
+    clubId: isValidClubId(record["clubId"]) ? record["clubId"] : null,
   };
 };
 
