@@ -16,6 +16,9 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
     "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
     "allowJs": true,
     "checkJs": false
   },
@@ -27,6 +30,7 @@
     "vitest.stryker.config.ts",
     "playwright.config.ts",
     "oxlint.config.ts",
+    "knip.config.ts",
     "oxfmt.config.ts"
   ]
 }
