@@ -9,7 +9,7 @@ import { FORMACJE } from "../data/positions";
 import { benchWeight } from "./european-cups";
 import type { MatchRating } from "./match";
 import { createPlayer, createStartingSquadPlayer } from "./player";
-import { type Rng } from "./rng";
+import type { Rng } from "./rng";
 import { formationTargetOvr } from "./squad-targets";
 import { sideAdjustment } from "./player-impact";
 import { at } from "./invariant";
