@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 
 import { describe, expect, test } from "vitest";
 
-import { SIZE_EXCEPTIONS, SIZE_LIMITS } from "../../oxlint.config";
+import oxlintConfig, { SIZE_EXCEPTIONS, SIZE_LIMITS } from "../../oxlint.config";
 import { BUNDLE_SIZE_BUDGETS } from "../../scripts/check-bundle-size.mjs";
 import { KNOWN_ABSENT } from "../../scripts/doc-links-core";
 import viteConfig from "../../vite.config";
@@ -37,9 +37,24 @@ describe("quality gates only tighten", () => {
   test("duplication allows no clone of 30 lines or more", () => {
     const script = (JSON.parse(read("package.json")) as { scripts: Record<string, string> })
       .scripts["quality:duplicates"];
-    expect(script).toMatch(/--threshold 0(\s|$)/);
-    const jscpd = JSON.parse(read(".jscpd.json")) as { minLines: number };
+    // A --threshold on the command line would override the value in the config.
+    expect(script).not.toMatch(/(^|\s)(-t|--threshold)(\s|=|$)/);
+    const jscpd = JSON.parse(read(".jscpd.json")) as { minLines: number; threshold?: number };
+    expect(jscpd.threshold).toBe(0);
     expect(jscpd.minLines).toBeLessThanOrEqual(30);
+  });
+
+  test("lint options and categories stay on", () => {
+    expect(oxlintConfig.options).toMatchObject({
+      typeAware: true,
+      denyWarnings: true,
+      reportUnusedDisableDirectives: "error",
+    });
+    expect(oxlintConfig.categories).toMatchObject({
+      correctness: "error",
+      suspicious: "error",
+      perf: "error",
+    });
   });
 
   test("bundle budgets stay at or below their pins", () => {

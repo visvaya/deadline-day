@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import { readStoredJson, writeStoredJson } from "./local-storage";
 
 export type ActionBarMode = "autoHide" | "alwaysVisible";
@@ -98,16 +98,13 @@ export const UiPreferencesProvider = ({ children }: { children: ReactNode }) => 
     writeUiPreferences(next);
   }, []);
 
-  return (
-    <UiPreferencesContext.Provider
-      value={{
-        actionBarMode: preferences.actionBarMode,
-        setActionBarMode,
-      }}
-    >
-      {children}
-    </UiPreferencesContext.Provider>
+  // A new object on every render would re-render every consumer with each render of the provider.
+  const value = useMemo(
+    () => ({ actionBarMode: preferences.actionBarMode, setActionBarMode }),
+    [preferences.actionBarMode, setActionBarMode]
   );
+
+  return <UiPreferencesContext.Provider value={value}>{children}</UiPreferencesContext.Provider>;
 };
 
 export const useUiPreferences = (): UiPreferencesContextValue => useContext(UiPreferencesContext);

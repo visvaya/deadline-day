@@ -1218,6 +1218,7 @@ export const main = async (argv: readonly string[]): Promise<number> => {
     ["--active", FINANCE_BASELINE_SHA256.active],
   ] as const) {
     const path = flags.get(flag);
+    // oxlint-disable-next-line no-await-in-loop -- one dump in memory at a time; the loop only checks hashes
     if (path) await loadCareers(path, hash);
   }
 
