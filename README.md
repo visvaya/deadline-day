@@ -45,7 +45,7 @@ flags and for the measurement scripts.
 
 ## Layout
 
-```
+```text
 src/data/    balance constants, clubs, name pools, domain types
 src/logic/   pure simulation functions with no React import; seeded RNG only
 src/ui/      React screens and components

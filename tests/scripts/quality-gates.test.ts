@@ -44,6 +44,16 @@ describe("quality gates only tighten", () => {
     expect(jscpd.minLines).toBeLessThanOrEqual(30);
   });
 
+  test("Markdown lint runs in the gate and on documentation-only pull requests", () => {
+    const scripts = (JSON.parse(read("package.json")) as { scripts: Record<string, string> })
+      .scripts;
+    expect(scripts["lint:md"]).toMatch(/^markdownlint-cli2 /);
+    expect(scripts["verify"]).toContain("pnpm lint:md");
+    expect(read(".github/workflows/ci.yml")).toMatch(
+      /docs_only == 'true'\n\s+run: \|(?:\n {10}\S.*)*\n {10}pnpm lint:md\n/
+    );
+  });
+
   test("lint options and categories stay on", () => {
     expect(oxlintConfig.options).toMatchObject({
       typeAware: true,
@@ -55,6 +65,22 @@ describe("quality gates only tighten", () => {
       suspicious: "error",
       perf: "error",
     });
+  });
+
+  test("the Playwright guards stay on for the browser tests", () => {
+    const e2e = oxlintConfig.overrides?.find((entry) => entry.files.includes("tests/e2e/**"));
+    expect(e2e?.jsPlugins).toContain("eslint-plugin-playwright");
+    const rules: Record<string, unknown> = e2e?.rules ?? {};
+    for (const rule of [
+      "playwright/expect-expect",
+      "playwright/no-focused-test",
+      "playwright/no-wait-for-timeout",
+      "playwright/no-networkidle",
+      "playwright/missing-playwright-await",
+    ]) {
+      expect(rules[rule], rule).toBe("error");
+    }
+    expect(rules["playwright/no-skipped-test"]).toEqual(["error", { allowConditional: true }]);
   });
 
   test("bundle budgets stay at or below their pins", () => {

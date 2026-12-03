@@ -1,0 +1,2 @@
+// Templates (pull request, issues) start with a section heading, not a title.
+{ "config": { "MD041": false } }

@@ -569,6 +569,24 @@ export default defineConfig({
       },
     },
     {
+      // Browser tests are where a test most easily passes without checking anything: a step in
+      // try/catch or behind a branch on page state stays green while the feature is broken. Rules
+      // from eslint-plugin-playwright (skill tdd-workflow, qa-and-coverage.md, "Removing empty
+      // tests"); JS plugin rules are not enabled by categories, so each is listed.
+      // no-conditional-expect and no-conditional-in-test come next: 87 findings on 2026-12-03, mostly
+      // screen walkers defined inside the tests and checks that run only when the seed shows a case.
+      files: ["tests/e2e/**"],
+      jsPlugins: ["eslint-plugin-playwright"],
+      rules: {
+        "playwright/expect-expect": "error",
+        "playwright/no-skipped-test": ["error", { allowConditional: true }],
+        "playwright/no-focused-test": "error",
+        "playwright/no-wait-for-timeout": "error",
+        "playwright/no-networkidle": "error",
+        "playwright/missing-playwright-await": "error",
+      },
+    },
+    {
       // Static half of the accessibility gate; tests/e2e/a11y.spec.ts is the
       // runtime half. They catch different things and neither replaces the
       // other: this one reads JSX and never runs it, so it sees a handler on
