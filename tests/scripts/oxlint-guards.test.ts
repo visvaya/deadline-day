@@ -88,7 +88,15 @@ const lintFixtures = (): Diagnostic[] => {
   // copy next to the fixtures points at the repository's plugin instead, so
   // the override globs (src/**, src/logic/**) match the fixture tree.
   const configFile = path.join(dir, ".oxlintrc.json");
-  writeFileSync(configFile, JSON.stringify({ ...config, jsPlugins: [pluginPath] }));
+  // The guards need no type information; type-aware runs need the tsgolint binary on PATH.
+  writeFileSync(
+    configFile,
+    JSON.stringify({
+      ...config,
+      options: { ...config.options, typeAware: false },
+      jsPlugins: [pluginPath],
+    })
+  );
 
   const result = spawnSync(process.execPath, [oxlintBin, "-c", configFile, "-f", "json", "."], {
     cwd: dir,

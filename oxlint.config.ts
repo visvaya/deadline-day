@@ -345,8 +345,8 @@ export default defineConfig({
   // tests are switched off in the tests/** override.
   categories: { correctness: "error", suspicious: "error", perf: "error" },
   // In the config rather than on the command line, so every run (pnpm lint,
-  // the pre-commit hook, an editor) applies the same gate. Type-aware rules
-  // cost about 4 s more per run (5.6 s against 1.8 s, measured 2026-12-03).
+  // the pre-commit hook, an editor) applies the same gate. Cost of the
+  // type-aware rules: docs/decisions/commands.md, `pnpm lint`.
   options: { typeAware: true, denyWarnings: true, reportUnusedDisableDirectives: "error" },
   env: { browser: true, node: true, es2024: true },
   settings: { react: { version: "19.3" } },
