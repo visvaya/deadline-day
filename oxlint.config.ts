@@ -341,7 +341,13 @@ export default defineConfig({
   // switched off at the end of `rules` because the ESLint gate deliberately
   // did not run them.
   // `suspicious` since 2026-10-21; its exceptions are commented in `rules`.
-  categories: { correctness: "error", suspicious: "error" },
+  // `perf` since 2026-12-03: one finding in src/ (fixed), sequential awaits in
+  // tests are switched off in the tests/** override.
+  categories: { correctness: "error", suspicious: "error", perf: "error" },
+  // In the config rather than on the command line, so every run (pnpm lint,
+  // the pre-commit hook, an editor) applies the same gate. Type-aware rules
+  // cost about 4 s more per run (5.6 s against 1.8 s, measured 2026-12-03).
+  options: { typeAware: true, denyWarnings: true, reportUnusedDisableDirectives: "error" },
   env: { browser: true, node: true, es2024: true },
   settings: { react: { version: "19.3" } },
   // .worktrees/** holds nested git worktrees of this repo; each one
@@ -371,7 +377,7 @@ export default defineConfig({
     // restart the banner timer on new text, re-place a popover), and every
     // flagged one was that. exhaustive-deps still catches missing ones.
     "react/exhaustive-effect-dependencies": "off",
-    // Type-aware (`pnpm lint:types`), from `suspicious`: rejects every `as`
+    // Type-aware (options.typeAware), from `suspicious`: rejects every `as`
     // on a value that is not provably that type, which is how this code reads
     // parsed saves, JSON fixtures and CSV dumps after checking their shape.
     // 212 findings, none a defect; the boundaries have their own guards.
@@ -543,6 +549,9 @@ export default defineConfig({
       // belong in a plain module next to the tests (tests/logic/offer-walk.ts).
       files: ["tests/**"],
       rules: {
+        // Browser and DOM tests take one step after another on purpose: the
+        // next click depends on the screen the previous one produced.
+        "no-await-in-loop": "off",
         "no-restricted-imports": [
           "error",
           {

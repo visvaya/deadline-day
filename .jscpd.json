@@ -11,5 +11,6 @@
     "scripts/data/*-20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]/**"
   ],
   "minLines": 30,
+  "threshold": 0,
   "gitignore": true
 }
