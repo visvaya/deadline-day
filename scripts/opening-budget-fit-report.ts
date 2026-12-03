@@ -150,7 +150,7 @@ const aggregateTable = (variants: readonly VariantResult[]): string =>
       pl(variant.aggregate.medianBudget),
       pl(variant.aggregate.maxBudget),
       pl(variant.aggregate.maxOverMinBudget, 2),
-      String(variant.aggregate.boundByComponent["absoluteFloor"]),
+      String(variant.aggregate.boundByComponent.absoluteFloor),
     ])
   );
 
@@ -167,7 +167,7 @@ const sliceSection = (slice: NamedSlice): string => {
     `- kluby z ujemną **medianą** gotówki: po S1 ${a.clubsNegativeMedianCashAfterSeason1}, po S5 ${a.clubsNegativeMedianCashAfterSeason5}, przy przekazaniu ${a.clubsNegativeMedianCashAtHandover}`,
     `- pooled p95 gotówki po pięciu sezonach pełnej kariery: ${pl(a.pooledP95CashAfterSeason5, 2)} mln`,
     `- gotówka przy przekazaniu: ${pl(a.handoverCashLegacyProxyPoints, 1)} pkt jako **proxy wkładu do dziedzictwa przy przekazaniu** (bez S6–S8), ${pl(a.medianHandoverVerdictPoints, 1)} pkt werdyktu (bieżące mnożniki)`,
-    `- podłoga \`MIN_INITIAL_BUDGET\` wiąże u ${a.boundByComponent["absoluteFloor"]} klubów: ${a.floorBoundClubs.join(", ") || "—"}`,
+    `- podłoga \`MIN_INITIAL_BUDGET\` wiąże u ${a.boundByComponent.absoluteFloor} klubów: ${a.floorBoundClubs.join(", ") || "—"}`,
     "",
     "#### Wszystkie osiemnaście klubów",
     "",

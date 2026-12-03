@@ -19,7 +19,7 @@ const SEED = 0x4e05_7c01;
  * statistics, and the full grid is slow enough to time out when the whole
  * suite runs its workers in parallel. */
 const CLUBS = ["legia-warszawa", "zaglebie-lubin", "wisla-krakow"] as const;
-const POLICIES = { mixed: CAREER_POLICIES["mixed"]!, alwaysTake: CAREER_POLICIES["alwaysTake"]! };
+const POLICIES = { mixed: CAREER_POLICIES.mixed, alwaysTake: CAREER_POLICIES.alwaysTake };
 
 const observation = (over: Partial<CampaignObservation>): CampaignObservation => ({
   clubId: "zaglebie-lubin",
@@ -85,7 +85,7 @@ describe("odczyt kampanii z kariery", () => {
   });
 
   test("pojedyncza kariera daje najwyżej cztery kampanie", () => {
-    const single = careerCampaigns("legia-warszawa", "mixed", CAREER_POLICIES["mixed"]!, SEED);
+    const single = careerCampaigns("legia-warszawa", "mixed", CAREER_POLICIES.mixed, SEED);
     expect(single.length).toBeLessThanOrEqual(4);
     expect(new Set(single.map((o) => o.sezon)).size).toBe(single.length);
   });

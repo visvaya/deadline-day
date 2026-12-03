@@ -5,6 +5,7 @@ import {
   representativeUsefulPurchaseCost,
 } from "../src/logic/opening-budget-model";
 import { at } from "../src/logic/invariant";
+import type { OpeningBudgetComponentName } from "../src/logic/opening-budget";
 
 /**
  * The measurement layer of `pnpm fit:opening-budget`.
@@ -96,8 +97,8 @@ export const clubOpeningBudget = (input: {
 export const bindingComponents = (
   budget: ClubOpeningBudget,
   tolerance = 1e-12
-): readonly string[] => {
-  const named: [string, number | null][] = [
+): readonly OpeningBudgetComponentName[] => {
+  const named: [OpeningBudgetComponentName, number | null][] = [
     ["absoluteFloor", budget.absoluteFloor],
     ["shareBudget", budget.shareBudget],
     ["usefulPurchaseCost", budget.usefulPurchaseCost],
