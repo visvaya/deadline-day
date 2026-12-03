@@ -64,7 +64,7 @@ export default defineConfig({
     // `include` lives in the projects below: with `extends: true` a project's
     // include is added to the root one, so a root include would put every
     // file into the isolated project as well.
-    setupFiles: ["tests/browser-stubs.ts"],
+    setupFiles: ["tests/browser-stubs.ts", "tests/console-guard.ts"],
     projects: [
       {
         extends: true,
