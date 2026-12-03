@@ -110,6 +110,8 @@ export const SIZE_LIMITS = {
   complexity: 20,
   "max-depth": 4,
   "max-params": 5,
+  // 3 since 2026-12-03: src/ measured at 3 with no finding (one at 2).
+  "max-nested-callbacks": 3,
 } as const;
 
 type SizeRule = keyof typeof SIZE_LIMITS;
