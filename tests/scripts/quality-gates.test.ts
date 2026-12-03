@@ -108,6 +108,7 @@ describe("quality gates only tighten", () => {
       complexity: 20,
       "max-depth": 4,
       "max-params": 5,
+      "max-nested-callbacks": 3,
     };
     for (const [rule, max] of Object.entries(pinned)) {
       expect(SIZE_LIMITS[rule as keyof typeof pinned], rule).toBeLessThanOrEqual(max);
