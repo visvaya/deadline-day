@@ -87,7 +87,7 @@
     "markdownlint-cli2": "0.24.2",
     "oxfmt": "0.80.0",
     "oxlint": "1.95.0",
-    "oxlint-tsgolint": "7.0.2008",
+    "oxlint-tsgolint": "7.0.2009",
     "tsx": "4.23.15",
     "typescript": "7.0.2",
     "vite": "8.3.8",
