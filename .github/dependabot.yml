@@ -30,10 +30,9 @@ updates:
       prefix: build
       prefix-development: build
       include: scope
-    # Group names stay short because they end up in the PR title, which the
-    # CI title check holds to commitlint's 72 characters: "build(deps-dev):
-    # bump the development-minor-patch group across 1 directory with 9
-    # updates" was 89 and failed PR #37 on 2026-10-19.
+    # Group names stay short because they end up in the PR title, which becomes
+    # the commit on main. The CI title check does not limit its length for
+    # Dependabot (commitlint.config.mjs).
     groups:
       # Vitest refuses mixed versions of its packages: a major bump of
       # `vitest` alone left `@vitest/coverage-v8` behind and broke coverage
