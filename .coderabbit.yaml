@@ -35,6 +35,8 @@ reviews:
           Pass when the pull request description names the checks that were run and states what was not
           checked or not run (a section saying nothing was left out counts), and states whether the golden
           master traces changed. Fail when it claims checks passed without naming them.
+  # No "Review skipped" comment on every pull request; the check still reports the result.
+  review_status: false
   auto_review:
     # Reviews on request only (`@coderabbitai review`), for key pull requests: the open-source plan allows
     # one review an hour below ten stars. Without a request the CodeRabbit check ends as skipped, which
