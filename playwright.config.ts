@@ -14,8 +14,9 @@ export default defineConfig({
   testMatch: "**/*.spec.ts",
   // Two workers on CI, one per core of the runner: each test has its own
   // browser context and storage, so they share nothing but the static
-  // preview server. Locally one, so a run does not crowd out other work.
-  workers: process.env["CI"] ? 2 : 1,
+  // preview server. Locally one, so a run does not crowd out other work,
+  // unless TEST_WORKERS names how many the machine carries.
+  workers: process.env["CI"] ? 2 : Number(process.env["TEST_WORKERS"] ?? 1),
   // One retry on CI only. A test that passes on retry is reported as flaky
   // rather than hidden, and costs seconds instead of a rerun of the whole
   // job. Locally a failure stays a failure.
