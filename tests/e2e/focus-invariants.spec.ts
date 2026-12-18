@@ -581,17 +581,13 @@ test.describe("hidden action bar pointer-through", () => {
     // phone just goes to whatever is topmost at that point and nothing
     // visibly happens, which is the actual bug report: the row silently
     // never gets selected.
-    const before = await page.evaluate(() => [
-      window.scrollY,
-      document.documentElement.scrollHeight,
-    ]);
     await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
     await expect(target).toBeChecked();
-    const after = await page.evaluate(() => [
-      window.scrollY,
-      document.documentElement.scrollHeight,
-    ]);
-    console.log("DIAG", JSON.stringify({ before, after, box }));
+
+    // Edge on Windows scrolls the clicked row by about 27 px (Chromium on Linux does not), which reveals the
+    // bar again; scroll back to where the bar is hidden, so the focus check below tests what it says.
+    await page.evaluate(() => window.scrollTo(0, 300));
+    await expect(actionBar).toHaveClass(/is-hidden/);
 
     // Keyboard focus must still reach the bar while it is visually hidden -
     // pointer-events never affects keyboard input, but confirmed rather than
@@ -615,21 +611,12 @@ test.describe("hidden action bar pointer-through", () => {
       button.focus({ preventScroll: true });
       return {
         wasHidden,
-        diag: [
-          window.scrollY,
-          document.documentElement.scrollHeight,
-          window.innerHeight,
-          window.innerWidth,
-        ],
         focused: document.activeElement === button,
         pointerEvents: getComputedStyle(bar).pointerEvents,
       };
     });
     expect(barState, "bar or its wstecz button is not in the DOM").not.toBeNull();
-    expect(
-      barState?.wasHidden,
-      `bar was not still hidden before the focus check ${JSON.stringify(barState?.diag)}`
-    ).toBe(true);
+    expect(barState?.wasHidden, "bar was not still hidden before the focus check").toBe(true);
     expect(barState?.focused, "pointer-events: none also blocked keyboard focus").toBe(true);
     expect(barState?.pointerEvents, "focus-within did not restore pointer-events").toBe("auto");
   });
