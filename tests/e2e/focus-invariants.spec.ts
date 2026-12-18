@@ -581,8 +581,17 @@ test.describe("hidden action bar pointer-through", () => {
     // phone just goes to whatever is topmost at that point and nothing
     // visibly happens, which is the actual bug report: the row silently
     // never gets selected.
+    const before = await page.evaluate(() => [
+      window.scrollY,
+      document.documentElement.scrollHeight,
+    ]);
     await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
     await expect(target).toBeChecked();
+    const after = await page.evaluate(() => [
+      window.scrollY,
+      document.documentElement.scrollHeight,
+    ]);
+    console.log("DIAG", JSON.stringify({ before, after, box }));
 
     // Keyboard focus must still reach the bar while it is visually hidden -
     // pointer-events never affects keyboard input, but confirmed rather than
