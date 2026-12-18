@@ -606,12 +606,21 @@ test.describe("hidden action bar pointer-through", () => {
       button.focus({ preventScroll: true });
       return {
         wasHidden,
+        diag: [
+          window.scrollY,
+          document.documentElement.scrollHeight,
+          window.innerHeight,
+          window.innerWidth,
+        ],
         focused: document.activeElement === button,
         pointerEvents: getComputedStyle(bar).pointerEvents,
       };
     });
     expect(barState, "bar or its wstecz button is not in the DOM").not.toBeNull();
-    expect(barState?.wasHidden, "bar was not still hidden before the focus check").toBe(true);
+    expect(
+      barState?.wasHidden,
+      `bar was not still hidden before the focus check ${JSON.stringify(barState?.diag)}`
+    ).toBe(true);
     expect(barState?.focused, "pointer-events: none also blocked keyboard focus").toBe(true);
     expect(barState?.pointerEvents, "focus-within did not restore pointer-events").toBe("auto");
   });
