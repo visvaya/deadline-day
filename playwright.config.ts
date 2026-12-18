@@ -1,5 +1,9 @@
 import { defineConfig } from "@playwright/test";
 
+// BROWSER_TESTS_EDGE (the Edge on Windows workflow): Chromium runs in the Microsoft Edge that is already on the
+// machine, and WebKit is left out.
+const edge = Boolean(process.env["BROWSER_TESTS_EDGE"]);
+
 /**
  * Phase 3's smoke test - a single Playwright run against the built bundle
  * (not `pnpm dev`), so it exercises the same tsc/vite output that ships,
@@ -43,8 +47,8 @@ export default defineConfig({
   // projects get a fresh browser context per test, so running them in
   // parallel leaves determinism unchanged.
   projects: [
-    { name: "chromium", use: { browserName: "chromium" } },
-    { name: "webkit", use: { browserName: "webkit" } },
+    { name: "chromium", use: { browserName: "chromium", ...(edge ? { channel: "msedge" } : {}) } },
+    ...(edge ? [] : [{ name: "webkit", use: { browserName: "webkit" as const } }]),
   ],
   webServer: {
     command: "pnpm build && pnpm preview --port 4173 --strictPort",

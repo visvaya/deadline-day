@@ -1,0 +1,47 @@
+name: Edge on Windows
+
+# The Chromium browser tests in Microsoft Edge on Windows. Every other job runs on Linux, so this is the only check
+# of what Windows does differently (fonts and text sizes, paths, mouse and keyboard events). It runs weekly, by hand
+# on a branch, and on pull requests that change what it is made of; it is not a required check. WebKit is left out
+# (playwright.config.ts, BROWSER_TESTS_EDGE).
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/edge-windows.yml"
+      - "playwright.config.ts"
+  workflow_dispatch:
+  schedule:
+    # Saturdays 02:53 UTC.
+    - cron: "53 2 * * 6"
+
+permissions:
+  contents: read
+
+# A new run replaces one still in progress on the same branch.
+concurrency:
+  group: edge-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  edge:
+    name: edge
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          check-latest: true
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # No trace or report is uploaded: the scan of the test report runs on Linux only, so the list output of
+      # this step is the evidence.
+      - name: The browser tests work in Microsoft Edge
+        shell: bash
+        env:
+          BROWSER_TESTS_EDGE: "1"
+        run: pnpm test:e2e

@@ -584,6 +584,11 @@ test.describe("hidden action bar pointer-through", () => {
     await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
     await expect(target).toBeChecked();
 
+    // Edge on Windows scrolls the clicked row by about 27 px (Chromium on Linux does not), which reveals the
+    // bar again; scroll back to where the bar is hidden, so the focus check below tests what it says.
+    await page.evaluate(() => window.scrollTo(0, 300));
+    await expect(actionBar).toHaveClass(/is-hidden/);
+
     // Keyboard focus must still reach the bar while it is visually hidden -
     // pointer-events never affects keyboard input, but confirmed rather than
     // assumed, since that is exactly the property the fix leans on. Read
