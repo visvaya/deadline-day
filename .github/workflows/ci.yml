@@ -111,6 +111,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
         run: gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" --jq .title | pnpm exec commitlint
       # A pull request that changes the game moves the version by the step its title names (`pnpm
       # version:bump`); any other keeps it. In a pull request the title is read live, as above, so a rerun
