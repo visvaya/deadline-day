@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { TYTULY } from "../../src/logic/epilogue";
+import { enableMotion } from "./enable-motion";
 
 /**
  * Phase 3's Playwright smoke test - the one thing jsdom cannot prove:
@@ -402,10 +403,7 @@ test.describe("action bar scroll hide/reveal", () => {
     // at the screen under test, rather than for the whole test. Confirm the
     // hook's own matchMedia listener has re-armed before scrolling, instead
     // of hoping the emulation lands before the next `scrollTo`.
-    await page.emulateMedia({ reducedMotion: "no-preference" });
-    await page.waitForFunction(
-      () => !window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    );
+    await enableMotion(page);
 
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.evaluate(
@@ -460,10 +458,7 @@ test.describe("action bar scroll hide/reveal", () => {
     if (!bounds) throw new Error("Action bar is not measurable");
     expect(bounds.width).toBeLessThan(600);
 
-    await page.emulateMedia({ reducedMotion: "no-preference" });
-    await page.waitForFunction(
-      () => !window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    );
+    await enableMotion(page);
 
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.evaluate(

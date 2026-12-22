@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 
 import oxlintConfig, { SIZE_EXCEPTIONS, SIZE_LIMITS } from "../../oxlint.config";
 import { BUNDLE_SIZE_BUDGETS } from "../../scripts/check-bundle-size.mjs";
@@ -81,6 +81,25 @@ describe("quality gates only tighten", () => {
       expect(rules[rule], rule).toBe("error");
     }
     expect(rules["playwright/no-skipped-test"]).toEqual(["error", { allowConditional: true }]);
+  });
+
+  test("browser runs stop early and reject flaky tests on CI only", async () => {
+    try {
+      vi.resetModules();
+      vi.stubEnv("CI", "1");
+      const ci = (await import("../../playwright.config")).default;
+      expect(ci.maxFailures).toBe(10);
+      expect(ci.failOnFlakyTests).toBe(true);
+
+      vi.resetModules();
+      vi.stubEnv("CI", "");
+      const local = (await import("../../playwright.config")).default;
+      expect(local.maxFailures).toBe(0);
+      expect(local.failOnFlakyTests).toBe(false);
+    } finally {
+      vi.unstubAllEnvs();
+      vi.resetModules();
+    }
   });
 
   test("bundle budgets stay at or below their pins", () => {

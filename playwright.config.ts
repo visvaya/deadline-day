@@ -16,10 +16,15 @@ export default defineConfig({
   // browser context and storage, so they share nothing but the static
   // preview server. Locally one, so a run does not crowd out other work.
   workers: process.env["CI"] ? 2 : 1,
-  // One retry on CI only. A test that passes on retry is reported as flaky
-  // rather than hidden, and costs seconds instead of a rerun of the whole
-  // job. Locally a failure stays a failure.
+  // One retry on CI only, so the report tells a flaky test from a broken one;
+  // failOnFlakyTests below fails the run either way. Locally a failure stays
+  // a failure.
   retries: process.env["CI"] ? 1 : 0,
+  // Stop a CI run after ten failures instead of spending the rest of the job
+  // on a broken build. Locally 0 means unlimited.
+  maxFailures: process.env["CI"] ? 10 : 0,
+  // A test that passes only on retry is a failure on CI.
+  failOnFlakyTests: Boolean(process.env["CI"]),
   // CI keeps an HTML report so a failed run can be read from the uploaded
   // artifact (.github/workflows/ci.yml); locally the list is enough.
   reporter: process.env["CI"] ? [["list"], ["html", { open: "never" }]] : "list",
