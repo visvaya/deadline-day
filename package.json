@@ -1,11 +1,11 @@
 {
   "name": "deadline-day",
-  "version": "0.38.22",
+  "version": "0.38.23",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@12.23.0",
+  "packageManager": "pnpm@12.29.0",
   "engines": {
-    "node": "^26.13.1"
+    "node": "^26.15.0"
   },
   "description": "Browser game about the sporting director of a Polish Ekstraklasa club",
   "license": "AGPL-3.0-only",
