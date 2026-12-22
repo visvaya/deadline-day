@@ -52,10 +52,10 @@ jobs:
         env:
           DEPLOY_ENABLED: ${{ vars.DEPLOY_ENABLED }}
         run: |
-          if ! printf '%s' "$VERSION_ID" | grep -qE '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$'; then
+          if ! [[ $VERSION_ID =~ ^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$ ]]; then
             echo "::error::The version is not an identifier of a deployed version."; exit 1
           fi
-          if ! printf '%s' "$SOURCE_SHA" | grep -qE '^[0-9a-f]{40}$'; then
+          if ! [[ $SOURCE_SHA =~ ^[0-9a-f]{40}$ ]]; then
             echo "::error::The commit is not a full commit hash."; exit 1
           fi
           if [ -z "$PRODUCTION_URL" ]; then echo "::error::The repository variable PRODUCTION_URL is not set."; exit 1; fi
