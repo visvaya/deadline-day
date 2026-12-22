@@ -14,12 +14,15 @@ const useReportBarHeight = (): ((_node: HTMLDivElement | null) => void) => {
   return useCallback((node: HTMLDivElement | null): void => {
     observer.current?.disconnect();
     if (!node || typeof ResizeObserver === "undefined") return;
+    const report = (height: number): void => {
+      document.documentElement.style.setProperty("--dd-action-bar-height", `${height}px`);
+    };
+    // The observer reports only after the next layout. Until then the page would
+    // keep the previous screen's reservation, and a scroll issued in that gap (a
+    // club picked the moment the list opens) stops short by the difference.
+    report(node.getBoundingClientRect().height);
     observer.current = new ResizeObserver((entries) => {
-      const entry = at(entries, 0, "resize observer entry");
-      document.documentElement.style.setProperty(
-        "--dd-action-bar-height",
-        `${entry.contentRect.height}px`
-      );
+      report(at(entries, 0, "resize observer entry").contentRect.height);
     });
     observer.current.observe(node);
   }, []);
