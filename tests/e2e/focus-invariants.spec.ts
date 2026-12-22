@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { enableMotion } from "./enable-motion";
 
 /**
  * A human accessibility review found two focus bugs that no static snapshot
@@ -560,10 +561,7 @@ test.describe("hidden action bar pointer-through", () => {
     await enabled(page, "dalej").click();
     await expect(page.locator(".dd-root")).toHaveAttribute("data-dd-screen", "wybor");
 
-    await page.emulateMedia({ reducedMotion: "no-preference" });
-    await page.waitForFunction(
-      () => !window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    );
+    await enableMotion(page);
 
     // One frame between the two scrolls, as in smoke.spec.ts: WebKit can
     // deliver the hook's media-query change at the next rendering update, and
