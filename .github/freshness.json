@@ -17,6 +17,11 @@
       "where": ".github/dependabot.yml, github-actions, /"
     },
     {
+      "name": "security.txt expiry",
+      "mechanism": "manual",
+      "where": "Expires in public/.well-known/security.txt (RFC 9116); publish a new date at most a year ahead before it passes"
+    },
+    {
       "name": "Node patch release",
       "mechanism": "check-latest",
       "where": ".nvmrc major line; actions/setup-node check-latest: true"
@@ -24,8 +29,13 @@
     { "name": "Node floor", "mechanism": "job", "check": { "nodeFloor": true } },
     {
       "name": "Node major line",
-      "mechanism": "manual",
-      "where": ".nvmrc and engines.node in package.json and deploy/package.json (a test keeps the two equal); act when a new LTS line starts or the current one leaves support"
+      "mechanism": "job",
+      "check": {
+        "file": ".nvmrc",
+        "pattern": "^([0-9]+)",
+        "eol": "nodejs"
+      },
+      "howToBump": "set .nvmrc, engines.node in package.json and deploy/package.json (a test keeps the two equal) and the major of @types/node to the new line; act when a new LTS line starts or the current one leaves support"
     },
     {
       "name": "Workers compatibility date",

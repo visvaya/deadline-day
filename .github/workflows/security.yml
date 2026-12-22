@@ -33,6 +33,13 @@ jobs:
         with:
           fetch-depth: 0 # the whole history, not only the pushed commit
           persist-credentials: false
+      # Pull requests only, inside the required scan job so no path filter or job condition can leave
+      # that check pending or skipped. The action reads the dependency graph; contents: read suffices.
+      - name: Review dependencies added by the pull request
+        if: github.event_name == 'pull_request'
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: high
       # Pinned by hand: Dependabot does not bump a version inside a run step.
       - name: Audit workflows with zizmor
         env:

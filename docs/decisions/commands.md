@@ -19,7 +19,7 @@ Menedżer pakietów to **pnpm**, nigdy `npm` ani `npx`. Lockfile: `pnpm-lock.yam
 
 ## Bramki jakości
 
-- **`pnpm verify`** – pełna bramka: `verify:fast` + `check:text` + `lint:md` + `check:conventions` + `check:doc-links` + `typecheck` + `check:career-handicap-anchors` + `test:coverage` + `test:statistical` + `quality:duplicates` + `quality:dead`. `pnpm test:e2e` jest poza nią celowo.
+- **`pnpm verify`** – pełna bramka: `verify:fast` + `check:text` + `lint:md` + `check:conventions` + `check:doc-links` + `typecheck` + `check:career-handicap-anchors` + `test:coverage` + `test:statistical` + `quality:duplicates` + `quality:dead` + `quality:dead:production`. `pnpm test:e2e` jest poza nią celowo.
 - **`pnpm verify:fast`** – `lint` + `format:check`; uruchamiana na każdym commicie przez hook `pre-commit`.
 - **`pnpm lint`** / **`pnpm lint:fix`** – oxlint na całym repo (konfiguracja `oxlint.config.ts`, lokalny plugin `scripts/oxlint-plugin-deadline-day.mjs`), bez albo z automatycznymi poprawkami. Opcje siedzą w konfiguracji, nie w skrypcie, więc każde wywołanie (skrypt, hook, edytor) działa tak samo: reguły z informacją o typach (`typeAware`, `oxlint-tsgolint`), ostrzeżenie zatrzymuje bramkę (`denyWarnings`), nieużywana dyrektywa wyłączenia jest błędem (`reportUnusedDisableDirectives`). Ok. 6–10 s na tej maszynie wobec ok. 2 s bez typów (pomiar 2026-12-03); dawny osobny `pnpm lint:types` zniknął, bo hook `pre-commit` liczy teraz to samo co `pnpm verify`. Obejmuje cykle importów (`import/no-cycle`).
 - **`pnpm format`** / **`pnpm format:check`** – oxfmt (`oxfmt.config.ts`): zapisuje albo tylko sprawdza formatowanie.
@@ -31,6 +31,7 @@ Menedżer pakietów to **pnpm**, nigdy `npm` ani `npx`. Lockfile: `pnpm-lock.yam
 - **`pnpm check:career-handicap-anchors`** – `scripts/career-handicap-anchors.ts --check`: regeneruje w pamięci kotwice interpolacji `tenureHandicap`/`legacyHandicap` z aktywnej ekonomii i porównuje bajt po bajcie z `src/data/career-handicap-anchors.ts`. Część `pnpm verify`. Po świadomej zmianie ekonomii plik przepisuje wywołanie skryptu z `--out`.
 - **`pnpm quality:duplicates`** – `jscpd`, wykrywanie duplikacji kodu.
 - **`pnpm quality:dead`** – `knip`, martwy kod i zbędne eksporty. `KNIP_DISABLE_RAW_TRANSFER=1` jest obowiązkowe na Windows (OOM w oxc-parserze); skrypt ustawia je sam przez `cross-env`, więc przy ręcznym wywołaniu `knip` trzeba je podać. Wyjątki i ich uzasadnienia w `knip.config.ts`.
+- **`pnpm quality:dead:production`** – `knip --production`: zależności produkcyjne i pliki osiągalne z punktu wejścia produkcji (`src/main.tsx` z przyrostkiem `!` w `knip.config.ts`), bez plików testowych i deweloperskich. Część `pnpm verify`.
 
 ## Golden master
 

@@ -13,8 +13,10 @@ import type { KnipConfig } from "knip";
 const config: KnipConfig = {
   // Tests are entry points, not incidental files. Without this every helper
   // a test imports and nothing else would read as dead, which is the usual
-  // way this tool gets configured into uselessness.
-  entry: ["scripts/*.{ts,mjs}", "tests/**/*.test.ts"],
+  // way this tool gets configured into uselessness. The `!` suffix marks the
+  // production entry point for `knip --production`: index.html loads it, and
+  // in production mode that is what keeps react and react-dom in use.
+  entry: ["scripts/*.{ts,mjs}", "tests/**/*.test.ts", "src/main.tsx!"],
   project: ["src/**/*.{ts,tsx}", "scripts/**/*.{ts,mjs}", "tests/**/*.ts"],
 
   // No ignoreDependencies: knip's commitlint plugin finds @commitlint/cli

@@ -1,0 +1,41 @@
+name: Scorecard
+
+# OpenSSF Scorecard scores the supply-chain practice of the repository from its settings and workflows.
+# Runs on pushes to main and weekly: repository settings and new workflows change without a dependency
+# update. The SARIF report goes to code scanning, next to CodeQL's findings.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "23 4 * * 2" # Tuesday 04:23 UTC
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: scorecard-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analysis:
+    name: analysis
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read # actions/checkout
+      security-events: write # upload-sarif to code scanning
+      id-token: write # publish_results signs the scorecard result
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run Scorecard
+        uses: ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5 # v2.6.0
+        with:
+          results_file: results.sarif
+          results_format: sarif
+          publish_results: true
+      - name: Upload the SARIF report to code scanning
+        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          sarif_file: results.sarif
