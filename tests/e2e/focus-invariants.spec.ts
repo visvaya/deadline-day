@@ -503,6 +503,32 @@ test.describe("club list arrow scrolling", () => {
       });
     }
   }
+
+  for (const viewport of viewports) {
+    test(`keeps the last club clear of the action bar when it is the first selection at ${viewport.width}x${viewport.height}, reduced motion: no-preference`, async ({
+      page,
+    }) => {
+      test.setTimeout(90_000);
+      await page.setViewportSize(viewport);
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      await page.goto("/");
+      await activateAndCheck(page, "losuj", "manager screen: random name");
+      await activateAndCheck(page, "dalej", "manager screen -> club screen");
+      await expect(page.locator(".dd-root")).toHaveAttribute("data-dd-screen", "wybor");
+
+      const radios = page.locator('.dd-club-radio-list input[type="radio"]');
+      const last = radios.last();
+      const count = await radios.count();
+      expect(count).toBe(18);
+
+      await last.focus();
+      await page.keyboard.press(" ");
+      await expect(last).toBeChecked();
+      await waitForScrollToSettle(page);
+      await assertFocusVisible(page, "last club selected first");
+      await assertFocusedRowClearOfBar(page, "last club selected first");
+    });
+  }
 });
 
 test.describe("hidden action bar pointer-through", () => {
