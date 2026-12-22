@@ -197,12 +197,18 @@ const storeOf = (w: World, release: Release): Store => {
 
 describe("the release written into the worker", () => {
   test("keeps every built file but the host's rules and the worker, the page at the root", () => {
-    const files = ["sw.js", "index.html", "_headers", "assets/b.js", "assets/a.css"].map(
-      (path) => ({
-        path,
-        sha256: path,
-      })
-    );
+    const files = [
+      "sw.js",
+      "index.html",
+      "_headers",
+      "assets/b.js",
+      "assets/a.css",
+      // A copy kept by an old release would go on serving its old expiry date.
+      ".well-known/security.txt",
+    ].map((path) => ({
+      path,
+      sha256: path,
+    }));
     expect(precacheOf(files)).toEqual([
       { url: "/assets/a.css", sha256: "assets/a.css" },
       { url: "/assets/b.js", sha256: "assets/b.js" },

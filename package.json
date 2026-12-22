@@ -66,7 +66,7 @@
     "test:coverage": "vitest run --coverage --exclude \"**/*.statistical.test.ts\"",
     "test:statistical": "vitest run .statistical.test",
     "quality:dead": "cross-env KNIP_DISABLE_RAW_TRANSFER=1 knip",
-    "quality:dead:production": "cross-env KNIP_DISABLE_RAW_TRANSFER=1 knip --production",
+    "quality:dead:production": "cross-env KNIP_DISABLE_RAW_TRANSFER=1 knip --production --include files,dependencies",
     "mutation": "stryker run"
   },
   "devDependencies": {

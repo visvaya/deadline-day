@@ -31,7 +31,7 @@ Menedżer pakietów to **pnpm**, nigdy `npm` ani `npx`. Lockfile: `pnpm-lock.yam
 - **`pnpm check:career-handicap-anchors`** – `scripts/career-handicap-anchors.ts --check`: regeneruje w pamięci kotwice interpolacji `tenureHandicap`/`legacyHandicap` z aktywnej ekonomii i porównuje bajt po bajcie z `src/data/career-handicap-anchors.ts`. Część `pnpm verify`. Po świadomej zmianie ekonomii plik przepisuje wywołanie skryptu z `--out`.
 - **`pnpm quality:duplicates`** – `jscpd`, wykrywanie duplikacji kodu.
 - **`pnpm quality:dead`** – `knip`, martwy kod i zbędne eksporty. `KNIP_DISABLE_RAW_TRANSFER=1` jest obowiązkowe na Windows (OOM w oxc-parserze); skrypt ustawia je sam przez `cross-env`, więc przy ręcznym wywołaniu `knip` trzeba je podać. Wyjątki i ich uzasadnienia w `knip.config.ts`.
-- **`pnpm quality:dead:production`** – `knip --production`: zależności produkcyjne i pliki osiągalne z punktu wejścia produkcji (`src/main.tsx` z przyrostkiem `!` w `knip.config.ts`), bez plików testowych i deweloperskich. Część `pnpm verify`.
+- **`pnpm quality:dead:production`** – `knip --production`: zależności produkcyjne i pliki osiągalne z punktu wejścia produkcji (`src/main.tsx` z przyrostkiem `!` w `knip.config.ts`), bez plików testowych i deweloperskich. Sprawdza pliki i zależności; eksporty używane tylko przez testy są przyjęte. Część `pnpm verify`.
 
 ## Golden master
 

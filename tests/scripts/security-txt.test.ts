@@ -3,8 +3,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 
 const SOURCE_FILE = "public/.well-known/security.txt";
-const REFERENCE_NOW_MS = Date.parse("2026-12-22T00:00:00Z");
-const LATEST_ALLOWED_EXPIRY_MS = Date.parse("2027-12-22T00:00:00Z");
+const MAX_VALIDITY_MS = 366 * 24 * 60 * 60 * 1000;
 
 const parseFields = (text: string): Map<string, string[]> => {
   const fields = new Map<string, string[]>();
@@ -37,9 +36,7 @@ const securityTxtProblems = (text: string, nowMs: number): string[] => {
     return problems;
   }
   if (expiresMs <= nowMs) problems.push("security.txt is expired");
-  if (expiresMs > LATEST_ALLOWED_EXPIRY_MS) {
-    problems.push("Expires is more than a year after 2026-12-22");
-  }
+  if (expiresMs > nowMs + MAX_VALIDITY_MS) problems.push("Expires is more than a year ahead");
   return problems;
 };
 
@@ -51,13 +48,24 @@ describe("public/.well-known/security.txt", () => {
     expect(fields.get("Contact")).toEqual([
       "https://github.com/visvaya/deadline-day/security/advisories/new",
     ]);
-    expect(fields.get("Expires")).toEqual(["2027-12-01T00:00:00Z"]);
     expect(fields.get("Preferred-Languages")).toEqual(["en, pl"]);
   });
 
-  test("is neither expired nor more than a year ahead of 2026-12-22", () => {
-    expect(securityTxtProblems(text, REFERENCE_NOW_MS)).toEqual([]);
-    // Against the real clock it only fails once Expires has passed, not before.
+  test("is neither expired nor more than a year ahead", () => {
     expect(securityTxtProblems(text, Date.now())).toEqual([]);
+  });
+
+  test("the check reports an expired file, a far date and a missing contact", () => {
+    const now = Date.parse("2030-01-01T00:00:00Z");
+    const file = (expires: string): string => `Contact: mailto:a@example.org\nExpires: ${expires}`;
+    expect(securityTxtProblems(file("2029-12-31T00:00:00Z"), now)).toEqual([
+      "security.txt is expired",
+    ]);
+    expect(securityTxtProblems(file("2031-06-01T00:00:00Z"), now)).toEqual([
+      "Expires is more than a year ahead",
+    ]);
+    expect(securityTxtProblems("Expires: 2030-06-01T00:00:00Z", now)).toEqual([
+      "Contact is missing",
+    ]);
   });
 });

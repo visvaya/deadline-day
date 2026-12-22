@@ -184,3 +184,9 @@ describe("no agent instructions or configuration in the repository", () => {
     expect(offenders, "agent files live in the private notes, not here").toEqual([]);
   });
 });
+
+test("the release package keeps hidden entries of dist (public/.well-known)", () => {
+  const workflow = readFileSync(".github/workflows/ci.yml", "utf8");
+  const upload = workflow.slice(workflow.indexOf("name: release-${{ github.sha }}"));
+  expect(upload.slice(0, upload.indexOf("retention-days"))).toContain("include-hidden-files: true");
+});

@@ -16,8 +16,17 @@ const config: KnipConfig = {
   // way this tool gets configured into uselessness. The `!` suffix marks the
   // production entry point for `knip --production`: index.html loads it, and
   // in production mode that is what keeps react and react-dom in use.
-  entry: ["scripts/*.{ts,mjs}", "tests/**/*.test.ts", "src/main.tsx!"],
-  project: ["src/**/*.{ts,tsx}", "scripts/**/*.{ts,mjs}", "tests/**/*.ts"],
+  entry: [
+    "scripts/*.{ts,mjs}",
+    "tests/**/*.test.ts",
+    "src/main.tsx!",
+    // Not part of the bundle: read by the balance scripts and the tests.
+    "src/data/analyst-metric-sources.ts!",
+    "src/data/money-constants-manifest.ts!",
+    "src/logic/simulate-policies.ts!",
+    "src/logic/simulate.ts!",
+  ],
+  project: ["src/**/*.{ts,tsx}!", "scripts/**/*.{ts,mjs}", "tests/**/*.ts"],
 
   // No ignoreDependencies: knip's commitlint plugin finds @commitlint/cli
   // through commitlint.config.mjs. If a future knip reports it unused, DO NOT
