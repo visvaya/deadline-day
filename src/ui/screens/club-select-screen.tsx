@@ -487,7 +487,7 @@ export const ClubSelectScreen = ({
     // list - finish the expansion now instead of landing short.
     if (target > currentMaxScrollY) {
       reveal.style.transition = "none";
-      reveal.getBoundingClientRect(); // applies the new transition value before the next frame
+      void reveal.offsetHeight;
       window.requestAnimationFrame(() => {
         reveal.style.transition = "";
       });
