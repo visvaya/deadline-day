@@ -54,6 +54,22 @@ describe("quality gates only tighten", () => {
     );
   });
 
+  test("the comment language check runs in the gate and skips no file", () => {
+    const scripts = (JSON.parse(read("package.json")) as { scripts: Record<string, string> })
+      .scripts;
+    // The exact string: an argument would point the check at another word list.
+    expect(scripts["lint:comment-language"]).toBe("node scripts/check-comment-language.mjs");
+    expect(scripts["verify"]).toContain("pnpm lint:comment-language");
+    const list = JSON.parse(read("scripts/comment-language.json")) as {
+      minWords: number;
+      words: string[];
+      ignore: string[];
+    };
+    expect(list.minWords).toBeLessThanOrEqual(2);
+    expect(new Set(list.words).size).toBeGreaterThanOrEqual(113);
+    expect(list.ignore).toEqual([]);
+  });
+
   test("lint options and categories stay on", () => {
     expect(oxlintConfig.options).toMatchObject({
       typeAware: true,

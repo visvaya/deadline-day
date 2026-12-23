@@ -359,13 +359,13 @@ export const BENCH_WEIGHT: Record<"none" | EuropeanCup, { xi: number; bench: num
   LM: { xi: 0.84, bench: 0.16 },
 };
 
-// przeciąganie negocjacji
+// stalling the negotiation
 export const CZAS_BAZOWY = 15;
 export const CZAS_DODATKOWY = 15;
 export const MAX_PRZECIAGNIEC = 3;
-export const KARA_CENA = 0.12; // +12% do odstępnego za każde przeciągnięcie
-export const KARA_SPRZEDAZ = 0.12; // −12% od kwoty sprzedaży
-export const KARA_PLACA = 0.08; // +8% do pensji
+export const KARA_CENA = 0.12; // +12% on the transfer fee for every stall
+export const KARA_SPRZEDAZ = 0.12; // −12% off the sale amount
+export const KARA_PLACA = 0.08; // +8% on the wage
 
 /**
  * The signing premium on a WOLNY card's wage (spec 4, chapter 4.1).
@@ -470,9 +470,9 @@ export const HAGGLE_ODDS: Record<OfferType, { fee: number; wage: number; lost: n
  */
 export const HAGGLE_MARKET_SHIFT = 0.05;
 
-export const HAGGLE_FEE_DISCOUNT = 0.2; // -20% do odstępnego/kwoty sprzedaży
-export const HAGGLE_WAGE_DISCOUNT = 0.15; // -15% do mnoznikPlacy, na stałe
-export const HAGGLE_SALE_BONUS = 0.2; // +20% do kwoty sprzedaży
+export const HAGGLE_FEE_DISCOUNT = 0.2; // -20% on the transfer fee/sale amount
+export const HAGGLE_WAGE_DISCOUNT = 0.15; // -15% on mnoznikPlacy, permanently
+export const HAGGLE_SALE_BONUS = 0.2; // +20% on the sale amount
 
 /**
  * The transfer-fee ceilings of the spec's chapter 5.1.
