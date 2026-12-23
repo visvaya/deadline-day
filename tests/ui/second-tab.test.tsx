@@ -303,6 +303,22 @@ describe("a tab left behind by another one", () => {
     expect(notice()).toBeNull();
   });
 
+  test("a warning closes on the first save, however many takeovers came before it", async () => {
+    await startCareer();
+    writeFromOtherTab();
+    await storageEvent();
+    await action("restart-pytaj");
+    await action("restart-tak");
+    await action("wstecz");
+    writeFromOtherTab();
+
+    await action("dalej");
+    await pickClubAndStart();
+
+    expect(storedState().faza).toBe("przeglad");
+    expect(notice()).toBeNull();
+  });
+
   test("the warning stays while the takeover saved nothing", async () => {
     stubMedia(true);
     await startCareer();

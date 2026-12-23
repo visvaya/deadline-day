@@ -100,7 +100,8 @@ export const useSaveSlot = ({
     // A warning the player saw before acting goes once this tab's career is
     // stored; one raised by this very action stays.
     const raised = saveSlot.changedElsewhere() && warn();
-    obsoleteRef.current = raised ? null : warnedRef.current;
+    // A mark still pending from an earlier takeover stays until a save lands.
+    obsoleteRef.current = raised ? null : (warnedRef.current ?? obsoleteRef.current);
     warnedRef.current = null;
     saveSlot.takeOver();
     // Not left to the autosave: an action the reducer turns down changes nothing.
