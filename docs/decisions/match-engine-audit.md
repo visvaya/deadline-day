@@ -1,175 +1,175 @@
-# Powtarzalny audyt silnika meczowego i tabeli
+# Repeatable audit of the match engine and the table
 
-## Cel
+## Goal
 
-`pnpm audit:match-engine` mierzy pojedynczy sezon ligowy. Nie zastępuje `pnpm balance`, który mierzy całą karierę gracza, polityki transferowe, finanse, werdykt i dziedzictwo.
+`pnpm audit:match-engine` measures a single league season. It does not replace `pnpm balance`, which measures a player's whole career, transfer policies, finances, verdict and legacy.
 
-Audyt jest diagnostyczny: nie zmienia stałych w `src/data/balance.ts` ani nie regeneruje golden mastera. Opcjonalna macierz wyprowadza kontrfaktyczny wariant skalujący lambdy stron do danych rzeczywistych, ale niczego nie zapisuje w silniku i nie podejmuje decyzji wdrożeniowej.
+The audit is diagnostic: it does not change constants in `src/data/balance.ts` and does not regenerate the golden master. An optional matrix derives a counterfactual variant that scales the sides' lambdas to real data, but writes nothing into the engine and makes no implementation decision.
 
-## Uruchamianie
+## Running it
 
-Szybka kontrola podczas pracy:
+A quick check while working:
 
 ```powershell
 pnpm audit:match-engine --runs 1000
 ```
 
-Pełny pomiar po dużej zmianie silnika:
+A full measurement after a large engine change:
 
 ```powershell
-pnpm audit:match-engine --runs 20000 --batches 3 --seed 0x1ea6e001 --md docs/decisions/_match-engine-nazwa-zmiany.md
+pnpm audit:match-engine --runs 20000 --batches 3 --seed 0x1ea6e001 --md docs/decisions/_match-engine-change-name.md
 ```
 
-Opcjonalny eksperyment modeli wyniku meczu:
+Optional experiment with match result models:
 
 ```powershell
-pnpm audit:match-engine --runs 20000 --batches 3 --seed 0x1ea6e001 --outcome-experiments --md docs/decisions/_match-outcomes-nazwa-zmiany.md
+pnpm audit:match-engine --runs 20000 --batches 3 --seed 0x1ea6e001 --outcome-experiments --md docs/decisions/_match-outcomes-change-name.md
 ```
 
-Flaga `--outcome-experiments` dokłada dwadzieścia kontrfaktycznych wariantów i wydłuża pełny przebieg do około 4 minut. Bez flagi stały audyt pozostaje lżejszy i nie liczy tej macierzy.
+The `--outcome-experiments` flag adds twenty counterfactual variants and lengthens a full run to about 4 minutes. Without the flag the standing audit stays lighter and does not compute this matrix.
 
-Pełną listę flag pokazuje:
+The full list of flags is shown by:
 
 ```powershell
 pnpm audit:match-engine --help
 ```
 
-`--runs` oznacza liczbę pełnych sezonów w każdej raportowanej kohorcie. Nie oznacza liczby meczów ani pięciosezonowych partii gracza. Jeden sezon to 306 meczów.
+`--runs` is the number of full seasons in each reported cohort. It is not the number of matches, nor of five-season player games. One season is 306 matches.
 
-## Co mierzy raport
+## What the report measures
 
-1. Statyczny snapshot osiemnastu ocen z `TEAM_RATINGS` — czysty silnik plus obecny rozrzut danych wejściowych.
-2. Osobną kohortę po jednym cyklu trzech awansów i spadków — silnik plus churn piramidy i mnożniki awansu/spadku.
-3. Punkty mistrza i ostatniego, kwartyle, rozpiętość oraz SD punktów w tabeli.
-4. Spearmana siła–miejsce, trafność top 4, udział dolnej połowy ocen w top 4 i odchylenie punktów od wartości oczekiwanej.
-5. Dla każdego klubu statycznego snapshotu: średnie punkty, SD, tytuł, top 4 i spadek wraz z SE.
-6. Gole, remisy, wygrane gospodarzy i gości oraz przewagę gospodarza w punktach na mecz.
-7. Tytuł beniaminka i spadek poprzedniego mistrza.
-8. Ruch miejsc między tabelą po 17 kolejkach i tabelą końcową.
-9. Rozrzut wyników między trzema niezależnie wyprowadzonymi partiami ziaren.
+1. A static snapshot of the eighteen ratings from `TEAM_RATINGS` – the pure engine plus the current spread of the input data.
+2. A separate cohort after one cycle of three promotions and relegations – the engine plus pyramid churn and the promotion/relegation multipliers.
+3. Points of the champion and of the last team, quartiles, spread and SD of points in the table.
+4. Spearman strength–place, top 4 accuracy, share of the lower half of ratings in the top 4 and deviation of points from expected value.
+5. For each club of the static snapshot: average points, SD, title, top 4 and relegation with SE.
+6. Goals, draws, home and away wins and the home advantage in points per match.
+7. A title for a newly promoted club and relegation of the previous champion.
+8. Movement of places between the table after 17 rounds and the final table.
+9. Spread of results between three independently derived batches of seeds.
 
-Snapshot i liga po rotacji nigdy nie są łączone w jedną średnią.
+The snapshot and the league after rotation are never combined into one average.
 
-Każda partia ma osobny `seed root`, wyprowadzony deterministycznie z seeda bazowego i numeru partii. Raport wypisuje te korzenie, więc stabilność nie jest pozornym podziałem jednego ciągłego strumienia RNG.
+Each batch has a separate `seed root`, derived deterministically from the base seed and the batch number. The report prints these roots, so stability is not a sham division of one continuous RNG stream.
 
-## Dane rzeczywiste
+## Real data
 
-Pięć zakończonych sezonów Ekstraklasy jest **przypiętych w repo**, nie pobieranych — audyt ma być powtarzalny offline i recenzowalny, a nie zależny od tego, czy serwis żyje i czy akurat nie blokuje ruchu. Służą one do tabel, ruchu miejsc i anomalii.
+Five completed Ekstraklasa seasons are **pinned in the repo**, not downloaded – the audit is to be repeatable offline and reviewable, not dependent on whether a website is alive and whether it happens to be blocking traffic. They serve for the tables, movement of places and anomalies.
 
-Rozkład wyniku meczu ma osobny benchmark. Od 2026-08-26 stoi on na **surowych wynikach dziesięciu sezonów przypiętych w `scripts/data/ekstraklasa-results.csv`** — 2944 mecze, wiersz na mecz — a wszystkie agregaty (gole stron, wyniki dom/remis/wyjazd, komórki `0:0`, `1:0`, `0:1`, `1:1` i remisów `2:2+`) są z nich **wyliczane**, nie przepisywane. Ręcznie wpisane są wyłącznie dwa odciski palca w `tests/scripts/match-engine-audit-reference.test.ts`. Rozdzielenie benchmarków jest celowe: bieżąca tabela wymaga najnowszego formatu, a test zależności Poissona potrzebuje większej próby dokładnych wyników.
+The match result distribution has a separate benchmark. Since 2026-08-26 it stands on **the raw results of ten seasons pinned in `scripts/data/ekstraklasa-results.csv`** – 2944 matches, one row per match – and all aggregates (sides' goals, home/draw/away results, the cells `0:0`, `1:0`, `0:1`, `1:1` and `2:2+` draws) are **computed** from them, not copied. Only two fingerprints in `tests/scripts/match-engine-audit-reference.test.ts` are entered by hand. The separation of benchmarks is deliberate: the current table needs the newest format, and the Poisson dependence test needs a larger sample of exact results.
 
-**Okno kalibracji to osobna decyzja od zakresu danych.** `MATCH_OUTCOME_REFERENCE` zawęża dziesięć sezonów do **dziewięciu — wszystkich poza pandemicznym 2020/21, razem 2704 mecze** — i do nich dopasowane są `MATCH_BASE_GOALS` i `MATCH_HOME_ADVANTAGE`.
+**The calibration window is a separate decision from the range of the data.** `MATCH_OUTCOME_REFERENCE` narrows the ten seasons to **nine – all except the pandemic 2020/21, 2704 matches in total** – and `MATCH_BASE_GOALS` and `MATCH_HOME_ADVANTAGE` are fitted to them.
 
-Okno stało na ośmiu sezonach od 2026-08-26 do **2026-08-28**, kiedy właściciel produktu je poszerzył. Wąskie okno było wtedy świadomą ostrożnością: naprawa parsera nie miała po cichu przesuwać celu kalibracji w trakcie samej naprawy. Ostrożność spełniła swoje zadanie — agregaty wyszły identyczne (niżej) — więc jedyny powód, dla którego 2015/16 stał poza oknem, przestał istnieć. 2020/21 zostaje na zewnątrz, bo jego powód jest inny i żyje poza modelem: mecze bez publiczności, przewaga gospodarza 0,275 pkt/mecz przy 0,463 w sezonach obok, `z = -2,13`.
+The window stood at eight seasons from 2026-08-26 until **2026-08-28**, when the product owner widened it. The narrow window was then deliberate caution: the parser fix was not to silently move the calibration target during the fix itself. The caution did its job – the aggregates came out identical (below) – so the only reason why 2015/16 stood outside the window ceased to exist. 2020/21 stays outside, because its reason is different and lives outside the model: matches without spectators, home advantage 0,275 pts/match against 0,463 in the neighbouring seasons, `z = -2,13`.
 
-Naturalny zarzut wobec przyjęcia 2015/16 brzmi, że on też odstaje — ma najniższą przewagę gospodarza spośród sezonów niepandemicznych (0,334). Nie odstaje: `z = -1,74`, a **2022/23, który z okna nigdy nie wyszedł, leży dalej od średniej (`z = -1,88`)**. Trzymanie go na zewnątrz byłoby regułą stosowaną do jednego sezonu i nie do jego sąsiada.
+The natural objection to taking in 2015/16 is that it also stands out – it has the lowest home advantage among the non-pandemic seasons (0,334). It does not stand out: `z = -1,74`, and **2022/23, which never left the window, lies further from the mean (`z = -1,88`)**. Keeping it outside would be a rule applied to one season and not to its neighbour.
 
-Co dałoby każde z trzech okien, liczy `pnpm audit:outcome-windows`; każda kolejna zmiana pozostaje decyzją właściciela produktu.
+What each of the three windows would give is computed by `pnpm audit:outcome-windows`; every further change remains a decision of the product owner.
 
-**Sprostowanie do wcześniejszej wersji tego pliku.** Stało tu zdanie, że sezony 2015/16 i 2020/21 są pominięte, bo listy RSSSF nie domykają pełnego składu ligi. **To była nieprawda i nie jest usuwane po cichu, bo na tym zapisie stała wdrożona zmiana silnika** (dopasowanie lambd, commit `a8debb4`). Listy zawsze były kompletne; niekompletny był odczyt. Jednorazowy parser wymagał **dwóch spacji** przed wynikiem, a `Podbeskidzie` ma dwanaście znaków i wypełnia kolumnę nazwy co do jednego, zostawiając **jedną**. Podbeskidzie grało w Ekstraklasie wyłącznie w tych dwóch sezonach z dziesięciu, więc jego mecze domowe wyjaśniają zgubione wiersze co do sztuki — i zepsuły dokładnie te dwa sezony, a nie żadne inne. Zewnętrzne źródło zostało obwinione o brak, który wyprodukowała jedna nazwa klubu. Obroną przed powtórzeniem jest kontrola, której wtedy nie było: **każdy sezon jest teraz sprawdzany wobec tabeli z jego własnej strony** — występy oraz bramki zdobyte i stracone każdego klubu. Suma goli w lidze sama się nie broni i wtedy wyglądała wiarygodnie, dlatego nikt niczego nie zauważył.
+**Correction to an earlier version of this file.** It said here that the seasons 2015/16 and 2020/21 are skipped because the RSSSF lists do not complete the full set of the league. **That was untrue and is not removed quietly, because a deployed engine change stood on that statement** (the lambda fit, commit `a8debb4`). The lists were always complete; what was incomplete was the reading. A one-off parser required **two spaces** before the score, and `Podbeskidzie` has twelve characters and fills the name column exactly, leaving **one**. Podbeskidzie played in the Ekstraklasa only in these two of the ten seasons, so its home matches account for the lost rows to the last one – and they broke exactly these two seasons and no others. An external source was blamed for a gap produced by one club name. The defence against a repeat is a check that did not exist then: **every season is now checked against the table from its own page** – appearances and goals scored and conceded of each club. A league goal total alone does not defend itself and at the time looked credible, which is why nobody noticed anything.
 
-Sprostowanie nie unieważniło kalibracji: agregaty okna ośmiu sezonów po naprawie parsera były **identyczne** z tymi, do których dopasowano lambdy (2408 meczów, 6425 goli, 3622 gole gospodarzy, 2803 gole gości), więc wada dotknęła wyłącznie dwóch pominiętych sezonów. Odcisk palca w testach przeszedł wtedy bez zmiany wartości — i właśnie dlatego dwa dni później dało się poszerzyć okno jako **decyzję**, a nie jako naprawę.
+The correction did not invalidate the calibration: the aggregates of the eight-season window after the parser fix were **identical** to those the lambdas had been fitted to (2408 matches, 6425 goals, 3622 home goals, 2803 away goals), so the defect touched only the two skipped seasons. The fingerprint in the tests then passed without a change of values – and that is exactly why two days later the window could be widened as a **decision**, not as a fix.
 
-Test komórek wyników jest diagnostyką agregatową, nie pełnym testem warunkowej niezależności. Używa jednej pary średnich lambd na sezon i nie kontroluje różnych sił par drużyn; mieszanka heterogenicznych Poissonów może sama zmienić liczbę remisów. Właściwe oszacowanie Dixona–Colesa wymaga surowych wyników z nazwami klubów i dopasowanego modelu attack/defence/home. Raport może więc stwierdzić brak dodatniego sygnału w agregatach, ale nie może z nich dowieść `ρ=0`.
+The result cell test is an aggregate diagnostic, not a full test of conditional independence. It uses one pair of average lambdas per season and does not control the different strengths of team pairs; a mixture of heterogeneous Poissons may by itself change the number of draws. A proper Dixon–Coles estimate needs raw results with club names and a fitted attack/defence/home model. The report may therefore state that there is no positive signal in the aggregates, but it cannot prove `ρ=0` from them.
 
-**To oszacowanie zostało wykonane 2026-09-02 i pytanie jest zamknięte jako nierozstrzygnięte** (`pnpm audit:rho`, offline, wyłącznie z przypiętego CSV, bez zmian w `src/`). Werdykt B z zarejestrowanego protokołu badania, oparty na dwóch warunkach naraz: `p = 0,01005` wobec zarejestrowanego wcześniej progu `p < 0,01`, **oraz** materialny dolny koniec obwiedni konserwatywnej. Estymata to `ρ̂ = −0,0644`, obwiednia `[−0,1421; −0,0004]`.
+**That estimate was carried out on 2026-09-02 and the question is closed as unresolved** (`pnpm audit:rho`, offline, only from the pinned CSV, with no changes in `src/`). Verdict B of the registered study protocol, based on two conditions at once: `p = 0,01005` against the previously registered threshold `p < 0,01`, **and** a material lower end of the conservative envelope. The estimate is `ρ̂ = −0,0644`, the envelope `[−0,1421; −0,0004]`.
 
-Udziały remisów implikowane przez dopasowanie, liczone po prawdziwej liście spotkań, więc bez szumu Monte Carlo:
+Draw shares implied by the fit, computed over the real fixture list, so without Monte Carlo noise:
 
-| model | okno | udział remisów |
+| model | window | share of draws |
 | --- | --- | ---: |
-| dane rzeczywiste | dziesięć sezonów, 2944 mecze | 26,83% |
-| dopasowanie bez τ (`ρ = 0`) | dziesięć sezonów | 24,76% |
-| dopasowanie z τ (`ρ = ρ̂`) | dziesięć sezonów | 26,23% |
-| dane rzeczywiste | dziewięć sezonów, 2704 mecze | 26,78% |
-| **silnik dziś** | — | **25,38%** |
+| real data | ten seasons, 2944 matches | 26,83% |
+| fit without τ (`ρ = 0`) | ten seasons | 24,76% |
+| fit with τ (`ρ = ρ̂`) | ten seasons | 26,23% |
+| real data | nine seasons, 2704 matches | 26,78% |
+| **engine today** | – | **25,38%** |
 
-**Dwa wiersze „dane rzeczywiste" nie są rozjazdem — różni je wyłącznie okno.** Estymacja ρ liczy na wszystkich dziesięciu sezonach, bo interesuje ją najwięcej danych; silnik porównuje się do dziewięciu, bo do dziewięciu dopasowane są jego lambdy, a 2020/21 wypadło z okna z powodu spoza modelu (mecze przy pustych trybunach). Ta sama arytmetyka na obu podzbiorach: 790/2944 wobec 724/2704.
+**The two "real data" rows are not a divergence – only the window separates them.** The ρ estimation uses all ten seasons, because it wants the most data; the engine is compared with nine, because its lambdas are fitted to nine, and 2020/21 dropped out of the window for a reason outside the model (matches with empty stands). The same arithmetic on both subsets: 790/2944 against 724/2704.
 
-**Konsekwencja dla silnika: niedomiar remisów o 1,4 p.p. jest odtąd znaną i świadomie przyjętą własnością, a nie otwartą usterką.** Znamy jego częściową przyczynę — heterogeniczność klubów nie tłumaczy całej nadwyżki remisów w danych — i znamy cenę naprawy: przyjęcie `ρ̂` domknęłoby lukę z 1,40 na 0,16 p.p., przechodząc wszystkie bramki kosztu z zapasem. Nie płacimy jej, bo dowód na istnienie zależności zatrzymał się pięć stutysięcznych od progu.
+**Consequence for the engine: the shortfall of draws by 1,4 p.p. is from now on a known and consciously accepted property, not an open defect.** We know its partial cause – club heterogeneity does not explain the whole excess of draws in the data – and we know the price of the fix: adopting `ρ̂` would close the gap from 1,40 to 0,16 p.p., passing all cost gates with room to spare. We do not pay it, because the evidence for the existence of the dependence stopped five hundred-thousandths short of the threshold.
 
-**Ponowne otwarcie tematu wymaga danych, nie argumentu.** Domknięcie pytania przy mocy 90% potrzebuje około **24 sezonów** zamiast dzisiejszych dziesięciu, czyli mniej więcej czternastu wstecz ponad przypięte okno. Nowy przebieg na tych samych dziesięciu sezonach odtworzy tę samą liczbę — narzędzia (`pnpm audit:rho`, `audit:rho-power`, `audit:rho-points`) zostają w repo właśnie po to, żeby dało się to wznowić, gdy CSV urośnie. Pełny zapis: `_rho-2026-09-01.md` (pomiar), `rho-estimator-method.md` (metoda i budżet); moc estymatora odtwarza `pnpm audit:rho-power`. <!-- gitleaks:allow: a file name, not a secret -->
+**Reopening the topic requires data, not an argument.** Closing the question at 90% power needs about **24 seasons** instead of today's ten, i.e. about fourteen further back beyond the pinned window. A new run on the same ten seasons will reproduce the same number – the tools (`pnpm audit:rho`, `audit:rho-power`, `audit:rho-points`) stay in the repo precisely so that this can be resumed when the CSV grows. The full record: `_rho-2026-09-01.md` (measurement), `rho-estimator-method.md` (method and budget); the estimator's power is reproduced by `pnpm audit:rho-power`. <!-- gitleaks:allow: a file name, not a secret -->
 
-Dla każdego sezonu przypięte są **dwie pełne tabele — po 17. kolejce i końcowa** — a w każdej z nich, dla każdego klubu: **punkty, bramki zdobyte, bramki stracone**. Kolejność klubów w tablicy **nie ma znaczenia**: wylicza ją `orderOf()` tą samą funkcją `sortStandings`, którą gra sortuje własną tabelę.
+For each season **two full tables are pinned – after round 17 and the final one** – and in each of them, for every club: **points, goals scored, goals conceded**. The order of clubs in the array **does not matter**: `orderOf()` computes it with the same `sortStandings` function with which the game sorts its own table.
 
-**To nie jest ozdobnik, tylko sedno.** Prawdziwa liga rozstrzyga remisy punktowe **meczami bezpośrednimi**, o których ta gra nie ma pojęcia — sortuje różnicą bramek, potem bramkami zdobytymi, potem nazwą. Obie reguły bywają sprzeczne i obie są poprawne, każda dla swoich rozgrywek:
+**This is not an ornament, it is the point.** The real league breaks ties on points by **head-to-head matches**, which this game knows nothing about – it sorts by goal difference, then goals scored, then name. The two rules sometimes contradict each other and both are correct, each for its own competition:
 
-- **2021/22, miejsce 6.** Wisła Płock jest szósta w prawdziwej tabeli dzięki meczom bezpośrednim; przy równych 48 punktach różnica bramek daje szóste miejsce Radomiakowi (+2 wobec −3). Audyt liczy z Radomiakiem, bo tak liczy silnik.
-- **2022/23, po 17. kolejce.** Lech i Widzew mają identyczne punkty (29), różnicę bramek (+5) **i bramki zdobyte** (22). O ich kolejności decyduje wyłącznie porównanie nazw — ostatni człon `sortStandings`.
+- **2021/22, 6th place.** Wisła Płock is sixth in the real table thanks to head-to-head matches; with equal 48 points, goal difference gives sixth place to Radomiak (+2 against −3). The audit counts it with Radomiak, because that is how the engine counts.
+- **2022/23, after round 17.** Lech and Widzew have identical points (29), goal difference (+5) **and goals scored** (22). Only a comparison of names – the last part of `sortStandings` – decides their order.
 
-Dopóki przypięta była sama kolejność nazw, **nikt nie potrafił odróżnić celowej rozbieżności od błędu przepisania** — a taki błąd przesunąłby punkt odniesienia, względem którego stroi się silnik. Teraz liczby porównuje się ze źródłem wiersz po wierszu, a kolejność się z nich wynika.
+As long as only the order of names was pinned, **nobody could tell a deliberate divergence from a transcription error** – and such an error would move the reference point against which the engine is tuned. Now the numbers are compared with the source row by row, and the order follows from them.
 
-Testy w `tests/scripts/match-engine-audit-reference.test.ts` pilnują dodatkowo, że każda tabela domyka się sama: bramki zdobyte w lidze równe straconym, komplet osiemnastu klubów w obu odczytach, ten sam zbiór nazw po 17. kolejce i na koniec, a suma bramek w tabeli końcowej zgodna z liczbą goli przypiętą osobno, z innego źródła. Dla benchmarku wyników kontrolują 2704 mecze, 7203 gole, sumę trzech rozstrzygnięć, właściwy rozmiar terminarza w obu formatach i wszystkie przypięte komórki niskich wyników. Terminarz jest kluczowany **sezonem**, nie jego pozycją w oknie: liga urosła z szesnastu klubów na osiemnaście w 2021/22, a asercja indeksowa po cichu przecelowywała się przy każdym ruchu okna — czyli dokładnie wtedy, gdy miała pilnować.
+The tests in `tests/scripts/match-engine-audit-reference.test.ts` additionally check that each table closes on itself: goals scored in the league equal goals conceded, a full set of eighteen clubs in both readings, the same set of names after round 17 and at the end, and the sum of goals in the final table consistent with the number of goals pinned separately, from another source. For the result benchmark they check 2704 matches, 7203 goals, the sum of the three outcomes, the right size of the fixture list in both formats and all pinned low-score cells. The fixture list is keyed by **season**, not by its position in the window: the league grew from sixteen clubs to eighteen in 2021/22, and an index-based assertion silently re-targeted itself with every move of the window – that is, exactly when it was supposed to guard.
 
-Dodatkowo przypięty jest **punkt stały dopasowania**: stałe w `balance.ts` są własnymi średnimi bramkowymi tego okna, więc ponowne dopasowanie do niego musi zwrócić je bez zmiany. Rozjazd stałej i okna — w którąkolwiek stronę — zapala się tam natychmiast.
+In addition the **fixed point of the fit** is pinned: the constants in `balance.ts` are the window's own goal averages, so refitting to it must return them unchanged. A divergence between the constant and the window – in either direction – lights up there immediately.
 
-## Rozdzielenie ocen od losowości
+## Separating ratings from randomness
 
-Raport liczy trzy sparowane warianty na tych samych strumieniach losowych:
+The report computes three paired variants on the same random streams:
 
-- `k=0`: wszystkie oceny są równe 1,00;
-- `k=1`: bieżący snapshot;
-- `k=1,5`: odchylenia ocen od 1,00 są poszerzone przez `x → x^1,5`.
+- `k=0`: all ratings are equal to 1,00;
+- `k=1`: the current snapshot;
+- `k=1,5`: the deviations of ratings from 1,00 are widened by `x → x^1,5`.
 
-Każda strona każdego meczu dostaje własny seed wspólny dla wariantów. Próbkowanie korzysta z produkcyjnych `expectedGoals` i `poisson`, więc nie istnieje druga kopia lambdy ani rozkładu bramek.
+Each side of each match gets its own seed shared by the variants. Sampling uses the production `expectedGoals` and `poisson`, so there is no second copy of the lambda or of the goal distribution.
 
-Audyt podaje także rozpiętość analitycznych punktów oczekiwanych bez losowania meczów. To odróżnia sygnał ocen od ekstremów wytwarzanych przez 34 losowe kolejki. Przy każdym wariancie raportuje również cenę w przewidywalności: szansę klubu nr 1 rankingu na tytuł, trafność top 4 i udział dolnej połowy ocen w top 4. Nie wolno dobierać `k` wyłącznie do rozpiętości tabeli.
+The audit also gives the spread of analytical expected points without drawing matches. This separates the signal of the ratings from the extremes produced by 34 random rounds. For each variant it also reports the price in predictability: the chance of the club ranked no. 1 winning the title, top 4 accuracy and the share of the lower half of ratings in the top 4. `k` must not be chosen on the table spread alone.
 
-**Surowa rozpiętość mistrz–ostatni jest najsłabszą z mierzonych tu wielkości i nie należy pod nią stroić.** Nie dlatego, że jest nieprawdziwa — jest — tylko dlatego, że w przeważającej części nie mówi o ocenach. Przy osiemnastu klubach o identycznych ocenach raport mierzy **28,58 pkt** rozpiętości; bieżący snapshot daje 34,94, czyli całe zróżnicowanie ocen dokłada **6,36 pkt**. Reszta to nieunikniona zmienność ekstremów: mistrz jest maksimum z osiemnastu wyników, ostatni minimum, a oczekiwany rozstęp osiemnastu prób przy odchyleniu ~7,5 pkt na klub to około 3,6 odchylenia — mniej więcej tyle, ile wychodzi z pomiaru. O sile sygnału ocen mówią, w kolejności przydatności: **rozpiętość punktów oczekiwanych** (bez losowania meczów), **sparowany przyrost względem wariantu `k=0`**, **korelacja Spearmana siła–miejsce**, **prawdopodobieństwo tytułu w rozbiciu na klub** i **SD punktów tego samego klubu** między sezonami.
+**The raw champion–last spread is the weakest of the quantities measured here and should not be tuned to.** Not because it is untrue – it is true – only because for the most part it says nothing about the ratings. With eighteen clubs of identical ratings the report measures a spread of **28,58 pts**; the current snapshot gives 34,94, so the whole differentiation of ratings adds **6,36 pts**. The rest is the unavoidable variability of extremes: the champion is the maximum of eighteen results, the last one the minimum, and the expected range of eighteen trials with a deviation of ~7,5 pts per club is about 3,6 deviations – more or less what comes out of the measurement. About the strength of the rating signal speak, in order of usefulness: **the spread of expected points** (without drawing matches), **the paired increase over the `k=0` variant**, **the Spearman correlation strength–place**, **the probability of the title broken down by club** and **the SD of points of the same club** between seasons.
 
-**Wariant `k=1,5` trafia w rozpiętość, ale nie kupuje „realizmu tabeli".** Kupuje zgodność z jedną pięciosezonową metryką, której własny błąd standardowy wynosi 4,34 pkt — przy pięciu obserwacjach rozjazd gry wobec rzeczywistości to około 1,4 SE, czyli sygnał istnieje, lecz jest słaby. Płaci za to prawie **20 p.p. szansy klubu nr 1 rankingu na tytuł** (39,65% → 59,64%, sparowane +19,98 ± 0,30) i 10,54 p.p. trafności top 4. Bez historycznego benchmarku **przedsezonowych** sił klubów nie wiadomo, czy realniejsze jest 39,7%, 50% czy 59,6%. To znaczy, że wybór między nimi jest **decyzją produktową o odczuciu gracza prowadzącego słabszy klub**, a nie kalibracją do danych.
+**The `k=1,5` variant hits the spread but does not buy "table realism".** It buys agreement with one five-season metric whose own standard error is 4,34 pts – with five observations the divergence of the game from reality is about 1,4 SE, so the signal exists, but is weak. It pays for this with almost **20 p.p. of the chance of the club ranked no. 1 winning the title** (39,65% → 59,64%, paired +19,98 ± 0,30) and 10,54 p.p. of top 4 accuracy. Without a historical benchmark of **pre-season** club strengths it is not known whether 39,7%, 50% or 59,6% is more realistic. This means that the choice between them is a **product decision about how it feels to lead a weaker club**, not a calibration to data.
 
-Raport zawiera również sparowany pomiar czułości dla `MATCH_BASE_GOALS -10%`, `MATCH_HOME_ADVANTAGE +10%` i obu zmian naraz. Te warianty korzystają z produkcyjnych funkcji, nie zapisują nowych stałych i służą wyłącznie do pokazania efektów ubocznych potencjalnych dźwigni.
+The report also contains a paired sensitivity measurement for `MATCH_BASE_GOALS -10%`, `MATCH_HOME_ADVANTAGE +10%` and both changes at once. These variants use the production functions, write no new constants and serve only to show the side effects of potential levers.
 
-Tabele kontrfaktyczne pokazują zarówno absolutne średnie z SE, jak i różnicę wobec wariantu bazowego obliczoną sezon po sezonie na tych samych seedach. Do oceny efektu zmiany służy sparowana różnica i jej SE; osobne średnie służą do porównania z rzeczywistością.
+The counterfactual tables show both absolute means with SE and the difference from the baseline variant computed season by season on the same seeds. To assess the effect of a change, the paired difference and its SE are used; the separate means serve for comparison with reality.
 
-## Eksperyment rozkładu wyniku meczu
+## Match result distribution experiment
 
-Opcjonalna macierz rozdziela trzy pytania:
+The optional matrix separates three questions:
 
-- Dixon–Coles przenosi prawdopodobieństwo wyłącznie między `0:0`, `0:1`, `1:0` i `1:1`, zachowując marginalne rozkłady Poissona;
-- wspólny składnik Poissona dodaje obu klubom ten sam los o średniej `κ`, po uprzednim odjęciu `κ` od obu lambd niezależnych — zachowuje więc marginalne średnie i wariancje, ale wprowadza dodatnią kowariancję;
-- podział przewagi gospodarza zapisuje jej część jako podbicie ataku gospodarza, a resztę jako osłabienie ataku gościa. Udział `100%` jest dokładnie obecną formułą.
-- wariant `λ stron do 8 sezonów` mierzy produkcyjne średnie `expectedGoals` pełnego terminarza i skaluje dwie istniejące dźwignie tak, aby trafić historyczne gole gospodarzy i gości. Dzięki temu po zmianie wzoru nie pozostaje przy starych, ręcznie wpisanych współczynnikach.
+- Dixon–Coles moves probability only between `0:0`, `0:1`, `1:0` and `1:1`, keeping the marginal Poisson distributions;
+- a shared Poisson component adds to both clubs the same draw with mean `κ`, after first subtracting `κ` from both independent lambdas – so it keeps the marginal means and variances, but introduces a positive covariance;
+- the split of home advantage records part of it as a boost to the home attack and the rest as a weakening of the away attack. A share of `100%` is exactly the current formula.
+- the variant `λ stron do 8 sezonów` (sides' λ to 8 seasons) measures the production `expectedGoals` means over the full fixture list and scales the two existing levers so as to hit the historical home and away goals. Thanks to this, after a change of the formula it does not stay with old, hand-entered coefficients.
 
-Każdy wariant raportuje gole, remisy, wygrane dom/wyjazd, przewagę punktową, rozpiętość, Spearmana siła–miejsce, tytuł klubu nr 1 rankingu, top 4 i wejście dolnej połowy ocen do top 4. Wszystkie różnice są sparowane po sezonie.
+Each variant reports goals, draws, home/away wins, points advantage, spread, Spearman strength–place, title of the club ranked no. 1, top 4 and entry of the lower half of ratings into the top 4. All differences are paired by season.
 
-Mechaniczna etykieta `przechodzi` wymaga nie tylko znaku i `2 SE` symulacji. Wzrost remisów oraz przewagi gospodarza musi przekroczyć również jedną czwartą SE ośmiosezonowego punktu odniesienia. Przy `n=20 000` sam mikroskopijny efekt może być bardzo istotny statystycznie; ten próg oddziela precyzję symulatora od materialności wobec rzeczywistości.
+The mechanical label `przechodzi` (passes) requires not only the sign and `2 SE` of the simulation. The increase in draws and in home advantage must also exceed one quarter of the SE of the eight-season reference point. At `n=20 000` even a microscopic effect can be highly statistically significant; this threshold separates the precision of the simulator from materiality with respect to reality.
 
-Istnieje granica identyfikowalności: w obecnej lambdzie poszerzenie ocen `x → x^k` jest algebraicznie równoważne podniesieniu ilorazu ocen do potęgi `k`. Pomiar wskazuje potrzebną efektywną czułość, ale bez niezależnej kalibracji skali ocen nie rozstrzyga, czy zmiana powinna trafić do źródła ocen, czy do lambdy.
+There is a limit of identifiability: in the current lambda, widening the ratings `x → x^k` is algebraically equivalent to raising the ratio of ratings to the power `k`. The measurement indicates the needed effective sensitivity, but without an independent calibration of the rating scale it does not decide whether the change should go to the source of ratings or to the lambda.
 
-## Trzy narzędzia, trzy różne pytania
+## Three tools, three different questions
 
-Nie zastępują się nawzajem i żadne nie odpowiada na pytanie pozostałych:
+They do not replace one another and none answers the question of the others:
 
-- **`pnpm audit:match-engine`** mierzy **sezon ligowy** — 306 meczów neutralnej ligi, bez gracza. Odpowiada na „jak wyglądają wyniki, tabela i przewaga gospodarza".
-- **`pnpm balance`** mierzy **karierę gracza** — pięć sezonów, decyzje kartowe, dziedzictwo. Odpowiada na „jak gra się tą grą".
-- **`pnpm balance:compare`** mierzy **różnicę dwóch przebiegów `pnpm balance`**, sparowaną po ziarnie. Nie mierzy niczego sam — potrzebuje dwóch dumpów `--dump-raw` z tym samym zestawem ziaren. Odpowiada wyłącznie na „o ile przesunęła się kariera między tymi dwoma stanami kodu", i tylko dlatego, że oba przebiegi poszły tymi samymi ziarnami.
+- **`pnpm audit:match-engine`** measures a **league season** – 306 matches of a neutral league, with no player. It answers "what results, table and home advantage look like".
+- **`pnpm balance`** measures a **player's career** – five seasons, card decisions, legacy. It answers "how this game plays".
+- **`pnpm balance:compare`** measures the **difference between two `pnpm balance` runs**, paired by seed. It measures nothing by itself – it needs two `--dump-raw` dumps with the same set of seeds. It answers only "by how much the career moved between these two states of the code", and only because both runs went with the same seeds.
 
-Dwie komendy stoją obok, a nie w tym szeregu, bo **nie mierzą niczego symulowanego**: przygotowują i opisują dane rzeczywiste, wobec których mierzy się `audit:match-engine`.
+Two commands stand alongside, not in this row, because **they measure nothing simulated**: they prepare and describe the real data against which `audit:match-engine` is measured.
 
-- **`pnpm data:parse-results`** zamienia lokalne strony RSSSF na przypięty `scripts/data/ekstraklasa-results.csv`. Niczego nie pobiera i sprawdza każdy sezon wobec jego własnej tabeli, zanim cokolwiek zapisze.
-- **`pnpm audit:outcome-windows`** porównuje okna kalibracji — osiem, dziesięć, dziewięć bez 2020/21 — i podaje stałe, które każde z nich implikuje. Niczego nie zmienia.
+- **`pnpm data:parse-results`** turns local RSSSF pages into the pinned `scripts/data/ekstraklasa-results.csv`. It downloads nothing and checks every season against its own table before writing anything.
+- **`pnpm audit:outcome-windows`** compares calibration windows – eight, ten, nine without 2020/21 – and gives the constants that each of them implies. It changes nothing.
 
-Zmiana dotykająca punktów albo miejsc wymaga **obu** pomiarów: audytu na sezon ligowy i `balance` na karierę, a potem `balance:compare` do odczytania różnicy.
+A change that touches points or places requires **both** measurements: the audit for the league season and `balance` for the career, and then `balance:compare` to read the difference.
 
-## Jak porównywać zmianę silnika
+## How to compare an engine change
 
-- Przed i po zmianie użyj dokładnie tych samych `--runs`, `--batches` i `--seed`.
-- Czytaj średnie i SE; median nie używaj jako głównej miary strojenia.
-- Jeżeli wynik jest blisko progu decyzji, powtórz pełny audyt z innym seedem bazowym. Strukturalny problem pozostanie w tej samej metryce; szum przemieści się między klubami i partiami.
-- Nie porównuj statycznego snapshotu z kohortą po awansach jako „przed/po”. To różne pytania.
-- Po każdej zmianie wpływającej na punkty lub miejsca uruchom również `pnpm balance`. Miejsca zasilają przychód, ryzyko spadku, werdykt i dziedzictwo, więc mogą wymagać ponownej kalibracji handicapów oraz progów.
+- Before and after the change use exactly the same `--runs`, `--batches` and `--seed`.
+- Read means and SE; do not use the median as the main tuning measure.
+- If a result is close to a decision threshold, repeat the full audit with a different base seed. A structural problem will stay in the same metric; noise will move between clubs and batches.
+- Do not compare the static snapshot with the post-promotion cohort as "before/after". These are different questions.
+- After every change that affects points or places also run `pnpm balance`. Places feed revenue, relegation risk, verdict and legacy, so they may require recalibrating the handicaps and thresholds.
 
-## Zweryfikowane zależności
+## Verified dependencies
 
-Przed dodaniem komendy sprawdzono testami i niezależnymi rachunkami:
+Before the command was added, the following were checked by tests and independent calculations:
 
-- 18 klubów daje 34 kolejki i 306 meczów, po 17 u siebie i na wyjeździe;
-- suma goli zdobytych równa się straconym, a punkty mieszczą się między granicą wszystkich remisów i wszystkich rozstrzygnięć;
-- Poisson ma średnią i wariancję równą lambdzie w dużej próbie;
-- lambdy dla równych klubów wynoszą dokładnie 1,4890 i 1,1523 (wartości sprzed dopasowania z 2026-08-26: 1,5525 i 1,35);
-- analityczne oczekiwanie równego klubu wynosi 46,6284 pkt na sezon, policzone niezależną enumeracją Poissona 0..60 po obu stronach (przed dopasowaniem: 46,8141);
-- ogon obcięty przez istniejące `expected-points.ts` powyżej 10 goli ma przy maksymalnej obecnej lambdzie masę 0,00286%, czyli nie wpływa materialnie na raport;
-- parser snapshotu wymaga kompletnego wiersza oraz głośno odrzuca zmianę struktury źródła;
-- awanse są losowane bez zwracania przed dołączeniem spadkowiczów, a oceny zachowują asymetrię atak–obrona.
+- 18 clubs give 34 rounds and 306 matches, 17 home and 17 away for each;
+- the sum of goals scored equals goals conceded, and points lie between the bound of all draws and all decided matches;
+- Poisson has mean and variance equal to lambda in a large sample;
+- the lambdas for equal clubs are exactly 1,4890 and 1,1523 (values from before the fit of 2026-08-26: 1,5525 and 1,35);
+- the analytical expectation of an equal club is 46,6284 pts per season, computed by an independent enumeration of Poisson 0..60 on both sides (before the fit: 46,8141);
+- the tail cut off by the existing `expected-points.ts` above 10 goals has, at the largest current lambda, a mass of 0,00286%, so it does not materially affect the report;
+- the snapshot parser requires a complete row and loudly rejects a change in the structure of the source;
+- promoted clubs are drawn without replacement before the relegated ones are added, and the ratings keep the attack–defence asymmetry.

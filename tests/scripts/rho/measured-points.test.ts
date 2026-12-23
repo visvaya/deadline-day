@@ -32,9 +32,9 @@ describe("the simulated points match the pinned measurement", () => {
   // another - and nothing else would notice.
   it("agrees with the report to the four decimals the report prints", () => {
     expect(ROUNDED.estimate).toBe(rowValue("**ρ̂**"));
-    expect(ROUNDED.profile).toBe(rowValue("przedział profilowy 99%"));
-    expect(ROUNDED.block).toBe(rowValue("przedział blokowy"));
-    expect(ROUNDED.envelope).toBe(rowValue("obwiednia konserwatywna"));
+    expect(ROUNDED.profile).toBe(rowValue("99% profile interval"));
+    expect(ROUNDED.block).toBe(rowValue("block interval"));
+    expect(ROUNDED.envelope).toBe(rowValue("conservative envelope"));
   });
 
   it("keeps the full-precision values consistent with their rounded form", () => {

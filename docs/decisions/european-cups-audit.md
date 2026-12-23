@@ -1,83 +1,83 @@
-# Audyt modelu europejskich pucharów — 2026-09-02
+# Audit of the European cups model – 2026-09-02
 
-Metoda i dowody stojące za stałymi w `EUROPEAN_ADVANCE_ODDS`; ten plik odpowiada na pytanie **skąd wiadomo**.
+Method and evidence behind the constants in `EUROPEAN_ADVANCE_ODDS`; this file answers the question of **how we know**.
 
-Audyt read-only: żadna stała balansowa nie została zmieniona przy jego wykonywaniu. Tabele analityczne policzono pierwotnie w skrypcie poza repozytorium, na stałych przepisanych z `src/data/balance.ts`.
+A read-only audit: no balance constant was changed while carrying it out. The analytical tables were originally computed in a script outside the repository, on constants copied from `src/data/balance.ts`.
 
-**Rozdział 9 jest wdrożony (2026-09-02).** Narzędzie `pnpm audit:european-cups` istnieje, wszystkie jego progi wewnętrzne są zielone, a przebieg bazowy odtworzył każdą liczbę z rozdziałów 3, 4 i 6 tego dokumentu. Od tej chwili tabele niżej są reprodukowalnym artefaktem, nie zrzutem z narzędzia poza repozytorium. Wyniki przebiegu i pierwsza zmierzona kotwica osi siły: rozdział 11.
+**Chapter 9 is implemented (2026-09-02).** The `pnpm audit:european-cups` tool exists, all of its internal thresholds are green, and the baseline run reproduced every number from chapters 3, 4 and 6 of this document. From that moment the tables below are a reproducible artefact, not a dump from a tool outside the repository. The results of the run and the first measured anchor of the strength axis: chapter 11.
 
-**Stan stałych po zamknięciu audytu:** przez rozdziały 9–12 `EUROPEAN_ADVANCE_ODDS` pozostawało nietknięte, a wszystkie pomiary niżej wykonano na wartościach sprzed zmiany. **2026-09-02, już po tych pomiarach, właściciel produktu obniżył `LK.pQualifyBase` z 0,70 na 0,31** (rozdział 12). `pQualifySlope` i `pKnockout*` bez zmian.
+**State of the constants after the audit was closed:** throughout chapters 9–12 `EUROPEAN_ADVANCE_ODDS` remained untouched, and all the measurements below were made on the values from before the change. **On 2026-09-02, after those measurements, the product owner lowered `LK.pQualifyBase` from 0,70 to 0,31** (chapter 12). `pQualifySlope` and `pKnockout*` unchanged.
 
-**Zastępuje usunięty docs/puchary.md**, który był nieśledzonym zrzutem terminala z połamanymi tabelami i błędną metodą — powody w rozdziale 2.
-
----
-
-## Werdykt: BRAK DANYCH DO ZMIANY STAŁYCH
-
-Obecny przedział `pQualify` dla LK (`0,70–0,95`) wygląda wysoko na tle dwóch dostępnych zewnętrznych projekcji (`0,189` i `0,457`). To jest przesłanka do audytu, ale nie dowód wystarczający do zmiany balansu.
-
-Porównanie nie jest niezależne od założeń:
-
-- wartości `0,189` i `0,457` są projekcjami, nie obserwowanymi częstościami;
-- dotyczą konkretnych klubów i ścieżek, których nie zmapowano na skalę `strength` gry;
-- dwa punkty z jednego cyklu nie wyznaczają ani krańców populacji, ani nachylenia modelu;
-- agregat gry nie odwzorowuje liczby rund osobno dla każdego miejsca.
-
-Na dziś poprawna decyzja brzmi: **nie zmieniać stałych na podstawie tego dokumentu**. Najpierw trzeba przypiąć źródła i definicje zdarzeń, zbudować reprodukowalny audyt, ustalić referencyjną szansę przeciętnej kadry Ekstraklasy oraz — do kalibracji nachylenia — określić mapowanie realnej siły klubów na `strength`. Rozdział 4 pokazuje wyłącznie analizę wrażliwości dwóch hipotetycznych wariantów.
-
-Osobne ustalenie jest rozstrzygnięte: pula miejsc dla sezonu gry 2026/27, przydzielana na rozgrywki UEFA 2027/28, to **`2 × LM`, `2 × LE`, `1 × LK`**. Audyt prawdopodobieństw nie podważa `BERTHS`.
+**Replaces the deleted docs/puchary.md**, which was an untracked terminal dump with broken tables and a faulty method – reasons in chapter 2.
 
 ---
 
-## 1. Weryfikacja źródeł — access lista 2027/28
+## Verdict: NO DATA TO CHANGE THE CONSTANTS
 
-**Status: częściowo oficjalna, w istotnej części nieopublikowana.** Od tego zależy ważność każdego celu kalibracji.
+The current `pQualify` range for the LK (Conference League) (`0,70–0,95`) looks high against the two available external projections (`0,189` and `0,457`). This is a premise for an audit, but not enough evidence to change the balance.
 
-| ustalenie | źródło | data dostępu | czego dowodzi |
+The comparison is not independent of assumptions:
+
+- the values `0,189` and `0,457` are projections, not observed frequencies;
+- they concern specific clubs and paths that have not been mapped onto the game's `strength` scale;
+- two points from one cycle determine neither the ends of the population nor the slope of the model;
+- the game's aggregate does not reproduce the number of rounds separately for each place.
+
+For now the correct decision reads: **do not change the constants on the basis of this document**. First the sources and event definitions must be pinned, a reproducible audit built, a reference chance for an average Ekstraklasa squad established and – for calibrating the slope – the mapping of real club strength onto `strength` defined. Chapter 4 shows only a sensitivity analysis of two hypothetical variants.
+
+A separate finding is settled: the pool of places for the 2026/27 game season, allocated to the UEFA 2027/28 competitions, is **`2 × LM`, `2 × LE`, `1 × LK`** (LM Champions League, LE Europa League). The probability audit does not challenge `BERTHS`.
+
+---
+
+## 1. Source verification – the 2027/28 access list
+
+**Status: partly official, unpublished in a significant part.** The validity of every calibration target depends on this.
+
+| finding | source | access date | what it proves |
 | --- | --- | --- | --- |
-| Ekstraklasa 2026/27: miejsca 1–2 → LM, 3. → LE, 4. → LK; zdobywca Pucharu Polski → LE | [oficjalna tabela Ekstraklasy 2026/27](https://ekstraklasa.org/tabela/2026-2027/) | 2026-09-02 | docelowa pula `2 LM / 2 LE / 1 LK` dla gry opisującej sezon 2026/27 |
-| Polska **12.** miejsce, współczynnik **46,750** (sezony 2021/22–2025/26) | [2027–28 UEFA Champions League, Wikipedia](https://en.wikipedia.org/wiki/2027%E2%80%9328_UEFA_Champions_League) | 2026-09-02 | pozycja rankingowa rządząca pulą miejsc 2027/28 |
-| Mistrz → **runda play-off** LM (ścieżka mistrzowska); wicemistrz → **II runda el.** (ścieżka ligowa) | jw. | 2026-09-02 | rundy wejścia dla dwóch miejsc LM; strona sama określa listę jako prowizoryczną |
-| Zdobywca pucharu ze związków **8–12** → **runda play-off** LE | [2027–28 UEFA Europa League, Wikipedia](https://en.wikipedia.org/wiki/2027%E2%80%9328_UEFA_Europa_League) | 2026-09-02 | runda wejścia miejsca pucharowego |
-| **4. miejsce** ze związków 7–15 → **II runda el.** LK | [2027–28 UEFA Conference League, Wikipedia](https://en.wikipedia.org/wiki/2027%E2%80%9328_UEFA_Conference_League) | 2026-09-02 | runda wejścia jedynego miejsca LK |
-| Access lista **2026/27**: Polska 15., podział **2 LM / 1 LE / 2 LK** | [euroranking.net/en/access-list](https://euroranking.net/en/access-list/) | 2026-09-02 | cykl, z którego pochodzi zrzut zewnętrznej symulacji kwalifikacji |
-| Uczestnicy 2026/27: Lech, Górnik, Jagiellonia, Raków, GKS Katowice | wyszukiwanie + zrzut zewnętrznej symulacji | 2026-09-02 | tożsamość pięciu klubów ze zrzutu |
-| Annex A dla 2027/28 **nie jest opublikowany** — portal UEFA ma tylko [2026/27](https://documents.uefa.com/r/Regulations-of-the-UEFA-Champions-League-2026/27/Annex-A-Access-List-for-the-2026/27-UEFA-Club-Competitions-Online) | documents.uefa.com | 2026-09-02 | brak źródła pierwotnego dla docelowego cyklu |
-| `kassiesa.net/uefa/qual2027.html` | — | 2026-09-02 | **HTTP 403**, niedostępne |
+| Ekstraklasa 2026/27: places 1–2 → LM, 3rd → LE, 4th → LK; Polish Cup winner → LE | [official Ekstraklasa 2026/27 table](https://ekstraklasa.org/tabela/2026-2027/) | 2026-09-02 | the target pool `2 LM / 2 LE / 1 LK` for a game describing the 2026/27 season |
+| Poland **12th** place, coefficient **46,750** (seasons 2021/22–2025/26) | [2027–28 UEFA Champions League, Wikipedia](https://en.wikipedia.org/wiki/2027%E2%80%9328_UEFA_Champions_League) | 2026-09-02 | the ranking position that governs the 2027/28 pool of places |
+| Champion → LM **play-off round** (champions path); runner-up → **second qualifying round** (league path) | as above | 2026-09-02 | entry rounds for the two LM places; the page itself calls the list provisional |
+| Cup winner from associations **8–12** → LE **play-off round** | [2027–28 UEFA Europa League, Wikipedia](https://en.wikipedia.org/wiki/2027%E2%80%9328_UEFA_Europa_League) | 2026-09-02 | entry round of the cup place |
+| **4th place** from associations 7–15 → LK **second qualifying round** | [2027–28 UEFA Conference League, Wikipedia](https://en.wikipedia.org/wiki/2027%E2%80%9328_UEFA_Conference_League) | 2026-09-02 | entry round of the only LK place |
+| Access list **2026/27**: Poland 15th, split **2 LM / 1 LE / 2 LK** | [euroranking.net/en/access-list](https://euroranking.net/en/access-list/) | 2026-09-02 | the cycle that the dump of the external qualification simulation comes from |
+| 2026/27 participants: Lech, Górnik, Jagiellonia, Raków, GKS Katowice | search + dump of the external simulation | 2026-09-02 | identity of the five clubs from the dump |
+| Annex A for 2027/28 **is not published** – the UEFA portal only has [2026/27](https://documents.uefa.com/r/Regulations-of-the-UEFA-Champions-League-2026/27/Annex-A-Access-List-for-the-2026/27-UEFA-Club-Competitions-Online) | documents.uefa.com | 2026-09-02 | no primary source for the target cycle |
+| `kassiesa.net/uefa/qual2027.html` | – | 2026-09-02 | **HTTP 403**, unavailable |
 
-**Czego nie udało się potwierdzić:** rundy wejścia dla **3. miejsca** w LE. Wiadomo, że związki 1–12 mają dwa miejsca w LE, więc drugie miejsce LE dla Polski przy 12. pozycji jest spójne z `BERTHS`. Sama runda pozostaje nieustalona.
+**What could not be confirmed:** the entry round for **3rd place** in the LE. Associations 1–12 are known to have two places in the LE, so a second LE place for Poland at 12th position is consistent with `BERTHS`. The round itself remains undetermined.
 
-### Konsekwencja: ścieżki różnią się liczbą rund, i to radykalnie
+### Consequence: the paths differ in the number of rounds, radically
 
-| miejsce | 2026/27 (obrazek) | 2027/28 (gra) | rund do fazy ligowej |
+| place | 2026/27 (picture) | 2027/28 (game) | rounds to the league phase |
 | --- | --- | --- | ---: |
-| mistrz | LM Q2 | **LM play-off** | 3 → **1** |
-| wicemistrz | LM Q2 | LM Q2 | 3 |
-| zdobywca pucharu | LE Q3 | **LE play-off** | 2 → **1** |
-| 3. miejsce | LK Q2 | LE (runda nieznana) | 3 → ≤2 |
-| 4. miejsce | LK Q2 | **LK Q2** | 3 → **3** |
+| champion | LM Q2 | **LM play-off** | 3 → **1** |
+| runner-up | LM Q2 | LM Q2 | 3 |
+| cup winner | LE Q3 | **LE play-off** | 2 → **1** |
+| 3rd place | LK Q2 | LE (round unknown) | 3 → ≤2 |
+| 4th place | LK Q2 | **LK Q2** | 3 → **3** |
 
-**To jedyny wiersz, który przenosi się między cyklami bez zmian: czwarte miejsce, LK, II runda eliminacji.** Wszystkie pozostałe wejścia zmieniły rundę, a mistrz przeszedł z trzyrundowego sita na jeden dwumecz z siatką bezpieczeństwa — przegrany play-off LM 2027/28 wpada prosto do **fazy ligowej LE**, nie do jej eliminacji.
+**This is the only row that carries over between cycles without change: fourth place, LK, second qualifying round.** All the other entries changed round, and the champion went from a three-round sieve to a single two-legged tie with a safety net – the loser of the 2027/28 LM play-off drops straight into the **LE league phase**, not into its qualifying.
 
-Kaskada w grze (`LM → LE → LK`, każdorazowo od zagregowanego etapu `qualifying`) jest abstrakcją bliższą ścieżkom 2026/27 niż 2027/28, ale nie modeluje wiernie rund żadnego cyklu. Nie proponuję jej zmieniać — rozróżnienie mistrza i wicemistrza wymagałoby osobnych typów miejsc i naruszałoby zasadę jednego zagregowanego rozstrzygnięcia. Trzeba ją opisywać jako świadome uproszczenie, nie jako odwzorowanie konkretnej access listy.
+The cascade in the game (`LM → LE → LK`, each time from the aggregated `qualifying` stage) is an abstraction closer to the 2026/27 paths than to the 2027/28 ones, but it does not faithfully model the rounds of any cycle. I do not propose changing it – distinguishing the champion from the runner-up would require separate place types and would break the principle of one aggregated resolution. It must be described as a deliberate simplification, not as a reproduction of a specific access list.
 
 ---
 
-## 2. Ocena usuniętego docs/puchary.md — nie używać jako źródła kalibracji
+## 2. Assessment of the deleted docs/puchary.md – do not use as a calibration source
 
-Dokument jest **nieśledzonym przez git zrzutem terminala** bez metody, ziarna, skryptu i daty. Ma widocznie połamane tabele: wiersz `Górnik` w drugiej tabeli zgubił dwie kolumny, a `Katowice` ma `0,83` w kolumnie `×` należącej do LS. Zdania są ucięte w połowie („liczba w balance-match-engine.md:91 yżona", „gra ma trzy etapy… s R16. To świadomy kształt modelu, nieusterka"). Sam ten stan dyskwalifikuje go jako artefakt kalibracyjny — nie da się odtworzyć tego, czego nie da się przeczytać.
+The document is a **terminal dump not tracked by git**, with no method, seed, script or date. It has visibly broken tables: the `Górnik` row in the second table lost two columns, and `Katowice` has `0,83` in the `×` column that belongs to LS. Sentences are cut off halfway („liczba w balance-match-engine.md:91 yżona”, „gra ma trzy etapy… s R16. To świadomy kształt modelu, nieusterka” – broken Polish fragments that start "the number in balance-match-engine.md:91" and "the game has three stages"). This state alone disqualifies it as a calibration artefact – what cannot be read cannot be reproduced.
 
-Trzy błędy merytoryczne, każdy niezależnie wystarczający, żeby odrzucić wyprowadzone z niego parametry. Zawarte tam projekcje można zachować wyłącznie jako słaby sygnał, że obecny model warto zbadać; nie tworzą progu akceptacji.
+Three substantive errors, each independently sufficient to reject the parameters derived from it. The projections it contains may be kept only as a weak signal that the current model is worth examining; they create no acceptance threshold.
 
-### (a) Nieporównywalna pula miejsc
+### (a) Incomparable pool of places
 
-Wiersze `Raków | LK` i `Katowice | LK` to 3. i 4. miejsce związku o **dwóch** miejscach w LK. Gra ma **jedno**, dla 4. miejsca. Dopasowanie dwóch parametrów do klubu, który w docelowym cyklu grałby w LE, jest dopasowaniem do innej populacji.
+The rows `Raków | LK` and `Katowice | LK` are the 3rd and 4th places of an association with **two** places in the LK. The game has **one**, for 4th place. Fitting two parameters to a club that would play in the LE in the target cycle is fitting to a different population.
 
-### (b) Oś siły jest zmyślona
+### (b) The strength axis is invented
 
-Kolumna `siła` — Lech 73,8, Górnik 66,1, Jagiellonia 68,3, Raków 68,3, Katowice 62,8 — to **mediany i maksima poziomów trudności gry**, przypisane realnym klubom bez żadnego uzasadnienia. Cały fit stoi na tym przypisaniu. Ile waży:
+The `siła` (strength) column – Lech 73,8, Górnik 66,1, Jagiellonia 68,3, Raków 68,3, Katowice 62,8 – holds **medians and maxima of the game's difficulty levels**, assigned to real clubs without any justification. The whole fit rests on this assignment. How much it weighs:
 
-| siła Rakowa | siła Katowic | `pQualifyBase` | `pQualifySlope` | `pQualify` przy 80 |
+| Raków strength | Katowice strength | `pQualifyBase` | `pQualifySlope` | `pQualify` at 80 |
 | ---: | ---: | ---: | ---: | ---: |
 | 68,3 | 62,8 | 0,151 | **0,875** | **1,026** |
 | 70 | 62 | 0,189 | 0,602 | 0,791 |
@@ -86,23 +86,23 @@ Kolumna `siła` — Lech 73,8, Górnik 66,1, Jagiellonia 68,3, Raków 68,3, Kato
 | 66 | 62,5 | 0,151 | **1,375** | **1,526** |
 | 74 | 62 | 0,189 | **0,401** | 0,591 |
 
-Nachylenie waha się **od 0,40 do 1,38 — 3,4×** — przy przesunięciach o 2 punkty siły, których nic nie zabrania. Parametr jest **niezidentyfikowalny** z tych danych. Dwa punkty, dwie niewiadome, zerowe stopnie swobody: to nie jest dopasowanie, to rozwiązanie układu równań o dowolnie wybranych współczynnikach.
+The slope varies **from 0,40 to 1,38 – 3,4×** – with shifts of 2 strength points that nothing forbids. The parameter is **unidentifiable** from this data. Two points, two unknowns, zero degrees of freedom: this is not a fit, it is solving a system of equations with arbitrarily chosen coefficients.
 
-### (c) Kolumna `× R16` porównuje różne zdarzenia
+### (c) The `× R16` column compares different events
 
-Rozwinięte w rozdziale 5.
+Expanded in chapter 5.
 
-### Usterka odporności znaleziona przy okazji
+### Robustness defect found along the way
 
-`advanceProbabilities` (`src/logic/european-cups.ts`) klampuje wyłącznie `edge`, nie wynik. Cztery z sześciu fitów wyżej dają `pQualify > 1`, co przechodzi cicho — `r < pQualify` staje się zawsze prawdą. Dziś nieosiągalne (max `0,70 + 0,25 = 0,95`), ale każdy fit z nachyleniem powyżej `1 − base` przebija to bez ostrzeżenia. Wariant A (`0,15 + 0,80 = 0,95`) mieści się o włos.
+`advanceProbabilities` (`src/logic/european-cups.ts`) clamps only `edge`, not the result. Four of the six fits above give `pQualify > 1`, which passes silently – `r < pQualify` becomes always true. Unreachable today (max `0,70 + 0,25 = 0,95`), but any fit with a slope above `1 − base` breaks through this without warning. Variant A (`0,15 + 0,80 = 0,95`) fits by a hair.
 
 ---
 
-## 3. Odtworzenie obecnego modelu
+## 3. Reproduction of the current model
 
-`pQualify` bezpośrednie:
+Direct `pQualify`:
 
-| siła | LM | LE | LK |
+| strength | LM | LE | LK |
 | ---: | ---: | ---: | ---: |
 | 62 | 25,0% | 55,0% | 70,0% |
 | 65 | 32,5% | 60,8% | 74,2% |
@@ -112,9 +112,9 @@ Rozwinięte w rozdziale 5.
 | 77 | 62,5% | 84,2% | 90,8% |
 | 80 | 70,0% | 90,0% | 95,0% |
 
-Po kaskadzie — dowolna faza ligowa, faza knockout, oczekiwany przychód kampanii, oczekiwana liczba losowań:
+After the cascade – any league phase, knockout phase, expected campaign revenue, expected number of draws:
 
-| start | siła | faza ligowa | knockout | przychód | losowania |
+| start | strength | league phase | knockout | revenue | draws |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | LM | 62 | 89,9% | 22,3% | 2,82 | 2,087 |
 | LM | 65 | 93,2% | 27,9% | 3,02 | 1,939 |
@@ -140,13 +140,13 @@ Po kaskadzie — dowolna faza ligowa, faza knockout, oczekiwany przychód kampan
 
 ---
 
-## 4. Warianty eksploracyjne
+## 4. Exploratory variants
 
-Dwa warianty służą wyłącznie do pokazania wrażliwości modelu. Wariant A pochodzi z usuniętego docs/puchary.md; wariant B izoluje zmianę jednego parametru. Żaden nie jest rekomendacją wdrożeniową.
+The two variants serve only to show the sensitivity of the model. Variant A comes from the deleted docs/puchary.md; variant B isolates the change of one parameter. Neither is an implementation recommendation.
 
-`pQualify` dla LK na tle dwóch zewnętrznych projekcji:
+`pQualify` for the LK against the two external projections:
 
-| siła | dziś | A: 0,15/0,80 | B: 0,20/0,25 | projekcje zewnętrzne |
+| strength | today | A: 0,15/0,80 | B: 0,20/0,25 | external projections |
 | ---: | ---: | ---: | ---: | --- |
 | 62 | 70,0% | 15,0% | 20,0% | 18,9% (Katowice) |
 | 65 | 74,2% | 28,3% | 24,2% | |
@@ -156,34 +156,34 @@ Dwa warianty służą wyłącznie do pokazania wrażliwości modelu. Wariant A p
 | 77 | 90,8% | 81,7% | 40,8% | |
 | 80 | 95,0% | 95,0% | 45,0% | 45,7% (Raków) |
 
-**Wariant A nie zmienia górnego końca.** `0,15 + 0,80 = 0,95` — dokładnie tyle co dziś przy sile 80. Obniża dół kosztem nachylenia 0,80, trzykrotnie większego niż w pozostałych rozgrywkach (`0,25–0,45`). Dostępne dane nie uzasadniają takiej krzywej.
+**Variant A does not change the upper end.** `0,15 + 0,80 = 0,95` – exactly as much as today at strength 80. It lowers the bottom at the cost of a slope of 0,80, three times larger than in the other competitions (`0,25–0,45`). The available data does not justify such a curve.
 
-**Wariant B zmienia jeden parametr.** `pQualifyBase 0,70 → 0,20`, a nachylenie zostawia na `0,25`. Przedział modelu (`0,20–0,45`) pokrywa się z dwiema dostępnymi projekcjami, ale to dopasowanie opisowe, nie walidacja.
+**Variant B changes one parameter.** `pQualifyBase 0,70 → 0,20`, and it leaves the slope at `0,25`. The model's range (`0,20–0,45`) coincides with the two available projections, but this is a descriptive fit, not a validation.
 
-Interpretacja parametrów:
+Interpretation of the parameters:
 
-- **`pQualifyBase = 0,20`** zakłada, że projekcja 18,9% dla Katowic reprezentuje przeciętną kadrę Ekstraklasy. Sama oś ma kotwicę: komentarz przy `advanceProbabilities` definiuje `edge = 0` jako przeciętną kadrę przy `strength = 62`. Brakuje wartości po drugiej stronie — wiarygodnego prawdopodobieństwa awansu przeciętnej kadry na porównywalnej ścieżce. Projekcja jednego klubu nie wypełnia tej luki bez wykazania, że klub jest reprezentatywny.
-- **`pQualifySlope = 0,25`** zachowuje dzisiejsze nachylenie i ogranicza zakres eksperymentu, ale nie staje się przez to wartością potwierdzoną. Nachylenie pozostaje niezidentyfikowalne z dostępnych danych.
-- **`pKnockoutBase` / `pKnockoutSlope`** pozostają poza zakresem obu wariantów. Powód w rozdziale 5: nie wiadomo, do którego realnego zdarzenia je porównać.
+- **`pQualifyBase = 0,20`** assumes that the 18,9% projection for Katowice represents an average Ekstraklasa squad. The axis itself has an anchor: the comment at `advanceProbabilities` defines `edge = 0` as an average squad at `strength = 62`. What is missing is the value on the other side – a credible probability that an average squad advances on a comparable path. A projection for one club does not fill that gap without showing that the club is representative.
+- **`pQualifySlope = 0,25`** keeps today's slope and limits the scope of the experiment, but that does not make it a confirmed value. The slope remains unidentifiable from the available data.
+- **`pKnockoutBase` / `pKnockoutSlope`** remain outside the scope of both variants. The reason is in chapter 5: it is not known which real event they should be compared with.
 
-### Relacja prawdopodobieństw LM–LK
+### The LM–LK probability relation
 
-Wariant B zmienia także relację między rozgrywkami. Na całej siatce tej samej kadrze daje niższe `pQualify` w LK niż w LM:
+Variant B also changes the relation between the competitions. On the whole grid it gives the same squad a lower `pQualify` in the LK than in the LM:
 
-| siła | LM dziś | LK dziś | LK wariant B |
+| strength | LM today | LK today | LK variant B |
 | ---: | ---: | ---: | ---: |
 | 62 | 25,0% | 70,0% | 20,0% |
 | 80 | 70,0% | 95,0% | 45,0% |
 
-Wariant A odwraca tę relację tylko przy sile 62 i 65; od siły 68 ponownie daje wyższe `pQualify` w LK niż w LM.
+Variant A reverses this relation only at strength 62 and 65; from strength 68 it again gives a higher `pQualify` in the LK than in the LM.
 
-Niższe `pQualify` w LK niż w LM nie jest automatycznie błędem. Według prowizorycznej access listy mistrz Polski w cyklu 2027/28 ma krótszą drogę LM i siatkę bezpieczeństwa, podczas gdy miejsce LK zaczyna trzy rundy wcześniej. Gra przypisuje jednak LM zarówno mistrzowi, jak i wicemistrzowi i nie rozróżnia ich ścieżek. Przyjęcie wariantu B oznaczałoby więc świadomą akceptację agregatu, w którym eliminacje LM są łatwiejsze od LK dla obu miejsc LM. To założenie trzeba pokazać w audycie i rozstrzygnąć produktowo; nie należy zamieniać go w uniwersalny próg monotoniczności między rozgrywkami.
+A lower `pQualify` in the LK than in the LM is not automatically an error. According to the provisional access list, the champion of Poland in the 2027/28 cycle has a shorter LM route and a safety net, while the LK place starts three rounds earlier. The game, however, assigns the LM to both the champion and the runner-up and does not distinguish their paths. Adopting variant B would therefore mean consciously accepting an aggregate in which LM qualifying is easier than LK qualifying for both LM places. This assumption must be shown in the audit and decided as a product matter; it must not be turned into a universal monotonicity threshold between the competitions.
 
-### Matematyczny wpływ obu wariantów na ścieżki LM i LE
+### Mathematical effect of both variants on the LM and LE paths
 
-Przez ogon kaskady, przy sile 62, faza ligowa w wariancie B spada z 89,9% na 73,0% dla startu w LM i z 86,5% na 64,0% dla startu w LE. Tabela pokazuje skalę sprzężenia przez kaskadę; nie jest porównaniem z rzeczywistą ścieżką konkretnego klubu.
+Through the tail of the cascade, at strength 62, the league phase in variant B falls from 89,9% to 73,0% for a start in the LM and from 86,5% to 64,0% for a start in the LE. The table shows the scale of the coupling through the cascade; it is not a comparison with the real path of a specific club.
 
-| start | siła | LS dziś | LS A | LS B | KO dziś | KO A | KO B |
+| start | strength | LS today | LS A | LS B | KO today | KO A | KO B |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | LM | 62 | 89,9% | 71,3% | 73,0% | 22,3% | 15,8% | 16,4% |
 | LM | 68 | 95,7% | 88,3% | 85,7% | 33,6% | 30,0% | 28,7% |
@@ -196,245 +196,245 @@ Przez ogon kaskady, przy sile 62, faza ligowa w wariancie B spada z 89,9% na 73,
 
 ---
 
-## 5. Semantyka etapu `knockout` — nierozstrzygnięta, i dlatego nie kalibrować
+## 5. Semantics of the `knockout` stage – unresolved, and therefore do not calibrate
 
-Gra ma trzy etapy: `qualifying` / `league` / `knockout`. Rzeczywistość od 2024/25 ma fazę ligową (36 drużyn) → miejsca 1–8 prosto do 1/8, miejsca 9–24 baraż → 1/8 → ćwierćfinał → półfinał → finał.
+The game has three stages: `qualifying` / `league` / `knockout`. Since 2024/25 reality has a league phase (36 teams) → places 1–8 straight to the round of 16, places 9–24 play-off → round of 16 → quarter-final → semi-final → final.
 
-„Dotarcie do fazy pucharowej" może więc znaczyć **top 24** (wejście do fazy pucharowej łącznie z barażem) albo **1/8 finału**. Dla Lecha to 62,5% wobec 36,5% — różnica 26 punktów procentowych, czyli więcej niż cała rzekoma nadmiarowość.
+"Reaching the knockout phase" can therefore mean **top 24** (entering the knockout phase including the play-off) or the **round of 16**. For Lech that is 62,5% against 36,5% – a difference of 26 percentage points, which is more than the whole alleged excess.
 
-Jedyna przesłanka wewnątrz repo to proporcja premii: `LM league 4,0 → knockout 5,6`, czyli **1,4×**. Repo **nie przypina żadnej realnej kwoty za etap pucharowy** — zrzut zewnętrznej symulacji podaje wyłącznie premie za fazę ligową (LM 18,6 / LE 4,31 / LK 3,17 mln €). Bez tej kwoty proporcji 1,4× nie da się skonfrontować z niczym.
+The only premise inside the repo is the ratio of prizes: `LM league 4,0 → knockout 5,6`, i.e. **1,4×**. The repo **does not pin any real amount for the knockout stage** – the dump of the external simulation gives only the prizes for the league phase (LM 18,6 / LE 4,31 / LK 3,17 mln €). Without that amount the 1,4× ratio cannot be confronted with anything.
 
-Usunięty docs/puchary.md wybierał R16 i drukował kolumnę `×` tak, jakby to był pomiar. Był to wybór, nie wyprowadzenie, i nie został w dokumencie oznaczony jako wybór. **Dopóki nie zostanie przypięta realna premia za etap pucharowy i wykazane, które zdarzenie jej odpowiada, parametrów `pKnockout*` nie wolno kalibrować.**
+The deleted docs/puchary.md chose R16 and printed the `×` column as if it were a measurement. It was a choice, not a derivation, and it was not marked as a choice in the document. **Until a real prize for the knockout stage is pinned and it is shown which event corresponds to it, the `pKnockout*` parameters must not be calibrated.**
 
 ---
 
-## 6. Wpływ finansowy wariantu B
+## 6. Financial effect of variant B
 
-Oczekiwana premia kampanii (mln EUR na sezon), dziś → wariant B:
+Expected campaign prize (mln EUR per season), today → variant B:
 
-| start | siła 62 | siła 68 | siła 74 | siła 80 |
+| start | strength 62 | strength 68 | strength 74 | strength 80 |
 | --- | --- | --- | --- | --- |
 | LM | 2,82 → 2,73 | 3,22 → 3,16 | 3,65 → 3,62 | 4,12 → 4,11 |
 | LE | 1,15 → 1,03 | 1,22 → 1,12 | 1,28 → 1,21 | 1,34 → 1,30 |
 | **LK** | **0,68 → 0,41** | **0,76 → 0,47** | **0,86 → 0,54** | **0,96 → 0,62** |
 
-Ścieżki LM i LE tracą 0,01–0,12 mln — to wyłącznie ogon kaskady, bo ich własne parametry są nietknięte. Cały efekt siedzi na LK: **−0,27 do −0,34 mln na sezon**, czyli 35–40% premii tej ścieżki.
+The LM and LE paths lose 0,01–0,12 mln – that is only the tail of the cascade, because their own parameters are untouched. The whole effect sits on the LK: **−0,27 to −0,34 mln per season**, i.e. 35–40% of that path's prize.
 
-**Efekt oczekiwany, nie górne ograniczenie.** Wartość `0,34` mln jest największą różnicą wartości oczekiwanej na pokazanej siatce. Przy pięciu sezonach LK daje to `5 × 0,34 = 1,7` mln, czyli **8,5 punktu dziedzictwa** przez składnik `kasa × 5`. Nie jest to granica wyniku pojedynczej kariery.
+**An expected effect, not an upper bound.** The value `0,34` mln is the largest difference in expected value on the grid shown. Over five LK seasons this gives `5 × 0,34 = 1,7` mln, i.e. **8,5 legacy points** through the `kasa × 5` (cash × 5) component. It is not a bound on the result of a single career.
 
-Przy identycznym losowaniu bezpośrednia różnica nagrody za jedną nogę LK może wynieść do `0,8` mln (`knockout 1,1` zamiast `qualifying 0,3`), czyli do `4,0` mln i **20 punktów dziedzictwa** przez pięć sezonów LK. To ogranicza tylko bezpośrednią różnicę premii. Zmieniona kasa wpływa na ceny ofert i decyzje polityk, więc całkowitego efektu kariery nie da się ograniczyć tą prostą kalkulacją.
+With identical draws, the direct difference in prize for one LK leg can reach `0,8` mln (`knockout 1,1` instead of `qualifying 0,3`), i.e. up to `4,0` mln and **20 legacy points** over five LK seasons. This bounds only the direct prize difference. Changed cash affects offer prices and policy decisions, so the total career effect cannot be bounded by this simple calculation.
 
-Nie należy przewidywać, że efekt na rozkład tytułów zniknie w szumie. Trzeba go zmierzyć według kryteriów z punktu 6 rozdziału 10, w tym sprawdzić zmianę udziału `kasa × 5` w dziedzictwie w obie strony. Epilog dziedziczy finanse pozostawione po sezonie 5, więc wpływ propaguje się na sezony 6–8.
+It should not be predicted that the effect on the distribution of titles will disappear in the noise. It must be measured against the criteria in point 6 of chapter 10, including checking how the share of `kasa × 5` in the legacy changes in both directions. The epilogue inherits the finances left after season 5, so the effect propagates to seasons 6–8.
 
 ---
 
 ## 7. RNG
 
-`resolveEuropeanCampaign` kończy kaskadę na LK, bo `CASCADE.LK === null`. Liczba pobranych losowań zależy więc **wyłącznie od tego, czy klub odpadł w eliminacjach LM i LE** — wynik etapu LK nie wpływa na nic, bo po nim pętla i tak się kończy. Potwierdza to kolumna `losowania` w rozdziale 3: dla startu LK zawsze dokładnie **1,000**, niezależnie od siły.
+`resolveEuropeanCampaign` ends the cascade at the LK, because `CASCADE.LK === null`. The number of draws taken therefore depends **only on whether the club was eliminated in LM and LE qualifying** – the result of the LK stage affects nothing, because the loop ends after it anyway. The `draws` column in chapter 3 confirms this: for an LK start it is always exactly **1,000**, regardless of strength.
 
-**Zmiana wyłącznie parametrów LK nie zmienia liczby pobranych losowań w samej kampanii europejskiej.** Po jej zakończeniu kursor RNG pozostaje na tej samej pozycji.
+**A change to the LK parameters only does not change the number of draws taken within the European campaign itself.** After it ends the RNG cursor stays at the same position.
 
-To znaczy:
+This means:
 
-- **Golden traces mogą zmienić wartości pochodne** — etap LK, `money`, `kasa`, wartość kadry i dziedzictwo. Sam resolver pucharów nie przesuwa kursora względem wersji bazowej. Późniejsze gałęzie reduktora zależne od stanu nadal trzeba sprawdzić bezpośrednio.
-- **`pnpm balance:compare` paruje wyniki po poziomie, polityce i seedzie, ale nie dowodzi zgodności strumieni RNG.** Wspólny seed pozostaje parą nawet wtedy, gdy przebiegi rozeszły się wewnątrz symulacji. Mniejsze `n` oznacza brak wiersza dla seeda w jednym z plików, na przykład przez wyjątek, a nie wykryty rozjazd kursora.
-- **Polityki mogą rozdzielić przebiegi.** `offers.ts` przycina cenę karty KUPNO/PANIC do `kasa × PURCHASE_PRICE_CAP`, więc inna kasa może zmienić cenę, decyzję polityki i późniejsze zużycie RNG. Odsetek takich przebiegów wymaga osobnej telemetrii lub ledgera, którego obecny raport porównawczy nie zawiera.
+- **Golden traces may change derived values** – the LK stage, `money`, `kasa`, squad value and legacy. The cup resolver itself does not move the cursor relative to the base version. Later state-dependent branches of the reducer still need to be checked directly.
+- **`pnpm balance:compare` pairs results by difficulty, policy and seed, but does not prove that the RNG streams agree.** A common seed remains a pair even when the runs diverged inside the simulation. A smaller `n` means a missing row for a seed in one of the files, for example because of an exception, not a detected cursor divergence.
+- **Policies may split the runs.** `offers.ts` cuts the price of a KUPNO (purchase) / PANIC card to `kasa × PURCHASE_PRICE_CAP`, so different cash may change the price, the policy decision and later RNG consumption. The share of such runs needs separate telemetry or a ledger, which the current comparison report does not contain.
 
-Zmiana `pQualifyBase` dla LM albo LE mogłaby zmienić długość kaskady i liczbę losowań. Dlatego pierwszy eksperyment, jeśli dane uzasadnią zmianę, powinien dotyczyć wyłącznie parametrów LK. Nie przesądza to, że wariant B ma właściwe wartości.
+A change to `pQualifyBase` for the LM or LE could change the length of the cascade and the number of draws. So the first experiment, if the data justifies a change, should concern only the LK parameters. This does not decide that variant B has the right values.
 
 ---
 
-## 8. Zgodność z zasadami projektu
+## 8. Compliance with the project principles
 
-| zasada | ocena |
+| principle | assessment |
 | --- | --- |
-| **Widoczność jako jedna liczba** | Spełniona bez zmian. Kampania to nadal jedna linijka wyniku i jedna kwota; prognoza HUD czyta `europeanExpectedIncome`, która jest wartością oczekiwaną tego samego modelu. Zmiana stałej nie dokłada graczowi niczego do śledzenia. |
-| **Dylemat bez silnika** | Spełniona. Nie powstaje żaden system w tle — te same trzy etapy, ta sama jedna kaskada. |
-| **Epilog dziedziczy klub** | Spełniona, i to jest właśnie kanał wpływu: mniejsza kasa po sezonie 5. przechodzi do sezonów 6–8 jako gorszy stan zastany, a nie jako korekta. |
-| **Sekcja 8: zakaz faz grupowych, dwumeczów, rankingu UEFA** | Spełniona. Nie proponuje się symulowania rund ani drabinki. Rundy wejścia z rozdziału 1 służą wyłącznie do oceny, czy liczba w tabeli jest wiarygodna — nie wchodzą do kodu. Ranking krajowy pozostaje faktem o cyklu zapisanym w `BERTHS`, nie mechaniką. |
+| **Visibility as one number** | Met without changes. A campaign is still one result line and one amount; the HUD forecast reads `europeanExpectedIncome`, which is the expected value of the same model. Changing the constant gives the player nothing more to track. |
+| **Dilemma without an engine** | Met. No background system appears – the same three stages, the same one cascade. |
+| **The epilogue inherits the club** | Met, and this is exactly the channel of effect: less cash after season 5 passes into seasons 6–8 as a worse inherited state, not as a correction. |
+| **Section 8: ban on group stages, two-legged ties, the UEFA ranking** | Met. No simulation of rounds or a bracket is proposed. The entry rounds from chapter 1 serve only to assess whether a number in the table is credible – they do not enter the code. The national ranking remains a fact about the cycle recorded in `BERTHS`, not a mechanic. |
 
-**Werdykt: PRZECHODZI.** Zmiana stałej w istniejącym modelu nie dodaje graczowi systemu ani informacji. Werdykt dotyczy rodzaju zmiany, nie wyboru wartości — ten pozostaje nierozstrzygnięty.
+**Verdict: PASSES.** Changing a constant in an existing model adds no system or information for the player. The verdict concerns the kind of change, not the choice of value – that remains unresolved.
 
-Jedno napięcie warte zgłoszenia właścicielowi produktu: `BERTHS` i kaskada są **zaszytymi faktami o cyklu UEFA**, a cykle się zmieniają. To nie łamie żadnej zasady, ale model powinien być jawnie opisany jako stabilna abstrakcja inspirowana określonym cyklem, nie jego wierna symulacja.
-
----
-
-## 9. `pnpm audit:european-cups` — wdrożone 2026-09-02
-
-Minimalne, odtwarzalne narzędzie. **Bez sieci** — access lista wchodzi jako przypięta stała z datą i źródłem, tak jak `MATCH_OUTCOME_REFERENCE`.
-
-**Jak wdrożono.** `scripts/european-cups-audit.ts` (wejście CLI), `-cli.ts` (flagi, wydzielone, żeby test mógł je zaimportować bez uruchamiania `main()`), `-core.ts` (model analityczny, symulacja, progi), `-careers.ts` (**pomiar na pełnych karierach: kto gra w Europie i z jaką siłą**), `-report.ts` (raport markdown) i `-reference.ts` (przypięty materiał zewnętrzny). Warianty stałych żyją w `-core.ts`, więc `--variant A|B` mierzy kandydata **bez dotykania `src/data/balance.ts`**.
-
-Trzy zmiany poza samym skryptem. Pierwsza: `advanceProbabilities` jest teraz eksportowane z `src/logic/european-cups.ts` — wyłącznie do pomiaru, bo kontraktu `[0, 1]` na **wyniku** nie da się zobaczyć przez wylosowany etap (`r < pQualify` przy `pQualify > 1` jest po prostu zawsze prawdą). Druga: `tests/logic/european-cups.test.ts` dostał trzy przypadki zapowiedziane niżej.
-
-Trzecia jest jedyną, która ruszyła golden mastera: **linia sezonu w śladzie niesie teraz `sila=`** — dokładną wartość `squadStrength`, którą `symulujRunde` policzyło dla rundy wiosennej i podało do tabeli, losowania Pucharu Polski i `resolveSeasonalEuropeanOutcome`. Bez niej audyt nie ma jak zobaczyć siły uczestnika pucharów inaczej niż przez proxy — a proxy było właśnie tym, co unieważniło pierwszą wersję rozdziału 11. Retrace dotknął 54 linii w 13 plikach i **każda różnica to dopisane `sila=`**; żadna wartość się nie zmieniła, żadne losowanie nie przesunęło.
-
-Audyt buduje model **dwa razy**: analitycznie ze stałych i empirycznie przez losowania. Dla wariantu bazowego dokłada trzecie przejście prawdziwym `resolveEuropeanCampaign` na tych samych ziarnach i porównuje noga po nodze — bez tego lokalny bliźniak potrzebny wariantom mógłby po cichu odjechać od silnika. Liczba losowań jest **liczona licznikiem opinającym strumień RNG**, nie wyprowadzana ze wzoru, który jest badany.
-
-**Wejścia:** `--runs N` (kampanie na komórkę, domyślnie 20000), `--seed`, `--md <plik>`, `--variant <nazwa>` (porównanie zestawów stałych bez edycji `balance.ts`), `--help`.
-
-**Raportowane metryki**, dla siatki `strength ∈ {62,65,68,70,74,77,80} × start ∈ {LM,LE,LK}`:
-
-1. `pQualify` i `pKnockout` bezpośrednie — analitycznie i empirycznie; rozbieżność wykrywa błąd implementacji.
-2. Prawdopodobieństwo dotarcia do dowolnej fazy ligowej i do fazy pucharowej po kaskadzie.
-3. Rozkład długości kampanii (1/2/3 nogi) i **średnia liczba pobranych losowań** — to jest kontrakt RNG.
-4. Oczekiwany przychód kampanii, z rozbiciem na nogi.
-5. Zestawienie z przypiętym `EUROPEAN_REFERENCE` — z rozróżnieniem wyniku historycznego, prognozy i szacunku modelowego oraz z dokładną definicją mierzonego zdarzenia. Dla `pQualifyBase` potrzebny jest punkt referencyjny przeciętnej kadry; dla `pQualifySlope` — seria porównywalnych punktów z jawnym mapowaniem na `strength`.
-6. Relacje `pQualify` między LM, LE i LK przy tej samej sile — jako diagnostyka założeń każdego wariantu, bez automatycznego progu zaliczenia.
-
-**Progi akceptacji:**
-
-- `pQualify` i `pKnockout` w `[0, 1]` na całej siatce — łapie usterkę z rozdziału 2 (brak klampowania wyniku).
-- Monotoniczność po sile dla obu wielkości i dla przychodu.
-- Liczba losowań dla startu LK **równa dokładnie 1** — przypina ustalenie z rozdziału 7.
-- Zgodność wartości analitycznych z empirycznymi w granicy błędu wynikającej z `--runs`.
-
-Nie ma progu porównującego `pQualify` między LM, LE i LK. Każdy agregat obejmuje inną drogę do fazy ligowej, więc prestiż rozgrywek nie wyznacza automatycznie kolejności tych prawdopodobieństw. Projekcje `0,189` i `0,457` również nie są progami przejścia audytu.
-
-**Testy** — rozszerzyć `tests/logic/european-cups.test.ts` o trzy przypadki, których dziś nie ma:
-
-- wynik `advanceProbabilities` w `[0,1]` dla wszystkich trzech rozgrywek na krańcach siatki;
-- niezmienność liczby losowań przy podmianie samych stałych LK;
-- zgodność `europeanExpectedIncome` z empiryczną średnią `campaignMoney` przy dużym `n`.
+One tension worth raising with the product owner: `BERTHS` and the cascade are **hard-coded facts about a UEFA cycle**, and cycles change. This breaks no principle, but the model should be explicitly described as a stable abstraction inspired by a particular cycle, not a faithful simulation of it.
 
 ---
 
-## 10. Pełna lista weryfikacji przed decyzją i wdrożeniem
+## 9. `pnpm audit:european-cups` – implemented 2026-09-02
 
-1. **`pnpm audit:european-cups`** (narzędzie z rozdziału 9) — przebieg bazowy i warianty, wszystkie wewnętrzne progi poprawności zielone; dane zewnętrzne raportowane bez automatycznego werdyktu.
-2. **`pnpm test`** — jednostkowe plus golden headless plus parytet DOM.
-3. **Analiza golden diff.** Spodziewane wyłącznie różnice wartości pochodnych przy niezmienionej sekwencji losowań. **Jeśli w diffie pojawi się zmiana liczby ruchów, kolejności ofert albo długości kariery, założenie z rozdziału 7 jest złamane i zmianę trzeba wstrzymać, a nie przenagrywać.** Dopiero po wyjaśnieniu każdej kategorii — `pnpm golden:retrace`.
-4. **`pnpm balance --runs 1000 --dump-raw`** przed i po, tym samym zestawem ziaren, następnie `pnpm balance:compare -- --before <plik-before.csv> --after <plik-after.csv> --md <raport.md>`. Raport musi podać liczbę wspólnych seedów. `n` mniejsze od `--runs` oznacza brak wyniku w jednym z plików i wymaga zbadania, ale nie jest dowodem rozjazdu RNG.
-5. **Bezpośrednia kontrola RNG** — test kursora albo ledger losowań dla tych samych seedów, co najmniej do pierwszej decyzji zależnej od zmienionej kasy. Tylko ten pomiar może potwierdzić, gdzie przebiegi przestają być sparowane.
-6. **Kryteria akceptacji**: udział `kasa × 5` w medianie dziedzictwa nie zmienia się o więcej niż 5 p.p. w żadnej komórce; rozkład tytułów bez systematycznego przesunięcia; mediana rozegranych sezonów bez zmian.
-7. **`pnpm test:e2e`** — Chromium i WebKit, bo prognoza HUD czyta `europeanExpectedIncome` i jej wartość widać na ekranie.
-8. **`pnpm verify`** — pełna bramka, z pokryciem `src/logic` powyżej progów z `vite.config.ts`.
-9. **Aktualizacja dokumentów dopiero z przyjętą zmianą**: notatka kalibracji silnika meczowego niesie nieprawdziwe „2,5–10×"; założenia projektowe przypinają tabelę premii; decyzja „stałe zostają bez zmian" z 2026-08-12 jest zapisana. Cofnięcie tej decyzji wymaga wyników audytu i pomiaru balansu, nie samej analizy wrażliwości.
+A minimal, reproducible tool. **No network** – the access list enters as a pinned constant with a date and source, like `MATCH_OUTCOME_REFERENCE`.
+
+**How it was implemented.** `scripts/european-cups-audit.ts` (CLI entry), `-cli.ts` (flags, separated so that a test can import them without running `main()`), `-core.ts` (analytical model, simulation, thresholds), `-careers.ts` (**measurement on full careers: who plays in Europe and with what strength**), `-report.ts` (markdown report) and `-reference.ts` (pinned external material). Constant variants live in `-core.ts`, so `--variant A|B` measures a candidate **without touching `src/data/balance.ts`**.
+
+Three changes beyond the script itself. First: `advanceProbabilities` is now exported from `src/logic/european-cups.ts` – for measurement only, because the `[0, 1]` contract on the **result** cannot be seen through a drawn stage (`r < pQualify` with `pQualify > 1` is simply always true). Second: `tests/logic/european-cups.test.ts` got the three cases announced below.
+
+The third is the only one that moved the golden master: **the season line in the trace now carries `sila=`** – the exact value of `squadStrength` that `symulujRunde` computed for the spring round and passed to the table, the Polish Cup draw and `resolveSeasonalEuropeanOutcome`. Without it the audit has no way to see the strength of a cup participant other than through a proxy – and a proxy was exactly what invalidated the first version of chapter 11. The retrace touched 54 lines in 13 files and **every difference is an appended `sila=`**; no value changed, no draw moved.
+
+The audit builds the model **twice**: analytically from the constants and empirically through draws. For the baseline variant it adds a third pass with the real `resolveEuropeanCampaign` on the same seeds and compares leg by leg – without this the local twin needed for the variants could silently drift away from the engine. The number of draws is **counted with a counter wrapped around the RNG stream**, not derived from the formula being examined.
+
+**Inputs:** `--runs N` (campaigns per cell, default 20000), `--seed`, `--md <file>`, `--variant <name>` (comparing sets of constants without editing `balance.ts`), `--help`.
+
+**Reported metrics**, for the grid `strength ∈ {62,65,68,70,74,77,80} × start ∈ {LM,LE,LK}`:
+
+1. Direct `pQualify` and `pKnockout` – analytical and empirical; a divergence detects an implementation error.
+2. The probability of reaching any league phase and the knockout phase after the cascade.
+3. The distribution of campaign length (1/2/3 legs) and the **average number of draws taken** – this is the RNG contract.
+4. Expected campaign revenue, broken down by legs.
+5. A comparison with the pinned `EUROPEAN_REFERENCE` – distinguishing a historical result, a forecast and a model estimate, and with an exact definition of the measured event. For `pQualifyBase` a reference point of an average squad is needed; for `pQualifySlope` – a series of comparable points with an explicit mapping onto `strength`.
+6. The `pQualify` relations between LM, LE and LK at the same strength – as a diagnostic of each variant's assumptions, without an automatic pass threshold.
+
+**Acceptance thresholds:**
+
+- `pQualify` and `pKnockout` in `[0, 1]` on the whole grid – catches the defect from chapter 2 (no clamping of the result).
+- Monotonicity in strength for both quantities and for revenue.
+- The number of draws for an LK start **equal to exactly 1** – pins the finding from chapter 7.
+- Agreement of analytical and empirical values within the error that follows from `--runs`.
+
+There is no threshold comparing `pQualify` between LM, LE and LK. Each aggregate covers a different road to the league phase, so the prestige of a competition does not automatically determine the order of these probabilities. The projections `0,189` and `0,457` are also not pass thresholds of the audit.
+
+**Tests** – extend `tests/logic/european-cups.test.ts` with three cases that do not exist today:
+
+- the result of `advanceProbabilities` in `[0,1]` for all three competitions at the ends of the grid;
+- the number of draws unchanged when only the LK constants are swapped;
+- agreement of `europeanExpectedIncome` with the empirical mean of `campaignMoney` at a large `n`.
 
 ---
 
-## 11. Wyniki przebiegu bazowego — 2026-09-02
+## 10. Full verification list before a decision and implementation
 
-`pnpm audit:european-cups --md <raport.md>`, domyślne wejścia: 20 000 kampanii na komórkę siatki, 200 pełnych karier na komórkę `poziom × polityka`, 200 kadr startowych na klub, ziarno `0x4e057c01`, ok. 21 sekund ściany. Pełne tabele w raporcie; tu wnioski.
+1. **`pnpm audit:european-cups`** (the tool from chapter 9) – baseline run and variants, all internal correctness thresholds green; external data reported without an automatic verdict.
+2. **`pnpm test`** – unit tests plus golden headless plus DOM parity.
+3. **Golden diff analysis.** Only differences in derived values are expected, with an unchanged sequence of draws. **If the diff shows a change in the number of moves, the order of offers or the length of a career, the assumption from chapter 7 is broken and the change must be held, not re-recorded.** Only after every category is explained – `pnpm golden:retrace`.
+4. **`pnpm balance --runs 1000 --dump-raw`** before and after, with the same set of seeds, then `pnpm balance:compare -- --before <before-file.csv> --after <after-file.csv> --md <report.md>`. The report must give the number of shared seeds. `n` smaller than `--runs` means a missing result in one of the files and needs investigating, but is not proof of RNG divergence.
+5. **Direct RNG check** – a cursor test or a ledger of draws for the same seeds, at least up to the first decision that depends on the changed cash. Only this measurement can confirm where the runs stop being paired.
+6. **Acceptance criteria**: the share of `kasa × 5` in the median legacy does not change by more than 5 p.p. in any cell; the distribution of titles without a systematic shift; the median of seasons played unchanged.
+7. **`pnpm test:e2e`** – Chromium and WebKit, because the HUD forecast reads `europeanExpectedIncome` and its value is visible on screen.
+8. **`pnpm verify`** – full gate, with `src/logic` coverage above the thresholds from `vite.config.ts`.
+9. **Documents are updated only together with an accepted change**: the match engine calibration note carries the untrue "2,5–10×"; the design assumptions pin the prize table; the decision "the constants stay unchanged" from 2026-08-12 is recorded. Reverting that decision requires the results of an audit and a balance measurement, not just a sensitivity analysis.
 
-**Wszystkie pięć progów wewnętrznych zielone.** Zakres `[0, 1]`, monotoniczność po sile, jedno losowanie dla startu w LK w 100% przebiegów (min = max = 1), zgodność analityki z empirią w 21 komórkach i parytet z silnikiem noga po nodze. Przebieg odtworzył co do cyfry tabele z rozdziałów 3, 4 i 6 — w tym spadek przychodu ścieżki LK z `0,68` na `0,41` przy sile 62 w wariancie B. **Rozdziały te przechodzą więc z materiału audytowego do wyników reprodukowalnych.**
+---
 
-### Kto naprawdę gra w Europie — pomiar na pełnych karierach
+## 11. Results of the baseline run – 2026-09-02
 
-**Pierwsza wersja tego rozdziału była błędna i została wycofana.** Utożsamiała czwartą najsilniejszą kadrę z klubem kończącym ligę na czwartym miejscu, mierzyła kadry startowe sezonu 1 i ważyła ławkę jak dla klubu bez pucharów. Żadne z tych trzech nie opisuje uczestnika: tabelę rozgrywa silnik meczowy z własną losowością, więc ranga siły nie jest miejscem; kadra w chwili gry w Europie ma za sobą do pięciu sezonów transferów i rozwoju; a gra liczy siłę z wagą ławki dla **faktycznie granego** pucharu.
+`pnpm audit:european-cups --md <report.md>`, default inputs: 20 000 campaigns per grid cell, 200 full careers per `difficulty × policy` cell, 200 starting squads per club, seed `0x4e057c01`, about 21 seconds of wall time. Full tables in the report; the conclusions here.
 
-Poprawiony pomiar bierze **3000 pełnych, headlessowych karier** (200 na komórkę `poziom × polityka`, trzy poziomy × pięć polityk) i czyta **dokładną wartość `sila`**, którą silnik zapisuje na linii sezonu — tę samą, którą `symulujRunde` podaje do `resolveSeasonalEuropeanOutcome`. Żadnego proxy. Wypadło z tego 4594 kampanii europejskich.
+**All five internal thresholds green.** Range `[0, 1]`, monotonicity in strength, one draw for an LK start in 100% of runs (min = max = 1), agreement of analytics with empirics in 21 cells and parity with the engine leg by leg. The run reproduced to the digit the tables from chapters 3, 4 and 6 – including the drop in LK path revenue from `0,68` to `0,41` at strength 62 in variant B. **Those chapters therefore move from audit material to reproducible results.**
 
-| puchar | kampanii | P25 | mediana siły | P75 | `pQualify` modelu przy medianie |
+### Who really plays in Europe – measurement on full careers
+
+**The first version of this chapter was wrong and has been withdrawn.** It equated the fourth strongest squad with the club finishing the league in fourth place, measured the season 1 starting squads and weighted the bench as for a club without cups. None of these three describes a participant: the table is played by the match engine with its own randomness, so strength rank is not the place; a squad at the moment of playing in Europe has up to five seasons of transfers and development behind it; and the game computes strength with the bench weight for the **cup actually played**.
+
+The corrected measurement takes **3000 full, headless careers** (200 per `difficulty × policy` cell, three difficulties × five policies) and reads the **exact `sila` value** that the engine writes on the season line – the same one that `symulujRunde` passes to `resolveSeasonalEuropeanOutcome`. No proxy. This yielded 4594 European campaigns.
+
+| cup | campaigns | P25 | median strength | P75 | model `pQualify` at the median |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | LM | 2054 | 68,1 | **69,9** | 71,9 | 44,6% |
 | LE | 1829 | 66,5 | **68,5** | 70,2 | 67,6% |
 | LK | 711 | 66,6 | **68,4** | 70,1 | **78,9%** |
 
-Raport rozbija każdy z tych rozkładów według sezonu, poziomu trudności i polityki gracza — rozpiętość jest realna (LM: mediana 71,7 na łatwym wobec 68,0 na trudnym), więc jedna liczba nie opisuje uczestnika w całości.
+The report breaks each of these distributions down by season, difficulty and player policy – the spread is real (LM: median 71,7 on easy against 68,0 on hard), so one number does not describe a participant in full.
 
-**Kotwica `strength = 62` jest punktem konstrukcyjnym modelu, nie zmierzoną średnią ligi.** Mediana kadry startowej wypada na 64,2, a klub grający w LK ma medianę 68,4. Komentarze w `src/logic/european-cups.ts` i `src/data/balance.ts` zostały poprawione — mówiły wcześniej, że 62 to „przeciętna kadra Ekstraklasy", co nie było nigdy sprawdzone i jest sprzeczne z pomiarem.
+**The `strength = 62` anchor is a construction point of the model, not a measured league average.** The median starting squad comes out at 64,2, and a club playing in the LK has a median of 68,4. The comments in `src/logic/european-cups.ts` and `src/data/balance.ts` were corrected – they had said earlier that 62 is "an average Ekstraklasa squad", which had never been checked and contradicts the measurement.
 
-Konsekwencja dla stałych: **klub, który realnie gra w LK, dostaje dziś 78,9%, a nie 70%.** Obie zewnętrzne projekcje (18,9% i 45,7%) leżą poniżej całego dzisiejszego przedziału LK. To zaostrza pytanie i **nie rozstrzyga go** — projekcje pozostają projekcjami dwóch klubów z cyklu o dwóch miejscach LK, bez mapowania na skalę `strength`.
+Consequence for the constants: **a club that really plays in the LK gets 78,9% today, not 70%.** Both external projections (18,9% and 45,7%) lie below the whole of today's LK range. This sharpens the question and **does not settle it** – the projections remain projections of two clubs from a cycle with two LK places, without a mapping onto the `strength` scale.
 
-### Kontrola spójności: obserwacja kontra model
+### Consistency check: observation versus model
 
-Raport podaje sparowaną różnicę między obserwowanym udziałem awansów a modelem przy zmierzonej sile każdej kampanii: **LM −1,9 ± 1,5, LE −0,9 ± 1,3, LK +1,5 ± 1,8 p.p.** Zero mieści się w każdym z nich, więc `sila` z linii sezonu jest tą samą liczbą, której użyło losowanie.
+The report gives the paired difference between the observed share of advances and the model at the measured strength of each campaign: **LM −1,9 ± 1,5, LE −0,9 ± 1,3, LK +1,5 ± 1,8 p.p.** Zero lies within each of them, so the `sila` from the season line is the same number that the draw used.
 
-Błąd standardowy jest **klastrowany po ziarnie**, nie po karierze. To nie jest drobiazg metodologiczny: klastrowanie po karierze dawało dla LM −2,8 ± 1,2 p.p., co czyta się jak realny rozjazd silnika, a jest artefaktem — każde ziarno wraca we wszystkich piętnastu komórkach i losuje tam ten sam klub, tę samą formację i ten sam rynek. Kolumna nie jest niezależnym dowodem o stałych: te kariery rozegrał ten sam model.
+The standard error is **clustered by seed**, not by career. This is not a methodological detail: clustering by career gave −2,8 ± 1,2 p.p. for the LM, which reads like a real engine divergence but is an artefact – each seed returns in all fifteen cells and draws there the same club, the same formation and the same market. The column is not independent evidence about the constants: the same model played these careers.
 
-### Materiał pomocniczy: rozkład kadr startowych
+### Supporting material: distribution of starting squads
 
-Tabela osiemnastu klubów z medianami siły kadry startowej **zostaje w raporcie wyłącznie jako obraz rozpiętości stawki na starcie** (59,3 Radomiak – 71,8 Lech, mediana 64,2). Nie przypisuje klubom miejsc pucharowych i nie jest wejściem do żadnego wniosku o `pQualify`.
+The table of eighteen clubs with the median strength of the starting squad **stays in the report only as a picture of the spread of the field at the start** (59,3 Radomiak – 71,8 Lech, median 64,2). It does not assign cup places to clubs and is not an input to any conclusion about `pQualify`.
 
-### Etap `knockout` — bez zmian, nadal poza kalibracją
+### The `knockout` stage – unchanged, still outside calibration
 
-Raport drukuje realne premie za fazę ligową (LM 18,6 / LE 4,31 / LK 3,17 mln €) obok gry (4,0 / 1,0 / 0,7) i **pustą kolumnę realnej premii za etap pucharowy**. Ta kolumna jest pusta w całym repozytorium, więc proporcji 1,4× nie ma z czym skonfrontować i `pKnockoutBase` / `pKnockoutSlope` zostają poza kalibracją — dokładnie tak, jak rozstrzygnął rozdział 5.
+The report prints the real prizes for the league phase (LM 18,6 / LE 4,31 / LK 3,17 mln €) next to the game's (4,0 / 1,0 / 0,7) and an **empty column for the real prize of the knockout stage**. This column is empty in the whole repository, so there is nothing to confront the 1,4× ratio with and `pKnockoutBase` / `pKnockoutSlope` stay outside calibration – exactly as chapter 5 decided.
 
-### Co ten przebieg zmienia w liście z rozdziału 10
+### What this run changes in the list from chapter 10
 
-Punkt 1 jest **wykonany** dla wariantu bazowego. Punkty 2–9 pozostają otwarte i dotyczą wyłącznie ewentualnej zmiany stałej; żaden z nich nie był potrzebny do samego pomiaru, bo audyt niczego w silniku nie zmienił.
+Point 1 is **done** for the baseline variant.
 
 ---
 
-## 12. Obserwowana częstość awansu — pomiar zewnętrzny, 2026-09-02
+## 12. Observed frequency of advancing – external measurement, 2026-09-02
 
-Rozdział 11 domknął połowę pytania o `pQualifyBase`: wiadomo, **przy jakiej sile** czytać krzywą. Ten rozdział dokłada drugą połowę — **obserwowaną częstość awansu klubów na porównywalnej ścieżce**. W chwili pomiaru stałe były jeszcze nietknięte; obniżenie `LK.pQualifyBase` przyszło po nim, jako decyzja produktowa.
+Chapter 11 closed half of the question about `pQualifyBase`: it is known **at what strength** to read the curve. This chapter adds the other half – the **observed frequency with which clubs advance on a comparable path**. At the time of measurement the constants were still untouched; the lowering of `LK.pQualifyBase` came after it, as a product decision.
 
-### Zdarzenie, kohorta, wskaźnik siły
+### Event, cohort, strength indicator
 
-- **Zdarzenie:** klub wchodzi do LK w **II rundzie eliminacji ścieżki głównej** i dociera do fazy głównej. Trzy dwumecze — dokładnie tyle, ile ma polski uczestnik LK w cyklu, który odwzorowuje gra (rozdział 1: to jedyny wiersz access listy, który przenosi się między cyklami bez zmian).
-- **Kohorta:** sześć edycji, 2021/22–2026/27, **341 obserwacji**. Wynik główny to trzy edycje z 36-klubową fazą ligową (**165 obserwacji**); trzy starsze, z 32-klubową fazą grupową, raportowane osobno jako analiza wrażliwości — ta sama liczba dwumeczów, mniej miejsc po drugiej stronie sita.
-- **Wskaźniki siły niezależne od wyniku badanego sezonu:** rozstawienie w losowaniu Q2, ranga związku i **współczynnik klubowy**. Wszystkie trzy są ustalone **przed** rundą, a rozstawienie jest wręcz z współczynnika wyprowadzone, więc współczynnik jest legalnym predyktorem i zmienną stratyfikującą — zbiór go niesie (`clubCoefficient`) i to on stoi za rozbiciem po rozstawieniu.
+- **Event:** a club enters the LK in the **second qualifying round of the main path** and reaches the main phase. Three two-legged ties – exactly as many as the Polish LK participant has in the cycle the game reproduces (chapter 1: this is the only access list row that carries over between cycles without change).
+- **Cohort:** six editions, 2021/22–2026/27, **341 observations**. The main result is the three editions with a 36-club league phase (**165 observations**); the three older ones, with a 32-club group stage, are reported separately as a sensitivity analysis – the same number of two-legged ties, fewer places on the other side of the sieve.
+- **Strength indicators independent of the result of the season examined:** seeding in the Q2 draw, association rank and **club coefficient**. All three are fixed **before** the round, and seeding is even derived from the coefficient, so the coefficient is a legitimate predictor and stratification variable – the dataset carries it (`clubCoefficient`) and it is behind the breakdown by seeding.
 
-  Czego współczynnikiem **nie** wolno zrobić: podstawić go pod `edge`. Nie jest odpowiednikiem siły kadry w grze — mierzy pięcioletni dorobek klubu w europejskich pucharach na własnej skali, a `strength` jest średnią OVR jedenastki i ławki. Brak przeliczenia między nimi to właśnie brakujące ogniwo z werdyktu niżej.
+  What the coefficient must **not** be used for: substituting it for `edge`. It is not the equivalent of squad strength in the game – it measures a club's five-year record in European cups on its own scale, while `strength` is the average OVR of the starting eleven and the bench. The lack of a conversion between them is precisely the missing link in the verdict below.
 
-### Wynik
+### Result
 
-| kohorta | n | awans do fazy głównej |
+| cohort | n | advance to the main phase |
 | --- | ---: | ---: |
-| szeroki benchmark, format 36-klubowy | 165 | **18,2%** |
-| związek rangi 10–15 | 27 | 33,3% |
-| ranga 10–15 **i rozstawiony** — najbliższa strukturalnie obserwowalna kohorta | 24 | **37,5%** |
-| kluby polskie, sześć edycji | 12 | 33,3% |
-| starszy format 32-klubowy (wrażliwość) | 176 | 15,3% |
+| broad benchmark, 36-club format | 165 | **18,2%** |
+| association ranked 10–15 | 27 | 33,3% |
+| rank 10–15 **and seeded** – the closest structurally observable cohort | 24 | **37,5%** |
+| Polish clubs, six editions | 12 | 33,3% |
+| older 32-club format (sensitivity) | 176 | 15,3% |
 
-**Zawężanie kohorty jest tu istotą, nie ozdobą.** Szeroki benchmark miesza mistrza Andory z trzecią drużyną Holandii; gra ma **jedno** miejsce LK, klubu ze związku z okolic dwunastej rangi, i ten klub jest zwykle rozstawiony. Dlatego właściwym punktem odniesienia jest wiersz „ranga 10–15 i rozstawiony", a nie 18,2%.
+**Narrowing the cohort is the essence here, not an ornament.** The broad benchmark mixes the champion of Andorra with the third team of the Netherlands; the game has **one** LK place, for a club from an association ranked around twelfth, and that club is usually seeded. So the proper reference point is the "rank 10–15 and seeded" row, not 18,2%.
 
-**Nazywam go „najbliższą strukturalnie obserwowalną kohortą", a nie „kohortą polskiego typu" ani „najbliższą grze"** — i ta ostrożność jest merytoryczna, nie stylistyczna. Dopasowane jest wyłącznie **położenie na access liście**: ranga związku, runda wejścia, rozstawienie. Twierdzenie, że te kluby *przypominają* to, co gra wysyła do Europy, wymagałoby mapowania na oś `strength`, którego nie ma. To najbliższa kohorta, jaką da się **zaobserwować**, a nie najbliższa, jaką da się **porównać**.
+**I call it "the closest structurally observable cohort", not "a cohort of the Polish type" nor "the closest to the game"** – and this caution is substantive, not stylistic. Only the **position on the access list** is matched: association rank, entry round, seeding. The claim that these clubs *resemble* what the game sends to Europe would require a mapping onto the `strength` axis, which does not exist. This is the closest cohort that can be **observed**, not the closest that can be **compared**.
 
-**Rozstawienie niemal rozstrzyga to zdarzenie:** w formacie 36-klubowym awansowało 30 z 93 rozstawionych i **0 z 71 nierozstawionych**, a przez sześć edycji nierozstawiony awansował raz na 147 prób. To najsilniejszy pojedynczy fakt w tym zbiorze i sam w sobie mówi, że model gry, w którym ta sama krzywa obsługuje cały zakres, jest uproszczeniem grubszym niż zakładaliśmy.
+**Seeding almost decides this event:** in the 36-club format 30 of 93 seeded clubs advanced and **0 of 71 unseeded**, and over six editions an unseeded club advanced once in 147 attempts. This is the strongest single fact in this dataset and by itself says that a game model in which the same curve serves the whole range is a coarser simplification than we assumed.
 
-### Niepewność — bez deklaracji precyzji strojenia
+### Uncertainty – with no claim of tuning precision
 
-Przedział Wilsona (13,0–24,8% dla benchmarku) opisuje udział **przy założeniu niezależnych obserwacji, którego te dane nie spełniają**. Obok stoją więc bootstrapy klastrowe: po związku 11,0–25,9% (42 klastry), po sezonie 16,7–20,0% — ten drugi ma tylko **trzy** klastry, więc jest ograniczeniem metody, nie miarą precyzji. Odporność na powtarzające się kluby: licząc każdy klub raz, 18,8% (24/128) wobec 18,2%.
+The Wilson interval (13,0–24,8% for the benchmark) describes the share **assuming independent observations, which this data does not satisfy**. So cluster bootstraps stand next to it: by association 11,0–25,9% (42 clusters), by season 16,7–20,0% – the latter has only **three** clusters, so it is a limitation of the method, not a measure of precision. Robustness to repeated clubs: counting each club once, 18,8% (24/128) against 18,2%.
 
-**Nie deklaruję dokładności strojenia rzędu 5 p.p.** Przy `n = 24` w najbliższej strukturalnie obserwowalnej kohorcie przedział Wilsona to 21–57%; to wystarcza, żeby odróżnić 37% od 79%, i nie wystarcza, żeby wybrać między 35% a 45%.
+**I do not claim tuning accuracy of the order of 5 p.p.** With `n = 24` in the closest structurally observable cohort, the Wilson interval is 21–57%; this is enough to tell 37% from 79%, and not enough to choose between 35% and 45%.
 
-### Kompletność próby — skąd się brała różnica 55 kontra 53
+### Completeness of the sample – where the difference of 55 versus 53 came from
 
-Zwiad podawał 53 uczestników wobec 55 u UEFA i **nie umiał wskazać brakujących dwóch** — dlatego parser liczy teraz każde wykluczenie z nazwą i powodem, a przebieg przerywa, gdy kontrola się nie zgadza. Wykluczani są wyłącznie ci, którzy weszli do tej rundy **spadkiem z eliminacji Ligi Europy** (`UEL MP Q1`); ścieżka mistrzowska nie wchodzi do kohorty w ogóle, bo ma inne losowanie i inną pulę rywali. Kontrole: liczba klubów fazy głównej musi wyjść 36 (albo 32), zwycięzcy play-offów plus uczestnicy bezpośredni muszą się do niej sumować, a dla 2024/25 liczba klubów Q2 ścieżki głównej musi wynieść **86** — dokładnie tyle, ile podała UEFA.
+Preliminary research gave 53 participants against UEFA's 55 and **could not name the missing two** – so the parser now counts every exclusion with a name and reason, and the run stops when a check does not agree. The only ones excluded are those who entered this round by **dropping from Europa League qualifying** (`UEL MP Q1`); the champions path does not enter the cohort at all, because it has a different draw and a different pool of opponents. Checks: the number of main phase clubs must come out as 36 (or 32), the play-off winners plus the direct participants must add up to it, and for 2024/25 the number of Q2 main path clubs must be **86** – exactly as many as UEFA stated.
 
-Przy okazji tej kontroli wyszły trzy realne błędy parsowania: komórki wyników linkują artykuł o rzutach karnych (dawało 89 zamiast 86), „†" przy Košicach oznacza zastąpienie DAC-u po losowaniu, a nie transfer z LE, a kolumna `seeded` czytana ze zbioru jako tekst zamiast wartości logicznej po cichu zredukowała rozbicie po rozstawieniu ze 165 wierszy do jednego.
+This check also turned up three real parsing errors: result cells link the article about penalty shootouts (this gave 89 instead of 86), the "†" next to Košice means a replacement of DAC after the draw, not a transfer from the LE, and the `seeded` column, read from the dataset as text instead of a boolean, silently reduced the breakdown by seeding from 165 rows to one.
 
-### Źródła
+### Sources
 
-Access lista i ranking związków są u UEFA **nieosiągalne maszynowo** (`documents.uefa.com` nie oddaje aneksu, ranking renderuje się skryptem, `kassiesa.net` zwraca 403). Dane pochodzą więc z Wikipedii, **oznaczonej w manifeście jako źródło wtórne**, z przypiętym numerem rewizji każdej strony i datą dostępu, i są walidowane wobec liczb opublikowanych przez UEFA. `pnpm data:parse-uecl` **niczego nie pobiera** — czyta lokalne kopie i przy braku pliku wypisuje adres z numerem rewizji.
+The access list and the association ranking are **not machine-readable** at UEFA (`documents.uefa.com` does not serve the annex, the ranking is rendered by script, `kassiesa.net` returns 403). The data therefore comes from Wikipedia, **marked in the manifest as a secondary source**, with a pinned revision number of each page and the access date, and it is validated against the numbers published by UEFA. `pnpm data:parse-uecl` **downloads nothing** – it reads local copies and, when a file is missing, prints the address with the revision number.
 
-### Werdykt tego etapu
+### Verdict of this stage
 
-**Dane wystarczają na mocną przesłankę, nie na kalibrację.** Ścieżka jest porównywalna, zdarzenie zdefiniowane, próba policzalna i uzgodniona z UEFA. Brakuje jednego ogniwa: **mapowania siły realnego klubu na oś `strength`**. Model czyta prawdopodobieństwo przy sile uczestnika (68,4 — rozdział 11), a kohorta nie została na tę oś przełożona; bez tego 37,5% nie wolno wstawić jako `pQualifyBase`, bo to jest wartość krzywej w innym punkcie.
+**The data is enough for a strong premise, not for calibration.** The path is comparable, the event defined, the sample countable and reconciled with UEFA. One link is missing: **mapping the strength of a real club onto the `strength` axis**. The model reads the probability at the participant's strength (68,4 – chapter 11), and the cohort has not been translated onto that axis; without this 37,5% must not be inserted as `pQualifyBase`, because it is the value of the curve at a different point.
 
-Co pomiar mówi mimo to: gra obiecuje uczestnikowi LK **78,9%**, a najbliższa mu kohorta rzeczywista osiąga **37,5%** — mniej więcej połowę. Kierunek jest jednoznaczny, wielkość korekty nie.
+What the measurement says nevertheless: the game promises an LK participant **78,9%**, while the closest real cohort achieves **37,5%** – roughly half. The direction is unambiguous, the size of the correction is not.
 
-Osobno: **nachylenie pozostaje nieidentyfikowalne.** Jeden udział to jeden punkt na dwie niewiadome. Rozbicie po randze związku pokazuje gradient (58,3% dla rang 1–9, 0% dla 40–55), ale ranga związku nie jest siłą kadry i nie wolno jej podstawić pod `edge`.
+Separately: **the slope remains unidentifiable.** One share is one point for two unknowns. The breakdown by association rank shows a gradient (58,3% for ranks 1–9, 0% for 40–55), but association rank is not squad strength and must not be substituted for `edge`.
 
-`pKnockout*` pozostaje poza zakresem — nadal nie ma przypiętej realnej premii za etap pucharowy.
+`pKnockout*` remains out of scope – there is still no pinned real prize for the knockout stage.
 
-**Praca badawcza kończy się tutaj, a decyzja zapadła.** Dalszy ciąg nie był już pytaniem „jaka liczba wychodzi z danych", tylko „ile realizmu poświęcamy dla tempa i finansów" — i stał się decyzją produktową. Właściciel produktu przyjął 2026-09-02 wariant `lk40`: **`pQualifyBase` LK 0,70 → 0,31**, co daje 39,9% przy zmierzonej sile uczestnika wobec dawnych 78,9%. `pQualifySlope` zostaje na 0,25 jako jawne założenie projektowe, `pKnockout*` bez zmian.
+**The research work ends here, and a decision was made.** What followed was no longer the question "what number comes out of the data", only "how much realism do we give up for pace and finances" – and it became a product decision. On 2026-09-02 the product owner accepted the `lk40` variant: **LK `pQualifyBase` 0,70 → 0,31**, which gives 39,9% at the measured strength of a participant against the former 78,9%. `pQualifySlope` stays at 0,25 as an explicit design assumption, `pKnockout*` unchanged.
 
-Werdykt tego audytu — „dane wystarczają na mocną przesłankę, nie na kalibrację" — **pozostaje w mocy i nie został przez tę decyzję unieważniony**: 0,31 jest wyborem produktowym opartym na przesłance, nie wartością wyprowadzoną z danych.
+The verdict of this audit – "the data is enough for a strong premise, not for calibration" – **stands and has not been invalidated by this decision**: 0,31 is a product choice based on the premise, not a value derived from the data.
 
-### Produkt uboczny: lista realnych klubów
+### By-product: a list of real clubs
 
-`scripts/data/uecl-clubs.csv` — **202 kluby**, z kodem związku, liczbą występów i współczynnikiem UEFA.
+`scripts/data/uecl-clubs.csv` – **202 clubs**, with association code, number of appearances and UEFA coefficient.
 
-**To nie jest „poziom rozgrywek", tylko selekcja zdefiniowana przez zdarzenie z tego rozdziału**: kluby, które w sześciu edycjach weszły do LK bezpośrednio w II rundzie eliminacji ścieżki głównej. To pozycja na access liście, a nie klasa klubu, więc przekrój jest ogromny — współczynnik od 1,3 (Spaeri) do 63,8 (Braga), mediana **6,5**, 44 związki, 118 klubów tylko w jednej edycji.
+**This is not a "level of play", only a selection defined by the event from this chapter**: clubs that in six editions entered the LK directly in the second qualifying round of the main path. That is a position on the access list, not a class of club, so the cross-section is huge – coefficient from 1,3 (Spaeri) to 63,8 (Braga), median **6,5**, 44 associations, 118 clubs in only one edition.
 
-Jako materiał pod przyszłe kierunki transferów (dzisiejsze `ZAGRANICA` to dziewięć ręcznie wybranych nazw) lista jest **surowcem, nie gotowym zbiorem**, z trzech powodów:
+As material for future transfer destinations (today's `ZAGRANICA` (abroad) is nine hand-picked names) the list is **raw material, not a finished set**, for three reasons:
 
-- **Rozkład jest skośny w dół.** Typowy wpis to klub rzędu Sliemy albo Bangi, nie Ajaksu. Dzisiejsza `ZAGRANICA` leży wyraźnie wyżej, a Salzburg, Bologna, Rennes, Feyenoord i Udinese nie spadają do Q2 LK, więc w ogóle ich tu nie ma — podmiana jeden do jednego osłabiłaby kierunki odejść.
-- **Są tam polskie kluby** (siedem, z Rakowem i Legią), które do listy „zagranica" trzeba odfiltrować.
-- **Dobór jest warunkowany wynikiem.** Klub trafia tu, bo jego liga i miejsce dały mu akurat tę rundę; Ajax figuruje za sezon, w którym mu się nie powiodło.
+- **The distribution is skewed downwards.** A typical entry is a club on the level of Sliema or Bangi, not Ajax. Today's `ZAGRANICA` lies clearly higher, and Salzburg, Bologna, Rennes, Feyenoord and Udinese do not drop into LK Q2, so they are not here at all – a one-for-one swap would weaken the departure destinations.
+- **It contains Polish clubs** (seven, with Raków and Legia), which must be filtered out of an "abroad" list.
+- **The selection is conditioned on the result.** A club lands here because its league and place gave it exactly this round; Ajax appears for the season in which it did not succeed.
 
-**Współczynnik nie jest `strength`** — przełożenie go na skalę gry to dokładnie to brakujące ogniwo z werdyktu wyżej. Lista wchodzi do repo jako dane, nie jako wejście do mechaniki; dobór progiem i odrzucenie Polski to decyzja projektowa o tym, dokąd odchodzą zawodnicy, a nie wniosek z tego pomiaru.
+**The coefficient is not `strength`** – translating it to the game's scale is exactly the missing link from the verdict above. The list enters the repo as data, not as an input to a mechanic; selection by threshold and rejection of Poland is a design decision about where players go, not a conclusion from this measurement.
 
 ---
 
-## Czego ten audyt nie ustalił
+## What this audit did not establish
 
-- Czy stałe LK należy zmienić — dostępne projekcje uzasadniają pomiar, ale nie rozstrzygają decyzji.
-- Referencyjnego `pQualifyBase` gotowego do wstawienia. Obie połowy pytania są już zmierzone — siła uczestnika (68,4, rozdział 11) i obserwowana częstość awansu na porównywalnej ścieżce (37,5% w najbliższej strukturalnie obserwowalnej kohorcie, rozdział 12) — ale **brakuje ogniwa między nimi**: mapowania siły realnego klubu na oś `strength`. Bez niego 37,5% jest wartością krzywej w nieznanym punkcie.
-- Właściwej wartości `pQualifySlope` dla LK — nachylenie pozostaje niezidentyfikowalne bez większej liczby porównywalnych danych i mapowania ich na skalę `strength`.
-- Semantyki etapu `knockout` — brak przypiętej realnej premii za ten etap.
-- Rundy wejścia 3. miejsca w LE 2027/28 — access lista nieopublikowana.
+- Whether the LK constants should be changed – the available projections justify measurement, but do not settle the decision.
+- A reference `pQualifyBase` ready to insert. Both halves of the question are already measured – the participant's strength (68,4, chapter 11) and the observed frequency of advancing on a comparable path (37,5% in the closest structurally observable cohort, chapter 12) – but **the link between them is missing**: a mapping of a real club's strength onto the `strength` axis. Without it 37,5% is the value of the curve at an unknown point.
+- The right value of `pQualifySlope` for the LK – the slope remains unidentifiable without more comparable data and its mapping onto the `strength` scale.
+- The semantics of the `knockout` stage – there is no pinned real prize for this stage.
+- The entry round of 3rd place in the 2027/28 LE – the access list is unpublished.
