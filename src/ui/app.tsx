@@ -33,6 +33,7 @@ import {
 import { isResumable, type StoredGameSave } from "../logic/game-save-schema";
 import { elapsedWholeSeconds, wouldExpire } from "../logic/time-reconcile";
 import { clearSetupDraft, readSetupDraft } from "./setup-draft";
+import { useHiddenTabTime } from "./use-hidden-tab-time";
 import "./styles.css";
 
 const TIMEOUT_NOTICE = "Czas na podjęcie decyzji minął. Przechodzisz do kolejnej oferty/ekranu.";
@@ -363,6 +364,9 @@ const Game = () => {
   useEffect(() => {
     if (state.faza !== "okno" || !state.timerWl || !state.karta) return;
     const id = setInterval(() => {
+      // Desktop and Android browsers keep firing this in a hidden tab. That
+      // time is charged once, from the wall clock, when the tab comes back.
+      if (document.visibilityState === "hidden") return;
       // A plain foreground expiry deserves the same explanation as a
       // background one - otherwise the offer just silently changes under
       // the player with no indication why.
@@ -676,40 +680,7 @@ const Game = () => {
     }
   }, [state, writeGameSaveWithNotice]);
 
-  // Catches the countdown's current `czas` right before the tab goes to the
-  // background - the fingerprint above only fires on structural change, so
-  // without this the last few seconds before backgrounding would be lost.
-  // The "visible again" branch is the same-session counterpart to the
-  // mount-time reconciliation effect above: a mobile browser suspends
-  // setInterval while the screen is locked, so without reconciling against
-  // the wall clock here, locking the screen would silently freeze `czas`
-  // instead of it running out - exactly the loophole this closes.
-  const hiddenAtRef = useRef<number | null>(null);
-  useEffect(() => {
-    const flush = (): void => {
-      if (isResumable(state)) writeGameSaveWithNotice(state);
-    };
-    const onVisibility = (): void => {
-      if (document.visibilityState === "hidden") {
-        hiddenAtRef.current = Date.now();
-        flush();
-        return;
-      }
-      const hiddenAt = hiddenAtRef.current;
-      hiddenAtRef.current = null;
-      if (hiddenAt === null) return;
-      const elapsedSeconds = elapsedWholeSeconds(hiddenAt, Date.now());
-      if (elapsedSeconds <= 0) return;
-      if (wouldExpire(state, elapsedSeconds)) pendingTimeoutNotice.current = true;
-      dispatch({ type: "RECONCILE_TIME", elapsedSeconds });
-    };
-    document.addEventListener("visibilitychange", onVisibility);
-    window.addEventListener("pagehide", flush);
-    return () => {
-      document.removeEventListener("visibilitychange", onVisibility);
-      window.removeEventListener("pagehide", flush);
-    };
-  }, [state, writeGameSaveWithNotice]);
+  useHiddenTabTime(state, dispatch, pendingTimeoutNotice, writeGameSaveWithNotice);
 
   let widok = null;
   if (state.faza === "start")
