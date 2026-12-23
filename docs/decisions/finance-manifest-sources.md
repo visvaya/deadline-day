@@ -1,335 +1,335 @@
-# Manifest finansowy — dowody źródłowe
+# Financial manifest – source evidence
 
-Dowody za każdą liczbą w `src/data/club-finance-profiles.ts` i `src/data/club-finance-sources.ts`.
-Manifest jest wykonywalnym źródłem prawdy; ten plik mówi, **skąd** wzięła się każda pozycja,
-z jakiego dokumentu i strony, oraz co zostało odrzucone i dlaczego.
+Evidence behind every number in `src/data/club-finance-profiles.ts` and `src/data/club-finance-sources.ts`.
+The manifest is the executable source of truth; this file says **where** each item came from,
+from which document and page, and what was rejected and why.
 
-Czytaj przed zmianą jakiejkolwiek liczby finansowej. Nie czytaj prewencyjnie.
+Read before changing any financial number. Do not read it pre-emptively.
 
-**Stan: bramka danych zamknięta 2026-09-08.** Badanie szło w czterech podejściach; ten dokument
-jest zorganizowany **wokół liczb, nie wokół podejść**. Chronologia i historia korekt są
-w załączniku na końcu — tam, gdzie nie zasłaniają aktualnego werdyktu.
+**Status: data gate closed 2026-09-08.** The research went in four passes; this document
+is organised **around numbers, not around passes**. The chronology and the history of corrections are
+in the appendix at the end – where they do not hide the current verdict.
 
-Nie kontaktowano się z klubami, ligą ani PZPN. Pozyskanie dokumentów bezpośrednio od nich jest
-osobnym krokiem.
+No clubs, league or PZPN were contacted. Obtaining documents directly from them is
+a separate step.
 
-## 1. Źródła
+## 1. Sources
 
-| Oznaczenie | Dokument | Okres | Dostęp |
+| Label | Document | Period | Access |
 | --- | --- | --- | --- |
-| **GT-EKS** | Grant Thornton, „Finansowa Ekstraklasa — kluby PKO BP Ekstraklasy za sezon 2024/2025", 80 stron | 1.07.2024 – 30.06.2025 | [grantthornton.pl](https://grantthornton.pl/wp-content/uploads/2025/09/Finansowa-Ekstraklasa-sezon-2024-2025-Grant-Thornton.pdf), lokalnie, poza repozytorium |
-| **GT-1L** | Grant Thornton, „Finansowa pierwsza liga — kluby Betclic 1 Ligi za sezon 2024/2025", 68 stron | 1.07.2024 – 30.06.2025 | [grantthornton.pl](https://grantthornton.pl/wp-content/uploads/2025/10/Fiannsowa-pierwsza-liga-2024-2025-Grant-Thornton.pdf), lokalnie, poza repozytorium |
-| **KSW-2025** | Sprawozdanie finansowe KS Wieczysta za 2025 | rok kalendarzowy 2025 | [kswieczysta.com](https://www.kswieczysta.com/storage/uploaded/sprawozdanie_2025.pdf) |
-| **TSP-2025** | Sprawozdanie finansowe TS Podbeskidzie | 1.07.2024 – 30.06.2025 | [tspodbeskidzie.pl](https://tspodbeskidzie.pl/static/upload/store/Sprawozdania2025/SF_TSP_06_2025.pdf) |
-| **UEFA-FR** | Raport finansowy UEFA 2024/25, strony drukowane 36–37 | 2024/25 | [editorial.uefa.com](https://editorial.uefa.com/resources/02a1-1fcc539a26d9-78ac6793e755-1000/20260113_enclosure_04_financial_report_2024-25_en.pdf) |
-| **UEFA-13/2024** | Okólnik UEFA 13/2024, §2, str. 8–9 — stawki eliminacji | 2024/25 | [editorial.uefa.com](https://editorial.uefa.com/resources/028b-1a7880138a24-7a993e2e33d1-1000/20240322_circular_2024_13_en.pdf) |
-| **EKS-RAPORT** | Oficjalny raport Ekstraklasy 2024/25, str. 39 — podział puli | 2024/25 | [umpire-esa-images…s3](https://umpire-esa-images-production.s3.eu-central-1.amazonaws.com/de5a136b-59d1-40ce-8b51-c043a004751b/documents/RAPORT_EKSTRAKLASA_2024_25.pdf) |
-| **EKS-KOMUNIKAT** | Komunikat Ekstraklasy z 26.06.2025 — ok. 298 mln PLN wypłat | 2024/25 | [ekstraklasa.org](https://ekstraklasa.org/aktualnosci/wyplaty-z-ekstraklasy-za-sezon-2024-25-przekroczyly-300-mln-zl/) |
-| **PZPN-III/53** | Uchwała PZPN III/53 z 28.03.2024, str. PDF 111–112 — 27 mln PLN dla I ligi | 2024/25 | [pzpn.pl](https://www.pzpn.pl/public/system/files/site_content/635/5971-Sprawozdanie%20z%20posiedzenia%20Zarz%C4%85du%20III.2024.pdf) |
-| **PZPN-III/49** | Uchwała PZPN III/49 z 31.03.2025, str. PDF 191 — solidarność szkoleniowa | 2024/25 | [pzpn.pl](https://www.pzpn.pl/public/system/files/site_content/635/6617-Sprawozdanie%20z%20posiedzenia%20Zarz%C4%85du%20III.2025.pdf) |
-| **RSSSF** | Karel Stokkermans, tabele Polski 2024/25 (źródło wtórne) | 2024/25 | [rsssf.org](https://www.rsssf.org/tablesp/pol2025.html) |
+| **GT-EKS** | Grant Thornton, „Finansowa Ekstraklasa – kluby PKO BP Ekstraklasy za sezon 2024/2025", 80 pages | 1.07.2024 – 30.06.2025 | [grantthornton.pl](https://grantthornton.pl/wp-content/uploads/2025/09/Finansowa-Ekstraklasa-sezon-2024-2025-Grant-Thornton.pdf), local, outside the repository |
+| **GT-1L** | Grant Thornton, „Finansowa pierwsza liga – kluby Betclic 1 Ligi za sezon 2024/2025", 68 pages | 1.07.2024 – 30.06.2025 | [grantthornton.pl](https://grantthornton.pl/wp-content/uploads/2025/10/Fiannsowa-pierwsza-liga-2024-2025-Grant-Thornton.pdf), local, outside the repository |
+| **KSW-2025** | Financial statements of KS Wieczysta for 2025 | calendar year 2025 | [kswieczysta.com](https://www.kswieczysta.com/storage/uploaded/sprawozdanie_2025.pdf) |
+| **TSP-2025** | Financial statements of TS Podbeskidzie | 1.07.2024 – 30.06.2025 | [tspodbeskidzie.pl](https://tspodbeskidzie.pl/static/upload/store/Sprawozdania2025/SF_TSP_06_2025.pdf) |
+| **UEFA-FR** | UEFA financial report 2024/25, printed pages 36–37 | 2024/25 | [editorial.uefa.com](https://editorial.uefa.com/resources/02a1-1fcc539a26d9-78ac6793e755-1000/20260113_enclosure_04_financial_report_2024-25_en.pdf) |
+| **UEFA-13/2024** | UEFA circular 13/2024, §2, pp. 8–9 – qualifying round rates | 2024/25 | [editorial.uefa.com](https://editorial.uefa.com/resources/028b-1a7880138a24-7a993e2e33d1-1000/20240322_circular_2024_13_en.pdf) |
+| **EKS-RAPORT** | Official Ekstraklasa report 2024/25, p. 39 – split of the pool | 2024/25 | [umpire-esa-images…s3](https://umpire-esa-images-production.s3.eu-central-1.amazonaws.com/de5a136b-59d1-40ce-8b51-c043a004751b/documents/RAPORT_EKSTRAKLASA_2024_25.pdf) |
+| **EKS-KOMUNIKAT** | Ekstraklasa announcement of 26.06.2025 – approx. 298 mln PLN in payouts | 2024/25 | [ekstraklasa.org](https://ekstraklasa.org/aktualnosci/wyplaty-z-ekstraklasy-za-sezon-2024-25-przekroczyly-300-mln-zl/) |
+| **PZPN-III/53** | PZPN resolution III/53 of 28.03.2024, PDF pp. 111–112 – 27 mln PLN for the I liga | 2024/25 | [pzpn.pl](https://www.pzpn.pl/public/system/files/site_content/635/5971-Sprawozdanie%20z%20posiedzenia%20Zarz%C4%85du%20III.2024.pdf) |
+| **PZPN-III/49** | PZPN resolution III/49 of 31.03.2025, PDF p. 191 – training solidarity | 2024/25 | [pzpn.pl](https://www.pzpn.pl/public/system/files/site_content/635/6617-Sprawozdanie%20z%20posiedzenia%20Zarz%C4%85du%20III.2025.pdf) |
+| **RSSSF** | Karel Stokkermans, Polish tables 2024/25 (secondary source) | 2024/25 | [rsssf.org](https://www.rsssf.org/tablesp/pol2025.html) |
 
-Oba raporty GT odczytano PyMuPDF 1.27.2.3 z warstwy tekstowej. Adres GT-EKS zweryfikowano
-**pobraniem i porównaniem SHA-256** z kopią lokalną (2026-09-08):
-`9822ca7ab7a076628c87c9e16db1a221ad8ccf7ef70be24f6a08f937181a2bae`, 8 443 344 bajty.
-Sama zgodność `Content-Length` byłaby niewystarczająca — dowodem jest hash. Zgadywanie
-miesiąca w ścieżce z siostrzanego raportu zwraca 404: ten wyszedł miesiąc wcześniej.
+Both GT reports were read with PyMuPDF 1.27.2.3 from the text layer. The GT-EKS address was verified
+**by downloading it and comparing the SHA-256** with the local copy (2026-09-08):
+`9822ca7ab7a076628c87c9e16db1a221ad8ccf7ef70be24f6a08f937181a2bae`, 8 443 344 bytes.
+Matching `Content-Length` alone would be insufficient – the hash is the evidence. Guessing
+the month in the path from the sister report returns 404: this one came out a month earlier.
 
-Jednostka tabel GT: mln PLN. Kwoty UEFA są w EUR i tak oznaczone.
+Unit of the GT tables: mln PLN. UEFA amounts are in EUR and marked as such.
 
-## 2. Jak GT definiuje przychód, i dlaczego to jest problem
+## 2. How GT defines revenue, and why this is a problem
 
-GT-EKS str. 5 dzieli przychód na cztery kategorie:
+GT-EKS p. 5 divides revenue into four categories (names and quotes translated from Polish):
 
-- **Dzień meczowy** — bilety, karnety, loże, catering.
-- **Komercyjne** — sponsoring, reklama, dzień niemeczowy, dotacje miast.
-- **Transfery** — sprzedaż zawodników wraz z bonusami warunkowymi.
-- **Scentralizowane prawa mediowe i marketingowe** — „wpływy wynikające z udziału klubu
-  w PKO Bank Polski Ekstraklasie **i europejskich pucharach** […] **wpływy od UEFA**
-  wynikające z płatności solidarnościowych, transmisji, szkolenia, Pro Junior System".
+- **Matchday** – tickets, season tickets, boxes, catering.
+- **Commercial** – sponsorship, advertising, non-matchday business, city grants.
+- **Transfers** – sale of players including conditional bonuses.
+- **Centralised media and marketing rights** – “proceeds resulting from the club's participation
+  in the PKO Bank Polski Ekstraklasa **and European cups** […] **proceeds from UEFA**
+  resulting from solidarity payments, broadcasting, training, the Pro Junior System”.
 
-Cztery kategorie sumują się do „przychodów ogółem"; „przychody z podstawowej działalności"
-to ogółem minus transfery — **wciąż z prawami scentralizowanymi w środku**. To nie jest
-jeszcze `recurringRevenuePln`.
+The four categories add up to “total revenue”; “revenue from core operations”
+is total minus transfers – **still with the centralised rights inside**. This is not yet
+`recurringRevenuePln`.
 
-**Czwarta kategoria łączy trzy rzeczy, które model musi rozdzielić**: dystrybucję ligową za
-wynik sportowy, dystrybucję równą i rynkową oraz wpływy UEFA. Raport podaje rozbicie tylko
-w narracji, dla kilku klubów. Cała reszta tego dokumentu bierze się z tego jednego zdania.
+**The fourth category merges three things that the model must separate**: league distribution for
+sporting result, equal and market distribution, and UEFA proceeds. The report gives the breakdown only
+in the narrative, for a few clubs. All the rest of this document follows from that one sentence.
 
-**Dzień meczowy też nie jest jednorodny.** Dla trzech klubów ekstraklasowych pieniądze UEFA
-siedzą w prawach scentralizowanych, ale **dla Wisły Kraków GT umieszcza je wewnątrz dnia
-meczowego** (GT-1L str. 9). Formuła „dzień meczowy minus Europa" zastosowana do Wisły
-odjęłaby te same pieniądze dwa razy.
+**Matchday is not uniform either.** For three Ekstraklasa clubs the UEFA money
+sits in the centralised rights, but **for Wisła Kraków GT places it inside
+matchday** (GT-1L p. 9). The formula “matchday minus Europe” applied to Wisła
+would subtract the same money twice.
 
-## 3. Ekstraklasa 2024/25 — odczyt per klub
+## 3. Ekstraklasa 2024/25 – reading per club
 
-**Źródłem są karty klubowe** (GT-EKS str. 44–78, parzyste), nie wykresy zbiorcze. Karta
-drukuje liczby; wykres wymaga odczytu pozycyjnego i ma dwie kolumny na klub. Miejsca w tabeli
-pochodzą z przypiętego `scripts/data/ekstraklasa-results.csv` — numeracja w raporcie jest
-rankingiem przychodów i nie mówi nic o lokacie.
+**The source is the club cards** (GT-EKS pp. 44–78, even pages), not the summary charts. A card
+prints the numbers; a chart requires reading by position and has two columns per club. League places
+come from the pinned `scripts/data/ekstraklasa-results.csv` – the numbering in the report is
+a ranking by revenue and says nothing about the finishing place.
 
-| Klub | str. | Ogółem | Transfery | Podstawowa | Dzień meczowy | Płace | Miejsce | Grywalny |
+| Club | p. | Total | Transfers | Core | Matchday | Wages | Place | Playable |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| Legia Warszawa | 44 | 230,87 | 10,10 | 220,77 | 58,51 | 48% | 5 | tak |
-| Lech Poznań | 46 | 145,32 | 37,02 | 108,30 | 31,28 | 52% | 1 | tak |
-| Raków Częstochowa | 48 | 142,92 | 76,47 | 66,45 | 2,69 | 50% | 2 | tak |
-| Jagiellonia Białystok | 50 | 129,17 | 20,16 | 109,01 | 18,24 | 37% | 3 | tak |
-| Pogoń Szczecin | 52 | 78,41 | 4,09 | 74,32 | 18,43 | 55% | 4 | tak |
-| Cracovia | 54 | 64,30 | 14,93 | 49,37 | 5,80 | 59% | 6 | tak |
-| Widzew Łódź | 56 | 64,10 | 7,11 | 57,00 | 19,60 | 47% | 13 | tak |
-| Śląsk Wrocław | 58 | 60,42 | 14,06 | 46,36 | 11,19 | 75% | 17 | tak |
-| Górnik Zabrze | 60 | 57,51 | 12,67 | 44,84 | 10,65 | 47% | 9 | tak |
-| KGHM Zagłębie Lubin | 62 | 48,07 | 2,08 | 45,98 | 2,17 | 99% | 15 | tak |
-| Piast Gliwice | 64 | 41,89 | 7,27 | 34,61 | 1,57 | 73% | 10 | tak |
-| Motor Lublin | 66 | 41,35 | 0,00 | 41,35 | 11,66 | 53% | 8 | tak |
-| Korona Kielce | 68 | 33,92 | 6,50 | 27,41 | 5,27 | 65% | 11 | tak |
-| Lechia Gdańsk | 70 | 33,25 | 0,44 | 32,81 | 7,28 | 75% | 14 | **nie** |
-| GKS Katowice | 72 | 30,99 | 0,25 | 30,74 | 3,18 | 76% | 7 | tak |
-| Radomiak Radom | 74 | 26,60 | 2,39 | 24,22 | 5,45 | 93% | 12 | tak |
-| Stal Mielec | 76 | 26,08 | 4,40 | 21,68 | 1,60 | 51% | 16 | **nie** |
-| Puszcza Niepołomice | 78 | 15,23 | 0,00 | 15,23 | 0,92 | 125% | 18 | **nie** |
+| Legia Warszawa | 44 | 230,87 | 10,10 | 220,77 | 58,51 | 48% | 5 | yes |
+| Lech Poznań | 46 | 145,32 | 37,02 | 108,30 | 31,28 | 52% | 1 | yes |
+| Raków Częstochowa | 48 | 142,92 | 76,47 | 66,45 | 2,69 | 50% | 2 | yes |
+| Jagiellonia Białystok | 50 | 129,17 | 20,16 | 109,01 | 18,24 | 37% | 3 | yes |
+| Pogoń Szczecin | 52 | 78,41 | 4,09 | 74,32 | 18,43 | 55% | 4 | yes |
+| Cracovia | 54 | 64,30 | 14,93 | 49,37 | 5,80 | 59% | 6 | yes |
+| Widzew Łódź | 56 | 64,10 | 7,11 | 57,00 | 19,60 | 47% | 13 | yes |
+| Śląsk Wrocław | 58 | 60,42 | 14,06 | 46,36 | 11,19 | 75% | 17 | yes |
+| Górnik Zabrze | 60 | 57,51 | 12,67 | 44,84 | 10,65 | 47% | 9 | yes |
+| KGHM Zagłębie Lubin | 62 | 48,07 | 2,08 | 45,98 | 2,17 | 99% | 15 | yes |
+| Piast Gliwice | 64 | 41,89 | 7,27 | 34,61 | 1,57 | 73% | 10 | yes |
+| Motor Lublin | 66 | 41,35 | 0,00 | 41,35 | 11,66 | 53% | 8 | yes |
+| Korona Kielce | 68 | 33,92 | 6,50 | 27,41 | 5,27 | 65% | 11 | yes |
+| Lechia Gdańsk | 70 | 33,25 | 0,44 | 32,81 | 7,28 | 75% | 14 | **no** |
+| GKS Katowice | 72 | 30,99 | 0,25 | 30,74 | 3,18 | 76% | 7 | yes |
+| Radomiak Radom | 74 | 26,60 | 2,39 | 24,22 | 5,45 | 93% | 12 | yes |
+| Stal Mielec | 76 | 26,08 | 4,40 | 21,68 | 1,60 | 51% | 16 | **no** |
+| Puszcza Niepołomice | 78 | 15,23 | 0,00 | 15,23 | 0,92 | 125% | 18 | **no** |
 
-**Kontrola sumy.** Kolumna „podstawowa" daje **1050,45 mln PLN** wobec „po raz pierwszy
-przekroczyły miliard, osiągając 1 050 mln zł" (str. 12). Kolumna „ogółem" daje 1270,4 wobec
-1 270 mln raportowanych dla ligi (str. 8). W każdym wierszu `ogółem − transferowe = podstawowa`
-z dokładnością do 10 tys. PLN, czyli jednej jednostki zaokrąglenia raportu.
+**Sum check.** The “core” column gives **1050,45 mln PLN** against “for the first time
+they exceeded a billion, reaching 1 050 mln zł” (p. 12). The “total” column gives 1270,4 against
+1 270 mln reported for the league (p. 8). In every row `total − transfers = core`
+to within 10 thousand PLN, that is one rounding unit of the report.
 
-**Gwiazdka przy wykresie płac na str. 19 dotyczy kolumny 2023/2024**, nie 2024/2025. Motor,
-Lechia i GKS grały tamten sezon w I lidze, więc **ich wcześniejszy** wskaźnik jest
-nieporównywalny — bieżący nie. Powyższa kolumna to wyłącznie 2024/25.
+**The asterisk on the wage chart on p. 19 concerns the 2023/2024 column**, not 2024/2025. Motor,
+Lechia and GKS played that season in the I liga, so **their earlier** ratio is
+not comparable – the current one is. The column above is 2024/25 only.
 
-**Źródłowa osiemnastka nie jest osiemnastką gry.** Kolumna „Grywalny" mówi, czy klub można
-w grze poprowadzić — **nie** czy gra go zna. Lechia, Stal Mielec i Puszcza grały wtedy
-Ekstraklasę, a w grze siedzą w `FIRST_DIVISION` jako pula awansów i **mają rekordy
-w manifeście**; Wisła Kraków, Wisła Płock i Wieczysta są grywalne, ale nie ma ich w tym
-raporcie. Percentyli i sum nie wolno liczyć „na osiemnastce gry".
+**The source eighteen is not the game's eighteen.** The “Playable” column says whether the club can
+be managed in the game – **not** whether the game knows it. Lechia, Stal Mielec and Puszcza played
+in the Ekstraklasa then, and in the game they sit in `FIRST_DIVISION` as the promotion pool and **have records
+in the manifest**; Wisła Kraków, Wisła Płock and Wieczysta are playable, but are not in this
+report. Percentiles and sums must not be computed “over the game's eighteen”.
 
-## 4. Pierwsza liga 2024/25 — odczyt per klub
+## 4. First league 2024/25 – reading per club
 
-GT-1L str. 9 (ranking) i karty klubowe str. 36–66. **Szesnaście klubów, nie osiemnaście**:
-raport jawnie pomija Bruk-Bet Termalicę Nieciecza i Kotwicę Kołobrzeg (brak udostępnionych
-danych, str. 4). Miejsca z RSSSF; ranking raportu je potwierdza.
+GT-1L p. 9 (ranking) and club cards pp. 36–66. **Sixteen clubs, not eighteen**:
+the report explicitly omits Bruk-Bet Termalica Nieciecza and Kotwica Kołobrzeg (no data
+made available, p. 4). Places from RSSSF; the report's ranking confirms them.
 
-| Klub | str. | Ogółem | Transfery | Podstawowa | Płace | Miejsce | Grywalny |
+| Club | p. | Total | Transfers | Core | Wages | Place | Playable |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| Wisła Kraków | 36 | 50,80 | 0,85 | 49,95 | 58% | 4 | tak |
-| Miedź Legnica | 38 | 32,65 | 8,59 | 24,06 | 62% | 5 | tak |
-| Stal Rzeszów | 40 | 26,52 | 0,68 | 25,84 | 37% | 12 | tak |
-| ŁKS Łódź | 42 | 25,55 | 3,16 | 22,39 | 68% | 11 | tak |
-| Ruch Chorzów | 44 | 25,11 | 1,55 | 23,56 | 65% | 10 | tak |
-| Arka Gdynia | 46 | 19,39 | 5,14 | 14,26 | 83% | 1 | tak |
-| Wisła Płock | 48 | 15,34 | 0,59 | 14,75 | 97% | 3 | tak |
-| GKS Tychy | 50 | 13,91 | 0,18 | 13,73 | 95% | 7 | **nie** |
-| Odra Opole | 52 | 13,90 | 0,09 | 13,81 | 63% | 14 | tak |
-| Warta Poznań | 54 | 13,58 | 0,31 | 13,27 | 66% | 17 | tak |
-| Górnik Łęczna | 56 | 10,76 | 0,29 | 10,48 | 83% | 9 | **nie** |
-| Polonia Warszawa | 58 | 10,51 | 0,79 | 9,72 | 129% | 6 | tak |
-| Chrobry Głogów | 60 | 10,27 | 0,41 | 9,86 | 84% | 13 | tak |
-| Pogoń Siedlce | 62 | 10,09 | 0,07 | 10,02 | 71% | 15 | tak |
-| Znicz Pruszków | 64 | 4,97 | 0,12 | 4,86 | 90% | 8 | **nie** |
-| Stal Stalowa Wola | 66 | 4,66 | 0,19 | 4,47 | 123% | 18 | **nie** |
+| Wisła Kraków | 36 | 50,80 | 0,85 | 49,95 | 58% | 4 | yes |
+| Miedź Legnica | 38 | 32,65 | 8,59 | 24,06 | 62% | 5 | yes |
+| Stal Rzeszów | 40 | 26,52 | 0,68 | 25,84 | 37% | 12 | yes |
+| ŁKS Łódź | 42 | 25,55 | 3,16 | 22,39 | 68% | 11 | yes |
+| Ruch Chorzów | 44 | 25,11 | 1,55 | 23,56 | 65% | 10 | yes |
+| Arka Gdynia | 46 | 19,39 | 5,14 | 14,26 | 83% | 1 | yes |
+| Wisła Płock | 48 | 15,34 | 0,59 | 14,75 | 97% | 3 | yes |
+| GKS Tychy | 50 | 13,91 | 0,18 | 13,73 | 95% | 7 | **no** |
+| Odra Opole | 52 | 13,90 | 0,09 | 13,81 | 63% | 14 | yes |
+| Warta Poznań | 54 | 13,58 | 0,31 | 13,27 | 66% | 17 | yes |
+| Górnik Łęczna | 56 | 10,76 | 0,29 | 10,48 | 83% | 9 | **no** |
+| Polonia Warszawa | 58 | 10,51 | 0,79 | 9,72 | 129% | 6 | yes |
+| Chrobry Głogów | 60 | 10,27 | 0,41 | 9,86 | 84% | 13 | yes |
+| Pogoń Siedlce | 62 | 10,09 | 0,07 | 10,02 | 71% | 15 | yes |
+| Znicz Pruszków | 64 | 4,97 | 0,12 | 4,86 | 90% | 8 | **no** |
+| Stal Stalowa Wola | 66 | 4,66 | 0,19 | 4,47 | 123% | 18 | **no** |
 
-**Kontrola sumy.** Ogółem **288,01** wobec 288,02 (str. 11); transfery **23,01** wobec 23,01 —
-dokładnie. Kontrola 288 mln dotyczy **szesnastu klubów raportu**, nie osiemnastki ligi ani
-osiemnastki `FIRST_DIVISION`.
+**Sum check.** Total **288,01** against 288,02 (p. 11); transfers **23,01** against 23,01 –
+exactly. The 288 mln check concerns the **sixteen clubs of the report**, not the league's eighteen nor
+the `FIRST_DIVISION` eighteen.
 
-**Cztery kluby spoza gry zostają w warstwie źródłowej manifestu.** Bez nich suma przestałaby
-się odtwarzać, czyli najmocniejsza dostępna kontrola zamieniłaby się w słabszą.
+**Four clubs outside the game stay in the source layer of the manifest.** Without them the sum would no longer
+reproduce, that is, the strongest available check would turn into a weaker one.
 
-Rozkład, do którego odwołują się dalsze oszacowania: podłoga 4,66, dolny kwartyl 10,27,
-mediana 13,91 ogółem (13,77 podstawowej), górny kwartyl 25,11, maksimum 50,80.
+The distribution that the further estimates refer to: floor 4,66, lower quartile 10,27,
+median 13,91 total (13,77 core), upper quartile 25,11, maximum 50,80.
 
-## 5. Pula za miejsce w Ekstraklasie: 55,13 mln PLN
+## 5. Pool for league place in the Ekstraklasa: 55,13 mln PLN
 
-EKS-KOMUNIKAT podaje ok. **298 mln PLN** wypłat gotówkowych za 2024/25, dzielonych na 50%
-równo, 33,5% za wynik sportowy bieżącego sezonu i 14% za ranking historyczny.
+EKS-KOMUNIKAT gives approx. **298 mln PLN** of cash payouts for 2024/25, split 50%
+equally, 33,5% for the sporting result of the current season and 14% for the historical ranking.
 
-EKS-RAPORT str. 39 rozbija **wynik sportowy** dalej:
+EKS-RAPORT p. 39 breaks the **sporting result** down further:
 
-| Cel | Udział | Kwota, mln PLN |
+| Purpose | Share | Amount, mln PLN |
 | --- | ---: | ---: |
-| **Miejsce w tabeli** | **18,5%** | **55,13** |
-| Czterej pucharowicze | 14% | 41,72 |
-| Solidarność spadkowiczów | 1% | 2,98 |
-| Razem wynik sportowy | 33,5% | 99,83 |
+| **Place in the table** | **18,5%** | **55,13** |
+| Four cup participants | 14% | 41,72 |
+| Solidarity for relegated clubs | 1% | 2,98 |
+| Total sporting result | 33,5% | 99,83 |
 
-Te same udziały niezależnie podaje
+The same shares are independently given by
 [Lech Poznań, 8.06.2025](https://www.lechpoznan.pl/aktualnosci,2,lider-rankingu-historycznego,45836.html);
-artykuł operuje pulą wstępną 280 mln, nie końcową 298.
+the article works with the preliminary pool of 280 mln, not the final 298.
 
-**Odejmujemy wyłącznie 18,5%.** Gra odtwarza drabinkę za miejsce i płaci `EUROPEAN_PRIZE_MONEY`
-wzorowane na wypłatach UEFA, ale **nie ma krajowej premii za awans do Europy** ani solidarności
-spadkowej. Te dwa składniki zostają w bazie razem z częścią równą, rynkową i rankingiem
-historycznym.
+**We subtract only the 18,5%.** The game reproduces the ladder for league place and pays `EUROPEAN_PRIZE_MONEY`
+modelled on UEFA payouts, but **has no domestic bonus for qualifying for Europe** nor relegation
+solidarity. Those two components stay in the base together with the equal part, the market part and the historical
+ranking.
 
-**Kształt drabinki jest rekonstrukcją zgodną ze źródłem, nie dowodem dokładnych wag.**
-Wagi `(19 − miejsce)/171` dają na puli wstępnej 280 mln krok **302 924 PLN**, co zgadza się
-z „około 300 tys." z artykułu Lecha. Ale **drabinka afiniczna** o kroku dokładnie 300 000 PLN
-i wypłacie ostatniego klubu 327 778 PLN sumuje się do tych samych 51,8 mln, więc przybliżony
-krok **nie rozstrzyga wyrazu wolnego**. Po przeskalowaniu do 298 mln kroki obu wariantów to
-322 398 i 319 286 PLN, a wypłata za pierwsze miejsce różni się o ok. 26 tys. PLN (0,5%).
-To dwa scenariusze, nie przedział ufności. Udział 18,5% pozostaje źródłowy i pula 55,13 mln
-się nie zmienia; niepewny jest wyłącznie kształt, i to w skali nieistotnej dla manifestu.
+**The shape of the ladder is a reconstruction consistent with the source, not proof of the exact weights.**
+The weights `(19 − miejsce)/171` give on the preliminary pool of 280 mln a step of **302 924 PLN**, which agrees
+with the “approx. 300 thousand” in the Lech article. But an **affine ladder** with a step of exactly 300 000 PLN
+and a payout of 327 778 PLN to the last club sums to the same 51,8 mln, so the approximate
+step **does not settle the intercept**. After scaling to 298 mln the steps of the two variants are
+322 398 and 319 286 PLN, and the payout for first place differs by approx. 26 thousand PLN (0,5%).
+These are two scenarios, not a confidence interval. The 18,5% share remains sourced and the pool of 55,13 mln
+does not change; only the shape is uncertain, and on a scale immaterial to the manifest.
 
-Mianownik 171 to `18 + 17 + … + 1`. Normalizacja jest konieczna, nie kosmetyczna: same wagi
-nie zachowują puli i oddają więcej klubom niżej w tabeli.
+The denominator 171 is `18 + 17 + … + 1`. Normalisation is necessary, not cosmetic: the weights alone
+do not preserve the pool and give more to clubs lower in the table.
 
-## 6. Pierwsza liga: brak składnika za miejsce
+## 6. First league: no component for league place
 
-PZPN-III/53 ustala **27 mln PLN** z praw marketingowych i telewizyjnych dla I ligi 2024/25,
-zostawiając szczegółowy podział Biuru Sekretarza Generalnego i Zarządowi PLP.
+PZPN-III/53 sets **27 mln PLN** from marketing and television rights for the I liga 2024/25,
+leaving the detailed split to the Office of the Secretary General and the PLP Board.
 
-Dwa niezależne świadectwa mówią, że podział był **równy, niezależny od miejsca**:
-[relacja prasowa z 15.07.2024](https://www.goal.pl/1-liga/dwa-razy-wiecej-pieniedzy-zmiany-na-zapleczu-elity/)
-(1,4–1,6 mln PLN na klub w czterech transzach) oraz
-[prezes PLP Marcin Janicki, 3.07.2026](https://przegladsportowy.onet.pl/pilka-nozna/1-liga/prezes-plp-marcin-janicki-mowi-o-wyzwaniach-betclic-1-ligi/mj4lvt9),
-który rozdziela pakiet centralny od nagród Pro Junior System. Arytmetyczne `27 / 18 = 1,5 mln`
-mieści się w tej relacji. Żadne z tych źródeł nie jest podpisaną tabelą wykonawczą.
+Two independent testimonies say that the split was **equal, independent of place**:
+[press report of 15.07.2024](https://www.goal.pl/1-liga/dwa-razy-wiecej-pieniedzy-zmiany-na-zapleczu-elity/)
+(1,4–1,6 mln PLN per club in four instalments) and
+[PLP president Marcin Janicki, 3.07.2026](https://przegladsportowy.onet.pl/pilka-nozna/1-liga/prezes-plp-marcin-janicki-mowi-o-wyzwaniach-betclic-1-ligi/mj4lvt9),
+who separates the central package from the Pro Junior System awards. The arithmetic `27 / 18 = 1,5 mln`
+fits within that report. None of these sources is a signed execution table.
 
-**Wniosek: `leaguePrizeRevenuePln = 0` dla całej pierwszej ligi w sezonie źródłowym.**
-Zamyka to pytanie otwarte w speku §2.2 — baza 14,75 mln Wisły Płock przechodzi bez odjęcia.
+**Conclusion: `leaguePrizeRevenuePln = 0` for the whole first league in the source season.**
+This closes the question left open in §2.2 of the spec – Wisła Płock's base of 14,75 mln goes through without subtraction.
 
-**Uzasadnieniem jest równy podział, nie rola klubów w grze.** Padła kiedyś propozycja, żeby
-uzasadnić to zero tym, że baza pierwszoligowa zasila wyłącznie `buyerCapacity` — to nieprawda:
-**Wisła Płock i Wisła Kraków są klubami grywalnymi**. Pro Junior System nie jest premią za
-miejsce i nie należy go zerować pod tą nazwą.
+**The justification is the equal split, not the role of the clubs in the game.** There was once a proposal to
+justify this zero by saying that the first-league base only feeds `buyerCapacity` – that is not true:
+**Wisła Płock and Wisła Kraków are playable clubs**. The Pro Junior System is not a prize for league
+place and must not be zeroed under that name.
 
-Szczeble niższe (II, III liga) nie mają składnika za miejsce w ogóle.
+Lower levels (II, III liga) have no component for league place at all.
 
-## 7. Europa 2024/25 per klub
+## 7. Europe 2024/25 per club
 
-**Uczestnikami byli Jagiellonia, Legia, Śląsk i Wisła Kraków.** Nie Pogoń Szczecin ani Górnik
-Zabrze — ta para pojawiła się kiedyś w notatce i była błędem; test przypina im zero, żeby
-pomyłka nie wróciła. Wisła zaczęła od Ligi Europy, nie od Konferencji. Wykazy:
+**The participants were Jagiellonia, Legia, Śląsk and Wisła Kraków.** Not Pogoń Szczecin nor Górnik
+Zabrze – that pair once appeared in a note and was an error; a test pins them to zero so that
+the mistake does not come back. Wisła started in the Europa League, not in the Conference League. Lists:
 [LK](https://www.uefa.com/uefaconferenceleague/history/seasons/2025/clubs/),
 [LE](https://es.uefa.com/uefaeuropaleague/history/seasons/2025/clubs/),
 [LM](https://www.uefa.com/uefachampionsleague/history/seasons/2025/clubs/).
 
-Kluczem do rozwiązania jest agregat, którego raport nie ukrywa (GT-EKS str. 12):
+The key to the solution is an aggregate that the report does not hide (GT-EKS p. 12):
 
-> „Z kwoty 215 mln zł wygenerowanych w ostatnim sezonie z dnia meczowego, aż **28 mln zł
-> (13%)** zapewniły Legia Warszawa, Jagiellonia Białystok oraz Śląsk Wrocław **wyłącznie
-> dzięki udziałowi w rozgrywkach europejskich**."
+> “Of the 215 mln zł generated from matchday in the last season, as much as **28 mln zł
+> (13%)** was provided by Legia Warszawa, Jagiellonia Białystok and Śląsk Wrocław **solely
+> thanks to participation in European competitions**.”
 
-| klub | UEFA / prawa scentralizowane | dzień meczowy europejski | razem | status |
+| club | UEFA / centralised rights | European matchday | total | status |
 | --- | ---: | ---: | ---: | --- |
-| Legia | ok. 50,0 (str. 11) | ok. 19,0 (str. 11) | **69,0** | `reported` |
-| Jagiellonia | ok. 44,0 (str. 11) | ok. 7,0 (reszta) | **51,0** (str. 11) | `reported` |
-| Śląsk | 5,7 (str. 58) | ok. 2,0 (reszta) | **7,7** | `estimated` |
-| Wisła Kraków | 5,3 (GT-1L str. 9, w dniu meczowym) | nieujawnione | **≥ 5,3** | `estimated` |
+| Legia | approx. 50,0 (p. 11) | approx. 19,0 (p. 11) | **69,0** | `reported` |
+| Jagiellonia | approx. 44,0 (p. 11) | approx. 7,0 (remainder) | **51,0** (p. 11) | `reported` |
+| Śląsk | 5,7 (p. 58) | approx. 2,0 (remainder) | **7,7** | `estimated` |
+| Wisła Kraków | 5,3 (GT-1L p. 9, within matchday) | undisclosed | **≥ 5,3** | `estimated` |
 
-**Kontrola domknięcia:** `19,0 + 7,0 + 2,0 = 28,0`, dokładnie agregat ze str. 12. Trzy liczby
-wyprowadzone z trzech różnych miejsc raportu domykają jego własną sumę.
+**Closing check:** `19,0 + 7,0 + 2,0 = 28,0`, exactly the aggregate from p. 12. Three numbers
+derived from three different places in the report close its own sum.
 
-**Legia.** Dzień meczowy 58,51 mln, „z czego prawie 19 mln zł z biletów na mecze w rozgrywkach
-europejskich"; prawa scentralizowane 76,7 mln, „w tym blisko 50 mln zł od UEFA". Kontrola
-wobec UEFA-FR: 10,837 mln EUR × 4,30 = 46,60 mln zł, o ok. 3,4 mln mniej niż „blisko 50" —
-różnica jest w skali opłat za eliminacje, których tabela fazy ligowej nie obejmuje.
+**Legia.** Matchday 58,51 mln, “of which almost 19 mln zł from tickets for matches in European
+competitions”; centralised rights 76,7 mln, “including nearly 50 mln zł from UEFA”. Check
+against UEFA-FR: 10,837 mln EUR × 4,30 = 46,60 mln zł, approx. 3,4 mln less than “nearly 50” –
+the difference is on the scale of qualifying round fees, which the league phase table does not cover.
 
-**Jagiellonia.** Raport podaje sumę wprost („blisko 51 mln zł"), z czego „prawie 44 mln zł od
-UEFA" wewnątrz 71 mln praw scentralizowanych; dzień meczowy klubu to 18,24 mln. Składnik
-biletowy jest resztą `51 − 44 ≈ 7`. Kontrola niezależna z frekwencji (str. 27, 29):
-`424 923 − 16 473 × 17 = 144 882` widzów poza ligą, przy 43–51 zł na kibica daje
-**6,2–7,4 mln**. Kontrola UEFA-FR: 9,582 mln EUR × 4,30 = 41,20 wobec „prawie 44".
+**Jagiellonia.** The report gives the sum directly (“nearly 51 mln zł”), of which “almost 44 mln zł from
+UEFA” inside 71 mln of centralised rights; the club's matchday is 18,24 mln. The ticket
+component is the remainder `51 − 44 ≈ 7`. Independent check from attendance (pp. 27, 29):
+`424 923 − 16 473 × 17 = 144 882` spectators outside the league, at 43–51 zł per fan gives
+**6,2–7,4 mln**. UEFA-FR check: 9,582 mln EUR × 4,30 = 41,20 against “almost 44”.
 
-**Śląsk.** Karta klubu podaje 5,7 mln „wpływów za uczestnictwo w kwalifikacjach LK"; dzień
-meczowy klubu to 11,19 mln. Składnik biletowy jest resztą `28 − 19 − 7 ≈ 2` i **pochłania całe
-zaokrąglenie trzech przybliżeń** („prawie 19", „blisko 51", „28"). Kontrola niezależna:
-`363 264 − 18 825 × 17 = 43 239` widzów poza ligą (Puchar Polski **i** Europa), przy 26 zł na
-kibica to 1,12 mln, przy cenach europejskich do ok. 1,9. **Zakres 1,1–2,0**; przyjęto 2,0,
-bo domyka arytmetykę raportu.
+**Śląsk.** The club card gives 5,7 mln of “proceeds for taking part in LK qualifying”; the club's
+matchday is 11,19 mln. The ticket component is the remainder `28 − 19 − 7 ≈ 2` and **absorbs the whole
+rounding of three approximations** (“almost 19”, “nearly 51”, “28”). Independent check:
+`363 264 − 18 825 × 17 = 43 239` spectators outside the league (Polish Cup **and** Europe), at 26 zł per
+fan that is 1,12 mln, at European prices up to approx. 1,9. **Range 1,1–2,0**; 2,0 was adopted,
+because it closes the report's arithmetic.
 
-**Wisła Kraków.** 5,3 mln od UEFA, zaklasyfikowane wewnątrz dnia meczowego (16,49 mln). Bilety
-europejskie nie są wydzielone; ogranicza je cały wzrost dnia meczowego r/r, czyli 6,6 mln
-(67%), z czego 5,3 to pieniądze UEFA — pozostałe 1,3 obejmuje też rekordową frekwencję ligową.
-**Zakres 5,3–6,6**, przyjęto dolną granicę.
+**Wisła Kraków.** 5,3 mln from UEFA, classified inside matchday (16,49 mln). European
+tickets are not broken out; they are bounded by the whole year-on-year growth of matchday, that is 6,6 mln
+(67%), of which 5,3 is UEFA money – the remaining 1,3 also covers record league attendance.
+**Range 5,3–6,6**, the lower bound was adopted.
 
-**Kurs 4,30 zł/€ służy wyłącznie kontrolom krzyżowym.** Do manifestu wchodzą liczby GT w PLN,
-więc korekta europejska nie zależy od kursu. Poziom kursu i tak absorbuje dopasowanie skali
-pieniądza ze speka §3.4; znaczenie mają wyłącznie różnice między klubami, niezmiennicze wobec
-kursu.
+**The rate 4,30 zł/€ serves only the cross-checks.** The GT numbers enter the manifest in PLN,
+so the European correction does not depend on the rate. The level of the rate is absorbed anyway by the fitting of the money
+scale in §3.4 of the spec; only the differences between clubs matter, and they are invariant to
+the rate.
 
-## 8. UEFA poza kampanią: solidarność nie jest nagrodą
+## 8. UEFA outside a campaign: solidarity is not prize money
 
-PZPN-III/49 określa dofinansowanie szkolenia młodzieży: **3,835 mln EUR dzielone po 1/16**,
-z wyłączeniem uczestników faz ligowych — arytmetycznie 0,2396875 mln EUR na uprawniony klub.
-Uchwała nie dowodzi daty przelewu ani ujęcia w konkretnym sprawozdaniu.
+PZPN-III/49 defines the youth training subsidy: **3,835 mln EUR divided into 1/16 shares**,
+excluding participants of the league phases – arithmetically 0,2396875 mln EUR per eligible club.
+The resolution does not prove the transfer date nor the recognition in any particular financial statement.
 
-To wyjaśnia, dlaczego nieuczestniczenie w pucharach nie dowodzi zerowych wpływów od UEFA.
-**Tych pieniędzy nie odejmujemy**: gra ich nie nalicza ponownie. `EUROPEAN_PRIZE_MONEY` płaci
-za kampanię, nie za szkolenie młodzieży.
+This explains why not taking part in the cups does not prove zero proceeds from UEFA.
+**We do not subtract this money**: the game does not charge it again. `EUROPEAN_PRIZE_MONEY` pays
+for a campaign, not for youth training.
 
-## 9. Kluby bez rekordu w raportach
+## 9. Clubs without a record in the reports
 
-Sześć klubów gry nie ma wiersza w żadnym z dwóch raportów.
+Six clubs of the game have no row in either of the two reports.
 
-**Wieczysta Kraków** (`estimated`). KSW-2025 wykazuje 37,96 mln przychodów działalności
-statutowej za **rok kalendarzowy**, w kategoryzacji nieporównywalnej z raportem ligowym
-i bez rozdzielenia płac pierwszego zespołu od wpływów właścicielskich. Spek §2.3 ustala
+**Wieczysta Kraków** (`estimated`). KSW-2025 shows 37,96 mln of revenue from statutory
+activity for a **calendar year**, in a categorisation not comparable with the league report
+and without separating first-team wages from owner proceeds. §2.3 of the spec sets
 `recurringRevenuePln = 18,00 mln`, `ownerBudgetPercentile = 0,80`, `wageToRevenueRatio = 0,95`.
-Różnica 19,96 mln to **korekta modelowa**, nie zaksięgowana kategoria — sprawozdanie nie
-pokazuje takiej transakcji, a nazwanie jej wypłatą właściciela byłoby wymyśleniem jej.
-Wpisana w `oneOffRevenuePln`, z `note` mówiącym to wprost. Klub nie grał w raportowanej lidze,
-więc `sourceTier = "outside-reported-league"` i miejsce `0`.
+The difference of 19,96 mln is a **model correction**, not a booked category – the statement does not
+show such a transaction, and calling it an owner payment would be inventing it.
+Entered in `oneOffRevenuePln`, with a `note` saying so directly. The club did not play in a reported league,
+so `sourceTier = "outside-reported-league"` and place `0`.
 
-**Podbeskidzie Bielsko-Biała** (`official-statement`). TSP-2025, str. 10/29 i nota 2.1 na
-str. 23/29, sprawdzone wizualnie po lokalnym pobraniu:
+**Podbeskidzie Bielsko-Biała** (`official-statement`). TSP-2025, p. 10/29 and note 2.1 on
+p. 23/29, checked visually after a local download:
 
-| Pozycja rachunku wyników | PLN |
+| Income statement item | PLN |
 | --- | ---: |
-| Sprzedaż i zrównane z nią przychody | 4 064 239,43 |
-| Pozostałe przychody operacyjne | 6 775 069,91 |
-| — w tym dotacje | 5 998 144,75 |
-| — w tym aktualizacja aktywów niefinansowych | 495 630,28 |
-| — w tym zysk z rozchodu aktywów niefinansowych | 155 678,63 |
-| Przychody finansowe | 13 436,84 |
-| Wynagrodzenia | 6 889 704,72 |
-| Ubezpieczenia społeczne i inne świadczenia | 341 933,99 |
+| Sales and equivalent revenue | 4 064 239,43 |
+| Other operating revenue | 6 775 069,91 |
+| – of which grants | 5 998 144,75 |
+| – of which revaluation of non-financial assets | 495 630,28 |
+| – of which gain on disposal of non-financial assets | 155 678,63 |
+| Financial revenue | 13 436,84 |
+| Salaries | 6 889 704,72 |
+| Social insurance and other benefits | 341 933,99 |
 
-Suma trzech kategorii przychodów: **10 852 746 PLN**. Do `oneOffRevenuePln` wchodzą aktualizacja
-i zysk z rozchodu aktywów (razem 651 309) — żadne się nie powtarza, a zysk z rozchodu **nie jest
-dowiedziony jako przychód transferowy**, więc lepiej go usunąć niż źle nazwać. Baza: 10 201 437.
-Wskaźnik płac to wynagrodzenia plus ubezpieczenia wobec przychodu ogółem, dla spółki, nie dla
-pierwszego zespołu. Dotacji nie traktować jak podwyższenia kapitału. Nota 2.1 dzieli sprzedaż
-geograficznie i nie wydziela transferów — ewentualne wpływy brutto ukryte w „sprzedaży"
-zawyżałyby bazę, i to jest znany limit tego rekordu.
+Sum of the three revenue categories: **10 852 746 PLN**. The revaluation
+and the gain on disposal of assets go into `oneOffRevenuePln` (together 651 309) – neither recurs, and the gain on disposal **is not
+proven to be transfer revenue**, so it is better to remove it than to name it wrongly. Base: 10 201 437.
+The wage ratio is salaries plus insurance against total revenue, for the company, not for
+the first team. Grants must not be treated like a capital increase. Note 2.1 splits sales
+geographically and does not break out transfers – any gross proceeds hidden in “sales”
+would inflate the base, and that is a known limit of this record.
 
-**Nieciecza** (`estimated`). Grała raportowaną ligę (2. miejsce), ale nie udostępniła danych.
-Fallback: **mediana raportowanej ligi**, 13,77 mln bazy plus medianowa linia transferowa 0,50.
-Powód, dla którego nie jest to punkt z krzywej — sekcja 11. Pasmo: rozstęp międzykwartylowy
-ligi, `10,27–25,11 mln`.
+**Nieciecza** (`estimated`). It played in the reported league (2nd place), but did not make data available.
+Fallback: **the median of the reported league**, 13,77 mln base plus a median transfer line of 0,50.
+The reason why this is not a point from a curve is in section 11. Band: the interquartile range
+of the league, `10,27–25,11 mln`.
 
-**Polonia Bytom, Pogoń Grodzisk Mazowiecki, Unia Skierniewice** (`estimated`). Żaden nie ma
-zweryfikowanego sprawozdania w sprawdzonych rejestrach. Właściciel produktu dopuścił
-2026-09-08 wartości przybliżone: „to nie są kluby kluczowe dla gry".
+**Polonia Bytom, Pogoń Grodzisk Mazowiecki, Unia Skierniewice** (`estimated`). None has
+a verified statement in the registers checked. On 2026-09-08 the product owner allowed
+approximate values: “these are not clubs that are key to the game” (translated).
 
-Oszacowanie jest **lokowaniem porządkowym między dwiema zmierzonymi kotwicami**, nie
-dopasowaniem. Kotwica górna: Podbeskidzie, jedyny zmierzony klub II ligi w tym samym sezonie
-(10,85 mln, 7. miejsce), z zastrzeżeniem, że 6,00 mln z tego to dotacje — jest więc **górnym
-końcem pasma II ligi**, nie środkiem. Kotwica dolna: podłoga raportowanej I ligi (4,66).
+The estimate is **ordinal placement between two measured anchors**, not
+a fit. Upper anchor: Podbeskidzie, the only measured II liga club in the same season
+(10,85 mln, 7th place), with the reservation that 6,00 mln of that is grants – so it is the **upper
+end of the II liga band**, not its middle. Lower anchor: the floor of the reported I liga (4,66).
 
-| klub | szczebel | `totalRevenuePln` | zakres | uzasadnienie |
+| club | level | `totalRevenuePln` | range | justification |
 | --- | --- | ---: | ---: | --- |
-| Polonia Bytom | II liga, 1. | **9,0** | 6–11 | tuż pod Podbeskidziem; miasto 155 tys., wysoka frekwencja, silna marka, bez dotacji tej skali |
-| Pogoń Grodzisk | II liga, 2. | **5,0** | 3,5–7 | na wysokości podłogi I ligi; miasto 32 tys., bez porównywalnej bazy miejskiej |
-| Unia Skierniewice | III liga gr. I, 1. | **2,5** | 1,5–4 | szczebel niżej, ok. połowy oszacowania Pogoni |
+| Polonia Bytom | II liga, 1st | **9,0** | 6–11 | just below Podbeskidzie; a city of 155 thousand, high attendance, strong brand, no grants of that scale |
+| Pogoń Grodzisk | II liga, 2nd | **5,0** | 3,5–7 | at the level of the I liga floor; a town of 32 thousand, no comparable municipal base |
+| Unia Skierniewice | III liga gr. I, 1st | **2,5** | 1,5–4 | a level lower, approx. half of the Pogoń estimate |
 
-**Dlaczego zakres nie zmienia zachowania gry.** Żaden z trzech nie jest grywalny — wchodzą
-wyłącznie jako pula awansów, więc ich baza zasila `buyerCapacity` i `buyerFactor`, nigdy
-`seasonRevenue` gracza. Istotna jest **pozycja porządkowa**, bo `buyerFactor` jest z niej
-monotoniczny, a każdy punkt zakresów zostawia Polonię poniżej mediany I ligi, Pogoń w dolnym
-kwartylu, a Unię poniżej podłogi. Błąd ±40% nie przesuwa żadnego do innego pasma.
-**To nie jest argument przenośny na klub grywalny.**
+**Why the range does not change the game's behaviour.** None of the three is playable – they enter
+only as the promotion pool, so their base feeds `buyerCapacity` and `buyerFactor`, never
+the player's `seasonRevenue`. What matters is the **ordinal position**, because `buyerFactor` is
+monotonic in it, and every point of the ranges leaves Polonia below the I liga median, Pogoń in the lower
+quartile, and Unia below the floor. An error of ±40% does not move any of them into another band.
+**This argument does not carry over to a playable club.**
 
-Odrzucone jako materiał źródłowy:
-[rekord rejestrowy Polonii, KRS 0000527357](https://rejestr.io/krs/527357/bytomski-sport-polonia-bytom/sprawozdania/s/4143198)
-— prezentuje rok 2025 i nie pozwala oddzielić futbolu od innych obszarów spółki;
-[wypowiedź prezesa Pogoni z 22.05.2025](https://przegladsportowy.onet.pl/pilka-nozna/1-liga/historyczny-wyczyn-pogoni-grodzisk-mazowiecki-marek-finkowski-wzmocnienia-sa/xe51xmf)
-— to prognoza budżetu, nie przychód 2024/25. Nie używać finansów stowarzyszeń kibiców.
+Rejected as source material:
+[Polonia's register record, KRS 0000527357](https://rejestr.io/krs/527357/bytomski-sport-polonia-bytom/sprawozdania/s/4143198)
+– it presents the year 2025 and does not allow football to be separated from the company's other areas;
+[statement by the Pogoń president of 22.05.2025](https://przegladsportowy.onet.pl/pilka-nozna/1-liga/historyczny-wyczyn-pogoni-grodzisk-mazowiecki-marek-finkowski-wzmocnienia-sa/xe51xmf)
+– it is a budget forecast, not 2024/25 revenue. Do not use the finances of supporters' associations.
 
-## 10. Miejsca źródłowe i szczeble
+## 10. Source places and levels
 
-| clubId | Szczebel 2024/25 | Miejsce |
+| clubId | Level 2024/25 | Place |
 | --- | --- | ---: |
 | lks-nieciecza | I liga (Bruk-Bet Termalica) | 2 |
 | lechia-gdansk | Ekstraklasa | 14 |
@@ -338,102 +338,102 @@ Odrzucone jako materiał źródłowy:
 | polonia-bytom | II liga | 1 |
 | pogon-grodzisk-mazowiecki | II liga | 2 |
 | podbeskidzie-bielsko-biala | II liga | 7 |
-| unia-skierniewice | III liga, grupa I | 1 |
+| unia-skierniewice | III liga, group I | 1 |
 
-Siódmą lokatę Podbeskidzia potwierdza
-[historia klubu](https://tspodbeskidzie.pl/klub/historia-1/lata-2024-2026); mistrzostwo III ligi
-Unii — [podsumowanie klubu](https://uniaskierniewice.pl/blog/123). To ważne, bo agregatory
-potrafią błędnie rozstrzygać remis punktowy Podbeskidzia z KKS Kalisz.
+Podbeskidzie's seventh place is confirmed by the
+[club history](https://tspodbeskidzie.pl/klub/historia-1/lata-2024-2026); Unia's III liga
+title by the [club summary](https://uniaskierniewice.pl/blog/123). This matters, because aggregators
+can resolve Podbeskidzie's tie on points with KKS Kalisz wrongly.
 
-**Dlatego rekord ma `sourceTier`.** Samo `sourceLeaguePlace` cicho kłamie: `1` znaczy „mistrz
-II ligi" dla Polonii Bytom i „mistrz I ligi" dla Arki Gdynia. Żaden konsument nie może czytać
-miejsca bez uprzedniego porównania szczebli, a odjęcie nagrody musi brać pulę właściwą dla
-tamtego szczebla. Mistrz III ligi nie jest finansowym odpowiednikiem mistrza I ligi,
-a 16. miejsce w Ekstraklasie nie oznacza 16. w I lidze. **Nie używać `strength` zamiast
-finansów.**
+**That is why a record has `sourceTier`.** `sourceLeaguePlace` alone lies silently: `1` means “champion
+of the II liga” for Polonia Bytom and “champion of the I liga” for Arka Gdynia. No consumer may read
+the place without first comparing the levels, and the prize subtraction must take the pool proper to
+that level. A III liga champion is not the financial equivalent of an I liga champion,
+and 16th place in the Ekstraklasa does not mean 16th in the I liga. **Do not use `strength` in place of
+finances.**
 
-## 11. Co zostało odrzucone i dlaczego
+## 11. What was rejected and why
 
-**Pula 96,8 mln jako składnik zastępowany.** Doliczała 14% premii dla czterech pucharowiczów,
-zakładając, że gra odtwarza także ją. Nie odtwarza: drabinka `(19 − miejsce)/171` jest czystą
-funkcją miejsca i odpowiada wyłącznie składnikowi 18,5%. Rozdzielenie 96,8 mln liniowo między
-18 klubów odejmowałoby premię europejską także klubom, które jej nie dostały. Poprawna wartość
-to **55,13 mln**.
+**A pool of 96,8 mln as the replaced component.** It added the 14% bonus for the four cup participants,
+assuming that the game reproduces it too. It does not: the ladder `(19 − miejsce)/171` is a pure
+function of place and corresponds only to the 18,5% component. Splitting 96,8 mln linearly between
+18 clubs would subtract the European bonus also from clubs that did not receive it. The correct value
+is **55,13 mln**.
 
-**Krzywa „miejsce → przychód" jako fallback.** Spek przewidywał monotoniczne dopasowanie
-przychodu do lokaty. Na szesnastu raportowanych klubach I ligi:
+**A “place → revenue” curve as a fallback.** The spec envisaged a monotonic fit
+of revenue to finishing place. On the sixteen reported I liga clubs:
 
-| wielkość | wartość |
+| quantity | value |
 | --- | ---: |
-| korelacja rang miejsca i przychodu podstawowego | **−0,40** |
-| wyjaśniona wariancja | **12,6%** |
-| 95% przedział predykcji dla 2. miejsca | **−0,6 … 45,5 mln PLN** |
+| rank correlation of place and core revenue | **−0,40** |
+| explained variance | **12,6%** |
+| 95% prediction interval for 2nd place | **−0,6 … 45,5 mln PLN** |
 
-Przedział zawiera wartości niemożliwe i jest szerszy niż cała liga. Widać to bez statystyki:
-mistrz Arka Gdynia miał 14,26 mln przychodu podstawowego, a dwunasta Stal Rzeszów 25,84.
-Gdy najlepszy predyktor warunkowy jest nieodróżnialny od bezwarunkowego, uczciwy jest ten
-drugi — stąd mediana dla Nieciecze. **Zakaz używania `clubOvr` i `strength` zamiast finansów
-zostaje w mocy**: odrzucona została konkretna krzywa, nie zasada, która jej broniła.
+The interval contains impossible values and is wider than the whole league. This is visible without statistics:
+the champion Arka Gdynia had 14,26 mln of core revenue, and twelfth-placed Stal Rzeszów 25,84.
+When the best conditional predictor is indistinguishable from the unconditional one, the latter is the honest
+one – hence the median for Nieciecza. **The ban on using `clubOvr` and `strength` in place of finances
+stays in force**: the particular curve was rejected, not the principle that guarded it.
 
-**Regulaminowe stawki eliminacji tam, gdzie raport podaje kwotę zaksięgowaną.** UEFA-13/2024
-daje 0,175 mln EUR za rundę plus bonus odpadnięcia (0,55 w Q3 LK, 0,75 w play-off LK), co dla
-Śląska dawałoby 0,900 mln EUR = 3,87 mln zł. Raport podaje **5,7 mln**, bo okólnik określa
-minimum bez redystrybucji pozostałości puli. **Raport bije oszacowanie regulaminowe wszędzie,
-gdzie oba istnieją.** Stawki zostają jako materiał pomocniczy dla Legii (0,525 mln EUR),
-Jagiellonii (0,525) i Wisły (1,450), gdzie tłumaczą różnice wobec UEFA-FR. Nie doliczać
-Jagiellonii premii mistrzowskiej: ta dotyczy mistrza bez awansu do którejkolwiek fazy ligowej.
+**Regulatory qualifying round rates where the report gives a booked amount.** UEFA-13/2024
+gives 0,175 mln EUR per round plus an elimination bonus (0,55 in LK Q3, 0,75 in the LK play-off), which for
+Śląsk would give 0,900 mln EUR = 3,87 mln zł. The report gives **5,7 mln**, because the circular states
+a minimum without the redistribution of the pool remainder. **The report beats the regulatory estimate everywhere
+both exist.** The rates remain as auxiliary material for Legia (0,525 mln EUR),
+Jagiellonia (0,525) and Wisła (1,450), where they explain differences against UEFA-FR. Do not add
+a champions bonus for Jagiellonia: it applies to a champion that reaches none of the league phases.
 
-**Nagłówek „Qualifying bonus" w UEFA-FR jako stawki za rundy.** To bonus 3,170 mln za
-kwalifikację do fazy ligowej. Nie liczyć dwa razy.
+**The “Qualifying bonus” heading in UEFA-FR as per-round rates.** It is the 3,170 mln bonus for
+qualifying for the league phase. Do not count it twice.
 
-**Klucz podziału premii 14%.** Pytanie „równo czy według miejsca" jest nieistotne, bo tej
-premii w ogóle nie odejmujemy.
+**The split key of the 14% bonus.** The question “equally or by place” is irrelevant, because we do not
+subtract this bonus at all.
 
-**„Pogoń Szczecin i Górnik Zabrze grały w Europie".** Nieprawda; wcześniejsza wersja notatki
-zawierała ten błąd i został on propagowany dalej. Test przypina im zero.
+**“Pogoń Szczecin and Górnik Zabrze played in Europe”.** Not true; an earlier version of the note
+contained this error and it was propagated further. A test pins them to zero.
 
-## 12. Znane ograniczenia manifestu
+## 12. Known limitations of the manifest
 
-Żadne z poniższych nie blokuje kolejnych etapów, ale wszystkie stoją w `note` odpowiednich
-rekordów i muszą zostać uwzględnione przy zmianie rocznika.
+None of the following blocks the next stages, but all are stated in the `note` of the respective
+records and must be taken into account when the season of the data is changed.
 
-- **Dzień meczowy Śląska jest resztą** i pochłania zaokrąglenie trzech przybliżeń; zakres 1,1–2,0.
-- **Bilety europejskie Wisły Kraków nie są wydzielone**; zakres 5,3–6,6, przyjęto dolną granicę.
-- **Podbeskidzie nie ma wydzielonych transferów brutto.**
-- **Trzy kluby II/III ligi są oszacowaniami** bez dokumentu.
-- **GT-EKS sam sobie przeczy w sumie dnia meczowego**: str. 12 podaje 215 mln, str. 28 podaje
-  211 mln za tę samą kategorię i sezon. Manifest nie używa żadnej z tych sum — agregat 28 mln
-  stoi we własnym zdaniu i od nich nie zależy.
-- **Wskaźniki płac rekordów `estimated` i `official-statement` to założenia projektowe albo
-  mediany.** Do dopasowania krzywej płac ze speka §3.4 wolno użyć wyłącznie rekordów `reported`,
-  inaczej model uczyłby się z własnych zgadywań.
-- **Zera w rekordach konstruowanych nie są brakami zastąpionymi zerem.** Cały rekord jest
-  konstruowany, więc `transferRevenuePln = 0` jest jego składnikiem, nie luką.
-- **Rocznik finansowy jest starszy od reszty gry.** Finanse z 2024/25, oceny klubów z bieżącego
-  snapshotu, puchary z przydziału na 2026/27. Aktualizacja rocznika wymaga ponownej kontroli
-  klasyfikacji wpływów, nie tylko podmiany sum. Nie ma potwierdzonej daty kolejnego wydania.
+- **Śląsk's matchday is a remainder** and absorbs the rounding of three approximations; range 1,1–2,0.
+- **Wisła Kraków's European tickets are not broken out**; range 5,3–6,6, the lower bound adopted.
+- **Podbeskidzie has no gross transfers broken out.**
+- **Three II/III liga clubs are estimates** without a document.
+- **GT-EKS contradicts itself on the matchday sum**: p. 12 gives 215 mln, p. 28 gives
+  211 mln for the same category and season. The manifest uses neither of these sums – the 28 mln aggregate
+  stands in its own sentence and does not depend on them.
+- **The wage ratios of `estimated` and `official-statement` records are design assumptions or
+  medians.** Only `reported` records may be used to fit the wage curve of §3.4 of the spec,
+  otherwise the model would learn from its own guesses.
+- **Zeros in constructed records are not gaps replaced with zero.** The whole record is
+  constructed, so `transferRevenuePln = 0` is a component of it, not a hole.
+- **The financial data season is older than the rest of the game.** Finances from 2024/25, club ratings from the current
+  snapshot, cups from the allocation for 2026/27. Updating the season requires re-checking
+  the classification of proceeds, not only swapping the sums. There is no confirmed date of the next edition.
 
-## Załącznik: przebieg badania
+## Appendix: course of the research
 
-Cztery podejścia w dniach 2026-09-07 i 2026-09-08. Zapisane, bo **historia korekt jest częścią
-dowodu** — pokazuje, które twierdzenie było kiedy fałszywe i co je obaliło.
+Four passes on 2026-09-07 and 2026-09-08. Recorded, because **the history of corrections is part of
+the evidence** – it shows which claim was false when and what disproved it.
 
-| # | Co wniosło | Co obaliło |
+| # | What it contributed | What it disproved |
 | --- | --- | --- |
-| 1 | tabele GT obu lig, definicje kategorii, pula 298 mln, stawki UEFA, wypłaty Legii i Jagiellonii | — |
-| 2 | udział 18,5%, dowody równego podziału I ligi, sprawozdanie Podbeskidzia, kontrola wizualna UEFA | **96,8 mln**; „Pogoń i Górnik w Europie" |
-| 3 | rozpoznanie, że reszty luk nie zamknie badanie sieciowe; kurs i klucz 14% jako nieistotne | dwa równoległe przeszukania sieci nie znalazły **żadnego** nowego źródła |
-| 4 | Europa per klub z lokalnych PDF-ów, trzy oszacowania, manifest w kodzie | **krzywa miejsce → przychód**; stawki okólnika dla Śląska |
+| 1 | GT tables of both leagues, category definitions, the 298 mln pool, UEFA rates, payouts of Legia and Jagiellonia | – |
+| 2 | the 18,5% share, evidence of the equal split in the I liga, the Podbeskidzie statement, visual check of UEFA | **96,8 mln**; “Pogoń and Górnik in Europe” |
+| 3 | recognition that web research will not close the remaining gaps; the rate and the 14% key as irrelevant | two parallel web searches found **no** new source |
+| 4 | Europe per club from local PDFs, three estimates, the manifest in code | **the place → revenue curve**; the circular rates for Śląsk |
 
-**Dwie liczby z pierwszego podejścia były błędne i manifest ich nie używa.** Wskaźniki płac
-odczytano wtedy z wykresu na GT-EKS str. 19, który ma **dwie kolumny na klub** — trafiono
-w kolumnę 2023/2024 dla Lecha (51% zamiast 52%) i Pogoni (52% zamiast 55%). Manifest czyta
-karty klubowe, które drukują jedną liczbę za bieżący sezon. Tą samą drogą poszły cztery drobne
-różnice w transferach (Pogoń 4,10 → 4,09, Cracovia 14,94 → 14,93, Górnik 12,68 → 12,67,
-Korona 6,51 → 6,50): wykres słupkowy odczytany pozycyjnie kontra liczba wydrukowana na karcie.
+**Two numbers from the first pass were wrong and the manifest does not use them.** The wage ratios
+were then read from the chart on GT-EKS p. 19, which has **two columns per club** – the
+2023/2024 column was hit for Lech (51% instead of 52%) and Pogoń (52% instead of 55%). The manifest reads
+the club cards, which print one number for the current season. Four small
+transfer differences went the same way (Pogoń 4,10 → 4,09, Cracovia 14,94 → 14,93, Górnik 12,68 → 12,67,
+Korona 6,51 → 6,50): a bar chart read by position versus the number printed on the card.
 
-To jest powód, dla którego ten dokument jest **jeden**, uporządkowany wokół liczb. Poprzedni
-układ — dwa pliki, cztery warstwy chronologiczne, obalone twierdzenia oznaczone odsyłaczami —
-wymagał od czytelnika przejścia całej historii, żeby dowiedzieć się, co obowiązuje teraz.
-Przy dokumencie czytanym „na żądanie, przed zmianą" to jest dokładnie ten tryb awarii, którego
-trzeba unikać. Poprzednie brzmienie obu plików jest w historii gita.
+This is why this document is **one**, ordered around numbers. The previous
+layout – two files, four chronological layers, disproved claims marked with cross-references –
+required the reader to go through the whole history to learn what holds now.
+For a document read “on demand, before a change” this is exactly the failure mode that must be
+avoided. The previous wording of both files is in the git history.

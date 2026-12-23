@@ -1,168 +1,151 @@
-# Zdolność kupującego (krok 7 speka 4) — pomiar aktywacji
+# Buyer capacity (step 7 of spec 4) – activation measurement
 
-Krok 7 speka 4 podłącza kupca przy karcie
-`SPRZEDAZ`: `buyerCapacity` liczona w prawdziwych euro (kurs NBP, nie skala gry), krajowy kupujący ograniczony do
-`MAX_INTRA_LEAGUE_FEE = 2,0 mln`, kupujący zagraniczny z tierów speka 4, a cena karty wynika z `buyerFactor` zamiast z
-losowego mnożnika `1,0–1,6`. Ten dokument jest pomiarem kontrolnym aktywacji — konfrontuje przebieg sprzed zmiany
-(przebieg bazowy) z przebiegiem po (przebieg aktywacji) na tych samych 252 000 par ziaren.
+Step 7 of spec 4 connects a buyer to the
+`SPRZEDAZ` card: `buyerCapacity` computed in real euros (NBP rate, not the money scale of the game), a domestic buyer capped at
+`MAX_INTRA_LEAGUE_FEE = 2,0 mln`, foreign buyers from the tiers of spec 4, and the card price follows from `buyerFactor` instead of from
+a random `1,0–1,6` multiplier. This document is the control measurement of the activation – it compares the run from before the change
+(baseline run) with the run after it (activation run) on the same 252 000 seed pairs.
 
-## Przebiegi
+## Runs
 
-**Przebieg bazowy** — silnik z Taska 2 (terminarz po `clubId`), obserwator sprzedaży z Taska 5, kupiec jeszcze
-niepodłączony:
+**Baseline run** – the engine from Task 2 (schedule by `clubId`), the sales observer from Task 5, the buyer not yet
+connected:
 
 ```sh
 pnpm balance --clubs all --runs 1000 --seed 0x5eed0001 --dump-raw baseline-raw.csv --dump-sales baseline-sales.csv --md baseline.md
 ```
 
-- commit: `184fc2ada3fb45eaa43ca85b3ed0a3f8cc5c2019` (Task 5: `b1039f0` obserwator sprzedaży bez dotykania stanu +
-  `184fc2a` wyciszenie nieużywanych nazw w typie obserwatora)
-- wynik: 252 000 partii, 0 błędów, 2420,4 s
+- commit: `184fc2ada3fb45eaa43ca85b3ed0a3f8cc5c2019` (Task 5: `b1039f0` sales observer without touching state +
+  `184fc2a` silencing unused names in the observer type)
+- result: 252 000 games, 0 errors, 2420,4 s
 - sha256 `baseline-raw.csv`: `410a40b982116668289400dce4102cbcbac7ec3ca9e09a188d3fbd56d50297fb`
 - sha256 `baseline-sales.csv`: `be5c8daba8573264700b4ff97865fc1a43ad85f406d46a95c3a363c344ad685b`
 
-**Przebieg po aktywacji** — ta sama komenda, na niezacommitowanej wtedy aktywacji Taska 7, spiętej potem w
-commity `85d68a5` (wybór kupca po tym, co go stać), `3b5b5a0` (deduplikacja unii `buyerOrigin`) i `4a31ace`
-(fixture'y sprzedaży z kupcem):
+**Run after activation** – the same command, on the then uncommitted activation of Task 7, later tied into
+commits `85d68a5` (choosing the buyer by what it can afford), `3b5b5a0` (deduplication of the `buyerOrigin` union) and `4a31ace`
+(sales fixtures with a buyer):
 
-- wynik: 252 000 partii, 0 błędów, 2601,2 s
+- result: 252 000 games, 0 errors, 2601,2 s
 - sha256 `activation-raw.csv`: `16f12ba4ce148ef1ca0286791ac42d53c5ee1f20079a593e40e0555a0449625f`
 - sha256 `activation-sales.csv`: `7e12cf8318040ff953197f1fa7de77adbfce8f8ccafdf4ba81df75767a39cd40`
 
-Sparowanie `pnpm balance:compare`: każda komórka `klub × polityka` ma pełne 1000 par, zero porzuconych ziaren.
+`pnpm balance:compare` pairing: every `club × policy` cell has the full 1000 pairs, zero dropped seeds.
 
-## Bezpiecznik (próg: |Δ| > 5 p.p. udziału tytułu u czterech kotwic)
+## Safety brake (threshold: |Δ| > 5 p.p. of title share at the four anchors)
 
-Bezpiecznik speka zdolności kupującego obowiązuje wyłącznie u czterech
-kotwic (Legia, Zagłębie, Wisła Kraków, Wieczysta), w którejkolwiek aktywnej polityce, dla **któregokolwiek** tytułu
-dziedzictwa.
+The safety brake of the buyer capacity spec applies only at the four
+anchors (Legia, Zagłębie, Wisła Kraków, Wieczysta), in any active policy, for **any** legacy
+title.
 
-**Wynik: bezpiecznik przechodzi, na granicy.** Największe przesunięcie u kotwic:
+**Result: the brake passes, at the boundary.** The largest shifts at the anchors:
 
-| klub | polityka | tytuł | Δ | próg | wynik |
+| club | policy | title | Δ | threshold | result |
 | --- | --- | --- | ---: | ---: | --- |
-| Legia | alwaysTake | LEGENDA GABINETU | −5,0 p.p. ± 1,08 | 5,0 p.p. | **równe progowi, nie większe → przechodzi** |
-| Wisła K. | stallThenTake | UCZCIWY WYROBNIK | +4,5 p.p. ± 1,38 | 5,0 p.p. | przechodzi |
-| Legia | stallThenTake | LEGENDA GABINETU | −4,2 p.p. ± 1,22 | 5,0 p.p. | przechodzi |
-| Wieczysta | stallThenTake | CZŁOWIEK, KTÓRY ZRUJNOWAŁ KLUB | +3,2 p.p. ± 0,99 | 5,0 p.p. | przechodzi |
-| Zagłębie | alwaysTake | SOLIDNA ROBOTA | −3,1 p.p. ± 1,49 | 5,0 p.p. | przechodzi |
+| Legia | alwaysTake | LEGENDA GABINETU | −5,0 p.p. ± 1,08 | 5,0 p.p. | **equal to the threshold, not larger → passes** |
+| Wisła K. | stallThenTake | UCZCIWY WYROBNIK | +4,5 p.p. ± 1,38 | 5,0 p.p. | passes |
+| Legia | stallThenTake | LEGENDA GABINETU | −4,2 p.p. ± 1,22 | 5,0 p.p. | passes |
+| Wieczysta | stallThenTake | CZŁOWIEK, KTÓRY ZRUJNOWAŁ KLUB | +3,2 p.p. ± 0,99 | 5,0 p.p. | passes |
+| Zagłębie | alwaysTake | SOLIDNA ROBOTA | −3,1 p.p. ± 1,49 | 5,0 p.p. | passes |
 
-Reguła brzmi: „więcej niż 5 p.p." zatrzymuje pracę; `−5,0` jest dokładnie progiem, nie ponad nim, więc przechodzi na
-granicy. Nie odczytywać tego jako komfortowego zapasu — najbliższa kolejna komórka (Wisła K., `stallThenTake`,
-`+4,5`) jest o pół punktu od tego samego progu.
+The rule reads: “more than 5 p.p.” stops the work; `−5,0` is exactly the threshold, not above it, so it passes at the
+boundary. Do not read this as a comfortable margin – the next closest cell (Wisła K., `stallThenTake`,
+`+4,5`) is half a point away from the same threshold.
 
-**Obserwacja poza kotwicami, dla kroku 9 (nie bramka):** Raków, `youngBuySellAlways`, LEGENDA GABINETU: `−6,5 p.p. ±
-0,84` — jedyna komórka w całej lidze powyżej 5 p.p. Raków nie jest kotwicą, więc bezpiecznik jej nie zatrzymuje, ale
-wspólna kalibracja w kroku 9 powinna wiedzieć, że tam jest.
+**Observation outside the anchors, for step 9 (not a gate):** Raków, `youngBuySellAlways`, LEGENDA GABINETU: `−6,5 p.p. ±
+0,84` – the only cell in the whole league above 5 p.p. Raków is not an anchor, so the brake does not stop it, but
+the joint calibration in step 9 should know it is there.
 
-### Zakres przesunięć dziedzictwa u kotwic (`Δ dziedzictwo`, punkty)
+### Range of legacy shifts at the anchors (`Δ dziedzictwo`, points)
 
-Dla orientacji przy kroku 9 — pełny zakres, nie tylko skrajne komórki, po aktywnych politykach (bez wierszy
-`alwaysPass`/`analystEdgeBuy`/`depthFirst`/`primeOnlyBuy`/`veteranOnlyBuy`/`youngOnlyBuy`, gdzie karta `SPRZEDAZ`
-owszem się pojawia, ale ta polityka nigdy jej nie przyjmuje, więc Δ jest strukturalnym zerem):
+For orientation at step 9 – the full range, not only the extreme cells, over the active policies (without the rows
+`alwaysPass`/`analystEdgeBuy`/`depthFirst`/`primeOnlyBuy`/`veteranOnlyBuy`/`youngOnlyBuy`, where the `SPRZEDAZ` card
+does appear, but the policy never accepts it, so Δ is a structural zero):
 
-| klub | zakres Δ dziedzictwo |
+| club | range of Δ legacy |
 | --- | --- |
-| Legia | −17,93 do −3,47 |
-| Wisła K. | −10,22 do −1,18 |
-| Wieczysta | −7,82 do −1,60 |
-| Zagłębie | −6,50 do −1,44 |
+| Legia | −17,93 to −3,47 |
+| Wisła K. | −10,22 to −1,18 |
+| Wieczysta | −7,82 to −1,60 |
+| Zagłębie | −6,50 to −1,44 |
 
-Dziedzictwo spada wszędzie — aktywacja przesuwa realizowane kwoty sprzedaży w dół (patrz sekcja o sprzedażach niżej),
-więc mniej gotówki i słabszy `wartoscKadryMoj` wchodzą do formuły dziedzictwa. To zgodne z §9.2 speka 4: aktywacja
-miała zredukować niewytłumaczalną część ceny, nie podnieść jej poziom.
+Legacy falls everywhere – the activation moves the realised sale amounts down (see the section on sales below),
+so less cash and a weaker `wartoscKadryMoj` go into the legacy formula. This is consistent with §9.2 of spec 4: the activation
+was meant to reduce the unexplainable part of the price, not raise its level.
 
-### Rozkład zmiany gotówki i dziedzictwa (§8 speka: rozkład, nie sama mediana)
+### Distribution of the change in cash and legacy (§8 of the spec: the distribution, not only the median)
 
-Powyższy zakres jest zakresem *median po polityce*; poniżej jest inna wielkość: rozkład różnicy **na pojedynczej
-karierze**, sparowanej `clubId × polityka × ziarno` między `activation-raw.csv` i `baseline-raw.csv` (dumpy przypięte
-w `scripts/data/buyer-capacity-2026-09-22/`, sha256 w sekcji „Przebiegi" wyżej). Δ = wartość po aktywacji minus wartość
-przed, na tej samej parze ziaren; gotówka to kolumna `kasa`, dziedzictwo to kolumna `dziedzictwo` surowego dumpu
-`--dump-raw` (schema 5). Pula wyklucza te same sześć polityk strukturalnego zera co tabela wyżej — 144 000 sparowanych
-karier łącznie (18 klubów × 8 aktywnych polityk × 1000 ziaren), 8000 na każdą z czterech kotwic.
+The range above is a range of *per-policy medians*; below is a different quantity: the distribution of the difference **on a single
+career**, paired `clubId × policy × seed` between `activation-raw.csv` and `baseline-raw.csv` (the dumps pinned
+in `scripts/data/buyer-capacity-2026-09-22/`, sha256 in the “Runs” section above). Δ = value after activation minus value
+before, on the same seed pair; cash is the `kasa` column, legacy is the `dziedzictwo` column of the raw
+`--dump-raw` dump (schema 5). The pool excludes the same six structural-zero policies as the table above – 144 000 paired
+careers in total (18 clubs × 8 active policies × 1000 seeds), 8000 for each of the four anchors.
 
-Policzone jednorazowym skryptem `node delta-quantiles.mjs`, uruchomionym poza repo i usuniętym po
-pomiarze: wczytuje oba CSV do mapy
-kluczowanej `clubId|polityka|ziarno`, odrzuca wiersze sześciu wykluczonych polityk, dla każdej pozostałej pary liczy
-`Δ kasa` i `Δ dziedzictwo`, i raportuje p10/p50/p90 metodą liniowej interpolacji (R-7) — osobno dla każdej kotwicy i
-łącznie dla całej ligi. Tabelę przeliczono niezależnie drugi raz (Python, ta sama metoda) po wykryciu błędu w
-kolumnach gotówki pierwszej wersji; kolumny dziedzictwa zgadzały się.
+Computed with a one-off script `node delta-quantiles.mjs`, run outside the repo and removed after
+the measurement: it loads both CSVs into a map
+keyed by `clubId|policy|seed`, drops the rows of the six excluded policies, for every remaining pair computes
+`Δ kasa` and `Δ dziedzictwo`, and reports p10/p50/p90 with linear interpolation (R-7) – separately for each anchor and
+jointly for the whole league. The table was independently recomputed a second time (Python, the same method) after an error was found in
+the cash columns of the first version; the legacy columns agreed.
 
-| pula | n | Δ kasa p10 | Δ kasa p50 | Δ kasa p90 | Δ dziedzictwo p10 | Δ dziedzictwo p50 | Δ dziedzictwo p90 |
+| pool | n | Δ cash p10 | Δ cash p50 | Δ cash p90 | Δ legacy p10 | Δ legacy p50 | Δ legacy p90 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Legia | 8000 | −1,48 | −0,49 | 0,00 | −28 | −9 | 0 |
 | Zagłębie | 8000 | −0,83 | −0,10 | 0,35 | −21 | −2 | 7,1 |
 | Wisła K. | 8000 | −0,73 | −0,10 | 0,26 | −18 | −2 | 3 |
 | Wieczysta | 8000 | −0,49 | −0,07 | 0,05 | −14 | −1 | 0 |
-| liga (pula) | 144 000 | −1,12 | −0,15 | 0,30 | −28 | −3 | 4 |
+| league (pool) | 144 000 | −1,12 | −0,15 | 0,30 | −28 | −3 | 4 |
 
-Mediana gotówki jest ujemna wszędzie (od −0,07 do −0,49 mln na kotwicę; −0,15 w puli ligowej) — aktywacja przesuwa
-typową karierę, nie tylko ogon: p10 jest ujemny wszędzie (gotówka spada, gdy sprzedaż faktycznie się zdarzy i
-realizowana kwota jest niższa niż przed aktywacją), a p90 jest zerowy wyłącznie u Legii; u pozostałych kotwic i w
-puli ligowej jest mały dodatni (Wieczysta 0,05, Wisła K. 0,26, Zagłębie 0,35, liga 0,30). Zerowy p90 (Legia) znaczy,
-że w co najmniej dziesiątej z kariery Δ jest dokładnie zero — sprzedaż w tej karierze albo się nie zdarzyła, albo
-aktywacja nie zmieniła jej realizowanej kwoty; dodatni p90 u pozostałych znaczy, że u tych klubów górny decyl
-kariery faktycznie zyskuje. Dziedzictwo powtarza ten sam kształt w jednostkach punktów, zgodnie z formułą, która
-czyta `kasa` i `wartoscKadryMoj`.
+The cash median is negative everywhere (from −0,07 to −0,49 mln per anchor; −0,15 in the league pool) – the activation shifts
+the typical career, not only the tail: p10 is negative everywhere (cash falls when a sale actually happens and
+the realised amount is lower than before the activation), and p90 is zero only for Legia; for the other anchors and in
+the league pool it is slightly positive (Wieczysta 0,05, Wisła K. 0,26, Zagłębie 0,35, league 0,30). The zero p90 (Legia) means
+that in at least a tenth of careers Δ is exactly zero – the sale in that career either did not happen, or
+the activation did not change its realised amount; a positive p90 for the others means that at those clubs the top decile
+of careers actually gains. Legacy repeats the same shape in units of points, in line with the formula, which
+reads `kasa` and `wartoscKadryMoj`.
 
-## Sprzedaże (obserwator `--dump-sales`, wszystkie kluby i polityki)
+## Sales (the `--dump-sales` observer, all clubs and policies)
 
-- **oferty**: mediana `0,46 → 0,38 mln` (−17%), średnia `0,753 → 0,643 mln` (−15%)
-- **transakcje**: mediana `0,44 → 0,36 mln`, średnia `0,736 → 0,627 mln`
-- **udział zagranicy**: oferty `0% → 7,7%`, transakcje `0% → 7,8%` — przed aktywacją kupiec zawsze był krajowy
-  (obserwator istniał, ale kupiec jeszcze nie), po aktywacji zagraniczny kupiec pojawia się tam, gdzie żaden krajowy
-  klub nie kwalifikuje się do `maxOffer`. Rozkład udziału zagranicy w ofertach po aktywnych politykach (bez sześciu
-  wykluczonych wyżej, gdzie karta `SPRZEDAZ` nigdy nie jest przyjęta), z lokalnego, nieśledzonego `scratch/buyer-capacity/sales.md`: Legia
-  13,7–15,3%, Zagłębie 3,9–5,5%, Wisła K. 3,1–4,3%, Wieczysta 0,8–2,0% — im bogatszy klub gracza, tym droższa jego
-  kadra na sprzedaż i tym częściej cena przekracza krajowe `maxOffer`.
+- **offers**: median `0,46 → 0,38 mln` (−17%), mean `0,753 → 0,643 mln` (−15%)
+- **transactions**: median `0,44 → 0,36 mln`, mean `0,736 → 0,627 mln`
+- **foreign share**: offers `0% → 7,7%`, transactions `0% → 7,8%` – before the activation the buyer was always domestic
+  (the observer existed, but the buyer did not yet), after the activation a foreign buyer appears where no domestic
+  club qualifies for `maxOffer`. The distribution of the foreign share in offers over the active policies (without the six
+  excluded above, where the `SPRZEDAZ` card is never accepted), from the local, untracked `scratch/buyer-capacity/sales.md`: Legia
+  13,7–15,3%, Zagłębie 3,9–5,5%, Wisła K. 3,1–4,3%, Wieczysta 0,8–2,0% – the richer the player's club, the more expensive its
+  squad for sale and the more often the price exceeds the domestic `maxOffer`.
 
-**Selekcja prób.** Mediany zrealizowanych kwot są liczone na próbach wyselekcjonowanych przez politykę i przez
-odrzucenia (targowanie, przeciąganie negocjacji) — nie porównuje się pojedynczych kart po indeksie między przebiegami,
-tylko rozkłady tej samej wielkości w tej samej kohorcie ziaren.
+**Sample selection.** The medians of realised amounts are computed on samples selected by the policy and by
+rejections (haggling, stalling in negotiations) – single cards are not compared by index between runs,
+only distributions of the same quantity in the same seed cohort.
 
-## Dwa ustalenia procesowe
+## Shifts as observations for step 9
 
-1. **Test pozostawiony czerwonym po Tasku 2 przeszedł niezauważony, bo Task 2 uruchamiał tylko testy dotkniętych
-   plików.** Commit `4a4cd94` (terminarz po `clubId`) przesunął kaskadę RNG na tyle, że przy stałym ziarnie
-   `0x5000_0005` liczba kart `PANIC` i `SPRZEDAZ` wyrównała się (`5:5`), łamiąc asercję
-   `typeCounts.PANIC < typeCounts.SPRZEDAZ` w `tests/logic/game-reducer-offers.test.ts`. Ponieważ Task 2 nie dotykał
-   tego pliku testowego, testy dotkniętych plików nie złapały regresji — złapał ją dopiero pełny przebieg `pnpm test`
-   przy Tasku 7. Naprawione w `85d68a5` przeszukaniem deterministycznym od `0x5000_0006` w górę; pierwszy kandydat
-   spełnił wszystkie warunki testu, więc ziarno w teście zmieniło się z `0x5000_0005` na `0x5000_0006`, a komentarz
-   przy asercji przypisuje starą kolizję commitowi `4a4cd94`, nie Taskowi 7.
-2. **`COVERAGE_LOST_TO_ACTIVATION` (`tests/golden/headless.test.ts`) zmieniało się dwa razy w tym łańcuchu zadań.**
-   Task 2 (terminarz po `clubId`) usunęło `trudny-mieszany`, `latwy-pas` i `przedluzenie` (ich predykaty znów są
-   osiągalne pod nowym porządkiem terminarza) i dodało `same-mlode` (43,5% — nagłówek PRZEŁOM wypchnięty poza zasięg).
-   Task 7 (kupiec przy `SPRZEDAZ`) osobno usunęło `sredni-wykupiony`. Żadna z tych zmian nie jest regresją — obie są
-   spodziewaną konsekwencją przesunięcia kaskady RNG retrace'em, przypisaną do właściwego commitu w komentarzach
-   listy.
+The joint calibration of handicaps and legacy thresholds (step 9 of spec 4, only after spec 5) should take into account:
 
-## Przesunięcia jako obserwacje dla kroku 9
+- legacy falls at all four anchors after the activation (ranges above) – consistent with the intended drop in sale
+  prices, not with a bug;
+- Raków, `youngBuySellAlways`, `−6,5 p.p.` on LEGENDA GABINETU is the only cell in the league above the threshold of the
+  safety brake, even though Raków is not an anchor – the joint calibration should measure it again on the full model after
+  spec 5, not ignore it as noise;
+- the median sale offer price fell by approx. 17% and the median realised amount by approx. 18% – these two numbers go into
+  the same legacy formula (`wartoscKadryMoj`, `kasa`) as the handicaps, so the calibration of step 9 starts from a lower
+  reference point than before this step.
 
-Wspólna kalibracja handicapów i progów dziedzictwa (krok 9 speka 4, dopiero po speku 5) powinna wziąć pod uwagę:
+## Artefacts
 
-- dziedzictwo spada u wszystkich czterech kotwic po aktywacji (zakresy wyżej) — spójne z zamierzonym spadkiem cen
-  sprzedaży, nie z błędem;
-- Raków, `youngBuySellAlways`, `−6,5 p.p.` na LEGENDZIE GABINETU jest jedyną komórką w lidze powyżej progu
-  bezpiecznika, mimo że Raków nie jest kotwicą — wspólna kalibracja powinna to zmierzyć ponownie na pełnym modelu po
-  speku 5, nie ignorować jako szum;
-- mediana ceny oferty sprzedaży spadła o ok. 17% i mediana zrealizowanej kwoty o ok. 18% — te dwie liczby wchodzą do
-  tej samej formuły dziedzictwa (`wartoscKadryMoj`, `kasa`) co handicapy, więc kalibracja kroku 9 startuje z niższego
-  punktu odniesienia niż przed tym krokiem.
+The compressed `--dump-raw` and `--dump-sales` dumps of both runs are in
+`scripts/data/buyer-capacity-2026-09-22/` (under 20 MB each, so all four are committed):
 
-## Artefakty
-
-Skompresowane dumpy `--dump-raw` i `--dump-sales` obu przebiegów leżą w
-`scripts/data/buyer-capacity-2026-09-22/` (poniżej 20 MB każdy, więc wszystkie cztery są zacommitowane):
-
-| plik | sha256 (gzip) |
+| file | sha256 (gzip) |
 | --- | --- |
 | `baseline-raw.csv.gz` | `565716486d9ce288b3d80a083adc12a3edf0d0b457b00944fd5bc638c38e3a12` |
 | `baseline-sales.csv.gz` | `fbc1af41f41ef6bb5ef8734f9062e8d0bebf0cd0aeec4888f95e380aaa652b4f` |
 | `activation-raw.csv.gz` | `cae2d65a02a77bed1165ad7c3cd16012290dedab7c5e95af119d46d0b3eb7bef` |
 | `activation-sales.csv.gz` | `2ebf6b587c0fc66ad85ab11f89d9f5847f0a593d2f6f750064875da24e112895` |
 
-Odtworzenie (rozpakowuje do `<plik>.csv` obok, sha256 nieskompresowanych plików podane w sekcji „Przebiegi” wyżej):
+Reproduction (unpacks to `<plik>.csv` alongside, the sha256 of the uncompressed files is given in the “Runs” section above):
 
 ```sh
 gunzip -k scripts/data/buyer-capacity-2026-09-22/baseline-raw.csv.gz
@@ -171,6 +154,6 @@ gunzip -k scripts/data/buyer-capacity-2026-09-22/activation-raw.csv.gz
 gunzip -k scripts/data/buyer-capacity-2026-09-22/activation-sales.csv.gz
 ```
 
-Albo od zera, na wskazanych commitach, komendami z sekcji „Przebiegi”. Sparowane porównanie:
-`pnpm balance:compare --before baseline-raw.csv --after activation-raw.csv --md compare.md` i
+Or from scratch, on the indicated commits, with the commands from the “Runs” section. Paired comparison:
+`pnpm balance:compare --before baseline-raw.csv --after activation-raw.csv --md compare.md` and
 `pnpm balance:sales --before baseline-sales.csv --after activation-sales.csv --md sales.md`.
