@@ -4,51 +4,9 @@ import {
   checkForUpdate,
   installUpdate,
   watchForUpdates,
-  type RegistrationLike,
   type UpdateStatus,
 } from "../../src/ui/game-update";
-
-/** A service worker whose state the test moves on, as the browser would. */
-const makeWorker = (state = "installing") => {
-  const listeners = new Set<() => void>();
-  const worker = {
-    state,
-    messages: [] as unknown[],
-    postMessage: (message: unknown) => worker.messages.push(message),
-    addEventListener: (_type: "statechange", listener: () => void) => listeners.add(listener),
-    removeEventListener: (_type: "statechange", listener: () => void) => listeners.delete(listener),
-    moveTo: (next: string) => {
-      worker.state = next;
-      for (const listener of [...listeners]) listener();
-    },
-    listeners,
-  };
-  return worker;
-};
-
-type FakeWorker = ReturnType<typeof makeWorker>;
-
-const makeRegistration = (
-  workers: { active?: FakeWorker; installing?: FakeWorker; waiting?: FakeWorker } = {},
-  update: () => Promise<unknown> = () => Promise.resolve()
-) => {
-  const found = new Set<() => void>();
-  const registration = {
-    active: workers.active ?? null,
-    installing: workers.installing ?? null,
-    waiting: workers.waiting ?? null,
-    update,
-    addEventListener: (_type: "updatefound", listener: () => void) => found.add(listener),
-    removeEventListener: (_type: "updatefound", listener: () => void) => found.delete(listener),
-    /** The browser found a newer worker and starts storing it. */
-    find: (worker: FakeWorker) => {
-      registration.installing = worker;
-      for (const listener of [...found]) listener();
-    },
-    found,
-  } satisfies RegistrationLike & Record<string, unknown>;
-  return registration;
-};
+import { makeRegistration, makeWorker } from "./service-worker-fakes";
 
 const online = () => Promise.resolve(true);
 const offline = () => Promise.resolve(false);
@@ -93,6 +51,20 @@ describe("checking for a new release", () => {
       "saving"
     );
     expect(await checkForUpdate(undefined, online)).toBe("unavailable");
+  });
+
+  test("a stored release stays ready to install when the server cannot be reached", async () => {
+    const registration = makeRegistration(
+      { active: makeWorker("activated"), waiting: makeWorker("installed") },
+      () => Promise.reject(new TypeError("Failed to fetch"))
+    );
+    expect(await checkForUpdate(registration, online)).toBe("waiting");
+    expect(await checkForUpdate(registration, offline)).toBe("waiting");
+  });
+
+  test("a first install that failed during the check is not still being stored", async () => {
+    // The browser leaves the registration with no worker at all.
+    expect(await checkForUpdate(makeRegistration(), online)).toBe("notStored");
   });
 });
 
@@ -166,6 +138,36 @@ describe("watching for a new release", () => {
     // Clears "the game is still being stored", which a check made meanwhile shows.
     expect(statuses).toEqual(["idle"]);
     expect(first.listeners.size).toBe(0);
+  });
+
+  test("a first install that fails is reported as not stored", () => {
+    const { statuses, report } = recorder();
+    const first = makeWorker();
+    watchForUpdates(makeRegistration({ installing: first }), report);
+    first.moveTo("redundant");
+    expect(statuses).toEqual(["notStored"]);
+    expect(first.listeners.size).toBe(0);
+  });
+
+  test("a newer release that fails leaves the waiting one ready", () => {
+    const { statuses, report } = recorder();
+    const registration = makeRegistration({
+      active: makeWorker("activated"),
+      waiting: makeWorker("installed"),
+    });
+    watchForUpdates(registration, report);
+    const newer = makeWorker();
+    registration.find(newer);
+    newer.moveTo("redundant");
+    expect(statuses).toEqual(["waiting", "waiting"]);
+  });
+
+  test("a waiting release that gets replaced is not a failure", () => {
+    const { statuses, report } = recorder();
+    const waiting = makeWorker("installed");
+    watchForUpdates(makeRegistration({ active: makeWorker("activated"), waiting }), report);
+    waiting.moveTo("redundant");
+    expect(statuses).toEqual(["waiting"]);
   });
 
   test("stopping removes every listener", () => {
