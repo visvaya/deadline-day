@@ -12,7 +12,8 @@ export const useHiddenTabTime = (
   state: GameState,
   dispatch: Dispatch<GameAction>,
   pendingTimeoutNotice: RefObject<boolean>,
-  writeGameSaveWithNotice: (state: GameState, savedAt?: number) => void
+  writeGameSaveWithNotice: (state: GameState, savedAt?: number) => void,
+  resumedSave: RefObject<{ savedAt: number } | null>
 ): (() => boolean) => {
   // Catches the countdown's current `czas` right before the tab goes to the
   // background - the autosave fingerprint in app.tsx only fires on structural change, so
@@ -32,14 +33,25 @@ export const useHiddenTabTime = (
     skippedTicksRef.current += 1;
     return true;
   }, []);
+  // A page that loads hidden gets no "hidden" event of its own. It has been away
+  // since the save it resumed, which app.tsx leaves uncharged until the return.
+  useEffect(() => {
+    if (document.visibilityState !== "hidden") return;
+    hiddenAtRef.current = resumedSave.current?.savedAt ?? Date.now();
+  }, [resumedSave]);
   useEffect(() => {
     // While hidden the countdown stands where it was at `hiddenAt`, and the save
-    // says so: closing or reloading the tab then charges the whole hidden time.
+    // says so: closing or reloading the tab then charges the whole hidden time,
+    // and at least the ticks skipped so far.
     const flush = (): void => {
-      if (isResumable(state)) writeGameSaveWithNotice(state, hiddenAtRef.current ?? undefined);
+      if (!isResumable(state)) return;
+      const hiddenAt = hiddenAtRef.current;
+      const savedAt =
+        hiddenAt === null
+          ? undefined
+          : Math.min(hiddenAt, Date.now() - skippedTicksRef.current * 1000);
+      writeGameSaveWithNotice(state, savedAt);
     };
-    // A tab that was never visible gets no "hidden" event of its own.
-    if (document.visibilityState === "hidden") hiddenAtRef.current ??= Date.now();
     const onVisibility = (): void => {
       if (document.visibilityState === "hidden") {
         hiddenAtRef.current = Date.now();

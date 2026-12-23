@@ -350,7 +350,8 @@ const Game = () => {
     state,
     dispatch,
     pendingTimeoutNotice,
-    writeGameSaveWithNotice
+    writeGameSaveWithNotice,
+    resumedSaveRef
   );
 
   // Mirrors the prototype's timer effect :266-273. The reducer itself
@@ -663,8 +664,11 @@ const Game = () => {
     const resumedGame = resumedSaveRef.current;
     if (!resumedGame) return;
     const elapsedSeconds = elapsedWholeSeconds(resumedGame.savedAt, Date.now());
-    if (elapsedSeconds <= 0) return;
-    dispatch({ type: "RECONCILE_TIME", elapsedSeconds });
+    // A hidden tab has nobody to see the next card: useHiddenTabTime charges the
+    // whole gap once the player is back, so one absence passes one offer.
+    const hidden = document.visibilityState === "hidden";
+    if (!hidden && elapsedSeconds <= 0) return;
+    if (!hidden) dispatch({ type: "RECONCILE_TIME", elapsedSeconds });
     // Keeps the autosave of this same mount off the stored save: it would put a
     // fresh `savedAt` on the countdown from before the catch-up.
     lastFingerprint.current = saveFingerprint(resumedGame.state);

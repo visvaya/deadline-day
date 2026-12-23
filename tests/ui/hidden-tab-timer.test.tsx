@@ -15,7 +15,7 @@ import { App } from "../../src/ui/app";
 let mounted: { container: HTMLDivElement; root: Root } | undefined;
 let visibility: DocumentVisibilityState = "visible";
 
-const storedSave = (): { savedAt: number; state: { czas: number } } =>
+const storedSave = (): { savedAt: number; state: { czas: number; decisionIndex: number } } =>
   JSON.parse(localStorage.getItem("deadline-day:game-save") ?? "null");
 
 const setVisibility = async (next: DocumentVisibilityState): Promise<void> => {
@@ -162,6 +162,37 @@ describe("countdown in a hidden tab", () => {
     await mount();
 
     expect(await countdown()).toBe(before - 6);
+  });
+
+  test("a reload just after a skipped tick still charges it", async () => {
+    await startCareer();
+    await click("oferty");
+    const before = await countdown();
+
+    await pass(0.9);
+    await setVisibility("hidden");
+    await pass(0.2);
+    await reload();
+    await setVisibility("visible");
+
+    expect(await countdown()).toBeLessThanOrEqual(before - 1);
+  });
+
+  test("one long absence with a reload in it passes one offer", async () => {
+    await startCareer();
+    await click("oferty");
+    await countdown();
+    const { decisionIndex } = storedSave().state;
+    await setVisibility("hidden");
+
+    await pass(20);
+    await reload();
+    await pass(20);
+    await reload();
+    await setVisibility("visible");
+    await countdown();
+
+    expect(storedSave().state.decisionIndex).toBe(decisionIndex + 1);
   });
 
   test("hides shorter than a second cannot freeze the countdown", async () => {
