@@ -1,6 +1,13 @@
 import type { GameState } from "../data/types";
 import { ENGINE_REVISION } from "../logic/engine-version";
-import { readStoredEntry, removeStoredKey, writeStoredJson } from "./local-storage";
+import {
+  parseStoredText,
+  readStoredEntry,
+  readStoredText,
+  removeStoredKey,
+  writeStoredJson,
+  writeStoredText,
+} from "./local-storage";
 import { defined } from "../logic/invariant";
 import {
   CURRENT_SCHEMA_VERSION,
@@ -18,8 +25,9 @@ const hasResetParam = (): boolean => {
 
 export type GameSaveLoadResult =
   | { readonly kind: "empty" }
-  | { readonly kind: "loaded"; readonly save: StoredGameSave }
-  | { readonly kind: "discarded" };
+  // `text` is the stored entry that was judged, the revision this tab starts from.
+  | { readonly kind: "loaded"; readonly save: StoredGameSave; readonly text: string }
+  | { readonly kind: "discarded"; readonly text: string };
 
 /**
  * The non-destructive read: distinguishes "nothing to resume" from "there
@@ -27,8 +35,8 @@ export type GameSaveLoadResult =
  * during render. `discarded` never clears the entry - React StrictMode
  * double-invokes a lazy initializer, and clearing here would lose the
  * "could not resume" message before the player ever saw it. The caller
- * (App, in an effect) is responsible for calling `clearGameSave()` once it
- * has shown that message.
+ * (App, in an effect) is responsible for clearing its save slot once it has
+ * shown that message.
  *
  * `?reset` is the one exception: it clears immediately and returns `empty`,
  * never `discarded`, because there is no message to lose - the player asked
@@ -43,16 +51,18 @@ export const inspectGameSave = (): GameSaveLoadResult => {
     return { kind: "empty" };
   }
 
-  const entry = readStoredEntry(GAME_SAVE_STORAGE_KEY);
-  if (entry.kind === "empty") return { kind: "empty" };
-  if (entry.kind === "invalid") return { kind: "discarded" };
+  const text = readStoredText(GAME_SAVE_STORAGE_KEY);
+  if (text === null) return { kind: "empty" };
+  const entry = parseStoredText(text);
+  if (entry.kind !== "parsed") return { kind: "discarded", text };
 
   const stored = entry.value as Partial<StoredGameSave> | null;
   const migrated = readStoredState(stored);
-  if (migrated === null || !isResumable(migrated)) return { kind: "discarded" };
+  if (migrated === null || !isResumable(migrated)) return { kind: "discarded", text };
 
   return {
     kind: "loaded",
+    text,
     save: {
       schemaVersion: CURRENT_SCHEMA_VERSION,
       engineVersion: ENGINE_REVISION,
@@ -78,23 +88,72 @@ export const readGameSave = (): StoredGameSave | null => {
   return null;
 };
 
-/** Returns whether the write actually landed - see local-storage.ts's
- * writeStoredJson. Callers that need to warn the player on failure (the
- * autosave effect and the hidden-tab flush in use-hidden-tab-time.ts) read this;
- * callers that don't care may still ignore it.
+/** Returns the text now stored, or `null` when the write did not land (see
+ * local-storage.ts's writeStoredText), so that the player can be warned.
  * `savedAt` is the moment `state.czas` was last true: a resume charges the time since then. */
-export const writeGameSave = (state: GameState, savedAt = Date.now()): boolean => {
+export const writeGameSave = (state: GameState, savedAt = Date.now()): string | null => {
   const save: StoredGameSave = {
     schemaVersion: CURRENT_SCHEMA_VERSION,
     engineVersion: ENGINE_REVISION,
     savedAt,
     state,
   };
-  return writeStoredJson(GAME_SAVE_STORAGE_KEY, save);
+  const text = JSON.stringify(save);
+  return writeStoredText(GAME_SAVE_STORAGE_KEY, text) ? text : null;
 };
 
 export const clearGameSave = (): void => {
   removeStoredKey(GAME_SAVE_STORAGE_KEY);
+};
+
+/** Removes `?reset` from the address once the save is cleared: left there, it
+ * would clear the next career on every reload. */
+export const dropResetParam = (): void => {
+  if (!hasResetParam()) return;
+  const url = new URL(window.location.href);
+  url.searchParams.delete("reset");
+  window.history.replaceState(window.history.state, "", url);
+};
+
+/**
+ * One tab's hold on the single save slot, which belongs to the last tab the
+ * player acted in. The stored text itself serves as its revision: the format
+ * needs no new field, and a suspended tab that missed the `storage` event still
+ * finds out before it writes.
+ */
+export const createSaveSlot = (loaded: GameSaveLoadResult) => {
+  const read = (): string | null => readStoredText(GAME_SAVE_STORAGE_KEY);
+  const isStale = (): boolean => read() !== seen;
+  // `seen` is the text this tab may replace, `own` the one it may remove.
+  // `takeOver` moves only the first, so abandoning a career in a stale tab
+  // keeps the other tab's.
+  let seen = loaded.kind === "empty" ? null : loaded.text;
+  let own = seen;
+  return {
+    isEmpty: (): boolean => read() === null,
+    /** True when the slot no longer holds what this tab last saw there. */
+    isStale,
+    /** True when this tab holds a career and another one has changed the slot. */
+    changedElsewhere: (): boolean => own !== null && isStale(),
+    takeOver: (): void => {
+      seen = read();
+    },
+    write: (state: GameState, savedAt?: number): "saved" | "failed" | "superseded" => {
+      if (isStale()) return "superseded";
+      const text = writeGameSave(state, savedAt);
+      if (text === null) return "failed";
+      seen = text;
+      own = text;
+      return "saved";
+    },
+    clear: (): void => {
+      if (own !== null && read() === own) {
+        clearGameSave();
+        seen = null;
+      }
+      own = null;
+    },
+  };
 };
 
 /**

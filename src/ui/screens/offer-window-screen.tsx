@@ -89,6 +89,25 @@ export const pendingNotificationText = (
   return budget === null ? entry : `${entry} ${budget}`;
 };
 
+/** The fee and the yearly wage the card would carry after `stalls` stalls. */
+const stallTerms = (karta: Offer, stalls: number) => {
+  const isSale = karta.typ === "SPRZEDAZ";
+  const isExtension = karta.typ === "PRZEDLUZENIE";
+  const fee = isExtension
+    ? null
+    : isSale
+      ? { amount: sellPrice(karta, stalls), rises: false }
+      : karta.typ === "WOLNY"
+        ? null
+        : { amount: buyPrice(karta, stalls), rises: true };
+  const nextWage = isSale
+    ? null
+    : isExtension
+      ? extensionWage(karta, stalls)
+      : baseWage(karta.zawodnik.ovr) * signingWageMultiplier(karta.typ, stalls);
+  return { fee, nextWage };
+};
+
 export const OfferWindowScreen = ({
   state,
   dispatch,
@@ -330,20 +349,10 @@ export const OfferWindowScreen = ({
 
   const handleStall = (): void => {
     const nextStalls = stalls + 1;
-    const fee = isExtension
-      ? null
-      : isSale
-        ? { amount: sellPrice(karta, nextStalls), rises: false }
-        : karta.typ === "WOLNY"
-          ? null
-          : { amount: buyPrice(karta, nextStalls), rises: true };
-    const nextWage = isSale
-      ? null
-      : isExtension
-        ? extensionWage(karta, nextStalls)
-        : baseWage(karta.zawodnik.ovr) * signingWageMultiplier(karta.typ, nextStalls);
-    onNotify(stallMessage(karta.zawodnik, fee, nextWage), notificationKind(karta));
+    const { fee, nextWage } = stallTerms(karta, nextStalls);
+    // Dispatch first: it may close a second-tab warning that would block the notice.
     dispatch({ type: "STALL" });
+    onNotify(stallMessage(karta.zawodnik, fee, nextWage), notificationKind(karta));
   };
 
   const handlePass = (): void => {

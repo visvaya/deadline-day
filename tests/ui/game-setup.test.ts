@@ -330,6 +330,22 @@ describe("resuming an interrupted game", () => {
   });
 });
 
+describe("the ?reset parameter", () => {
+  afterEach(() => window.history.replaceState(null, "", "/"));
+
+  test("leaves the address after clearing, so the next career survives a reload", async () => {
+    window.history.replaceState(null, "", "/?preset=1&reset");
+    const container = await mountApp({ strict: true });
+    expect(window.location.search).toBe("?preset=1");
+
+    await startCareer(container);
+    await unmountCurrent();
+    const resumedContainer = await mountApp({ strict: true });
+
+    expect(resumedContainer.querySelector(".dd-club-bar")).not.toBeNull();
+  });
+});
+
 describe("wall-clock timer reconciliation", () => {
   /** jsdom's own visibilityState getter isn't writable - redefine it as a
    * plain configurable property each time, mirroring how a real browser
@@ -506,6 +522,23 @@ describe("wall-clock timer reconciliation", () => {
       "Czas na podjęcie decyzji minął. Przechodzisz do kolejnej oferty/ekranu."
     );
     expect(resumedContainer.querySelector(".dd-notification")?.textContent).not.toContain(
+      "Wznowiono przerwaną partię."
+    );
+  });
+
+  test("a reload more than 10 seconds after a timeout shows the plain resumed notice", async () => {
+    const now = vi.spyOn(Date, "now").mockReturnValue(9_000_000);
+    const container = await mountApp();
+    await openOffer(container);
+
+    await act(async () => setVisibility("hidden"));
+    now.mockReturnValue(9_000_000 + 20_000);
+    await act(async () => setVisibility("visible"));
+    await unmountCurrent();
+    now.mockReturnValue(9_000_000 + 20_000 + 10_001);
+    const resumedContainer = await mountApp();
+
+    expect(resumedContainer.querySelector(".dd-notification")?.textContent).toContain(
       "Wznowiono przerwaną partię."
     );
   });

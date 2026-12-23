@@ -21,33 +21,24 @@ import { ArchiveScreen } from "./screens/archive-screen";
 import { UiPreferencesProvider } from "./ui-preferences";
 import { archiveEntryId, saveFinishedGame } from "./game-archive";
 import {
-  clearGameSave,
   clearPendingTimeoutNotice,
+  dropResetParam,
   inspectGameSave,
   markPendingTimeoutNotice,
   peekPendingTimeoutNotice,
   saveFingerprint,
-  writeGameSave,
   type GameSaveLoadResult,
 } from "./game-save";
 import { isResumable, type StoredGameSave } from "../logic/game-save-schema";
 import { elapsedWholeSeconds, wouldExpire } from "../logic/time-reconcile";
 import { clearSetupDraft, readSetupDraft } from "./setup-draft";
 import { useHiddenTabTime } from "./use-hidden-tab-time";
+import { useSaveSlot } from "./use-save-slot";
 import "./styles.css";
 
 const TIMEOUT_NOTICE = "Czas na podjęcie decyzji minął. Przechodzisz do kolejnej oferty/ekranu.";
 const DISCARDED_SAVE_NOTICE = "Nie udało się wznowić niezgodnego zapisu. Rozpocznij nową karierę.";
-/**
- * Shown once per run of consecutive writeGameSave() failures - see the
- * saveFailureNoticeShownRef bookkeeping below. Never auto-dismisses (product
- * decision, 2026-09-23): a player who misses this would keep playing a
- * career that silently cannot survive a reload.
- */
-const SAVE_FAILED_NOTICE =
-  "Nie udało się zapisać postępu. Możesz grać dalej, ale po zamknięciu lub odświeżeniu strony ta kariera przepadnie.";
-/** Same "once per run of failures" shape as SAVE_FAILED_NOTICE, for
- * saveFinishedGame() instead of writeGameSave(). */
+/** Shown once per run of consecutive saveFinishedGame() failures. */
 const ARCHIVE_SAVE_FAILED_NOTICE =
   "Nie udało się zapisać wyniku w archiwum. Partia jest zakończona, ale nie pojawi się na liście wyników.";
 
@@ -147,9 +138,13 @@ const Game = () => {
      * banner's auto-dismiss decision stays a pure function of state. */
     persistent: boolean;
   } | null>(null);
+  // Never reused: the banner is keyed by it, also after one was retracted.
+  const notificationCountRef = useRef(0);
   const notify = useCallback(
     (text: string, kind: NotificationKind, options?: { persistent?: boolean }): void => {
       const persistent = options?.persistent ?? false;
+      notificationCountRef.current += 1;
+      const id = notificationCountRef.current;
       setNotification((previous) => {
         // A live persistent notice (the save-failure/archive-failure warning)
         // is never displaced by an ordinary one - an ordinary decision banner
@@ -162,11 +157,14 @@ const Game = () => {
         // once the player dismisses the persistent notice (`notification`
         // becomes null), ordinary notices behave exactly as before.
         if (previous?.persistent && !persistent) return previous;
-        return { id: (previous?.id ?? 0) + 1, text, kind, persistent };
+        return { id, text, kind, persistent };
       });
     },
     []
   );
+  const retract = useCallback((text: string): void => {
+    setNotification((previous) => (previous?.text === text ? null : previous));
+  }, []);
   // "Once per run of consecutive failures" (product decision, 2026-09-23):
   // UI state, not game state, so it lives in a ref rather than the reducer -
   // it must never reach the golden master or the save itself. Reset to
@@ -176,22 +174,16 @@ const Game = () => {
   // storage is just as unsaved as the last one was.
   const saveFailureNoticeShownRef = useRef(false);
   const archiveFailureNoticeShownRef = useRef(false);
-  // Shared by the fingerprint autosave effect and the flush in
-  // useHiddenTabTime - both attempt the same writeGameSave() and react
-  // to failure the same way (once-per-run notice via saveFailureNoticeShownRef),
-  // so the write-then-notify step lives here once instead of twice.
-  const writeGameSaveWithNotice = useCallback(
-    (careerState: GameState, savedAt?: number): void => {
-      if (writeGameSave(careerState, savedAt)) {
-        saveFailureNoticeShownRef.current = false;
-        return;
-      }
-      if (saveFailureNoticeShownRef.current) return;
-      saveFailureNoticeShownRef.current = true;
-      notify(SAVE_FAILED_NOTICE, "neutral", { persistent: true });
-    },
-    [notify]
-  );
+  // `dispatch` stays for the timer and the catch-up; screens get `playerDispatch`.
+  const { playerDispatch, saveSlot, writeSave } = useSaveSlot({
+    state,
+    dispatch,
+    loaded: defined(saveLoadResultRef.current, "save load result"),
+    notify,
+    retract,
+    shown: notification,
+    failureShownRef: saveFailureNoticeShownRef,
+  });
   // Ruling (final review, round 2, 2026-09-23): both once-per-run latches
   // reset when a new career starts (START_CAREER or PLAY_AGAIN), not only on
   // a successful write. `Game` is never remounted between careers (PLAY_AGAIN
@@ -350,7 +342,7 @@ const Game = () => {
     state,
     dispatch,
     pendingTimeoutNotice,
-    writeGameSaveWithNotice,
+    writeSave,
     resumedSaveRef
   );
 
@@ -629,15 +621,17 @@ const Game = () => {
   useEffect(() => {
     if (!saveDiscarded) return;
     notify(DISCARDED_SAVE_NOTICE, "neutral");
-    clearGameSave();
-  }, [saveDiscarded, notify]);
+    saveSlot.clear();
+  }, [saveDiscarded, notify, saveSlot]);
 
   // Clears whatever markPendingTimeoutNotice() may have left behind, once
   // resumeNotice has already read it above. Unconditional and unguarded
   // because removeItem is idempotent - a StrictMode double-invoke just
   // removes an already-removed key.
+  // `?reset` was already honoured while the save was read.
   useEffect(() => {
     clearPendingTimeoutNotice();
+    dropResetParam();
   }, []);
 
   // Dispatches once on mount for a career that survived a reload: real time
@@ -681,25 +675,25 @@ const Game = () => {
     if (fingerprint === lastFingerprint.current) return;
     lastFingerprint.current = fingerprint;
     if (isResumable(state)) {
-      writeGameSaveWithNotice(state);
+      writeSave(state);
       // Belt-and-suspenders alongside the explicit clearSetupDraft() call in
       // the club screen's onStart below: any path that ends up with a
       // resumable career (PLAY_AGAIN included) must not leave a stale setup
       // draft behind to resurface once that career ends.
       clearSetupDraft();
     } else {
-      clearGameSave();
+      saveSlot.clear();
     }
-  }, [state, writeGameSaveWithNotice]);
+  }, [state, writeSave, saveSlot]);
 
   let widok = null;
   if (state.faza === "start")
     widok = (
       <ManagerScreen
         initialManager={state.manager ?? draftPrefillRef.current}
-        onContinue={(manager) => dispatch({ type: "START_GAME", manager })}
+        onContinue={(manager) => playerDispatch({ type: "START_GAME", manager })}
         timerWl={state.timerWl}
-        dispatch={dispatch}
+        dispatch={playerDispatch}
         onOpenArchive={() => setArchiveOpen(true)}
       />
     );
@@ -712,10 +706,10 @@ const Game = () => {
         initialSelectedClubId={readSetupDraft()?.clubId ?? null}
         manager={defined(state.manager, "manager")}
         timerWl={state.timerWl}
-        onBack={() => dispatch({ type: "BACK" })}
+        onBack={() => playerDispatch({ type: "BACK" })}
         onStart={(clubId) => {
           clearSetupDraft();
-          dispatch({
+          playerDispatch({
             type: "START_CAREER",
             clubId,
             manager: defined(state.manager, "manager"),
@@ -724,27 +718,31 @@ const Game = () => {
         }}
       />
     );
-  if (state.faza === "przeglad") widok = <MarketScreen state={state} dispatch={dispatch} />;
+  if (state.faza === "przeglad") widok = <MarketScreen state={state} dispatch={playerDispatch} />;
   if (state.faza === "okno" && state.karta)
     widok = (
       <OfferWindowScreen
         state={state}
-        dispatch={dispatch}
+        dispatch={playerDispatch}
         onNotify={notify}
         onDecisionPending={registerPendingDecision}
       />
     );
   if (state.faza === "polSezonu" && state.tabela)
-    widok = <HalfSeasonScreen state={state} dispatch={dispatch} />;
+    widok = <HalfSeasonScreen state={state} dispatch={playerDispatch} />;
   if (state.faza === "koniecSezonu" && state.wynikSezonu)
-    widok = <SeasonEndScreen state={state} dispatch={dispatch} />;
+    widok = <SeasonEndScreen state={state} dispatch={playerDispatch} />;
   if (state.faza === "werdykt" && state.werdykt)
-    widok = <VerdictScreen state={state} dispatch={dispatch} />;
+    widok = <VerdictScreen state={state} dispatch={playerDispatch} />;
   if (state.faza === "epilog" && state.epilog[state.epilogIdx])
-    widok = <EpilogueScreen state={state} dispatch={dispatch} />;
+    widok = <EpilogueScreen state={state} dispatch={playerDispatch} />;
   if (state.faza === "final" && state.finalne)
     widok = (
-      <FinalScreen state={state} dispatch={dispatch} onOpenArchive={() => setArchiveOpen(true)} />
+      <FinalScreen
+        state={state}
+        dispatch={playerDispatch}
+        onOpenArchive={() => setArchiveOpen(true)}
+      />
     );
   if (archiveOpen) {
     const lastEntryId =
