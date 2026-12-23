@@ -19,9 +19,10 @@ full=true
 
 # Decided here rather than with `paths-ignore`: a workflow skipped by path
 # filters leaves a required check pending forever. An empty file list counts
-# as code.
+# as code. A renamed file counts under both names, or moving code into docs/
+# would pass as documentation.
 if [ "$EVENT_NAME" = "pull_request" ]; then
-  changed="$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/files" --jq '.[].filename')"
+  changed="$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/files" --jq '.[] | .filename, .previous_filename // empty')"
   if [ -n "$changed" ] && ! grep -qvE '^docs/|\.md$' <<< "$changed"; then
     docs_only=true
   fi
