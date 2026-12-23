@@ -1,4 +1,5 @@
-import { gameReducer, reportPeriod } from "../../src/logic/game-reducer";
+import { gameReducer } from "../../src/logic/game-reducer";
+import { reportPeriod } from "../../src/logic/report-period";
 import type { GameState, Offer, ReportPeriod } from "../../src/data/types";
 import { initialState } from "../../src/logic/game-state";
 import { autoAdvance } from "../golden/headless";

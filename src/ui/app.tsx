@@ -190,7 +190,7 @@ const Game = () => {
   // stays on the same component instance), so without this a second career
   // played entirely under still-blocked storage would get neither warning.
   // `state.seed` is set once per career by applyStartCareer
-  // (game-reducer.ts) and never changes within one - watching it change is
+  // (career-start.ts) and never changes within one - watching it change is
   // cheaper and more direct than adding a reducer field only these UI refs
   // would ever read, and keeps the refs out of GameState (never reaching the
   // golden master or the save itself). Declared ahead of the effects that

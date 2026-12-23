@@ -128,7 +128,7 @@ export const scenarios: Scenario[] = [
     // "targ-zawsze". Aggressive buying still drives cash negative through
     // wage pressure across seasons, which is what the predicate below checks.
     // It also exercises squad-position eviction on unlimited signings
-    // (game-reducer.ts:264), but that path has no predicate of its own here -
+    // (signPlayer in decision-outcomes.ts), but that path has no predicate of its own here -
     // it's covered only indirectly, through squad strength feeding place/points.
     coverage: (events) => events.some((e) => e.type === "decision" && e.kasa < 0),
   },
@@ -162,7 +162,7 @@ export const scenarios: Scenario[] = [
     clubId: "cracovia",
     policy: cycle(["bierz", "pas", "targ"]),
     // A plain decline never sets wynik away from its "OK" default (see
-    // game-reducer.ts's decide) - taken/declined is only visible in akcje.
+    // decision.ts's decide) - taken/declined is only visible in akcje.
     coverage: (events) =>
       events.some(
         (e) => e.type === "decision" && e.kartaTyp === "PRZEDLUZENIE" && e.akcje.includes("BIERZ")

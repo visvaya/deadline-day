@@ -46,7 +46,7 @@ const RosterChangeGroup = ({ label, players }: { label: string; players: readonl
  * Pairs each player in `leavers` with the academy debutant who filled their
  * now-empty position, when there is one - a debutant only exists in
  * wynikSezonu at all when fillEmptyPositions ran right after this season's
- * retirements/expiries (src/logic/game-reducer.ts), so every debutant here
+ * retirements/expiries (src/logic/season-round.ts), so every debutant here
  * traces back to a leaver on the same position. Mutates `debutantPool` by
  * removing the debutant it consumes, so a shared pool can be threaded
  * through both leaver groups (retirees, then declined extensions) without

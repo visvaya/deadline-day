@@ -26,7 +26,7 @@ import { at } from "../src/logic/invariant";
  *
  * This module answers it properly: it plays careers and reads the strength
  * the engine itself recorded (`sila` on the season trace line), which is the
- * exact value symulujRunde passed to resolveSeasonalEuropeanOutcome. No
+ * exact value playRound passed to resolveSeasonalEuropeanOutcome. No
  * mapping, no proxy.
  */
 

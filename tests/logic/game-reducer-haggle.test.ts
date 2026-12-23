@@ -62,7 +62,7 @@ const stateFor = (typ: OfferType, seed: number): GameState => ({
   kasa: 100,
   rynek: quietMarket,
   // Last card of the window - no follow-up card is drawn, so an empty kadra
-  // for non-SPRZEDAZ offer types never crashes nastepnaKarta's own draw.
+  // for non-SPRZEDAZ offer types never crashes nextCard's own draw.
   ruchy: 1,
   karta: makeOffer(typ),
   rngState: seed,

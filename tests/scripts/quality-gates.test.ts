@@ -179,11 +179,6 @@ describe("quality gates only tighten", () => {
   test("files over a size limit may shrink but not grow, and no file joins the list", () => {
     // Measured 2026-11-15. Lower a number when a file shrinks; drop the entry when it fits.
     const pinned: Record<string, Record<string, number>> = {
-      "src/logic/game-reducer.ts": {
-        "max-lines": 1166,
-        "max-lines-per-function": 278,
-        complexity: 48,
-      },
       "src/data/balance.ts": { "max-lines": 916 },
       "src/ui/app.tsx": { "max-lines": 808, "max-lines-per-function": 741, complexity: 54 },
       "src/ui/screens/club-select-screen.tsx": { "max-lines-per-function": 364 },

@@ -5,7 +5,7 @@ import { pl, pluralPl, znak, money } from "../../logic/format";
 import { totalPayroll, averageWage } from "../../logic/wages";
 import { annualForecastBreakdown, scaledRecurringRevenue } from "../../logic/finance";
 import { formationOf, startingXi } from "../../logic/squad";
-import { reportPeriod } from "../../logic/game-reducer";
+import { reportPeriod } from "../../logic/report-period";
 import { squadReportContextOvr } from "../../logic/squad-reports";
 import { EUROPEAN_CUP_NAMES } from "../european-cup-names";
 import { FORECAST_NOTE } from "../components/hud";

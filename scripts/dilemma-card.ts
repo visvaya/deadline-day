@@ -43,7 +43,7 @@ export const classifyExternalCard = (view: CardView, card: Offer): ExternalCardC
 
   // Lower bound on the price after haggling, hence an upper bound on
   // reachability: haggling can still fail. Rounded exactly like
-  // game-reducer.ts rounds a successful haggle.
+  // decision.ts rounds a successful haggle.
   const affordableWithHaggle = zaokr(card.cena * (1 - HAGGLE_FEE_DISCOUNT), 2) <= kasa;
 
   // An observable marker that the price sits at the cap, not proof that the

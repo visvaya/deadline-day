@@ -303,8 +303,8 @@ describe("the adapter is wired in, and stays a leaf below finance", () => {
   });
 
   it("is what the reducer hands the player on day one", () => {
-    const reducer = readFileSync("src/logic/game-reducer.ts", "utf8");
-    expect(reducer).toMatch(/openingBudget\(clubId\)/);
+    const careerStart = readFileSync("src/logic/career-start.ts", "utf8");
+    expect(careerStart).toMatch(/openingBudget\(clubId\)/);
   });
 
   it("leaves exactly one budget arithmetic in the tree", () => {

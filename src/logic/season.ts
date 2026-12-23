@@ -26,7 +26,7 @@ export type SeasonOutcome = {
 
 /**
  * The final table, position and Polish Cup outcome for one season. The table
- * now arrives already played (game-reducer and epilogue both run the
+ * now arrives already played (season-round and epilogue both run the
  * fixtures themselves); this function only sorts it, reads off the position
  * and draws the cup.
  *
