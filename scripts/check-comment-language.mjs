@@ -20,9 +20,10 @@ export const parseConfig = (value) => {
     return { ok: false, error: "minWords must be a positive integer" };
   if (
     !Array.isArray(words) ||
+    words.length === 0 ||
     !words.every((word) => typeof word === "string" && /^[a-z]+$/.test(word))
   ) {
-    return { ok: false, error: "words must be lower-case ASCII words" };
+    return { ok: false, error: "words must be a non-empty list of lower-case ASCII words" };
   }
   if (!Array.isArray(ignore) || !ignore.every((prefix) => typeof prefix === "string")) {
     return { ok: false, error: "ignore must list path prefixes" };
@@ -58,7 +59,7 @@ export const foldToAscii = (text) =>
 export const polishWordsIn = (text, words) => {
   const listed = new Set(words);
   return foldToAscii(text)
-    .split(/[^a-z]+/)
+    .split(/[^a-z_-]+/)
     .filter((word) => listed.has(word));
 };
 
@@ -107,7 +108,9 @@ const main = async (configPath) => {
     ];
   });
   for (const problem of problems) console.error(problem);
-  return problems.length === 0 ? 0 : 1;
+  if (problems.length > 0) return 1;
+  console.log(`lint:comment-language: ${files.length} files, no Polish comments`);
+  return 0;
 };
 
 const isMain =

@@ -8,9 +8,9 @@ export type ActionBarMode = "autoHide" | "alwaysVisible";
  * an explicit choice yet, which is distinct from having chosen one of the
  * two modes - see `resolveActionBarMode` in `action-bar-query.ts`, which is
  * where "unset" turns into an effective mode (the live viewport default).
- * Owner decision, 2026-09-18: "let's show this div for choosing whether the
- * action bar hides everywhere. Only on desktops it will not hide by default,
- * and on mobile it will hide by default."
+ * Owner decision, 2026-09-18: "let's show the control for hiding the action
+ * bar on every device. Only on desktops it will not hide by default, and on
+ * mobile it will hide by default."
  */
 export type StoredUiPreferences = {
   schemaVersion: 2;

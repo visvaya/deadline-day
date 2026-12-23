@@ -39,6 +39,11 @@ describe("polishWordsIn", () => {
     expect(polishWordsIn(text, ["glowny", "uklad"])).toEqual(["glowny", "uklad"]);
     expect(polishWordsIn("adjusted jester", words)).toEqual([]);
   });
+
+  test("keeps slugs and identifiers whole", () => {
+    const slugs = "dane-pas, targ_dla and jest-dane-dla";
+    expect(polishWordsIn(slugs, words)).toEqual([]);
+  });
 });
 
 describe("languageProblems", () => {
@@ -64,8 +69,9 @@ describe("parseConfig", () => {
       ok: true,
       value: { minWords: 2, words: ["dla"], ignore: [] },
     });
-    expect(parseConfig({ minWords: 0, words: [] }).ok).toBe(false);
+    expect(parseConfig({ minWords: 0, words: ["dla"] }).ok).toBe(false);
+    expect(parseConfig({ minWords: 2, words: [] }).ok).toBe(false);
     expect(parseConfig({ minWords: 2, words: ["Dla"] }).ok).toBe(false);
-    expect(parseConfig({ minWords: 2, words: [], ignore: "public/" }).ok).toBe(false);
+    expect(parseConfig({ minWords: 2, words: ["dla"], ignore: "public/" }).ok).toBe(false);
   });
 });

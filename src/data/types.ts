@@ -116,7 +116,7 @@ export type Player = {
   ageAtSigning: number | null;
   mnoznikPlacy: number;
   /** Season this player joined the club, 0 for the starting squad (he was
-   * there before the player arrived). An academy debutant called up at a
+   * there before you). An academy debutant called up at a
    * season end dates from the season ahead, because development ran before he
    * arrived. Display only. */
   wKlubieOd: number;
