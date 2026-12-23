@@ -10,7 +10,7 @@ export type ChangelogEntry = {
  * came to accept saves from three different engines, because this number
  * moves when there is news and an engine changes whether or not there is.
  */
-export const CURRENT_VERSION = "0.39.2";
+export const CURRENT_VERSION = "0.40";
 
 /**
  * The changelog note of a version the player never sees a difference in (a
@@ -24,6 +24,14 @@ export const DEVELOPMENT_NOTICE =
   "Wersja rozwojowa: partia w toku i zapisane kariery mogą przepaść po aktualizacji gry.";
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
+  {
+    version: "0.40",
+    date: "2026-12-23",
+    notes: [
+      "Jakość pozycji liczy wszystkich podstawowych, nie tylko najlepszego. Jeden mocny stoper nie zasłoni już słabych kolegów.",
+      "Gdy na pozycji brakuje podstawowego, jej jakość jest słaba.",
+    ],
+  },
   {
     version: "0.39.2",
     date: "2026-12-23",

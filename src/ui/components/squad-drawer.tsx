@@ -11,8 +11,8 @@ import type { SeasonChangePeriod } from "./player-tile-utils";
 import { pluralPl } from "../../logic/format";
 import { startingXi, substitutes } from "../../logic/squad";
 import { at } from "../../logic/invariant";
+import { positionQuality } from "../../logic/position-quality";
 import { PositionReports } from "./position-reports";
-import { positionQuality } from "./position-summary";
 import { SquadGrid } from "./squad-grid";
 import { useScrollLock } from "../use-scroll-lock";
 
