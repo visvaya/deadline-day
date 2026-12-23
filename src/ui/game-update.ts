@@ -38,6 +38,21 @@ export type RegistrationLike = {
 /** The message the worker answers with skipWaiting; the worker names it too. */
 const TAKE_OVER_MESSAGE = { type: "deadline-day:take-over" };
 
+/** What a check says from what the registration holds; `reached` is false when the server did not answer. */
+const checkOutcome = (
+  { active, installing, waiting }: RegistrationLike,
+  reached: boolean
+): UpdateStatus => {
+  // With no worker left at all, storing the first release has failed.
+  if (active === null && installing === null && waiting === null) return "notStored";
+  // A stored release can be installed with or without a network.
+  if (active !== null && waiting !== null) return "waiting";
+  if (!reached) return "unreachable";
+  // A first visit: the game is still being stored, so there is nothing to compare with yet.
+  if (active === null) return "saving";
+  return installing === null ? "latest" : "downloading";
+};
+
 /**
  * Looks for a new release now and says what was found. `serverAnswers` asks the server directly first:
  * without a network Chromium resolves `registration.update()` as if nothing were new, which would tell
@@ -48,17 +63,14 @@ export const checkForUpdate = async (
   serverAnswers: () => Promise<boolean>
 ): Promise<UpdateStatus> => {
   if (registration === undefined) return "unavailable";
-  if (!(await serverAnswers())) return "unreachable";
-  try {
-    await registration.update();
-  } catch {
-    // The browser does not tell a missing network from a server that did not answer.
-    return "unreachable";
-  }
-  // A first visit: the game is still being stored, so there is nothing to compare with yet.
-  if (registration.active === null) return "saving";
-  if (registration.waiting !== null) return "waiting";
-  return registration.installing === null ? "latest" : "downloading";
+  // The browser does not tell a missing network from a server that did not answer.
+  const reached =
+    (await serverAnswers()) &&
+    (await registration.update().then(
+      () => true,
+      () => false
+    ));
+  return checkOutcome(registration, reached);
 };
 
 /**
@@ -137,6 +149,17 @@ export const installUpdate = (
   return true;
 };
 
+/** The registration this page asked for: on a first visit getRegistration() may not know of it yet. */
+let pageRegistration: Promise<RegistrationLike | undefined> | undefined;
+
+/** Asks the browser to keep this release for offline play. */
+export const registerGameWorker = (): void => {
+  // A registration that fails leaves the game working online, and the next start tries again.
+  pageRegistration = navigator.serviceWorker
+    .register("/sw.js", { scope: "/", updateViaCache: "none" })
+    .catch(() => undefined);
+};
+
 const currentRegistration = async (): Promise<RegistrationLike | undefined> =>
   "serviceWorker" in navigator ? navigator.serviceWorker.getRegistration() : undefined;
 
@@ -161,7 +184,8 @@ export const useGameUpdate = () => {
   useEffect(() => {
     let mounted = true;
     void currentRegistration()
-      .then((registration) => {
+      .then(async (found) => {
+        const registration = found ?? (await pageRegistration);
         if (mounted) watch(registration);
       })
       .catch(() => undefined);

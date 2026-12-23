@@ -6,10 +6,13 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
 import { UpdateCheck } from "../../src/ui/components/update-check";
-import type { RegistrationLike } from "../../src/ui/game-update";
+import { registerGameWorker, type RegistrationLike } from "../../src/ui/game-update";
 import { makeRegistration, makeWorker } from "./service-worker-fakes";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+const NOT_STORED_TEXT =
+  "Gra nie zapisała się do grania bez sieci. Odśwież stronę, aby spróbować ponownie.";
 
 let mounted: { container: HTMLDivElement; root: Root } | undefined;
 
@@ -80,6 +83,36 @@ describe("the update controls", () => {
   test("with no registration the check does not blame the browser", async () => {
     const container = await mount(undefined);
     await click(container, "sprawdz-aktualizacje");
-    expect(statusText(container)).toBe("Nie można teraz sprawdzić. Odśwież stronę.");
+    expect(statusText(container)).toBe("Nie można teraz sprawdzić.");
+  });
+
+  test("a first install that fails during a check is not reported as no network", async () => {
+    vi.stubGlobal("fetch", () => Promise.resolve({ ok: true }));
+    const first = makeWorker();
+    const registration = makeRegistration({ installing: first }, () => {
+      // As the browser does: the failed worker is dropped and the check is refused.
+      registration.installing = null;
+      first.moveTo("redundant");
+      return Promise.reject(new TypeError("Failed to update"));
+    });
+    const container = await mount(registration);
+
+    await click(container, "sprawdz-aktualizacje");
+    expect(statusText(container)).toBe(NOT_STORED_TEXT);
+  });
+
+  test("a first visit reports a failed install although no registration existed yet", async () => {
+    const first = makeWorker();
+    const registration = makeRegistration({ installing: first });
+    // The page asks for the worker before the screen mounts; the browser knows of no registration yet.
+    Object.defineProperty(navigator, "serviceWorker", {
+      configurable: true,
+      value: { register: () => Promise.resolve(registration) },
+    });
+    registerGameWorker();
+    const container = await mount(undefined);
+
+    act(() => first.moveTo("redundant"));
+    expect(statusText(container)).toBe(NOT_STORED_TEXT);
   });
 });

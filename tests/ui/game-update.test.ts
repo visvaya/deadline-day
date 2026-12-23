@@ -52,6 +52,20 @@ describe("checking for a new release", () => {
     );
     expect(await checkForUpdate(undefined, online)).toBe("unavailable");
   });
+
+  test("a stored release stays ready to install when the server cannot be reached", async () => {
+    const registration = makeRegistration(
+      { active: makeWorker("activated"), waiting: makeWorker("installed") },
+      () => Promise.reject(new TypeError("Failed to fetch"))
+    );
+    expect(await checkForUpdate(registration, online)).toBe("waiting");
+    expect(await checkForUpdate(registration, offline)).toBe("waiting");
+  });
+
+  test("a first install that failed during the check is not still being stored", async () => {
+    // The browser leaves the registration with no worker at all.
+    expect(await checkForUpdate(makeRegistration(), online)).toBe("notStored");
+  });
 });
 
 describe("watching for a new release", () => {

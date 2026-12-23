@@ -11,7 +11,7 @@ const STATUS_TEXT: Record<UpdateStatus, string> = {
   unreachable: "Brak połączenia: nie można sprawdzić.",
   notStored: "Gra nie zapisała się do grania bez sieci. Odśwież stronę, aby spróbować ponownie.",
   saving: "Gra jeszcze zapisuje się na tym urządzeniu.",
-  unavailable: "Nie można teraz sprawdzić. Odśwież stronę.",
+  unavailable: "Nie można teraz sprawdzić.",
 };
 
 /**
