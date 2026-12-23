@@ -38,16 +38,7 @@ import "./styles.css";
 
 const TIMEOUT_NOTICE = "Czas na podjęcie decyzji minął. Przechodzisz do kolejnej oferty/ekranu.";
 const DISCARDED_SAVE_NOTICE = "Nie udało się wznowić niezgodnego zapisu. Rozpocznij nową karierę.";
-/**
- * Shown once per run of consecutive writeGameSave() failures - see the
- * saveFailureNoticeShownRef bookkeeping below. Never auto-dismisses (product
- * decision, 2026-09-23): a player who misses this would keep playing a
- * career that silently cannot survive a reload.
- */
-const SAVE_FAILED_NOTICE =
-  "Nie udało się zapisać postępu. Możesz grać dalej, ale po zamknięciu lub odświeżeniu strony ta kariera przepadnie.";
-/** Same "once per run of failures" shape as SAVE_FAILED_NOTICE, for
- * saveFinishedGame() instead of writeGameSave(). */
+/** Shown once per run of consecutive saveFinishedGame() failures. */
 const ARCHIVE_SAVE_FAILED_NOTICE =
   "Nie udało się zapisać wyniku w archiwum. Partia jest zakończona, ale nie pojawi się na liście wyników.";
 
@@ -147,9 +138,13 @@ const Game = () => {
      * banner's auto-dismiss decision stays a pure function of state. */
     persistent: boolean;
   } | null>(null);
+  // Never reused: the banner is keyed by it, also after one was retracted.
+  const notificationCountRef = useRef(0);
   const notify = useCallback(
     (text: string, kind: NotificationKind, options?: { persistent?: boolean }): void => {
       const persistent = options?.persistent ?? false;
+      notificationCountRef.current += 1;
+      const id = notificationCountRef.current;
       setNotification((previous) => {
         // A live persistent notice (the save-failure/archive-failure warning)
         // is never displaced by an ordinary one - an ordinary decision banner
@@ -162,7 +157,7 @@ const Game = () => {
         // once the player dismisses the persistent notice (`notification`
         // becomes null), ordinary notices behave exactly as before.
         if (previous?.persistent && !persistent) return previous;
-        return { id: (previous?.id ?? 0) + 1, text, kind, persistent };
+        return { id, text, kind, persistent };
       });
     },
     []
@@ -179,22 +174,16 @@ const Game = () => {
   // storage is just as unsaved as the last one was.
   const saveFailureNoticeShownRef = useRef(false);
   const archiveFailureNoticeShownRef = useRef(false);
-  // `dispatch` below stays for the timer and the catch-up; screens get `playerDispatch`.
-  const { playerDispatch, saveSlot, writeSave } = useSaveSlot(dispatch, notify, retract);
-  // Shared by the fingerprint autosave effect and the flush in
-  // useHiddenTabTime - both attempt the same write and react
-  // to failure the same way (once-per-run notice via saveFailureNoticeShownRef),
-  // so the write-then-notify step lives here once instead of twice.
-  const writeGameSaveWithNotice = useCallback(
-    (careerState: GameState, savedAt?: number): void => {
-      const result = writeSave(careerState, savedAt);
-      if (result === "saved") saveFailureNoticeShownRef.current = false;
-      if (result !== "failed" || saveFailureNoticeShownRef.current) return;
-      saveFailureNoticeShownRef.current = true;
-      notify(SAVE_FAILED_NOTICE, "neutral", { persistent: true });
-    },
-    [notify, writeSave]
-  );
+  // `dispatch` stays for the timer and the catch-up; screens get `playerDispatch`.
+  const { playerDispatch, saveSlot, writeSave } = useSaveSlot({
+    state,
+    dispatch,
+    loaded: defined(saveLoadResultRef.current, "save load result"),
+    notify,
+    retract,
+    shown: notification,
+    failureShownRef: saveFailureNoticeShownRef,
+  });
   // Ruling (final review, round 2, 2026-09-23): both once-per-run latches
   // reset when a new career starts (START_CAREER or PLAY_AGAIN), not only on
   // a successful write. `Game` is never remounted between careers (PLAY_AGAIN
@@ -353,7 +342,7 @@ const Game = () => {
     state,
     dispatch,
     pendingTimeoutNotice,
-    writeGameSaveWithNotice,
+    writeSave,
     resumedSaveRef
   );
 
@@ -686,7 +675,7 @@ const Game = () => {
     if (fingerprint === lastFingerprint.current) return;
     lastFingerprint.current = fingerprint;
     if (isResumable(state)) {
-      writeGameSaveWithNotice(state);
+      writeSave(state);
       // Belt-and-suspenders alongside the explicit clearSetupDraft() call in
       // the club screen's onStart below: any path that ends up with a
       // resumable career (PLAY_AGAIN included) must not leave a stale setup
@@ -695,7 +684,7 @@ const Game = () => {
     } else {
       saveSlot.clear();
     }
-  }, [state, writeGameSaveWithNotice, saveSlot]);
+  }, [state, writeSave, saveSlot]);
 
   let widok = null;
   if (state.faza === "start")

@@ -1,6 +1,13 @@
 import type { GameState } from "../data/types";
 import { ENGINE_REVISION } from "../logic/engine-version";
-import { readStoredEntry, readStoredText, removeStoredKey, writeStoredJson } from "./local-storage";
+import {
+  parseStoredText,
+  readStoredEntry,
+  readStoredText,
+  removeStoredKey,
+  writeStoredJson,
+  writeStoredText,
+} from "./local-storage";
 import { defined } from "../logic/invariant";
 import {
   CURRENT_SCHEMA_VERSION,
@@ -18,8 +25,9 @@ const hasResetParam = (): boolean => {
 
 export type GameSaveLoadResult =
   | { readonly kind: "empty" }
-  | { readonly kind: "loaded"; readonly save: StoredGameSave }
-  | { readonly kind: "discarded" };
+  // `text` is the stored entry that was judged, the revision this tab starts from.
+  | { readonly kind: "loaded"; readonly save: StoredGameSave; readonly text: string }
+  | { readonly kind: "discarded"; readonly text: string };
 
 /**
  * The non-destructive read: distinguishes "nothing to resume" from "there
@@ -43,16 +51,18 @@ export const inspectGameSave = (): GameSaveLoadResult => {
     return { kind: "empty" };
   }
 
-  const entry = readStoredEntry(GAME_SAVE_STORAGE_KEY);
-  if (entry.kind === "empty") return { kind: "empty" };
-  if (entry.kind === "invalid") return { kind: "discarded" };
+  const text = readStoredText(GAME_SAVE_STORAGE_KEY);
+  if (text === null) return { kind: "empty" };
+  const entry = parseStoredText(text);
+  if (entry.kind !== "parsed") return { kind: "discarded", text };
 
   const stored = entry.value as Partial<StoredGameSave> | null;
   const migrated = readStoredState(stored);
-  if (migrated === null || !isResumable(migrated)) return { kind: "discarded" };
+  if (migrated === null || !isResumable(migrated)) return { kind: "discarded", text };
 
   return {
     kind: "loaded",
+    text,
     save: {
       schemaVersion: CURRENT_SCHEMA_VERSION,
       engineVersion: ENGINE_REVISION,
@@ -78,19 +88,18 @@ export const readGameSave = (): StoredGameSave | null => {
   return null;
 };
 
-/** Returns whether the write actually landed - see local-storage.ts's
- * writeStoredJson. Callers that need to warn the player on failure (the
- * autosave effect and the hidden-tab flush in use-hidden-tab-time.ts) read this;
- * callers that don't care may still ignore it.
+/** Returns the text now stored, or `null` when the write did not land (see
+ * local-storage.ts's writeStoredText), so that the player can be warned.
  * `savedAt` is the moment `state.czas` was last true: a resume charges the time since then. */
-export const writeGameSave = (state: GameState, savedAt = Date.now()): boolean => {
+export const writeGameSave = (state: GameState, savedAt = Date.now()): string | null => {
   const save: StoredGameSave = {
     schemaVersion: CURRENT_SCHEMA_VERSION,
     engineVersion: ENGINE_REVISION,
     savedAt,
     state,
   };
-  return writeStoredJson(GAME_SAVE_STORAGE_KEY, save);
+  const text = JSON.stringify(save);
+  return writeStoredText(GAME_SAVE_STORAGE_KEY, text) ? text : null;
 };
 
 export const clearGameSave = (): void => {
@@ -112,25 +121,29 @@ export const dropResetParam = (): void => {
  * needs no new field, and a suspended tab that missed the `storage` event still
  * finds out before it writes.
  */
-export const createSaveSlot = () => {
+export const createSaveSlot = (loaded: GameSaveLoadResult) => {
   const read = (): string | null => readStoredText(GAME_SAVE_STORAGE_KEY);
+  const isStale = (): boolean => read() !== seen;
   // `seen` is the text this tab may replace, `own` the one it may remove.
   // `takeOver` moves only the first, so abandoning a career in a stale tab
   // keeps the other tab's.
-  let seen = read();
+  let seen = loaded.kind === "empty" ? null : loaded.text;
   let own = seen;
   return {
     isEmpty: (): boolean => read() === null,
+    /** True when the slot no longer holds what this tab last saw there. */
+    isStale,
     /** True when this tab holds a career and another one has changed the slot. */
-    changedElsewhere: (): boolean => own !== null && read() !== seen,
+    changedElsewhere: (): boolean => own !== null && isStale(),
     takeOver: (): void => {
       seen = read();
     },
     write: (state: GameState, savedAt?: number): "saved" | "failed" | "superseded" => {
-      if (read() !== seen) return "superseded";
-      if (!writeGameSave(state, savedAt)) return "failed";
-      seen = read();
-      own = seen;
+      if (isStale()) return "superseded";
+      const text = writeGameSave(state, savedAt);
+      if (text === null) return "failed";
+      seen = text;
+      own = text;
       return "saved";
     },
     clear: (): void => {

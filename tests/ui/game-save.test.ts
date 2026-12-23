@@ -123,19 +123,20 @@ describe("game-save schema 16", () => {
     expect(localStorage.getItem(GAME_SAVE_STORAGE_KEY)).toBeNull();
   });
 
-  test("does not throw when localStorage.setItem fails, and returns false instead", () => {
+  test("does not throw when localStorage.setItem fails, and returns null instead", () => {
     vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
       throw new Error("QuotaExceededError");
     });
-    let result: boolean | undefined;
+    let result: string | null | undefined;
     expect(() => {
       result = writeGameSave(reachOpenOffer(1));
     }).not.toThrow();
-    expect(result).toBe(false);
+    expect(result).toBeNull();
   });
 
-  test("writeGameSave returns true when the write actually lands", () => {
-    expect(writeGameSave(reachOpenOffer(1))).toBe(true);
+  test("writeGameSave returns the stored text when the write actually lands", () => {
+    const text = writeGameSave(reachOpenOffer(1));
+    expect(text).toBe(localStorage.getItem(GAME_SAVE_STORAGE_KEY));
   });
 });
 
@@ -507,7 +508,7 @@ describe("inspectGameSave: non-destructive contract", () => {
 
   test("returns discarded for malformed JSON and does NOT clear storage", () => {
     localStorage.setItem(GAME_SAVE_STORAGE_KEY, "not-json");
-    expect(inspectGameSave()).toEqual({ kind: "discarded" });
+    expect(inspectGameSave()).toMatchObject({ kind: "discarded" });
     // The point of the contract: a render-time call must not destroy the
     // entry before the caller has shown the "could not resume" message.
     expect(localStorage.getItem(GAME_SAVE_STORAGE_KEY)).not.toBeNull();
@@ -515,7 +516,7 @@ describe("inspectGameSave: non-destructive contract", () => {
 
   test("returns discarded for a save that fails the schema-14 guard, without clearing", () => {
     storeCurrent({ ...reachOpenOffer(1), club: null });
-    expect(inspectGameSave()).toEqual({ kind: "discarded" });
+    expect(inspectGameSave()).toMatchObject({ kind: "discarded" });
     expect(localStorage.getItem(GAME_SAVE_STORAGE_KEY)).not.toBeNull();
   });
 
@@ -536,8 +537,8 @@ describe("inspectGameSave: non-destructive contract", () => {
     const first = inspectGameSave();
     const second = inspectGameSave();
 
-    expect(first).toEqual({ kind: "discarded" });
-    expect(second).toEqual({ kind: "discarded" });
+    expect(first).toMatchObject({ kind: "discarded" });
+    expect(second).toMatchObject({ kind: "discarded" });
     expect(localStorage.getItem(GAME_SAVE_STORAGE_KEY)).not.toBeNull();
   });
 

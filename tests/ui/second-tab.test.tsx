@@ -14,11 +14,26 @@ import { UI_PREFERENCES_STORAGE_KEY } from "../../src/ui/ui-preferences";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
+/** An action named here leaves the state as it is, like one the reducer turns down. */
+const turnedDown = vi.hoisted(() => ({ type: "" }));
+
+vi.mock(import("../../src/logic/game-reducer"), async (importOriginal) => {
+  const original = await importOriginal();
+  return {
+    ...original,
+    gameReducer: (...args: Parameters<typeof original.gameReducer>) =>
+      args[1].type === turnedDown.type ? args[0] : original.gameReducer(...args),
+  };
+});
+
 const SUPERSEDED_TEXT =
   "Ta gra zmieniła się w innej karcie. Zapisze się stan z karty, w której zagrasz jako ostatniej. Odśwież stronę, żeby wczytać najnowszy zapis.";
 
 const REMOVED_TEXT =
   "Zapis tej gry usunięto w innej karcie. Jeśli będziesz tu dalej grać, gra zapisze się ponownie.";
+
+const SAVE_FAILED_TEXT =
+  "Nie udało się zapisać postępu. Możesz grać dalej, ale po zamknięciu lub odświeżeniu strony ta kariera przepadnie.";
 
 let mounted: { container: HTMLDivElement; root: Root } | undefined;
 let visibility: DocumentVisibilityState = "visible";
@@ -29,12 +44,29 @@ const storedState = (): { faza: string; kasa: number; decisionIndex: number } =>
   JSON.parse(stored() ?? "null").state;
 
 /** What another tab's write leaves behind: the same career, played further. */
-const writeFromOtherTab = (): string => {
-  const save = JSON.parse(stored() ?? "null");
+const playedFurther = (raw: string | null): string => {
+  const save = JSON.parse(raw ?? "null");
   save.savedAt += 1;
   save.state.kasa += 1;
-  const raw = JSON.stringify(save);
+  return JSON.stringify(save);
+};
+
+const writeFromOtherTab = (): string => {
+  const raw = playedFurther(stored());
   localStorage.setItem(GAME_SAVE_STORAGE_KEY, raw);
+  return raw;
+};
+
+const fillQuota = () =>
+  vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+    throw new Error("QuotaExceededError");
+  });
+
+/** This tab cannot write, the other one still did before the storage filled up. */
+const writeFromOtherTabThenFillQuota = (quota: ReturnType<typeof fillQuota>): string => {
+  quota.mockRestore();
+  const raw = writeFromOtherTab();
+  fillQuota();
   return raw;
 };
 
@@ -101,6 +133,14 @@ const pickClubAndStart = async (): Promise<void> => {
   await action("zacznij-kariere");
 };
 
+const unmount = async (): Promise<void> => {
+  if (!mounted) return;
+  const { container, root } = mounted;
+  await act(async () => root.unmount());
+  container.remove();
+  mounted = undefined;
+};
+
 const startCareer = async (): Promise<void> => {
   await mount();
   await action("losuj");
@@ -115,11 +155,8 @@ beforeEach(() => {
 });
 
 afterEach(async () => {
-  if (mounted) {
-    await act(async () => mounted?.root.unmount());
-    mounted.container.remove();
-    mounted = undefined;
-  }
+  await unmount();
+  turnedDown.type = "";
   localStorage.clear();
   vi.useRealTimers();
   vi.restoreAllMocks();
@@ -250,6 +287,102 @@ describe("a tab left behind by another one", () => {
     await action("czas");
 
     expect(notice()).toContain("Przeciągnąłeś negocjacje");
+  });
+
+  test("an action that changes nothing still saves this tab's career", async () => {
+    await startCareer();
+    await action("oferty");
+    const { kasa } = storedState();
+    writeFromOtherTab();
+    await storageEvent();
+    turnedDown.type = "DECIDE";
+
+    await action("pas");
+
+    expect(storedState().kasa).toBe(kasa);
+    expect(notice()).toBeNull();
+  });
+
+  test("the warning stays while the takeover saved nothing", async () => {
+    stubMedia(true);
+    await startCareer();
+    await action("oferty");
+    const quota = fillQuota();
+    await action("pas");
+    await click(".dd-notification-close");
+    const other = writeFromOtherTabThenFillQuota(quota);
+    await storageEvent();
+
+    await action("pas");
+
+    expect(notice()).toBe(SUPERSEDED_TEXT);
+    expect(stored()).toBe(other);
+  });
+
+  test("a failure warning it replaced comes back when saving still fails", async () => {
+    await startCareer();
+    await action("oferty");
+    const quota = fillQuota();
+    await action("pas");
+    expect(notice()).toBe(SAVE_FAILED_TEXT);
+    writeFromOtherTabThenFillQuota(quota);
+    await storageEvent();
+    expect(notice()).toBe(SUPERSEDED_TEXT);
+
+    await action("pas");
+
+    expect(notice()).toBe(SAVE_FAILED_TEXT);
+  });
+
+  test("a stall with the warning open shows its own notice in a new banner", async () => {
+    await startCareer();
+    await action("oferty");
+    writeFromOtherTab();
+    await storageEvent();
+    const warning = mounted?.container.querySelector(".dd-notification");
+
+    await action("czas");
+
+    expect(notice()).toContain("Przeciągnąłeś negocjacje");
+    expect(mounted?.container.querySelector(".dd-notification")).not.toBe(warning);
+  });
+
+  test("a write from another tab while this one loads is not taken for its own", async () => {
+    await startCareer();
+    await unmount();
+    const getItem = localStorage.getItem.bind(localStorage);
+    let other: string | undefined;
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation((key) => {
+      const value = getItem(key);
+      if (key === GAME_SAVE_STORAGE_KEY && other === undefined) {
+        other = playedFurther(value);
+        localStorage.setItem(key, other);
+      }
+      return value;
+    });
+
+    await mount();
+    await leave();
+
+    expect(stored()).toBe(other);
+  });
+
+  test("a write from another tab right after this one is not taken for its own", async () => {
+    await startCareer();
+    await action("oferty");
+    const setItem = localStorage.setItem.bind(localStorage);
+    let other: string | undefined;
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation((key, value) => {
+      setItem(key, value);
+      if (key !== GAME_SAVE_STORAGE_KEY || other !== undefined) return;
+      other = playedFurther(value);
+      setItem(key, other);
+    });
+
+    await action("pas");
+    await leave();
+
+    expect(stored()).toBe(other);
   });
 
   test("the other tab's write is announced at once, another key is not", async () => {

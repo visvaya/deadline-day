@@ -43,15 +43,17 @@ export const readStoredText = (key: string): string | null => {
   }
 };
 
-export const readStoredEntry = (key: string): StoredEntryResult => {
-  const raw = readStoredText(key);
-  if (raw === null) return { kind: "empty" };
-
+export const parseStoredText = (raw: string): StoredEntryResult => {
   try {
     return { kind: "parsed", value: JSON.parse(raw) };
   } catch {
     return { kind: "invalid" };
   }
+};
+
+export const readStoredEntry = (key: string): StoredEntryResult => {
+  const raw = readStoredText(key);
+  return raw === null ? { kind: "empty" } : parseStoredText(raw);
 };
 
 /**
@@ -71,17 +73,21 @@ export const readStoredJson = (key: string): unknown => {
  * callers that only cared about "never throws" keep compiling unchanged -
  * they simply ignore the result, same as before this returned anything.
  */
-export const writeStoredJson = (key: string, value: unknown): boolean => {
+export const writeStoredText = (key: string, text: string): boolean => {
   if (typeof window === "undefined") return false;
 
   try {
-    window.localStorage.setItem(key, JSON.stringify(value));
+    window.localStorage.setItem(key, text);
     return true;
   } catch {
     // Storage unavailable (private tab, quota) - the game still plays fine this session.
     return false;
   }
 };
+
+/** `writeStoredText` for a value made of plain data, which `JSON.stringify` cannot refuse. */
+export const writeStoredJson = (key: string, value: unknown): boolean =>
+  writeStoredText(key, JSON.stringify(value));
 
 export const removeStoredKey = (key: string): void => {
   if (typeof window === "undefined") return;
