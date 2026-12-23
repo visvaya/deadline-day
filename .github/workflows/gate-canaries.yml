@@ -1,0 +1,55 @@
+name: Gate canaries
+
+# Proves that every gate still fails on a planted violation (scripts/gate-canaries.ts): weekly, and on
+# pull requests that change what a gate reads. Not a required check, so a path filter is safe here.
+on:
+  schedule:
+    - cron: "37 4 * * 3" # Wednesday 04:37 UTC
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/**"
+      - "package.json"
+      - "scripts/gate-canaries.ts"
+      - "scripts/check-*"
+      - "scripts/comment-language.json"
+      - "scripts/doc-links-core.ts"
+      - "scripts/career-handicap-anchors.ts"
+      - "scripts/oxlint-plugin-deadline-day.mjs"
+      - "oxlint.config.ts"
+      - "oxfmt.config.ts"
+      - "knip.config.ts"
+      - "tsconfig.json"
+      - "vite.config.ts"
+      - "commitlint.config.mjs"
+      - ".jscpd.json"
+      - ".markdownlint-cli2.jsonc"
+      - ".gitignore"
+      - ".gitleaksignore"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gate-canaries-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gate-canaries:
+    name: gate-canaries
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the scanners
+        run: bash .github/scripts/install-scanners.sh gitleaks shellcheck actionlint
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          check-latest: true # newest patch of the .nvmrc line; no bot updates .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm gate-canaries

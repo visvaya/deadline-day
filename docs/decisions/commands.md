@@ -33,6 +33,7 @@ Menedżer pakietów to **pnpm**, nigdy `npm` ani `npx`. Lockfile: `pnpm-lock.yam
 - **`pnpm quality:duplicates`** – `jscpd`, wykrywanie duplikacji kodu.
 - **`pnpm quality:dead`** – `knip`, martwy kod i zbędne eksporty. `KNIP_DISABLE_RAW_TRANSFER=1` jest obowiązkowe na Windows (OOM w oxc-parserze); skrypt ustawia je sam przez `cross-env`, więc przy ręcznym wywołaniu `knip` trzeba je podać. Wyjątki i ich uzasadnienia w `knip.config.ts`.
 - **`pnpm quality:dead:production`** – `knip --production`: zależności produkcyjne i pliki osiągalne z punktu wejścia produkcji (`src/main.tsx` z przyrostkiem `!` w `knip.config.ts`), bez plików testowych i deweloperskich. Sprawdza pliki i zależności; eksporty używane tylko przez testy są przyjęte. Część `pnpm verify`.
+- **`pnpm gate-canaries`** – `scripts/gate-canaries.ts`: dla każdej bramki sadzi naruszenie i wymaga, żeby bramka je zgłosiła; potem usuwa to, co posadził. Wymaga czystego drzewa oraz `gitleaks`, `actionlint`, `shellcheck` i `pipx` albo `uvx`. Bramki bez kanarka i powody są w nagłówku skryptu. W CI: `.github/workflows/gate-canaries.yml`, co tydzień i w PR zmieniających konfigurację bramek. Kanarek, który przechodzi, oznacza ślepą bramkę: poprawia się bramkę, nigdy kanarka. Nową bramkę dodaje się razem z kanarkiem.
 
 ## Golden master
 
