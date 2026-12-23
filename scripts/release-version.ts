@@ -6,13 +6,13 @@ import type { ChangelogEntry } from "../src/data/changelog";
  * package.json need semver, so this module is the single mapping between the
  * two, and holds the rules for how a pull request moves the number.
  *
- * The minor always has two digits. Until 2026-09-27 the changelog also wrote
- * `0.1`, `0.2` and `0.3` for 0.10, 0.20 and 0.30, which made `0.3` sort before
- * `0.29`; a one-digit minor is rejected so that ambiguity cannot return. A
- * patch of 0 is never written (`0.35`, not `0.35.0`), so each version has one
- * spelling.
+ * The minor has two digits, or more without a leading zero (0.99 is followed by
+ * 0.100). Until 2026-09-27 the changelog also wrote `0.1`, `0.2` and `0.3` for
+ * 0.10, 0.20 and 0.30, which made `0.3` sort before `0.29`; a one-digit minor is
+ * rejected so that ambiguity cannot return. A patch of 0 is never written
+ * (`0.35`, not `0.35.0`), so each version has one spelling.
  */
-const CHANGELOG_VERSION = /^(\d+)\.(\d{2})(?:\.([1-9]\d*))?$/u;
+const CHANGELOG_VERSION = /^(\d+)\.(\d{2}|[1-9]\d{2,})(?:\.([1-9]\d*))?$/u;
 const RELEASE_VERSION = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/u;
 const PR_TITLE = /^([a-z]+)(\([^)]+\))?(!)?: /u;
 
@@ -20,7 +20,7 @@ export const toReleaseVersion = (changelogVersion: string): string => {
   const match = CHANGELOG_VERSION.exec(changelogVersion);
   if (!match) {
     throw new Error(
-      `not a major.minor[.patch] changelog version with a two-digit minor: ${changelogVersion}`
+      `not a major.minor[.patch] changelog version with a minor of two or more digits: ${changelogVersion}`
     );
   }
   const [, major = "", minor = "", patch = "0"] = match;

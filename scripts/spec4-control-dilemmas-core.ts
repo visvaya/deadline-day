@@ -27,7 +27,7 @@ export type RawSeedRow = {
   tytul: string;
 };
 
-const groupBy = <T, K>(rows: readonly T[], key: (_row: T) => K): Map<K, T[]> => {
+export const groupBy = <T, K>(rows: readonly T[], key: (_row: T) => K): Map<K, T[]> => {
   const groups = new Map<K, T[]>();
   for (const row of rows) {
     const k = key(row);

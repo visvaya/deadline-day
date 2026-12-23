@@ -2,6 +2,7 @@ import { CLUBS } from "../src/data/clubs";
 import { transferBudgetChange } from "../src/logic/finance-scale";
 import { scaledRecurringRevenue } from "../src/logic/finance-scale";
 import { advantageScoreFor } from "../src/logic/club-projection";
+import { groupBy } from "./spec4-control-dilemmas-core";
 import { distribution, median } from "./stats";
 import { at } from "../src/logic/invariant";
 
@@ -10,17 +11,6 @@ import { at } from "../src/logic/invariant";
  * with no file reading in it - the counterpart of
  * spec4-control-dilemmas-core.ts for sections 1-4.
  */
-
-const groupBy = <T, K>(rows: readonly T[], key: (_row: T) => K): Map<K, T[]> => {
-  const groups = new Map<K, T[]>();
-  for (const row of rows) {
-    const k = key(row);
-    const bucket = groups.get(k);
-    if (bucket) bucket.push(row);
-    else groups.set(k, [row]);
-  }
-  return groups;
-};
 
 const sumBy = <T>(rows: readonly T[], pick: (_row: T) => number): number =>
   rows.reduce((total, row) => total + pick(row), 0);

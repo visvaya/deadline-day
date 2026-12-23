@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { summarizeSales } from "../../scripts/sales-summary-core";
+import { parseSalesCsv, summarizeSales } from "../../scripts/sales-summary-core";
 import type { SaleObservation } from "../../scripts/balance-metrics";
 
 const row = (o: Partial<SaleObservation>): SaleObservation => ({
@@ -33,4 +33,18 @@ test("offer shares and deal shares are counted separately", () => {
 test("a cell without deals reports a null realised median", () => {
   const [s] = summarizeSales([row({ realisedFee: null })]);
   expect(s!.medianRealisedFee).toBeNull();
+});
+
+test("a declined offer parses to null, not to 0", () => {
+  const rows = parseSalesCsv(
+    [
+      "clubId,policyName,seed,decisionIndex,season,offerPrice,realisedFee,buyerOrigin,buyerClubId",
+      "legia-warszawa,mixed,1,1,1,2.5,2.4,domestic,lech-poznan",
+      "legia-warszawa,mixed,1,2,1,3,,foreign,",
+    ].join("\n")
+  );
+  expect(rows.map((r) => [r.realisedFee, r.buyerClubId])).toEqual([
+    [2.4, "lech-poznan"],
+    [null, null],
+  ]);
 });

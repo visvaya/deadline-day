@@ -13,12 +13,12 @@
 //                                                      retried until the deadline, since a CDN can mix old and
 //                                                      new files for a while
 import { execFileSync } from "node:child_process";
-import { appendFileSync, existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 
-import { sha256Hex } from "./write-service-worker.mjs";
+import { listFiles, sha256Hex } from "./write-service-worker.mjs";
 
 export const RELEASE_FILE = "release.json";
 const PROJECT_ROOT = fileURLToPath(new URL("..", import.meta.url));
@@ -102,12 +102,6 @@ export const precacheOfWorker = (workerText) => {
   if (!Array.isArray(precache)) throw new Error("the served sw.js lists no files");
   return precache;
 };
-
-const listFiles = (dir, prefix = "") =>
-  readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-    const relative = prefix === "" ? entry.name : `${prefix}/${entry.name}`;
-    return entry.isDirectory() ? listFiles(path.join(dir, entry.name), relative) : [relative];
-  });
 
 const sourceSha = () =>
   process.env.GITHUB_SHA ||
@@ -210,15 +204,20 @@ const main = async () => {
     write(path.resolve(target ?? "dist"));
     return true;
   }
+  // Seconds as a finite, non-negative number: anything else would give a deadline that never passes.
+  const waitSeconds = /^\d+(\.\d+)?$/u.test(values["wait-s"])
+    ? Number(values["wait-s"])
+    : undefined;
   if (
     (command === "compare" || command === "check") &&
     target &&
-    /^https?:\/\/[^/]+\/?$/u.test(target)
+    /^https?:\/\/[^/]+\/?$/u.test(target) &&
+    waitSeconds !== undefined
   ) {
     const address = target.replace(/\/$/u, "");
     return command === "compare"
       ? compare(address, path.resolve(dist))
-      : check(address, values["source-sha"], Number(values["wait-s"]));
+      : check(address, values["source-sha"], waitSeconds);
   }
   console.error(
     "usage: served-release.mjs write [dist] | compare <url> [dist] | check <url> [--source-sha <commit>] [--wait-s <seconds>]"

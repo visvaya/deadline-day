@@ -1,6 +1,9 @@
-import { readFileSync } from "node:fs";
+import { execFile } from "node:child_process";
+import { readFileSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
+import path from "node:path";
 
-import { describe, expect, test } from "vitest";
+import { afterAll, beforeAll, describe, expect, test } from "vitest";
 
 import {
   compareVersions,
@@ -8,6 +11,7 @@ import {
   contentIdOf,
   precacheOfWorker,
 } from "../../scripts/served-release.mjs";
+import { makeTestTempDir } from "../temp-dir";
 import { precacheOf, renderServiceWorker } from "../../scripts/write-service-worker.mjs";
 
 const files = [
@@ -77,4 +81,85 @@ test("precacheOfWorker reads the list the build writes into the worker", () => {
   );
   expect(precacheOfWorker(worker)).toEqual(precache);
   expect(() => precacheOfWorker("self.addEventListener('fetch', () => {});")).toThrow(/no release/);
+});
+
+describe("the command line against a host", () => {
+  const release = { version: "0.35.2", contentId: "old", sourceSha: "aaa" };
+  const worker = renderServiceWorker(
+    readFileSync("scripts/service-worker-template.js", "utf8"),
+    []
+  );
+  let releaseStatus = 200;
+  let requests = 0;
+  const server = createServer((request, response) => {
+    requests += 1;
+    if (request.url === "/release.json") {
+      response.writeHead(releaseStatus).end(JSON.stringify(release));
+    } else {
+      response.end(worker);
+    }
+  });
+  let address = "";
+
+  beforeAll(async () => {
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    const bound = server.address();
+    if (bound === null || typeof bound === "string") throw new Error("no port");
+    address = `http://127.0.0.1:${bound.port}`;
+  });
+  afterAll(() => {
+    server.close();
+  });
+
+  const builtRelease = (): string => {
+    const dist = makeTestTempDir("served-release");
+    writeFileSync(
+      path.join(dist, "release.json"),
+      JSON.stringify({ version: "0.35.3", contentId: "new" })
+    );
+    return dist;
+  };
+
+  const run = (...args: string[]) =>
+    new Promise<{ code: unknown; stdout: string; stderr: string }>((resolve) => {
+      execFile(
+        process.execPath,
+        ["scripts/served-release.mjs", ...args],
+        { env: { ...process.env, GITHUB_OUTPUT: "" }, timeout: 4_000 },
+        (error, stdout, stderr) => resolve({ code: error ? error.code : 0, stdout, stderr })
+      );
+    });
+
+  test("compare refuses a host that fails on release.json", async () => {
+    releaseStatus = 500;
+    const result = await run("compare", address, builtRelease());
+    expect(result.code).toBe(1);
+    expect(result.stderr).toContain("HTTP 500");
+  });
+
+  test("compare takes a missing release.json as nothing served", async () => {
+    releaseStatus = 404;
+    const result = await run("compare", address, builtRelease());
+    expect(result.code).toBe(0);
+    expect(result.stdout.trim()).toBe("different");
+  });
+
+  test("check reports a release built from another commit", async () => {
+    releaseStatus = 200;
+    const result = await run("check", address, "--source-sha", "bbb");
+    expect(result.code).toBe(1);
+    expect(result.stderr).toContain("built from aaa, not bbb");
+  });
+
+  test.each(["3m", "-1", "Infinity", ""])(
+    "check rejects --wait-s=%s before any request",
+    async (wait) => {
+      releaseStatus = 500;
+      requests = 0;
+      const result = await run("check", address, `--wait-s=${wait}`);
+      expect(result.code).toBe(1);
+      expect(result.stderr).toContain("usage:");
+      expect(requests).toBe(0);
+    }
+  );
 });

@@ -37,7 +37,13 @@ describe("toReleaseVersion", () => {
     expect(() => toReleaseVersion("0.35.0")).toThrow();
     expect(() => toReleaseVersion("0.35.01")).toThrow();
     expect(() => toReleaseVersion("v0.34")).toThrow();
-    expect(() => toReleaseVersion("0.345")).toThrow();
+  });
+
+  test("reads a minor of three digits, which has one spelling without a leading zero", () => {
+    expect(toReleaseVersion("0.100")).toBe("0.100.0");
+    expect(toReleaseVersion("0.100.2")).toBe("0.100.2");
+    expect(() => toReleaseVersion("0.040")).toThrow();
+    expect(() => toReleaseVersion("0.001")).toThrow();
   });
 });
 
@@ -49,6 +55,12 @@ describe("toChangelogVersion", () => {
     ["0.34", "0.35.1"].forEach((version) =>
       expect(toChangelogVersion(toReleaseVersion(version))).toBe(version)
     );
+  });
+
+  test("a new capability after 0.99 makes a version both ways read", () => {
+    const next = toChangelogVersion(nextReleaseVersion("0.99.3", "minor"));
+    expect(next).toBe("0.100");
+    expect(toReleaseVersion(next)).toBe("0.100.0");
   });
 
   test("rejects what is not a version", () => {
