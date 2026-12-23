@@ -27,8 +27,8 @@ export type GameSaveLoadResult =
  * during render. `discarded` never clears the entry - React StrictMode
  * double-invokes a lazy initializer, and clearing here would lose the
  * "could not resume" message before the player ever saw it. The caller
- * (App, in an effect) is responsible for calling `clearGameSave()` once it
- * has shown that message.
+ * (App, in an effect) is responsible for clearing its save slot once it has
+ * shown that message.
  *
  * `?reset` is the one exception: it clears immediately and returns `empty`,
  * never `discarded`, because there is no message to lose - the player asked
@@ -120,6 +120,7 @@ export const createSaveSlot = () => {
   let seen = read();
   let own = seen;
   return {
+    isEmpty: (): boolean => read() === null,
     /** True when this tab holds a career and another one has changed the slot. */
     changedElsewhere: (): boolean => own !== null && read() !== seen,
     takeOver: (): void => {

@@ -167,6 +167,9 @@ const Game = () => {
     },
     []
   );
+  const retract = useCallback((text: string): void => {
+    setNotification((previous) => (previous?.text === text ? null : previous));
+  }, []);
   // "Once per run of consecutive failures" (product decision, 2026-09-23):
   // UI state, not game state, so it lives in a ref rather than the reducer -
   // it must never reach the golden master or the save itself. Reset to
@@ -177,7 +180,7 @@ const Game = () => {
   const saveFailureNoticeShownRef = useRef(false);
   const archiveFailureNoticeShownRef = useRef(false);
   // `dispatch` below stays for the timer and the catch-up; screens get `playerDispatch`.
-  const { playerDispatch, saveSlot, writeSave } = useSaveSlot(dispatch, notify);
+  const { playerDispatch, saveSlot, writeSave } = useSaveSlot(dispatch, notify, retract);
   // Shared by the fingerprint autosave effect and the flush in
   // useHiddenTabTime - both attempt the same write and react
   // to failure the same way (once-per-run notice via saveFailureNoticeShownRef),

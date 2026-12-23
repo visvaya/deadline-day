@@ -46,10 +46,10 @@ Zapis jest jeden, a kart może być kilka. Karta ze starszym stanem nadpisywała
 
 Reguła:
 
-- **Działanie gracza przejmuje zapis.** Każda akcja z ekranu idzie przez `playerDispatch` (`src/ui/use-save-slot.ts`) i od tej chwili ta karta może zapisywać.
+- **Działanie gracza przejmuje zapis.** Każda akcja z ekranu idzie przez `playerDispatch` (`src/ui/use-save-slot.ts`) i od tej chwili ta karta może zapisywać. Wyjątek: porzucanie kariery (`ASK_RESTART`, `CANCEL_RESTART`, `CONFIRM_RESTART`) niczego nie przejmuje. Otwarcie pytania, rezygnacja z niego, zapis w tle i timer pod otwartym pytaniem zostawiają cudzy zapis.
 - **Sam z siebie nikt cudzego nie nadpisuje.** Timer, rozliczenie czasu w tle i zapis przy `visibilitychange`/`pagehide` idą zwykłym `dispatch`. Gdy zapis zmienił ktoś inny, nie zapisują i nie kasują.
-- **Kasuje tylko właściciel zapisu.** Karta usuwa wyłącznie to, co sama wczytała albo zapisała. Porzucenie kariery w karcie ze starszym stanem zostawia karierę z drugiej. Karta, która nie miała kariery, nie kasuje nic.
-- **Karta mówi o tym graczowi.** Trwały baner „Ta gra zmieniła się w innej karcie. Zapisze się stan z karty, w której zagrasz jako ostatniej. Odśwież stronę, żeby wczytać najnowszy zapis.” Pojawia się raz do następnego działania w tej karcie i tylko w karcie, która ma własną karierę.
+- **Kasuje tylko właściciel zapisu.** Karta usuwa wyłącznie to, co sama wczytała albo zapisała. Porzucenie kariery w karcie ze starszym stanem zostawia karierę z drugiej. Karta, która nie miała kariery, nie kasuje nic. Dwa wyjątki kasują zapis bez tego sprawdzenia, bo są jawną prośbą gracza o czysty start: przycisk „Porzuć zapis i zacznij od nowa” na ekranie awarii (`src/ui/components/error-boundary.tsx`) i parametr `?reset`.
+- **Karta mówi o tym graczowi.** Trwały baner „Ta gra zmieniła się w innej karcie. Zapisze się stan z karty, w której zagrasz jako ostatniej. Odśwież stronę, żeby wczytać najnowszy zapis.” Gdy zapis usunięto, odświeżenie nic by nie wczytało, więc baner brzmi: „Zapis tej gry usunięto w innej karcie. Jeśli będziesz tu dalej grać, gra zapisze się ponownie.” Baner pojawia się tylko w karcie, która ma własną karierę. Działanie gracza, który widział go wcześniej, zamyka go. Baner wywołany dopiero tym działaniem zostaje.
 
 Rewizją zapisu jest jego tekst w `localStorage` (`createSaveSlot` w `game-save.ts`): przed zapisem i kasowaniem karta porównuje go z tym, co sama ostatnio widziała. Format zapisu się nie zmienia. Sam listener `storage` nie wystarcza, bo uśpiona karta może zdarzenie przegapić. Listener (razem z `visibilitychange`) służy tylko temu, żeby baner pojawił się od razu.
 

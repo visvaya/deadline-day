@@ -17,6 +17,9 @@ import { UI_PREFERENCES_STORAGE_KEY } from "../../src/ui/ui-preferences";
 const SUPERSEDED_TEXT =
   "Ta gra zmieniła się w innej karcie. Zapisze się stan z karty, w której zagrasz jako ostatniej. Odśwież stronę, żeby wczytać najnowszy zapis.";
 
+const REMOVED_TEXT =
+  "Zapis tej gry usunięto w innej karcie. Jeśli będziesz tu dalej grać, gra zapisze się ponownie.";
+
 let mounted: { container: HTMLDivElement; root: Root } | undefined;
 let visibility: DocumentVisibilityState = "visible";
 
@@ -65,6 +68,26 @@ const action = (name: string): Promise<void> => click(`[data-dd-action="${name}"
 const notice = (): string | null =>
   mounted?.container.querySelector(".dd-notification p")?.textContent ?? null;
 
+const passSeconds = async (seconds: number): Promise<void> => {
+  for (let second = 0; second < seconds; second += 1) {
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1000);
+    });
+  }
+};
+
+/** Makes the banner close at once instead of waiting for an animation jsdom never ends. */
+const stubMedia = (reducedMotion: boolean): void => {
+  vi.stubGlobal(
+    "matchMedia",
+    vi.fn((query: string) => ({
+      matches: reducedMotion && query === "(prefers-reduced-motion: reduce)",
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }))
+  );
+};
+
 const mount = async (): Promise<void> => {
   const container = document.createElement("div");
   document.body.appendChild(container);
@@ -88,10 +111,7 @@ const startCareer = async (): Promise<void> => {
 beforeEach(() => {
   visibility = "visible";
   vi.spyOn(document, "visibilityState", "get").mockImplementation(() => visibility);
-  vi.stubGlobal(
-    "matchMedia",
-    vi.fn(() => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() }))
-  );
+  stubMedia(false);
 });
 
 afterEach(async () => {
@@ -123,11 +143,7 @@ describe("a tab left behind by another one", () => {
     await action("oferty");
     const other = writeFromOtherTab();
 
-    for (let second = 0; second < 20; second += 1) {
-      await act(async () => {
-        await vi.advanceTimersByTimeAsync(1000);
-      });
-    }
+    await passSeconds(20);
 
     expect(stored()).toBe(other);
     expect(notice()).toBe(SUPERSEDED_TEXT);
@@ -162,6 +178,78 @@ describe("a tab left behind by another one", () => {
     await action("restart-tak");
 
     expect(stored()).toBe(other);
+  });
+
+  test("asking to abandon and backing out does not take the save back", async () => {
+    await startCareer();
+    const other = writeFromOtherTab();
+
+    await action("restart-pytaj");
+    await action("restart-nie");
+    await leave();
+
+    expect(stored()).toBe(other);
+  });
+
+  test("abandoning after a trip to the background keeps the other tab's career", async () => {
+    await startCareer();
+    const other = writeFromOtherTab();
+
+    await action("restart-pytaj");
+    await leave();
+    await setVisibility("visible");
+    await action("restart-tak");
+
+    expect(stored()).toBe(other);
+  });
+
+  test("an offer that expires under the abandon dialog is not saved", async () => {
+    vi.useFakeTimers();
+    await startCareer();
+    await action("oferty");
+    const other = writeFromOtherTab();
+
+    await action("restart-pytaj");
+    await passSeconds(20);
+
+    expect(stored()).toBe(other);
+  });
+
+  test("a save removed elsewhere is named as removed, also after another warning", async () => {
+    await startCareer();
+    writeFromOtherTab();
+    await storageEvent();
+
+    localStorage.removeItem(GAME_SAVE_STORAGE_KEY);
+    await storageEvent();
+
+    expect(notice()).toBe(REMOVED_TEXT);
+  });
+
+  test("playing on after the warning closes it and saves here", async () => {
+    await startCareer();
+    await action("oferty");
+    writeFromOtherTab();
+    await storageEvent();
+
+    await action("pas");
+
+    expect(notice()).not.toBeNull();
+    expect(notice()).not.toBe(SUPERSEDED_TEXT);
+    expect(storedState().decisionIndex).toBe(1);
+  });
+
+  test("closing the warning on a takeover leaves the action's own notice", async () => {
+    stubMedia(true);
+    await startCareer();
+    await action("oferty");
+    writeFromOtherTab();
+    await storageEvent();
+    await click(".dd-notification-close");
+
+    await action("czas");
+
+    expect(notice()).toContain("Przeciągnąłeś negocjacje");
   });
 
   test("the other tab's write is announced at once, another key is not", async () => {
