@@ -143,9 +143,10 @@ describe("countdown in a hidden tab", () => {
     await pass(6);
     await reload();
     await reload();
+    await pass(3);
     await setVisibility("visible");
 
-    expect(await countdown()).toBe(before - 6);
+    expect(await countdown()).toBe(before - 9);
   });
 
   test("a crash right after a reload gives no time back", async () => {

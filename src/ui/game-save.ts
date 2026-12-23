@@ -81,8 +81,8 @@ export const readGameSave = (): StoredGameSave | null => {
 /** Returns whether the write actually landed - see local-storage.ts's
  * writeStoredJson. Callers that need to warn the player on failure (the
  * autosave effect and the hidden-tab flush in use-hidden-tab-time.ts) read this;
- * callers that don't care may still ignore it. */
-/** `savedAt` is the moment `state.czas` was last true: a resume charges the time since then. */
+ * callers that don't care may still ignore it.
+ * `savedAt` is the moment `state.czas` was last true: a resume charges the time since then. */
 export const writeGameSave = (state: GameState, savedAt = Date.now()): boolean => {
   const save: StoredGameSave = {
     schemaVersion: CURRENT_SCHEMA_VERSION,
