@@ -168,7 +168,7 @@ const recordDecision = (
   next.cardActions = [];
 };
 
-/** Mirrors the prototype's decyzja :287-387. Draw order and quirks Q5-Q7 are the golden contract. */
+/** Mirrors the prototype's decyzja :287-387. Draw order is the golden contract. */
 export const decide = (
   rng: Rng,
   base: GameState,
