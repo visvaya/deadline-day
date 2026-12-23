@@ -10,7 +10,7 @@ export type ChangelogEntry = {
  * came to accept saves from three different engines, because this number
  * moves when there is news and an engine changes whether or not there is.
  */
-export const CURRENT_VERSION = "0.38.27";
+export const CURRENT_VERSION = "0.38.28";
 
 /**
  * The changelog note of a version the player never sees a difference in (a
@@ -24,6 +24,13 @@ export const DEVELOPMENT_NOTICE =
   "Wersja rozwojowa: partia w toku i zapisane kariery mogą przepaść po aktualizacji gry.";
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
+  {
+    version: "0.38.28",
+    date: "2026-12-23",
+    notes: [
+      "Ekran startowy mówi teraz, gdy gra nie zapisała się do grania bez sieci, i nie gubi nowej wersji gotowej do instalacji.",
+    ],
+  },
   {
     version: "0.38.27",
     date: "2026-12-23",
