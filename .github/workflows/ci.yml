@@ -86,7 +86,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
-          if changed=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/files" --jq '.[].filename') &&
+          if changed=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/files" --jq '.[] | .filename, .previous_filename // empty') &&
             ! grep -qE '^(deploy/|public/_headers$|\.github/workflows/)' <<< "$changed"; then
             echo "Nothing the deployment reads changed; skipped."
             echo "needed=false" >> "$GITHUB_OUTPUT"
