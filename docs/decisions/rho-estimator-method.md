@@ -1,112 +1,112 @@
-# Estymator ρ — metoda, zbieżność i budżet czasu (2026-08-31)
+# The ρ estimator – method, convergence and time budget (2026-08-31)
 
-Zadanie 2 protokołu badania ρ. Rozstrzyga, **czym** zostanie policzone ρ i **ile to potrwa**, zanim powstanie estymator. Wszystkie liczby niżej pochodzą z dopuszczonego przez plan spike'a benchmarkowego, który nie zaraportował ani ρ, ani `p`, ani przedziału, i nie wszedł do repozytorium.
+Task 2 of the ρ study protocol. It decides **what** ρ will be computed with and **how long it will take**, before the estimator is written. All the numbers below come from a benchmark spike allowed by the plan, which reported neither ρ, nor `p`, nor an interval, and did not enter the repository.
 
-Powód, dla którego ten dokument istnieje przed kodem: plan żąda dziesiątek tysięcy pełnych optymalizacji modelu o ~350 parametrach. Gdyby jedno dopasowanie kosztowało minutę, rozdział 3 planu byłby niewykonalny i trzeba by go przeprojektować, a nie odkrywać to po napisaniu estymatora.
+The reason why this document exists before the code: the plan demands tens of thousands of full optimisations of a model with ~350 parameters. If one fit cost a minute, chapter 3 of the plan would be unworkable and would have to be redesigned, not discovered after the estimator was written.
 
-## 1. Metoda: profilowanie ρ, L-BFGS w środku
+## 1. Method: profiling ρ, L-BFGS inside
 
-**Zewnętrzna pętla po ρ, wewnętrzna po parametrach klubów i `home`.** Przy ustalonym ρ funkcja celu jest gładka i bezwarunkowa, a ρ jest jednowymiarowe — więc profil wiarygodności, którego plan i tak wymaga do przedziału ufności (2.2 punkt 2), **jest produktem ubocznym samego dopasowania**, nie osobnym przebiegiem. To rozstrzyga wybór: jednoczesna optymalizacja wszystkich 347 parametrów naraz dałaby tę samą estymatę i nie dałaby krzywej profilowej.
+**An outer loop over ρ, an inner one over the club parameters and `home`.** With ρ fixed the objective function is smooth and unconstrained, and ρ is one-dimensional – so the likelihood profile, which the plan requires anyway for the confidence interval (2.2 point 2), **is a by-product of the fit itself**, not a separate run. This decides the choice: optimising all 347 parameters at once would give the same estimate and would not give a profile curve.
 
-- **wewnątrz: L-BFGS** (pamięć 10) z **analitycznym gradientem** i **silnymi warunkami Wolfe'a** w line searchu (`c1 = 10⁻⁴`, `c2 = 0,9`, bracketing plus zoom przez bisekcję);
-- **na zewnątrz: złoty podział** na przedziale `ρ ∈ [−0,20; 0,15]` do szerokości `10⁻⁵`, z ciepłym startem z poprzedniego punktu.
+- **inside: L-BFGS** (memory 10) with an **analytical gradient** and **strong Wolfe conditions** in the line search (`c1 = 10⁻⁴`, `c2 = 0,9`, bracketing plus zoom by bisection);
+- **outside: golden section** over the interval `ρ ∈ [−0,20; 0,15]` down to a width of `10⁻⁵`, warm-started from the previous point.
 
-**Sam Armijo nie wystarcza i to jest wynik pomiaru, nie przezorność.** Pierwsza wersja spike'a miała backtracking wyłącznie z warunkiem spadku. Kończyła „zbieżnością" po 29 iteracjach z normą gradientu **6,5·10⁻³**, bo wychodziła po kryterium poprawy funkcji celu, nie po gradiencie; próba zaostrzenia kryterium do `10⁻⁴` nie skończyła się w dziesięć minut. Bez warunku krzywizny pary `(s, y)` są złej jakości, przybliżenie hesjanu się psuje i ogon zbieżności stoi. Po dołożeniu Wolfe'a to samo dopasowanie schodzi do `3,4·10⁻⁶` w 48 iteracjach i **97 ms**.
+**Armijo alone is not enough, and this is a result of measurement, not foresight.** The first version of the spike had backtracking with only the decrease condition. It ended with "convergence" after 29 iterations with a gradient norm of **6,5·10⁻³**, because it exited on the improvement-of-objective criterion, not on the gradient; an attempt to tighten the criterion to `10⁻⁴` did not finish in ten minutes. Without the curvature condition the `(s, y)` pairs are of poor quality, the Hessian approximation breaks down and the tail of convergence stands still. After Wolfe was added, the same fit descends to `3,4·10⁻⁶` in 48 iterations and **97 ms**.
 
-### Ograniczenia
+### Constraints
 
-- **`Σ_i atk_{i,s} = 0` per sezon jest wbudowane w funkcję celu, nie dołożone jako mnożnik.** Wektor parametrów jest wolny, a funkcja celu centruje atak w obrębie sezonu, zanim policzy λ i μ. Gradient przechodzi przez to odwzorowanie (`∂/∂raw_k = ∂/∂cent_k − średnia`), więc kierunek zerowy nie niesie gradientu i optymalizator nie błądzi wzdłuż niego. Odpowiada to dokładnie wymogowi z rozdziału 3 planu i jest tańsze niż mnożnik Lagrange'a.
-- **`τ > 0` dla wszystkich czterech niskich wyników w każdym meczu** jest sprawdzane w pętli po meczach, a nie tylko dla wyniku zaobserwowanego. Naruszenie zwraca `+∞`, co line search Wolfe'a traktuje jak każdy inny zbyt duży krok i połowi. Nie ma tu żadnego `NaN` do wychwycenia po fakcie.
+- **`Σ_i atk_{i,s} = 0` per season is built into the objective function, not added as a multiplier.** The parameter vector is free, and the objective function centres attack within a season before it computes λ and μ. The gradient passes through this mapping (`∂/∂raw_k = ∂/∂cent_k − mean`), so the null direction carries no gradient and the optimiser does not wander along it. This corresponds exactly to the requirement in chapter 3 of the plan and is cheaper than a Lagrange multiplier.
+- **`τ > 0` for all four low results in every match** is checked in the loop over matches, not only for the observed result. A violation returns `+∞`, which the Wolfe line search treats like any other step that is too large and halves. There is no `NaN` to catch after the fact.
 
-  **To zdanie opisywało zamiar, a nie kod, aż do 2026-08-31.** Funkcja wiarygodności sprawdzała wyłącznie komórkę faktycznie zaobserwowaną, więc przyjmowała punkty przypisujące ujemne prawdopodobieństwo wynikowi, który po prostu nie padł: przy `λ = μ = 3` i `ρ = 0,2` mamy `τ(0,0) = −0,8`, a mecz zakończony 2:2 wracał ze skończoną wartością. Wyłapała to zewnętrzna recenzja, nie test — fixture testowy zawierał niskie wyniki, na których ograniczenie działało przypadkiem. Konsekwencją zaostrzenia jest to, że profil potrafi trafić na `ρ`, przy którym model nie jest dopasowywalny; takie `ρ` jest raportowane jako nieskończoność, czyli **poza przedziałem**, i liczone w polu `searchFailures`. `feasibleRhoRange` nie zastępuje tego sprawdzenia, bo liczy się je raz, przy jednym zestawie parametrów, a λ i μ zmieniają się w trakcie dopasowania.
-- **Dziedzina ρ jest ograniczona danymi, nie umową.** Warunki `1 − λμρ > 0`, `1 + λρ > 0`, `1 + μρ > 0`, `1 − ρ > 0` dają `ρ ∈ (max_m(−1/λ_m, −1/μ_m), min_m(1/(λ_mμ_m), 1))`. Przedział startowy `[−0,20; 0,15]` mieści się w środku tego, co dane dopuszczają — 24 dopasowania wewnętrzne złotego podziału przeszły bez jednego trafienia w `+∞`. **Estymator dopuszcza oba znaki ρ**, zgodnie z rozdziałem 3 planu; ograniczenie do `ρ ≤ 0` należy do samplera gry, nie do pomiaru.
+  **That sentence described an intention, not the code, until 2026-08-31.** The likelihood function checked only the actually observed cell, so it accepted points assigning a negative probability to a result that simply did not occur: at `λ = μ = 3` and `ρ = 0,2` we have `τ(0,0) = −0,8`, and a match that ended 2:2 came back with a finite value. An external review caught this, not a test – the test fixture contained low results on which the constraint worked by accident. The consequence of tightening it is that the profile can hit a `ρ` at which the model cannot be fitted; such a `ρ` is reported as infinity, that is **outside the interval**, and counted in the `searchFailures` field. `feasibleRhoRange` does not replace this check, because it is computed once, at one set of parameters, while λ and μ change during the fit.
+- **The domain of ρ is limited by the data, not by agreement.** The conditions `1 − λμρ > 0`, `1 + λρ > 0`, `1 + μρ > 0`, `1 − ρ > 0` give `ρ ∈ (max_m(−1/λ_m, −1/μ_m), min_m(1/(λ_mμ_m), 1))`. The starting interval `[−0,20; 0,15]` lies inside what the data allows – 24 inner fits of the golden section passed without a single hit on `+∞`. **The estimator allows both signs of ρ**, in line with chapter 3 of the plan; the restriction to `ρ ≤ 0` belongs to the game's sampler, not to the measurement.
 
-### Kryterium zbieżności i zachowanie przy jego braku
+### Convergence criterion and behaviour when it is not met
 
-**`‖∇‖_∞ < 10⁻⁵`, i to jest najciaśniejsze osiągalne kryterium.** Zmierzone: `10⁻³` → 34 iteracje, `10⁻⁴` → 39, `10⁻⁵` → 48 iteracji i norma `3,4·10⁻⁶`. Przy `10⁻⁶` optymalizator **nie zbiega** — zatrzymuje się na `3,0·10⁻⁶` i dalej nie schodzi. To podłoga arytmetyki zmiennoprzecinkowej na sumie 2944 składników, nie usterka. Kryterium `10⁻⁶` byłoby warunkiem, którego nie da się spełnić nigdy, więc żądanie go produkowałoby wyłącznie fałszywe alarmy.
+**`‖∇‖_∞ < 10⁻⁵`, and this is the tightest achievable criterion.** Measured: `10⁻³` → 34 iterations, `10⁻⁴` → 39, `10⁻⁵` → 48 iterations and norm `3,4·10⁻⁶`. At `10⁻⁶` the optimiser **does not converge** – it stops at `3,0·10⁻⁶` and goes no lower. This is the floor of floating-point arithmetic on a sum of 2944 terms, not a defect. A criterion of `10⁻⁶` would be a condition that can never be met, so demanding it would only produce false alarms.
 
-**Kryterium skaluje się liczbą meczów, bo skaluje się nią gradient.** Powyższe `10⁻⁵` zmierzono na przypiętym oknie (2944 mecze). Każda składowa gradientu jest sumą po meczach i tak samo sumuje się jej błąd zaokrąglenia, więc próg bezwzględny zmierzony na jednym rozmiarze danych **nie jest progiem** — estymator wywracał się na czterokrotnie większej lidze, mając poprawną odpowiedź. Obowiązuje więc `10⁻⁵ · max(1, mecze/2944)`.
+**The criterion scales with the number of matches, because the gradient scales with it.** The above `10⁻⁵` was measured on the pinned window (2944 matches). Each component of the gradient is a sum over matches and its rounding error adds up the same way, so an absolute threshold measured at one data size **is not a threshold** – the estimator was failing on a league four times larger while having the correct answer. So `10⁻⁵ · max(1, matches/2944)` applies.
 
-**Brak zbieżności jest błędem, nie cichą wartością** — ale flagi optymalizatora nie wolno mylić z jakością wyniku. Dwa z pięciu losowych punktów startowych zgłosiły niepowodzenie line searcha **po** osiągnięciu tej samej wartości funkcji celu co pozostałe trzy z dokładnością do `2·10⁻¹¹`. Dlatego reguła jest dwustopniowa. Historia krzywizny zbudowana blisko optimum potrafi wskazać kierunek, za którym line search nie umie pójść; **pierwsze niepowodzenie kasuje historię i ponawia krok najszybszego spadku**. Dopiero niepowodzenie przy pustej historii jest niepowodzeniem: estymator przyjmuje wynik, gdy norma gradientu jest poniżej dziesięciokrotności progu zbieżności, a poza tym **rzuca wyjątkiem z podaniem ρ i normy**. Restart zdjął wszystkie graniczne wywrotki, które wcześniej zależały od tego, o ile próg akceptacji rozminął się z rozmiarem zbioru. Replikacja bootstrapu, która rzuci, jest liczona i raportowana, nigdy po cichu pomijana — pominięcie przesuwałoby rozkład statystyki testowej.
+**Lack of convergence is an error, not a silent value** – but the optimiser's flags must not be confused with the quality of the result. Two of five random starting points reported a line search failure **after** reaching the same objective value as the other three to within `2·10⁻¹¹`. So the rule has two stages. A curvature history built close to the optimum can point in a direction along which the line search cannot go; **the first failure clears the history and repeats the step as steepest descent**. Only a failure with an empty history is a failure: the estimator accepts the result when the gradient norm is below ten times the convergence threshold, and otherwise **throws an exception stating ρ and the norm**. The restart removed all the borderline crashes that had earlier depended on how far the acceptance threshold missed the dataset size. A bootstrap replication that throws is counted and reported, never silently skipped – skipping would shift the distribution of the test statistic.
 
-### Wiele punktów startowych
+### Multiple starting points
 
-**Pięć startów tam, gdzie coś się rozstrzyga, i zapisana rozbieżność.** Zmierzona rozbieżność wartości funkcji celu między pięcioma losowymi punktami startowymi przy `ρ = −0,05` wynosi **najwyżej `2,0·10⁻¹¹`** na ujemnej log-wiarygodności rzędu `5·10³`. To jedenaście rzędów wielkości poniżej skali, na której rozstrzyga test ilorazu wiarygodności (χ² przy `p = 0,01` to 6,63), więc powtarzalność optimum jest rozstrzygnięta, a nie założona. Estymator liczy wszystkie pięć, bierze najlepsze i **raportuje rozrzut**; rozrzut powyżej `10⁻⁶` jest błędem, nie ciekawostką.
+**Five starts where something is being decided, and the discrepancy recorded.** The measured discrepancy of objective values between five random starting points at `ρ = −0,05` is **at most `2,0·10⁻¹¹`** on a negative log-likelihood of the order of `5·10³`. That is eleven orders of magnitude below the scale at which the likelihood ratio test decides (χ² at `p = 0,01` is 6,63), so the repeatability of the optimum is settled, not assumed. The estimator computes all five, takes the best and **reports the spread**; a spread above `10⁻⁶` is an error, not a curiosity.
 
-**Replikacje bootstrapu i syntetyczne zbiory analizy mocy dostają jeden start, i to nie jest odstępstwo.** Startują ciepło z dopasowania, które już zbiegło na danych o tym samym kształcie, co jest startem mocniejszym niż którykolwiek z pięciu losowych. Pięć startów należy do **tego jednego dopasowania, które o czymś rozstrzyga** — pomnożenie ich przez 3500 zbiorów kupiłoby wyłącznie pięciokrotny rachunek.
+**Bootstrap replications and the synthetic datasets of the power analysis get one start, and this is not a deviation.** They warm-start from a fit that has already converged on data of the same shape, which is a stronger start than any of the five random ones. The five starts belong to **that one fit that decides something** – multiplying them over 3500 datasets would only buy a bill five times larger.
 
-Gradient analityczny sprawdzony wobec różnic centralnych w sześciu współrzędnych: największy błąd względny **`2,5·10⁻⁷`**. Ten test wchodzi do `pnpm verify` w zadaniu 3.
+The analytical gradient was checked against central differences in six coordinates: the largest relative error is **`2,5·10⁻⁷`**. This test enters `pnpm verify` in task 3.
 
-## 2. Zależność zewnętrzna: nie
+## 2. External dependency: none
 
-**Optymalizator jest własny, ~150 linii w `scripts/rho/`.** Powody, w kolejności wagi:
+**The optimiser is our own, ~150 lines in `scripts/rho/`.** Reasons, in order of weight:
 
-1. Cała subtelność tego problemu siedzi w warunku krzywizny line searcha — czyli dokładnie w tym miejscu, które biblioteka schowałaby. Skoro pierwsza wersja spike'a przewróciła się właśnie na tym, ten fragment ma być widoczny i otestowany, a nie przyjęty na wiarę.
-2. Gradient analityczny wyprowadza się z modelu i tak; biblioteka bezgradientowa byłaby o rząd wielkości wolniejsza, a gradientowa i tak wymaga tej samej funkcji.
-3. Repo nie ma dziś ani jednej zależności runtime w `scripts/`. Dołożenie jej dla jednorazowego audytu kosztuje wpis w `knip.config.ts`, powierzchnię dostaw i decyzję do udokumentowania — przy 150 liniach, które i tak trzeba przetestować.
+1. All the subtlety of this problem sits in the curvature condition of the line search – exactly the place a library would hide. Since the first version of the spike fell over precisely there, this part is to be visible and tested, not taken on faith.
+2. The analytical gradient is derived from the model anyway; a gradient-free library would be an order of magnitude slower, and a gradient-based one needs the same function anyway.
+3. The repo today has not a single runtime dependency in `scripts/`. Adding one for a one-off audit costs an entry in `knip.config.ts`, supply chain surface and a decision to document – for 150 lines that must be tested anyway.
 
-Gdyby ta decyzja się kiedyś odwróciła, dokumentuje się ją tutaj.
+If this decision is ever reversed, it is documented here.
 
-## 3. Budżet czasu ściany
+## 3. Wall time budget
 
-Zmierzone na tej maszynie, jednowątkowo, przez `tsx`:
+Measured on this machine, single-threaded, through `tsx`:
 
-| operacja | czas |
+| operation | time |
 | --- | ---: |
-| jedno dopasowanie wewnętrzne, zimny start, `gtol = 10⁻⁵` | **97 ms** |
-| jedno dopasowanie wewnętrzne, ciepły start | **62 ms** |
-| **jedno pełne dopasowanie** (profil ρ złotym podziałem, 24 dopasowania wewnętrzne) | **0,9 s** |
-| **jedna replikacja bootstrapu parametrycznego** (dopasowanie pod H₀ + pełny profil) | **1,75 s** |
-| **cały bootstrap blokowy, 2000 replikacji** (2026-09-01, po separacji) | **≈ 2,7 s** |
+| one inner fit, cold start, `gtol = 10⁻⁵` | **97 ms** |
+| one inner fit, warm start | **62 ms** |
+| **one full fit** (ρ profile by golden section, 24 inner fits) | **0,9 s** |
+| **one parametric bootstrap replication** (fit under H₀ + full profile) | **1,75 s** |
+| **the whole block bootstrap, 2000 replications** (2026-09-01, after separation) | **≈ 2,7 s** |
 
-Stąd cały plan:
+Hence the whole plan:
 
-| przebieg | replikacje | czas |
+| run | replications | time |
 | --- | ---: | ---: |
-| estymata punktowa + krzywa profilowa, okno dziesięciu sezonów | — | < 10 s |
-| to samo, okno dziewięciu sezonów | — | < 10 s |
-| bootstrap parametryczny LRT, okno główne | 5 000 | **146 min** |
-| bootstrap blokowy po sezonach, okno główne | 2 000 | **≈ 3 s** |
-| kalibracja błędu I rodzaju (`ρ = 0`) | 2 000 | 40 min |
-| moc dla `ρ = −0,04 / −0,08 / −0,12` | 3 × 500 | 30 min |
-| powtórka LRT i bootstrapu blokowego na oknie dziewięciu sezonów | 2 000 + 2 000 | 40 min |
-| **razem** | | **≈ 4,3 h** |
+| point estimate + profile curve, ten-season window | – | < 10 s |
+| the same, nine-season window | – | < 10 s |
+| parametric bootstrap LRT, main window | 5 000 | **146 min** |
+| block bootstrap by season, main window | 2 000 | **≈ 3 s** |
+| type I error calibration (`ρ = 0`) | 2 000 | 40 min |
+| power for `ρ = −0,04 / −0,08 / −0,12` | 3 × 500 | 30 min |
+| repeat of LRT and block bootstrap on the nine-season window | 2 000 + 2 000 | 40 min |
+| **total** | | **≈ 4,3 h** |
 
-**Bootstrap blokowy przestał być pozycją w tym budżecie 2026-09-01.** Jego bloki sezonowe nie dzielą żadnego parametru poza ρ, więc profilowana wiarygodność się po nich rozpada i jedna krzywa na sezon obsługuje wszystkie replikacje jako ważone sumy (`scripts/rho/dixon-coles-blocks.ts`). Z 30 minut zrobiło się 2,7 s — dwa rzędy wielkości, zmierzone, nie oszacowane.
+**The block bootstrap stopped being an item in this budget on 2026-09-01.** Its season blocks share no parameter except ρ, so the profile likelihood splits over them and one curve per season serves all replications as weighted sums (`scripts/rho/dixon-coles-blocks.ts`). From 30 minutes it went down to 2,7 s – two orders of magnitude, measured, not estimated.
 
-Ma to jedną konsekwencję ważniejszą od samego czasu. **Pomiar pokrycia przedziału blokowego, dotąd niewykonalny**, kosztuje teraz około 40 minut (200 zbiorów × 4 ρ × 2000 losowań). Dopóki był niewykonalny, wybór między przedziałem percentylowym, BCa a zejściem na 95% musiał zapaść na teorii; teraz może zapaść na liczbie, tak jak zapadło pokrycie przedziału profilowego. Ta zmiana budżetu jest więc zmianą tego, co badanie umie rozstrzygnąć, a nie tylko tego, jak długo czeka.
+This has one consequence more important than the time itself. **Measuring the coverage of the block interval, so far unworkable**, now costs about 40 minutes (200 datasets × 4 ρ × 2000 draws). As long as it was unworkable, the choice between the percentile interval, BCa and dropping to 95% had to be made on theory; now it can be made on a number, as the coverage of the profile interval was. So this budget change is a change in what the study can decide, not only in how long it waits.
 
-**Stawka 1,20 s była pomiarem sprzed dwóch zmian, które ją podniosły** — sprawdzania τ dla wszystkich czterech niskich wyników i ponawiania ze świeżych losowych startów. Obie były słuszne, obu nie przemierzono, i przez to szacunek całego przebiegu chybiał o 46%. Zmierzone ponownie 2026-09-01 różnicowo: sto dodatkowych replikacji wydłużyło przebieg z 35 s na 367 s, czyli **1,75 s na replikację**. Ten dokument sam żąda mierzenia zamiast szacowania; regułę stosuje się także do samego dokumentu.
+**The rate of 1,20 s was a measurement from before two changes that raised it** – checking τ for all four low results and retrying from fresh random starts. Both were right, neither was re-measured, and so the estimate of the whole run missed by 46%. Re-measured 2026-09-01 by difference: a hundred extra replications lengthened the run from 35 s to 367 s, that is **1,75 s per replication**. This document itself demands measuring instead of estimating; the rule applies to the document itself too.
 
-Cztery godziny jednorazowo są do przyjęcia i **nie wymagają zrównoleglenia**. Gdyby wymagały, `node:worker_threads` jest oczywistą drogą — funkcja celu nie ma stanu dzielonego poza tablicą meczów — ale dokładanie tego teraz byłoby optymalizacją bez potrzeby.
+Four hours once are acceptable and **do not require parallelisation**. If they did, `node:worker_threads` is the obvious way – the objective function has no shared state beyond the array of matches – but adding it now would be optimisation without need.
 
-**`pnpm audit:rho-power` i `pnpm audit:rho` stoją poza `pnpm verify`**, tak jak `pnpm balance` i `pnpm test:e2e`. W bramce siedzą wyłącznie sekundowe testy z zadania 3.
+**`pnpm audit:rho-power` and `pnpm audit:rho` stand outside `pnpm verify`**, like `pnpm balance` and `pnpm test:e2e`. Only the second-long tests from task 3 sit in the gate.
 
-## 4. Replikacje, ziarna i reguła zatrzymania
+## 4. Replications, seeds and stopping rule
 
-Plan (2.2) żąda podania ich **przed** uruchomieniem, bo „dolosuję jeszcze setkę" jest cichym stopniem swobody. Zatem:
+The plan (2.2) requires stating them **before** running, because "I'll draw another hundred" is a silent degree of freedom. So:
 
-- **Bootstrap parametryczny losuje z ograniczonego MLE, nie z alternatywy z wyzerowanym ρ.** Do 2026-08-31 losował z `params` przy ρ ustawionym na zero, a to jest inny model: na przypiętym oknie ograniczone dopasowanie ma ujemną log-wiarygodność mniejszą o 0,150, a pojedyncze λ różnią się nawet o 0,039. Test ilorazu wiarygodności symuluje pod hipotezą zerową **dopasowaną pod hipotezą zerową** — użycie parametrów zakłócających z alternatywy przesuwa rozkład, z którego odczytuje się `p`, a przy statystyce leżącej na progu 0,01 to przesuwa werdykt. Dlatego `ProfileFit` niesie osobne `nullParams`. Ta sama poprawka dotyczy wiersza „dopasowanie bez τ" w raporcie.
+- **The parametric bootstrap draws from the constrained MLE, not from the alternative with ρ set to zero.** Until 2026-08-31 it drew from `params` with ρ set to zero, which is a different model: on the pinned window the constrained fit has a negative log-likelihood smaller by 0,150, and individual λ differ by as much as 0,039. The likelihood ratio test simulates under the null hypothesis **fitted under the null hypothesis** – using nuisance parameters from the alternative shifts the distribution from which `p` is read, and with a statistic lying at the 0,01 threshold that shifts the verdict. So `ProfileFit` carries separate `nullParams`. The same fix applies to the "fit without τ" row in the report.
 
-**Replikacja, która zawiodła, nie jest replikacją, która wypadła nisko.** Nieudane dopasowanie jest najpierw **ponawiane z trzech świeżych losowych startów**; dopiero potem liczy się jako awaria. Kwantyle i `p` liczy się wtedy wobec liczby **zamówionej**, nie ocalałej, a `p` raportuje się jako **przedział**: dolny koniec zakłada, że wszystkie awarie wypadłyby poniżej statystyki obserwowanej, górny — że powyżej. Przedział przekraczający próg 0,01 znaczy, że przebieg **nic nie rozstrzygnął** i trzeba go powtórzyć. Do 2026-08-31 kod liczył z krótszej tablicy, czyli robił dokładnie to pominięcie, którego ten dokument zakazuje akapit wyżej.
+**A replication that failed is not a replication that came out low.** A failed fit is first **retried from three fresh random starts**; only then does it count as a failure. Quantiles and `p` are then computed against the number **ordered**, not the number surviving, and `p` is reported as an **interval**: the lower end assumes that all failures would have fallen below the observed statistic, the upper end that above. An interval crossing the 0,01 threshold means that the run **decided nothing** and must be repeated. Until 2026-08-31 the code computed from the shorter array, that is it did exactly the omission that this document forbids one paragraph above.
 
-**Liczby replikacji są te z tabeli wyżej i są wiążące.**
+**The replication numbers are those in the table above and are binding.**
 
-- **Ziarna są jawne i deterministyczne**: replikacja `r` przebiegu `X` dostaje ziarno `BASE_X + r`, gdzie `BASE_LRT = 0x1d3c0de`, `BASE_BLOCK = 0x1d3c0de + 1_000_000`, `BASE_POWER = 0x1d3c0de + 2_000_000`. Ta sama baza co w pomiarze kosztu z 2026-08-28, żeby ziarna całego badania dały się odtworzyć z jednej liczby. Generatorem jest `src/logic/rng.ts` (Mulberry32), nigdy `Math.random()`.
-- **Reguła zatrzymania — zmieniona 2026-09-01 decyzją właściciela produktu. Pierwotne brzmienie zostaje niżej, bo protokół, którego historii nie widać, nie jest protokołem.**
+- **Seeds are explicit and deterministic**: replication `r` of run `X` gets the seed `BASE_X + r`, where `BASE_LRT = 0x1d3c0de`, `BASE_BLOCK = 0x1d3c0de + 1_000_000`, `BASE_POWER = 0x1d3c0de + 2_000_000`. The same base as in the cost measurement of 2026-08-28, so that the seeds of the whole study can be reproduced from one number. The generator is `src/logic/rng.ts` (Mulberry32), never `Math.random()`.
+- **Stopping rule – changed on 2026-09-01 by a decision of the product owner. The original wording stays below, because a protocol whose history cannot be seen is not a protocol.**
 
-  **Brzmienie pierwotne (2026-08-31), obowiązujące do zmiany:** `B = 5000` daje najmniejsze osiągalne `p` równe `1/5001` i błąd Monte Carlo `p` w okolicy 0,01 równy 0,0014. Jeżeli — i tylko jeżeli — wyjdzie `|p̂ − 0,01| < 3 · MC-SE`, czyli p̂ wpadnie w pas `0,0058–0,0142`, przebieg LRT zostaje **jednokrotnie** powtórzony przy `B = 20000` i decyduje ten drugi wynik. Nie ma trzeciej próby, a poza tym pasem nie ma pierwszego powtórzenia.
+  **Original wording (2026-08-31), in force until the change:** `B = 5000` gives the smallest achievable `p` equal to `1/5001` and a Monte Carlo error of `p` near 0,01 equal to 0,0014. If – and only if – `|p̂ − 0,01| < 3 · MC-SE` comes out, that is p̂ falls in the band `0,0058–0,0142`, the LRT run is repeated **once** at `B = 20000` and that second result decides. There is no third attempt, and outside that band there is no first repeat.
 
-  **Brzmienie obowiązujące (2026-09-01):** `B = 20000` od razu, jednym przebiegiem, bez etapu pośredniego. Próg `p < 0,01` i **wszystkie pozostałe kryteria pozostają bez zmian**; zmienia się wyłącznie liczba replikacji i to, że nie ma etapu, który mógłby ją podnieść.
+  **Wording in force (2026-09-01):** `B = 20000` at once, in one run, without an intermediate stage. The threshold `p < 0,01` and **all other criteria remain unchanged**; only the number of replications changes, and the fact that there is no stage that could raise it.
 
-  **Dlaczego.** Stałe `B = 20000` daje wyższą precyzję niezależnie od tego, gdzie wypadnie `p`, i usuwa prawdopodobne powtórzenie tych samych pierwszych 5000 ziaren. Przy zmierzonej stawce 1,75 s na replikację ścieżka literalna kosztuje 14,1 h, z czego 3,4 h trafiłoby do kosza w gałęzi, w której eskalacja i tak zachodzi.
+  **Why.** A fixed `B = 20000` gives higher precision regardless of where `p` falls, and removes the likely repetition of the same first 5000 seeds. At the measured rate of 1,75 s per replication the literal path costs 14,1 h, of which 3,4 h would go to waste in the branch in which escalation happens anyway.
 
-  **Czego ta zmiana NIE jest.** Nie jest równoważna pierwotnej regule: obie ścieżki dają tę samą liczbę **tylko w gałęzi, w której przebieg 5000 rzeczywiście uruchomiłby eskalację**. Gdyby `p̂` przy 5000 wypadło poza pasem, reguła pierwotna zatrzymałaby się tam i to tamten, mniej precyzyjny wynik by obowiązywał. Różnica między ścieżkami jest zatem realna, nie tylko czasowa — i idzie w stronę większej precyzji.
+  **What this change is NOT.** It is not equivalent to the original rule: both paths give the same number **only in the branch in which the 5000 run would actually trigger the escalation**. If `p̂` at 5000 fell outside the band, the original rule would stop there and that less precise result would apply. The difference between the paths is therefore real, not only one of time – and goes towards higher precision.
 
-  **Kiedy zapadła.** Nie „przed poznaniem `p`". Statystyka `LRT = 6,726` była już policzona ostatecznie (nie zależy od liczby replikacji), a przebieg mocy dał przybliżony rozkład zerowy ze skalibrowanym kwantylem 99% równym 6,354 — czyli **mocną przesłankę, że `p` wypadnie w pasie eskalacji**. Decyzja zapadła przed właściwym bootstrapem, ale **po zobaczeniu tej przesłanki**, i tak trzeba ją czytać. Nie wprowadza nowego stopnia swobody, bo nie zależy od tego, po której stronie progu `p` ostatecznie wypadnie — ale nie wolno jej opisywać jako podjętej w nieświadomości.
+  **When it was made.** Not "before knowing `p`". The statistic `LRT = 6,726` had already been computed for good (it does not depend on the number of replications), and the power run had given an approximate null distribution with a calibrated 99% quantile equal to 6,354 – that is **a strong premise that `p` would fall in the escalation band**. The decision was made before the actual bootstrap, but **after seeing that premise**, and that is how it must be read. It introduces no new degree of freedom, because it does not depend on which side of the threshold `p` eventually falls – but it must not be described as made in ignorance.
 
-  **Brak trzeciego przebiegu, w obie strony.** Jeżeli awarie replikacji dadzą przedziałowe `p` przecinające 0,01, wynik jest **nierozstrzygnięty** i nie ma kolejnej próby. Narzędzie samo to stwierdza (`reportStatus` → `inconclusive`), zamiast zostawiać ocenę czytającemu.
+  **No third run, in either direction.** If replication failures give an interval `p` crossing 0,01, the result is **unresolved** and there is no further attempt. The tool itself states this (`reportStatus` → `inconclusive`), instead of leaving the judgement to the reader.
 
-## 5. Czego ten dokument nie rozstrzyga
+## 5. What this document does not decide
 
-Nie rozstrzyga ρ, jego znaku, przedziału ani `p` — spike ich nie policzył i nie miał prawa. Nie rozstrzyga też werdyktu A–F: ten wymaga symulacji z zadania 6, nie samego dopasowania.
+It does not decide ρ, its sign, interval or `p` – the spike did not compute them and had no right to. It also does not decide the verdict A–F: that requires the simulation from task 6, not the fit itself.

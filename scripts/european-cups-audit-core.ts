@@ -136,7 +136,7 @@ export const variantById = (id: string): Variant => {
  * The model's own formula, RAW - the result is deliberately not clamped.
  * advanceProbabilities in src/logic clamps `edge` and not the output, so a
  * slope above `1 - base` produces pQualify > 1 and passes silently
- * (chapter 2, "usterka odporności"). An audit that clamped here would be
+ * (chapter 2, "robustness defect"). An audit that clamped here would be
  * unable to see the very defect it exists to catch.
  */
 export const rawAdvance = (
