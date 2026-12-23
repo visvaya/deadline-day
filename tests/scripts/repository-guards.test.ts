@@ -195,7 +195,10 @@ test("the release package keeps hidden entries of dist (public/.well-known)", ()
 test("the deploy asks the host for security.txt", () => {
   const workflow = readFileSync(".github/workflows/ci.yml", "utf8");
   const served = workflow.slice(workflow.indexOf("name: The served game is this release"));
-  expect(served.slice(0, served.indexOf("name: Report"))).toContain(
-    '"$PRODUCTION_URL/.well-known/security.txt" | grep'
+  const step = served.slice(0, served.indexOf("name: Report"));
+  // A file, not a pipe: a pipe keeps the bytes of an attempt that curl then retried.
+  expect(step).toContain(
+    '--output "$RUNNER_TEMP/security.txt" "$PRODUCTION_URL/.well-known/security.txt"'
   );
+  expect(step).toContain("grep '^Contact:' \"$RUNNER_TEMP/security.txt\"");
 });
