@@ -1,230 +1,233 @@
-# Autosave partii w trakcie rozgrywki
+# Autosave of a game in progress
 
-Decyzja z 2026-08-13: zamyka dług techniczny „brak persystencji”.
+Decision of 2026-08-13: closes the technical debt of "no persistence".
 
-## Kontekst — dwie niezależne przyczyny odświeżania
+## Context: two independent causes of a refresh
 
-Gracz zgłosił, że gra restartuje się od zera po przełączeniu aplikacji na telefonie albo po chwilowym wygaszeniu ekranu. Badanie kodu wykazało dwie osobne przyczyny, obie realne:
+The player reported that the game restarts from scratch after switching the app on a phone or after the screen dims for a moment. An investigation of the code found two separate causes, both real:
 
-**1. Klient HMR Vite (tylko `pnpm dev`).** `node_modules/vite/dist/client/client.mjs:997-1004` — po zdarzeniu `vite:ws:disconnect` klient loguje „server connection lost. Polling for restart...", czeka na pierwszy udany ping i **bezwarunkowo woła `location.reload()`**. Gracz testował przez `pnpm dev --host` po Wi-Fi; zgaszenie ekranu telefonu zrywa websocket, więc po powrocie przeładowanie jest gwarantowane, niezależnie od tego, czy przeglądarka w ogóle wyrzuciła kartę z pamięci. Tej przyczyny nie ma na zbudowanym bundlu — `vite preview` i zwykły hosting nie wstrzykują klienta HMR.
+**1. Vite HMR client (`pnpm dev` only).** `node_modules/vite/dist/client/client.mjs:997-1004`: after the `vite:ws:disconnect` event the client logs "server connection lost. Polling for restart...", waits for the first successful ping and **unconditionally calls `location.reload()`**. The player tested through `pnpm dev --host` over Wi-Fi; the phone screen going dark breaks the websocket, so on return the reload is guaranteed, regardless of whether the browser evicted the tab from memory at all. This cause does not exist on the built bundle: `vite preview` and ordinary hosting do not inject the HMR client.
 
-**2. Wyrzucanie karty z pamięci przez przeglądarkę mobilną (dotyczy produkcji).** Cały `GameState` żył wyłącznie w `useReducer` (`src/ui/app.tsx`). W `src/` nie ma `location.reload()`, `meta refresh`, service workera ani `key` remountującego drzewo — po odzyskaniu karty React startował od `initialState()`.
+**2. The mobile browser evicting the tab from memory (applies to production).** The whole `GameState` lived only in `useReducer` (`src/ui/app.tsx`). In `src/` there is no `location.reload()`, `meta refresh`, service worker or a `key` remounting the tree; after the tab was recovered React started from `initialState()`.
 
-Autosave zamyka obie przyczyny naraz: nawet jeśli strona się przeładuje (z dowolnego powodu), partia wraca w tym samym miejscu.
+Autosave closes both causes at once: even if the page reloads (for any reason), the game returns at the same place.
 
-## Projekt: snapshot całego stanu, nie replay akcji
+## Design: a snapshot of the whole state, not a replay of actions
 
-`GameState` jest w pełni serializowalny do JSON (same prymitywy, tablice i obiekty proste), a `rngState: number` plus czysty `gameReducer` sprawiają, że odtworzony snapshot to dokładna kontynuacja, bit w bit — dokładnie ten sam mechanizm, który golden master wykorzystuje do porównań.
+`GameState` is fully serialisable to JSON (only primitives, arrays and plain objects), and `rngState: number` plus the pure `gameReducer` make the restored snapshot an exact continuation, bit for bit: exactly the same mechanism that the golden master uses for comparisons.
 
-Rozważaliśmy replay z `state.akcje` (mniejszy zapis, już istnieje w `game-archive.ts` dla ukończonych partii), ale token listy rejestruje tylko decyzje kartowe (`START:*`, `BIERZ`, `TARG`, `PAS`, `CZAS`), bez akcji strukturalnych (`OPEN_OFFERS`, `ADVANCE`, `RUN_EPILOGUE`) — odtworzyłby stan po auto-przewinięciu do najbliższej decyzji, nie ekran, na którym gracz naprawdę był (np. przegląd rynku między kartami). Snapshot ma też tę zaletę, że nie zależy od `src/logic/simulate.ts`.
+We considered a replay of `state.akcje` (a smaller save, already in `game-archive.ts` for finished games), but the token list records only card decisions (`START:*`, `BIERZ`, `TARG`, `PAS`, `CZAS`), without structural actions (`OPEN_OFFERS`, `ADVANCE`, `RUN_EPILOGUE`); it would restore the state after auto-advancing to the nearest decision, not the screen the player was really on (e.g. the market overview between cards). The snapshot also has the advantage that it does not depend on `src/logic/simulate.ts`.
 
-Implementacja: `src/ui/game-save.ts` (odczyt i zapis `localStorage`) i `src/logic/game-save-schema.ts` (kształt, wersja schematu i walidacja przy odczycie, od 2026-11-15), klucz `deadline-day:game-save`, wzorowany na `src/ui/game-archive.ts` (ten sam styl walidatora kształtu, ten sam wzorzec `schemaVersion`).
+Implementation: `src/ui/game-save.ts` (reading and writing `localStorage`) and `src/logic/game-save-schema.ts` (shape, schema version and validation on read, since 2026-11-15), the key `deadline-day:game-save`, modelled on `src/ui/game-archive.ts` (the same style of shape validator, the same `schemaVersion` pattern).
 
-## Zasada: zapisujemy tylko fazy rozgrywki
+## Rule: we save only gameplay phases
 
-`RESUMABLE_PHASES` w `game-save-schema.ts`: `przeglad`, `okno`, `polSezonu`, `koniecSezonu`, `werdykt`, `epilog` i — od 2026-09-14 — `final`. Zapis kasuje się w `start` i `wybor`, więc porzucenie kariery (`CONFIRM_RESTART` → `wybor`) i rozpoczęcie następnej czyszczą go same. Kasuje tylko karta, która ten zapis sama wczytała albo zrobiła (niżej, „Dwie karty”).
+`RESUMABLE_PHASES` in `game-save-schema.ts`: `przeglad`, `okno`, `polSezonu`, `koniecSezonu`, `werdykt`, `epilog` and, since 2026-09-14, `final`. The save is erased in `start` and `wybor`, so abandoning a career (`CONFIRM_RESTART` → `wybor`) and starting the next one clear it by themselves. Only the tab that loaded or made this save itself erases it (below, "Two tabs").
 
-**`final` dołączyło 2026-09-14 i warto zapisać dlaczego, bo pierwotne wykluczenie brzmiało rozsądnie.** Argumentem było, że ukończoną partię trzyma już archiwum (`saveFinishedGame`). Trzyma jednak **wynik, nie ekran**: wpis archiwum niesie klub, tytuł, punkty dziedzictwa, liczbę podpisanych zawodników i replay — i ani linijki „ten, któremu odmówiłeś", ani nagłówków, ani „Wyjątkowych historii". Przełączenie karty na ekranie dziedzictwa kasowało więc **całą wypłatę** za osiem do dwunastu minut gry, zostawiając wiersz w tabeli — i to dokładnie w sytuacji, dla której ten zapis powstał: mobilna przeglądarka wyrzucająca kartę z pamięci. Zapis w `final` nic nie psuje, bo `saveFinishedGame` jest idempotentne, a następna kariera i tak przechodzi przez `wybor`.
+**`final` joined on 2026-09-14, and it is worth recording why, because the original exclusion sounded reasonable.** The argument was that a finished game is already kept by the archive (`saveFinishedGame`). It keeps **the result, not the screen**, though: an archive entry carries the club, the title, the legacy points, the number of signed players and the replay, and not one line of „ten, któremu odmówiłeś” (the one you turned down), nor the headings, nor „Wyjątkowych historii” (Exceptional stories). Switching the tab on the legacy screen therefore erased the **entire payout** for eight to twelve minutes of play, leaving a row in the table, and exactly in the situation this save was created for: a mobile browser evicting the tab from memory. A save in `final` breaks nothing, because `saveFinishedGame` is idempotent, and the next career goes through `wybor` anyway.
 
 ## Guard: `engineVersion`
 
-Zapis jest odrzucany, gdy `engineVersion` (stemplowany z `CURRENT_VERSION` w `src/data/changelog.ts`) nie zgadza się z bieżącą wersją silnika. Świadoma decyzja: zmiana silnika (nowa mechanika, zmiana kształtu `GameState`) unieważnia stare zapisy zamiast próbować je migrować — nikt jeszcze żadnych zapisów w trakcie rozgrywki nie ma, więc koszt tej decyzji jest zerowy dziś i niski w przyszłości (utracona jedna partia w toku, nie cała kariera — ukończone partie żyją osobno w archiwum).
+The save is rejected when `engineVersion` (stamped from `ENGINE_REVISION` in `src/logic/engine-version.ts`) does not match the current engine version. A deliberate decision: an engine change (new mechanic, change of the `GameState` shape) invalidates old saves instead of trying to migrate them; nobody has any saves in progress yet, so the cost of this decision is zero today and low in the future (one lost game in progress, not the whole career: finished games live separately in the archive).
 
-## Furtka: `?reset` w URL
+## Escape hatch: `?reset` in the URL
 
-`inspectGameSave()` kasuje zapis i zwraca `empty`, gdy `window.location.search` zawiera `reset`. Daje graczowi (i deweloperowi przy debugowaniu) pewny sposób wyjścia z ewentualnego zatrutego zapisu bez otwierania devtoolsów.
+`inspectGameSave()` erases the save and returns `empty` when `window.location.search` contains `reset`. It gives the player (and the developer when debugging) a sure way out of a possibly poisoned save without opening devtools.
 
-Po skasowaniu sam parametr `reset` znika z adresu (`dropResetParam`, `history.replaceState` w efekcie; od 2026-12-23). Zostawiony w adresie kasował nową karierę przy każdym kolejnym przeładowaniu.
+After erasing, the `reset` parameter itself disappears from the address (`dropResetParam`, `history.replaceState` in an effect; since 2026-12-23). Left in the address, it erased the new career on every further reload.
 
-## Zapis odciskiem palca, nie na każdy render
+## Saving by fingerprint, not on every render
 
-`TICK` zmienia `czas` co sekundę; stringifikacja całego stanu raz na sekundę na telefonie byłaby marnotrawstwem. `saveFingerprint()` w `game-save.ts` buduje krótki string z pól strukturalnych (`faza`, `krok`, `ruchy`, `decisionIndex`, `przeciagniecia`, `epilogIdx`, `timerWl`, id zawodnika z karty) — zapis leci tylko, gdy odcisk się zmieni, czyli raz na akcję gracza. Dodatkowo `visibilitychange → hidden` i `pagehide` wymuszają zapis tuż przed zejściem w tło, żeby złapać aktualny `czas`, którego fingerprint nie śledzi.
+`TICK` changes `czas` every second; stringifying the whole state once per second on a phone would be wasteful. `saveFingerprint()` in `game-save.ts` builds a short string from the structural fields (`faza`, `krok`, `ruchy`, `decisionIndex`, `przeciagniecia`, `epilogIdx`, `timerWl`, the id of the player on the card): the save goes out only when the fingerprint changes, that is, once per player action. In addition, `visibilitychange → hidden` and `pagehide` force a save just before going to the background, to capture the current `czas`, which the fingerprint does not track.
 
-## Dwie karty: zapis należy do tej, w której gracz działał ostatnio (2026-12-23)
+## Two tabs: the save belongs to the tab the player last acted in (2026-12-23)
 
-Zapis jest jeden, a kart może być kilka. Karta ze starszym stanem nadpisywała go przy zamknięciu albo zejściu w tło. Karta na ekranie startowym kasowała karierę rozpoczętą obok.
+There is one save, and there can be several tabs. A tab with an older state overwrote it on close or when going to the background. A tab on the start screen erased a career started next to it.
 
-Reguła:
+Rule:
 
-- **Działanie gracza przejmuje zapis.** Każda akcja z ekranu idzie przez `playerDispatch` (`src/ui/use-save-slot.ts`) i od tej chwili ta karta może zapisywać. Jeśli zapis w tym czasie zmienił ktoś inny, karta zapisuje od razu, także gdy akcja niczego w grze nie zmienia. Wyjątek: porzucanie kariery (`ASK_RESTART`, `CANCEL_RESTART`, `CONFIRM_RESTART`) niczego nie przejmuje. Otwarcie pytania, rezygnacja z niego, zapis w tle i timer pod otwartym pytaniem zostawiają cudzy zapis.
-- **Sam z siebie nikt cudzego nie nadpisuje.** Timer, rozliczenie czasu w tle i zapis przy `visibilitychange`/`pagehide` idą zwykłym `dispatch`. Gdy zapis zmienił ktoś inny, nie zapisują i nie kasują.
-- **Kasuje tylko właściciel zapisu.** Karta usuwa wyłącznie to, co sama wczytała albo zapisała. Porzucenie kariery w karcie ze starszym stanem zostawia karierę z drugiej. Karta, która nie miała kariery, nie kasuje nic. Dwa wyjątki kasują zapis bez tego sprawdzenia, bo są jawną prośbą gracza o czysty start: przycisk „Porzuć zapis i zacznij od nowa” na ekranie awarii (`src/ui/components/error-boundary.tsx`) i parametr `?reset`.
-- **Karta mówi o tym graczowi.** Trwały baner „Ta gra zmieniła się w innej karcie. Zapisze się stan z karty, w której zagrasz jako ostatniej. Odśwież stronę, żeby wczytać najnowszy zapis.” Gdy zapis usunięto, odświeżenie nic by nie wczytało, więc baner brzmi: „Zapis tej gry usunięto w innej karcie. Jeśli będziesz tu dalej grać, gra zapisze się ponownie.” Baner pojawia się tylko w karcie, która ma własną karierę. Działanie gracza, który widział go wcześniej, zamyka go po udanym zapisie. Baner wywołany dopiero tym działaniem zostaje. Baner o nieudanym zapisie, który ten baner zastąpił, wraca, jeśli zapis dalej się nie udaje; zamknięty przez gracza nie wraca.
+- **A player action takes over the save.** Every action from the screen goes through `playerDispatch` (`src/ui/use-save-slot.ts`), and from that moment this tab may save. If someone else changed the save in the meantime, the tab saves immediately, also when the action changes nothing in the game. Exception: abandoning a career (`ASK_RESTART`, `CANCEL_RESTART`, `CONFIRM_RESTART`) takes over nothing. Opening the question, cancelling it, a background save and a timer under an open question leave someone else's save alone.
+- **On its own, nobody overwrites someone else's save.** The timer, background time reconciliation and the save on `visibilitychange`/`pagehide` go through the ordinary `dispatch`. When someone else changed the save, they neither save nor erase.
+- **Only the save's owner erases it.** A tab removes only what it loaded or saved itself. Abandoning a career in a tab with an older state leaves the career from the other tab. A tab that had no career erases nothing. Two exceptions erase the save without this check, because they are the player's explicit request for a clean start: the „Porzuć zapis i zacznij od nowa” (Discard the save and start over) button on the error screen (`src/ui/components/error-boundary.tsx`) and the `?reset` parameter.
+- **The tab tells the player about it.** A persistent banner: „Ta gra zmieniła się w innej karcie. Zapisze się stan z karty, w której zagrasz jako ostatniej. Odśwież stronę, żeby wczytać najnowszy zapis.” (This game changed in another tab. The state from the tab you play in last will be saved. Refresh the page to load the newest save.) When the save was removed, a refresh would load nothing, so the banner reads: „Zapis tej gry usunięto w innej karcie. Jeśli będziesz tu dalej grać, gra zapisze się ponownie.” (The save of this game was removed in another tab. If you keep playing here, the game will save again.) The banner appears only in a tab that has its own career. An action by a player who saw it earlier closes it after a successful save. A banner triggered only by this action stays. A failed-save banner that this banner replaced comes back if the save still keeps failing; one closed by the player does not come back.
 
-Rewizją zapisu jest jego tekst w `localStorage` (`createSaveSlot` w `game-save.ts`): przed zapisem i kasowaniem karta porównuje go z tym, co sama ostatnio widziała. Format zapisu się nie zmienia. Sam listener `storage` nie wystarcza, bo uśpiona karta może zdarzenie przegapić. Listener (razem z `visibilitychange`) służy tylko temu, żeby baner pojawił się od razu. Porównanie i zapis nie są atomowe między kartami: dwie karty zapisujące w tej samej chwili mogą się minąć, i to ryzyko jest przyjęte.
+The revision of the save is its text in `localStorage` (`createSaveSlot` in `game-save.ts`): before saving and erasing, the tab compares it with what it last saw itself. The save format does not change. The `storage` listener alone is not enough, because a sleeping tab can miss the event. The listener (together with `visibilitychange`) serves only to make the banner appear at once. The comparison and the save are not atomic between tabs: two tabs saving at the same moment can pass each other, and this risk is accepted.
 
-Odrzucone: karta tylko do odczytu aż do odświeżenia (gracz, który gra dalej w starej karcie, traciłby postęp) i samoczynne przeładowanie starej karty (dwie widoczne karty przeładowywałyby się nawzajem).
+Rejected: a read-only tab until refresh (a player who keeps playing in the old tab would lose progress) and an automatic reload of the old tab (two visible tabs would reload each other).
 
-## Timer w tle: pogodzenie z zegarem systemowym (rewizja 2026-08-13)
+## Background timer: reconciling with the system clock (revision 2026-08-13)
 
-Pierwsza wersja tej decyzji zakładała, że odliczanie po prostu tyka dalej w tle bez zmian. W praktyce mobilna przeglądarka z wygaszonym ekranem **zawiesza wykonywanie JavaScriptu**, więc `setInterval` napędzający `TICK` też się zawiesza — `czas` zamrażałby się na wartości sprzed wygaszenia, co dawałoby graczowi darmowy, nieograniczony czas na decyzję przy każdym zgaszeniu ekranu. Żadna strona internetowa nie może zmusić przeglądarki, by nie zawieszała JS w tle — to ochrona baterii na poziomie systemu, nie coś do obejścia.
+The first version of this decision assumed that the countdown simply keeps ticking in the background unchanged. In practice a mobile browser with the screen off **suspends JavaScript execution**, so the `setInterval` driving `TICK` is suspended too: `czas` would freeze at the value from before the screen went off, which would give the player free, unlimited time for a decision at every screen-off. No web page can force the browser not to suspend JS in the background: it is battery protection at the system level, not something to work around.
 
-Zamiast tego licznik jest rekoncyliowany względem **zegara systemowego** przy każdym powrocie do gry, nie względem tyknięć timera. Nowa, czysta akcja reducera:
+Instead, the counter is reconciled against the **system clock** on every return to the game, not against timer ticks. A new, pure reducer action:
 
 ```ts
 { type: "RECONCILE_TIME"; elapsedSeconds: number }
 ```
 
-(`src/data/types.ts`, obsługa w `src/logic/game-reducer.ts`) — ponownie wykorzystuje dokładnie tę samą ścieżkę co wygaśnięcie `TICK` (`decide(rng, base, "pass")`), tylko dla dowolnego odcinka czasu zamiast jednej sekundy. Nigdy nie jest dispatchowana przez `autoAdvance`/`simulateGame`/golden headless, więc golden master i replaye pozostają nietknięte.
+(`src/data/types.ts`, handling in `src/logic/game-reducer.ts`): it reuses exactly the same path as a `TICK` expiry (`decide(rng, base, "pass")`), only for any segment of time instead of one second. It is never dispatched by `autoAdvance`/`simulateGame`/golden headless, so the golden master and replays stay untouched.
 
-UI dispatchuje tę akcję z realnym odstępem czasu w dwóch miejscach (`src/ui/app.tsx` i `src/ui/use-hidden-tab-time.ts`):
+UI dispatches this action with the real time gap in two places (`src/ui/app.tsx` and `src/ui/use-hidden-tab-time.ts`):
 
-1. **Wznowienie po przeładowaniu** — `savedAt` z zapisu (`game-save.ts`) kontra `Date.now()` przy montażu.
-2. **Ta sama sesja, bez przeładowania** (przeglądarka zawiesiła kartę, ale jej nie wyrzuciła) — para zdarzeń `visibilitychange` (`hidden` zapamiętuje znacznik czasu, `visible` liczy różnicę).
+1. **Resume after a reload**: `savedAt` from the save (`game-save.ts`) against `Date.now()` on mount.
+2. **The same session, without a reload** (the browser suspended the tab but did not evict it): the pair of `visibilitychange` events (`hidden` remembers the timestamp, `visible` computes the difference).
 
-Jeśli różnica jest mniejsza niż pozostały `czas`, licznik po prostu doszlusowuje w dół — gracz wraca do tej samej karty z krótszym czasem. Jeśli różnica jest większa lub równa, karta zostaje automatycznie spasowana dokładnie tak, jakby wygasła na pierwszym planie — **zawsze tylko jedna karta**, niezależnie od tego, jak długo gracza nie było (nie ma kaskadowego auto-pasowania kolejnych kart za czas, którego nigdy nie widziały).
+If the difference is smaller than the remaining `czas`, the counter simply catches down: the player returns to the same card with less time. If the difference is greater or equal, the card is automatically passed exactly as if it had expired in the foreground: **always only one card**, regardless of how long the player was away (there is no cascading auto-pass of further cards for time they never saw).
 
-**Ukryta karta (2026-12-23).** Przeglądarki na komputerze i Androidzie dalej wywołują timer w tle, więc tyknięcia w ukrytej karcie się nie liczą, a czas nalicza się raz, po powrocie (`src/ui/use-hidden-tab-time.ts`). Pominięte tyknięcia są dolną granicą naliczenia, żeby ukrycia krótsze niż sekunda nie zatrzymały licznika. Zapis z ukrytej karty niesie `savedAt` z chwili ukrycia, cofnięte w razie potrzeby tak, żeby objęło pominięte tyknięcia. Przeładowanie ukrytej karty niczego nie nalicza: całą przerwę rozlicza się raz, po powrocie, więc jedna nieobecność pasuje najwyżej jedną ofertę.
+**A hidden tab (2026-12-23).** Desktop and Android browsers still fire the timer in the background, so ticks in a hidden tab do not count, and the time is charged once, on return (`src/ui/use-hidden-tab-time.ts`). The skipped ticks are the lower bound of the charge, so that a hiding shorter than a second does not stop the counter. A save from a hidden tab carries `savedAt` from the moment of hiding, moved back if needed so that it covers the skipped ticks. A reload of a hidden tab charges nothing: the whole break is reconciled once, on return, so one absence passes at most one offer.
 
-**Powiadomienie o treści „Czas na podjęcie decyzji minął. Przechodzisz do kolejnej oferty/ekranu."** pojawia się wyłącznie wtedy, gdy rekoncyliacja faktycznie wygasiła kartę — obliczane synchronicznie *przed* dispatchem (`wouldExpire()` w `app.tsx`), żeby uniknąć migotania: baner ogólny „Wznowiono przerwaną partię." i baner specyficzny „Czas minął..." nigdy nie pokazują się jeden po drugim w tej samej klatce.
+**The notice „Czas na podjęcie decyzji minął. Przechodzisz do kolejnej oferty/ekranu.”** (Time to make a decision has passed. You are moving to the next offer/screen.) appears only when the reconciliation actually expired the card: computed synchronously *before* the dispatch (`wouldExpire()` in `app.tsx`), to avoid flicker: the generic banner „Wznowiono przerwaną partię.” (Resumed an interrupted game.) and the specific banner „Czas minął...” (Time is up...) never show one after the other in the same frame.
 
-Ten sam komunikat pojawia się też przy zwykłym wygaśnięciu timera na pierwszym planie (`TICK`, gracz aktywnie patrzy na ekran) — wcześniej auto-pas po wyczerpaniu 15 sekund był całkowicie cichy, co samo w sobie było źródłem konfuzji niezależnym od wygaszania ekranu.
+The same message also appears on a normal timer expiry in the foreground (`TICK`, the player actively looking at the screen): before, auto-pass after 15 seconds ran out was completely silent, which in itself was a source of confusion independent of the screen going off.
 
-### Poprawka 2026-08-13: sztafeta powiadomienia przez reload
+### Fix 2026-08-13: relaying the notice through a reload
 
-Pierwsza wersja mechanizmu miała lukę odkrytą na żywym przykładzie: gracz gasi ekran z ok. 3 s do końca timera, wraca po ok. 5 s. Zdarzenie `visibilitychange → visible` **poprawnie** wykrywa wygaśnięcie w tej samej sesji i pokazuje baner „Czas minął" — ale to ulotny stan Reacta. Jeśli chwilę później i tak dojdzie do przeładowania strony (typowo: klient HMR Vite kończy reconnect websocketu dopiero *po* powrocie karty na pierwszy plan i wtedy woła `location.reload()`), ten baner znika razem z całym drzewem komponentów. Nowe zamontowanie widzi już świeżo dobraną kartę z pełnym `czas` i zapisanym `savedAt` sprzed chwili — z jego punktu widzenia różnica czasu jest znikoma, więc słusznie (ale błędnie z perspektywy gracza) rozpoznaje to jako zwykłe wznowienie, nie timeout. Efekt: ekran „mruga" poprawnym komunikatem, po czym podmienia go na „Wznowiono przerwaną partię."
+The first version of the mechanism had a gap found on a live example: the player turns the screen off with about 3 s left on the timer and returns after about 5 s. The `visibilitychange → visible` event **correctly** detects the expiry in the same session and shows the „Czas minął” banner, but that is transient React state. If the page then reloads a moment later anyway (typically: the Vite HMR client finishes reconnecting the websocket only *after* the tab returns to the foreground and then calls `location.reload()`), that banner disappears with the whole component tree. The new mount already sees a freshly drawn card with the full `czas` and a `savedAt` stored a moment ago; from its point of view the time difference is negligible, so it correctly (but wrongly from the player's perspective) recognises this as an ordinary resume, not a timeout. Effect: the screen "blinks" the correct message, then replaces it with „Wznowiono przerwaną partię.”
 
-Naprawione krótkotrwałą sztafetą w osobnym kluczu `deadline-day:pending-timeout-notice` (TTL 10 s, `game-save.ts`): za każdym razem, gdy baner „Czas minął" faktycznie się pokazuje (czy to z `TICK`, czy z `RECONCILE_TIME` w dowolnej ścieżce), `markPendingTimeoutNotice()` zapisuje znacznik czasu. Kolejne zamontowanie sprawdza `peekPendingTimeoutNotice()` **przed** świeżym wyliczeniem z zegara — jeśli flaga jest aktualna, wynik to `"timedOut"` niezależnie od tego, że na tym konkretnym montażu nie ma już nic do rekoncyliacji (odczyt jest nieniszczący, bezpieczny pod podwójnym wywołaniem StrictMode; kasowanie flagi to osobny, bezwarunkowy efekt, idempotentny jak `removeItem`).
+Fixed with a short-lived relay in a separate key `deadline-day:pending-timeout-notice` (TTL 10 s, `game-save.ts`): every time the „Czas minął” banner actually shows (whether from `TICK` or from `RECONCILE_TIME` on any path), `markPendingTimeoutNotice()` writes a timestamp. The next mount checks `peekPendingTimeoutNotice()` **before** the fresh calculation from the clock: if the flag is current, the result is `"timedOut"` regardless of the fact that on this particular mount there is nothing left to reconcile (the read is non-destructive, safe under StrictMode's double call; clearing the flag is a separate, unconditional effect, idempotent like `removeItem`).
 
-Przy okazji baner dla obu przypadków (`"resumed"` i `"timedOut"`) pokazuje się teraz **synchronicznie**, od razu z `resumeNotice`, zamiast czekać, aż dispatch `RECONCILE_TIME` faktycznie rozwiąże kartę i zmieni `state.log` — ten odroczony mechanizm nie miał już sensu, skoro źródłem prawdy o „czy to timeout" może być zarówno świeże wyliczenie z zegara, jak i sztafeta z poprzedniej sesji.
+By the way, the banner for both cases (`"resumed"` and `"timedOut"`) now shows **synchronously**, at once with `resumeNotice`, instead of waiting for the `RECONCILE_TIME` dispatch to actually resolve the card and change `state.log`; that deferred mechanism no longer made sense, since the source of truth for "is this a timeout" can be both a fresh calculation from the clock and a relay from the previous session.
 
-**Pułapka po drodze, niezwiązana z tą konkretną luką:** licznik `latestCzas` (używany przez efekt `TICK`, żeby wiedzieć, czy *to konkretne* tyknięcie wygasi kartę) musiał być przypisywany wprost podczas renderu, nie przez osobny `useEffect` — przy serii tyknięć zbitych w jedną porcję (co w testach ujawnia `vi.advanceTimersByTimeAsync` jednym dużym skokiem) efekt-lustro nie zdążyłby się uruchomić między kolejnymi tyknięciami, więc referencja cały czas widziałaby tę samą, nieaktualną wartość.
+**A pitfall on the way, unrelated to this particular gap:** the `latestCzas` counter (used by the `TICK` effect to know whether *this particular* tick will expire the card) had to be assigned directly during render, not through a separate `useEffect`: with a series of ticks bunched into one batch (which in tests `vi.advanceTimersByTimeAsync` reveals with one big jump), the mirror effect would not have time to run between successive ticks, so the reference would see the same, stale value all along.
 
-## Świadomie odrzucone
+## Deliberately rejected
 
-- **Przycisk „Kontynuuj partię".** Zamiast dodatkowego kroku po stronie gracza, wznowienie jest ciche — gra wraca dokładnie tam, gdzie była (z ewentualnie doszlusowanym czasem), z banerem informacyjnym (ten sam `NotificationBanner`, którego używają powiadomienia o transakcjach).
+- **The „Kontynuuj partię” (Continue game) button.** Instead of an extra step on the player's side, resuming is silent: the game returns exactly where it was (with time possibly caught down), with an informational banner (the same `NotificationBanner` that transaction notifications use).
 
-## Uwaga do formatu zapisu – pole dodane później to zawsze migracja
+## Note on the save format: a field added later is always a migration
 
-Dodanie pola do zapisywanego stanu wymaga migracji wypełniającej je dla starych zapisów. Traktowanie brakującego pola jako „jeszcze nie zrobione" wygląda na bezpieczny domyślny wybór, ale wobec gracza wracającego po przerwie potrafi uruchomić fałszywe zachowanie – stary zapis nie oznacza „nie zrobione", tylko „nagrane przed tym polem".
+Adding a field to the saved state requires a migration that fills it for old saves. Treating a missing field as "not done yet" looks like a safe default choice, but for a player returning after a break it can trigger false behaviour: an old save does not mean "not done", only "recorded before this field".
 
-## Wersjonowanie — strażnik pilnował liczby, której nikt nie ruszał (2026-08-17)
+## Versioning: the guard watched a number nobody moved (2026-08-17)
 
-Zgłoszone w przeglądzie kodu. `readGameSave` odrzucał zapis, gdy `engineVersion` nie zgadzał się z bieżącym — czyli strażnik działał poprawnie. Problem był w tym, na co patrzył: na `CURRENT_VERSION` z `src/data/changelog.ts`, wersję **widoczną dla gracza**.
+Reported in a code review. `readGameSave` rejected a save when `engineVersion` did not match the current one, so the guard worked correctly. The problem was what it looked at: `CURRENT_VERSION` from `src/data/changelog.ts`, the version **visible to the player**.
 
-Te dwie rzeczy zmieniają się z zupełnie różnych powodów. Wersja w changelogu rusza się, gdy jest o czym napisać graczowi; silnik zmienia zachowanie niezależnie od tego, czy jest. **`CURRENT_VERSION` stało na 0.82 przez wymianę rdzenia sezonu na silnik meczowy, przebudowę pozycji na formacje i dwie rekalibracje progów** — a strażnik przez cały ten czas przepuszczał zapisy, bo liczba się zgadzała.
+These two things change for completely different reasons. The changelog version moves when there is something to tell the player; the engine changes behaviour whether or not there is. **`CURRENT_VERSION` stood at 0.82 through replacing the season core with a match engine, rebuilding positions into formations and two threshold recalibrations**, and the guard let saves through the whole time, because the number matched.
 
-### Rozdzielenie
+### Separation
 
-| Stała | Gdzie | Kiedy się rusza |
+| Constant | Where | When it moves |
 | --- | --- | --- |
-| `CURRENT_VERSION` | `src/data/changelog.ts` | gdy jest o czym powiedzieć graczowi |
-| **`ENGINE_REVISION`** | `src/logic/engine-version.ts` | **przy każdej zmianie zachowania reducera** |
-| `REPLAY_FORMAT_VERSION` | `src/logic/engine-version.ts` | gdy zmienia się słownik akcji w replayach |
+| `CURRENT_VERSION` | `src/data/changelog.ts` | when there is something to tell the player |
+| **`ENGINE_REVISION`** | `src/logic/engine-version.ts` | **with every change to the reducer's behaviour** |
 
-`schemaVersion` zostaje bez zmian i pilnuje czegoś trzeciego — **kształtu** zapisu. Zapis może mieć poprawny kształt i nieaktualne znaczenie; to są dwie różne awarie i mają dwa różne strażniki.
+`schemaVersion` stays unchanged and guards something third: the **shape** of the save. A save can have a valid shape and an outdated meaning; these are two different failures and they have two different guards.
 
-## Schemat 9 — migracja identyfikatorów metryk analityka (2026-09-03)
+## Schema 9: migration of analyst metric identifiers (2026-09-03)
 
-Audyt metryk zmienił dwa identyfikatory przechowywane na aktywnej karcie: `goalsPreventedRate` → `goalsPreventedPer90` i `dangerousOpponentHalfRecoveryPct` → `dangerousOpponentHalfRecoveriesPer90`. To jest zmiana kształtu zapisu, więc `schemaVersion` wzrósł z 8 do 9 mimo niezmienionej wersji silnika.
+The metrics audit changed two identifiers stored on the active card: `goalsPreventedRate` → `goalsPreventedPer90` and `dangerousOpponentHalfRecoveryPct` → `dangerousOpponentHalfRecoveriesPer90`. This is a change of the save shape, so `schemaVersion` rose from 8 to 9 despite an unchanged engine version.
 
-Zapisy wersji 7 i 8 są migrowane: stare ID zamieniają się na nowe, percentyl pozostaje bez zmian, a czysto prezentacyjne `value` jest ponownie liczone według aktualnego `displayScale`. Bieżący zapis wersji 9 nie przyjmuje dawnych ID. Stabilność `metricDelta` chroni osobna mapa dawnych wejść seeda w `src/logic/analyst-report.ts`, więc sama migracja nazwy nie przelosowuje jakości zawodnika.
+Saves of versions 7 and 8 are migrated: old IDs are replaced with new ones, the percentile stays unchanged, and the purely presentational `value` is recalculated according to the current `displayScale`. A current version 9 save does not accept the old IDs. The stability of `metricDelta` is protected by a separate map of old seed inputs in `src/logic/analyst-report.ts`, so the name migration alone does not re-roll the player's quality.
 
-## Schemat 10 — metry zamiast jardów w Positioning Error Average (2026-09-03)
+## Schema 10: metres instead of yards in Positioning Error Average (2026-09-03)
 
-`Positioning Error Average` zachowuje źródłowy sens dystansu w jardowym układzie współrzędnych StatsBomb, ale prezentacja dla gracza używa metrów. Zakres `1,25…3,25 yd` został przeliczony współczynnikiem `1 yd = 0,9144 m` na `1,14…2,97 m`. Aktywna karta zapisuje także pochodne `value`, dlatego `schemaVersion` wzrósł z 9 do 10 mimo niezmienionego silnika.
+`Positioning Error Average` keeps the source meaning of distance in StatsBomb's yard coordinate system, but the presentation for the player uses metres. The range `1,25…3,25 yd` was converted with the factor `1 yd = 0,9144 m` to `1,14…2,97 m`. The active card also stores the derived `value`, which is why `schemaVersion` rose from 9 to 10 despite an unchanged engine.
 
-Zapis wersji 9 ma już bieżące ID metryk: podczas odczytu zachowuje percentyle i ponownie liczy wartości według skali metrycznej. Migracje wersji 7 i 8 nadal najpierw naprawiają stare ID, a potem wykonują to samo przeliczenie. Bieżący zapis wersji 10 nie przyjmuje dawnych ID.
+A version 9 save already has the current metric IDs: on read it keeps the percentiles and recalculates the values according to the metric scale. Migrations of versions 7 and 8 still first fix the old IDs and then perform the same conversion. A current version 10 save does not accept the old IDs.
 
-## Schemat 12 — zamrożona prognoza sezonu (2026-09-10)
+## Schema 12: frozen season forecast (2026-09-10)
 
-Aktywacja ekonomii dołożyła do stanu dwa pola: `seasonForecastExpectedPlace` i `seasonForecastEuropeanIncome`. Kształt zapisu się zmienił, więc `schemaVersion` idzie z 11 na 12.
+The economy activation added two fields to the state: `seasonForecastExpectedPlace` and `seasonForecastEuropeanIncome`. The save shape changed, so `schemaVersion` goes from 11 to 12.
 
-**Nie są migrowane, i to jest istota tych pól.** Obie wielkości zostały *zamrożone* w konkretnym momencie sezonu, którego zapis wersji 11 nie odnotował. Policzenie ich ponownie przy odczycie dałoby graczowi prognozę, która ruszyła się, choć nic się nie wydarzyło — a domyślne zero prognozowałoby sezon z miejsca zerowego, co czyta się jak wiarygodna liczba, nie jak zepsuty zapis. Strażnik kształtu sprawdza więc oba pola jako obecne i skończone, tak samo jak licznik losowań ze schematu 11.
+**They are not migrated, and that is the essence of these fields.** Both quantities were *frozen* at a concrete moment of the season that a version 11 save did not record. Recomputing them on read would give the player a forecast that moved although nothing happened, and a default zero would forecast a season from zeroth place, which reads like a credible number, not like a broken save. The shape guard therefore checks both fields as present and finite, just like the draw counter from schema 11.
 
-W praktyce zapisy sprzed aktywacji i tak odpada linijkę wcześniej, bo `ENGINE_REVISION` poszedł w górę razem z ekonomią. Gałąź wersji 11 zostaje w kodzie dla kontraktu, który dokumentuje, nie jako żywa ścieżka migracji — dokładnie z tego samego powodu co gałęzie 7–10.
+In practice saves from before the activation fall off a line earlier anyway, because `ENGINE_REVISION` went up together with the economy. The version 11 branch stays in the code for the contract it documents, not as a live migration path, for exactly the same reason as branches 7–10.
 
-### Egzekwowanie zamiast pamiętania
+### Enforcement instead of remembering
 
-Podniesienie `ENGINE_REVISION` nie może zależeć od tego, czy ktoś pamiętał. `tests/golden/engine-revision.test.ts` liczy skrót SHA-256 wszystkich śladów golden i porównuje go z zapisaną wartością: **ślady zmieniają się wtedy i tylko wtedy, gdy reducer zachowuje się inaczej**, więc są własnym odciskiem palca silnika.
+Bumping `ENGINE_REVISION` cannot depend on whether someone remembered. `tests/golden/engine-revision.test.ts` computes the SHA-256 hash of all golden traces and compares it with the stored value: **the traces change if and only if the reducer behaves differently**, so they are the engine's own fingerprint.
 
-Po świadomym `pnpm golden:retrace` test pada i wymusza dwie rzeczy w tym samym commicie: podniesienie `ENGINE_REVISION` i wklejenie nowego skrótu. Drugi test pilnuje, żeby wartość zapisana w teście zgadzała się z wysyłaną w grze — inaczej dałoby się zaktualizować sam skrót i ominąć cały mechanizm.
+After a deliberate `pnpm golden:retrace` the test fails and forces two things in the same commit: bumping `ENGINE_REVISION` and pasting the new hash. A second test ensures that the value stored in the test matches the one shipped in the game; otherwise one could update only the hash and bypass the whole mechanism.
 
-Sprawdzone przez celowe zepsucie jednego śladu: test łapie zmianę i podaje w komunikacie, co zrobić.
+Checked by deliberately breaking one trace: the test catches the change and says in its message what to do.
 
-### Replaye
+### Replays
 
-`engineVersion: "reducer-v1"` było wpisywane do każdego pliku replayu i **nie czytane przez nic**. Kontrakt istniał opisowo. Teraz `tests/golden/headless.test.ts` go sprawdza, a stała ma nazwę i uzasadnienie. Replay, którego słownik akcji przestał pasować do reducera, pada z komunikatem „re-record with `pnpm golden:record`" zamiast przechodzić dalej i wywracać się na niezrozumiałej różnicy śladu.
+`engineVersion: "reducer-v1"` was written into every replay file and **read by nothing**. The contract existed in prose only. Now `tests/golden/headless.test.ts` checks it against `GOLDEN_V1_ENGINE_VERSION` in `tests/golden/headless.ts`, a constant with a name and a rationale. A replay whose action vocabulary no longer matches the reducer fails with the message "re-record with `pnpm golden:record`" instead of going on and falling over an incomprehensible trace difference.
 
-## Schemat 16 — kwota odrzuconej oferty, bez `Offer.tekst` (2026-10-08)
+## Schema 16: amount of the rejected offer, without `Offer.tekst` (2026-10-08)
 
-Dwie zmiany kształtu w jednym podbiciu z 15 na 16. `odrzuceni` niesie pary `{ player, fee }` zamiast samych zawodników: ekran dziedzictwa podaje w linijce „ten, któremu odmówiłeś” kwotę z chwili „pas”, z narzutem za przeciąganie (decyzja właściciela z 2026-10-08). Aktywna karta traci pole `tekst`, którego UI nigdy nie wyświetlało.
+Two shape changes in one bump from 15 to 16. `odrzuceni` carries `{ player, fee }` pairs instead of players alone: the legacy screen shows in the „ten, któremu odmówiłeś” line the amount from the moment of „pas”, including the stalling markup (owner's decision of 2026-10-08). The active card loses the `tekst` field, which the UI never displayed.
 
-**Bez migracji.** Kwoty sprzed zmiany nikt nie zapisał, więc zapis wersji 15 nie ma jej skąd wziąć, a domyślne zero dałoby fałszywe „przy kwocie 0,00 mln €”. Zapis 15 jest odrzucany, co w fazie deweloperskiej jest akceptowalne. `ENGINE_REVISION` zostaje: silnik losuje i rozstrzyga tak samo, a ślady golden się nie zmieniły.
+**Without migration.** Nobody stored the amounts from before the change, so a version 15 save has nowhere to take them from, and a default zero would give a false „przy kwocie 0,00 mln €” (at the amount of 0.00 m EUR). A version 15 save is rejected, which is acceptable in the development phase. `ENGINE_REVISION` stays: the engine draws and decides the same, and the golden traces did not change.
 
-## Autosave ekranów konfiguracji — osobny klucz `deadline-day:setup-draft` (2026-09-21)
+## Autosave of setup screens: a separate key `deadline-day:setup-draft` (2026-09-21)
 
-Właściciel produktu poprosił ogólnie o „autosave w każdym ekranie". `deadline-day:game-save` obejmuje wyłącznie fazy właściwej kariery (`RESUMABLE_PHASES` wyżej) — jego strażnik schematu 13 wymaga kompletnego `club`, `manager` i `careerBaseline`, których dwa ekrany konfiguracji (`manager-screen.tsx`, `club-select-screen.tsx`) z definicji jeszcze nie mają. **Poluzowanie tego strażnika było wykluczone** — jego rygor jest sensem jego istnienia, a poluzowanie go dla fazy konfiguracji osłabiłoby go dla każdego innego wywołującego.
+The product owner asked in general terms for "autosave on every screen". `deadline-day:game-save` covers only the phases of the career proper (`RESUMABLE_PHASES` above): its guard requires a complete `club`, `manager` and `careerBaseline`, which the two setup screens (`manager-screen.tsx`, `club-select-screen.tsx`) by definition do not have yet. **Loosening that guard was ruled out**: its rigour is the point of its existence, and loosening it for the setup phase would weaken it for every other caller.
 
-Zamiast tego: osobny klucz `deadline-day:setup-draft`, własny prosty kształt i `schemaVersion: 1` od pierwszego zapisu, czytany wyłącznie przez oba ekrany konfiguracji. Implementacja: `src/ui/setup-draft.ts`.
+Instead: a separate key `deadline-day:setup-draft`, its own simple shape and `schemaVersion: 1` from the first save, read only by the two setup screens. Implementation: `src/ui/setup-draft.ts`.
 
-### Co jest zapisywane
+### What is saved
 
-Wyłącznie to, co gracz sam wpisał albo wybrał — nigdy nic wyprowadzonego z silnika (żadnego `CareerBaseline`, wygenerowanej kadry, ziarna):
+Only what the player typed or chose: never anything derived from the engine (no `CareerBaseline`, generated squad, seed):
 
-- `firstName`, `lastName` — surowy, jeszcze niezatwierdzony tekst z pól formularza menedżera. Zapisywany przy KAŻDEJ zmianie, niezależnie od tego, czy `validateManagerIdentityFields` uznałby go w danej chwili za poprawny — to jest szkic tego, co gracz wpisał, nie rekord tego, co przeszło walidację.
-- `timerWl` — wybór timera z ekranu 1.
-- `step` — który z dwóch ekranów gracz aktualnie widzi (`"manager"` albo `"club"`), zapisywany przy montowaniu każdego z nich, więc odzwierciedla bieżący ekran nawet zanim cokolwiek jeszcze się zmieniło na nim.
-- `clubId` — wybrany klub z ekranu 2.
+- `firstName`, `lastName`: raw, not yet confirmed text from the manager form fields. Saved on EVERY change, regardless of whether `validateManagerIdentityFields` would consider it valid at that moment: this is a draft of what the player typed, not a record of what passed validation.
+- `timerWl`: the timer choice from screen 1.
+- `step`: which of the two screens the player currently sees (`"manager"` or `"club"`), saved on mount of each of them, so it reflects the current screen even before anything has changed on it yet.
+- `clubId`: the chosen club from screen 2.
 
-### Walidacja na odczycie — pole po polu, nigdy cała porcja naraz
+### Validation on read: field by field, never the whole payload at once
 
-`parseSetupDraft` nigdy nie ufa magazynowi: nieznany `clubId` (zweryfikowany przez `clubById`), źle otypowane albo patologicznie długie imię/nazwisko, nieznana wartość `step` — każde z nich odpada osobno, spadając do własnej wartości domyślnej, a reszta poprawnych pól zostaje. Cała porcja odpada tylko wtedy, gdy wartość w ogóle nie jest obiektem albo `schemaVersion` się nie zgadza — dokładnie ten sam podział co w `migrateStoredUiPreferences` (`ui-preferences.tsx`), z którego ten moduł świadomie kopiuje kształt.
+`parseSetupDraft` never trusts the storage: an unknown `clubId` (verified through `clubById`), a wrongly typed or pathologically long first/last name, an unknown `step` value: each of them falls off separately, dropping to its own default, and the rest of the valid fields stays. The whole payload falls off only when the value is not an object at all or `schemaVersion` does not match: exactly the same split as in `migrateStoredUiPreferences` (`ui-preferences.tsx`), whose shape this module deliberately copies.
 
-### Scalanie zapisów, nie nadpisywanie
+### Merging writes, not overwriting
 
-`writeSetupDraftFields` robi odczyt-modyfikuj-zapis: ekran menedżera nie zna wybranego klubu, ekran klubu nie zna imienia i nazwiska, więc każdy zapisuje TYLKO swoje pola, a drugi zestaw pól przeżywa nietknięty. Zapis po uszkodzonym wpisie scala się na wartościach domyślnych (`DEFAULT_DRAFT`), nigdy na resztkach uszkodzonych danych.
+`writeSetupDraftFields` does read-modify-write: the manager screen does not know the chosen club, the club screen does not know the first and last name, so each writes ONLY its own fields, and the other set of fields survives untouched. A write on a damaged entry merges onto default values (`DEFAULT_DRAFT`), never on remnants of damaged data.
 
-### Wznowienie — restart aż do właściwego kroku, nie tylko wypełnienie pól
+### Resume: restart up to the right step, not just filling in fields
 
-Wznowienie odtwarza nie tylko treść pól, ale i **sam ekran**: przy montowaniu, gdy nie ma kariery do wznowienia (`inspectGameSave()` zwraca coś innego niż `"loaded"`), `app.tsx` czyta szkic i — jeśli `step === "club"` — odtwarza fazę `"wybor"` wywołując `gameReducer(initialState(), {type: "START_GAME", manager: {...}})`. To jest ta sama, czysta transformacja reducera co za każdym „Dalej" na żywym formularzu — nie osobna, zdublowana kopia walidacji. Nieprawidłowe imię zapisane w trakcie pisania (za krótkie, bo gracz jeszcze nie skończył) po prostu zostawia `faza` na `"start"`, dokładnie tak, jakby ten sam formularz odrzucił tę samą wartość na żywo — a surowy tekst i tak wraca do pól przez osobny fallback (`draftPrefillRef`), niezależnie od tego, czy przeszedłby walidację.
+Resume restores not only the content of the fields but also **the screen itself**: on mount, when there is no career to resume (`inspectGameSave()` returns something other than `"loaded"`), `app.tsx` reads the draft and, if `step === "club"`, recreates the `"wybor"` phase by calling `gameReducer(initialState(), {type: "START_GAME", manager: {...}})`. This is the same pure reducer transformation as on every „Dalej” (Next) on the live form: not a separate, duplicated copy of the validation. An invalid first name saved while typing (too short, because the player has not finished yet) simply leaves `faza` at `"start"`, exactly as if the same form had rejected the same value live, and the raw text returns to the fields anyway through a separate fallback (`draftPrefillRef`), regardless of whether it would pass validation.
 
-Wybrany klub wraca przez `initialSelectedClubId` na `ClubSelectScreen`, czytany z tego samego jednorazowego odczytu przy montowaniu `App` (ten sam wzorzec co `resumedSaveRef` dla `game-save.ts`).
+The chosen club returns through `initialSelectedClubId` on `ClubSelectScreen`, read from the same one-time read on mount of `App` (the same pattern as `resumedSaveRef` for `game-save.ts`).
 
-### Który klucz wygrywa, gdy oba istnieją
+### Which key wins when both exist
 
-**Kariera w toku zawsze wygrywa.** Jeśli `inspectGameSave()` zwróci `"loaded"`, szkic jest od razu kasowany (`clearSetupDraft()`) — jest z definicji nieaktualny, skoro istnieje prawdziwa kariera. Szkic jest też kasowany przy `START_CAREER` (w handlerze `onStart` ekranu klubu, zanim poleci dispatch) i, na wszelki wypadek, przy każdym zapisie do `game-save` (`isResumable(state)` w efekcie fingerprintu w `app.tsx`) — więc żadna ścieżka prowadząca do prawdziwej kariery (łącznie z `PLAY_AGAIN`) nie zostawia za sobą szkicu, który mógłby wypłynąć po zakończeniu tej kariery.
+**A career in progress always wins.** If `inspectGameSave()` returns `"loaded"`, the draft is erased at once (`clearSetupDraft()`): it is by definition outdated, since a real career exists. The draft is also erased on `START_CAREER` (in the `onStart` handler of the club screen, before the dispatch goes out) and, just in case, on every write to `game-save` (`isResumable(state)` in the fingerprint effect in `app.tsx`), so no path leading to a real career (including `PLAY_AGAIN`) leaves behind a draft that could surface after that career ends.
 
-## Zapis, który się nie udał, przestaje być cichy (2026-09-23)
+## A failed save stops being silent (2026-09-23)
 
-Do tej pory `writeStoredJson` (`src/ui/local-storage.ts`) połykał każdy błąd `setItem` (tryb prywatny, przekroczony limit, zablokowane API) i zwracał `void` – gracz mógł rozegrać całą karierę w przekonaniu, że jest zapisywana, i stracić ją na pierwszym odświeżeniu strony. Decyzja właściciela produktu na wniosek kontrolera: dwa zapisy, których utrata gracza realnie kosztuje, dostają ostrzeżenie; dwa, których utrata kosztuje sekundy, zostają ciche.
+Until now `writeStoredJson` (`src/ui/local-storage.ts`) swallowed every `setItem` error (private mode, exceeded limit, blocked API) and returned `void`: the player could play a whole career believing it is saved, and lose it on the first page refresh. Product owner's decision: two saves whose loss really costs the player get a warning; two whose loss costs seconds stay silent.
 
-### Co dostało ostrzeżenie
+### What got a warning
 
-- **Autosave kariery** (`writeGameSave`, wywoływany z efektu fingerprintu i z flusha `visibilitychange`/`pagehide` w `src/ui/use-hidden-tab-time.ts`). Nieudany zapis pokazuje baner:
+- **Career autosave** (`writeGameSave`, called from the fingerprint effect and from the flush of `visibilitychange`/`pagehide` in `src/ui/use-hidden-tab-time.ts`). A failed save shows the banner:
 
   > Nie udało się zapisać postępu. Możesz grać dalej, ale po zamknięciu lub odświeżeniu strony ta kariera przepadnie.
 
-- **Archiwum ukończonych partii** (`saveFinishedGame`, `src/ui/game-archive.ts`). Nieudany zapis pokazuje baner:
+  ("Saving progress failed. You can keep playing, but after closing or refreshing the page this career will be lost.")
+
+- **Archive of finished games** (`saveFinishedGame`, `src/ui/game-archive.ts`). A failed save shows the banner:
 
   > Nie udało się zapisać wyniku w archiwum. Partia jest zakończona, ale nie pojawi się na liście wyników.
 
-Oba banery **nie znikają same** – `bannerAutoDismiss` w `app.tsx` sprawdza teraz oprócz dotychczasowego trzymania fokusu (a11y, patrz wyżej) także `notification.persistent`, flagę noszoną na samym powiadomieniu, a nie wyprowadzaną z jego treści. Banner zamyka się wyłącznie działaniem gracza – przyciskiem, Escape albo przeciągnięciem – dokładnie tak, jak już działał trzymany baner fokusu; ten sam mechanizm `autoDismiss={false}` obsługuje oba przypadki.
+  ("Saving the result in the archive failed. The game is finished, but it will not appear on the results list.")
 
-### Co zostaje ciche
+Both banners **do not disappear by themselves**: `bannerAutoDismiss` in `app.tsx` now checks, in addition to the existing focus hold (a11y, see above), also `notification.persistent`, a flag carried on the notification itself, not derived from its content. The banner closes only by a player action: the button, Escape or a swipe, exactly as the focus-held banner already worked; the same `autoDismiss={false}` mechanism handles both cases.
 
-**Szkic ekranów konfiguracji i preferencje UI.** Utrata wpisanego imienia albo wybranego motywu kosztuje sekundy odtworzenia; ostrzeżenie zanim kariera w ogóle się zaczęła byłoby szumem, nie pomocą. `writeStoredJson` w `setup-draft.ts` i `ui-preferences.tsx` nadal ignoruje wartość zwracaną – kompiluje się bez zmian, bo `writeStoredJson` teraz zwraca `boolean` zamiast `void`, a nieczytany wynik jest prawidłowym TypeScriptem.
+### What stays silent
 
-### Raz na serię niepowodzeń, nie za każdym razem
+**The setup screens draft and UI preferences.** Losing a typed name or a chosen theme costs seconds to recreate; a warning before the career even began would be noise, not help. `writeStoredJson` in `setup-draft.ts` and `ui-preferences.tsx` still ignores the return value: it compiles unchanged, because `writeStoredJson` now returns `boolean` instead of `void`, and an unread result is valid TypeScript.
 
-Powtarzający się błąd zapisu (np. trwale zablokowany `localStorage`) pokazywałby ten sam baner po każdej decyzji gracza, gdyby licznik nie miał pamięci. Zamiast tego dwie flagi w refach (`saveFailureNoticeShownRef`, `archiveFailureNoticeShownRef` w `app.tsx`) pilnują „raz na serię": po pokazaniu banera kolejne nieudane zapisy tego samego mechanizmu milczą, aż któryś zapis się powiedzie – wtedy flaga wraca do `false`, a następne niepowodzenie znowu pokazuje baner. To jest **stan UI, nie stan gry** – żyje w refie, nie w reducerze, więc nigdy nie trafia do golden mastera ani do samego zapisu.
+### Once per series of failures, not every time
 
-Powiadomienie ma jeden slot (`notification` w `app.tsx`, ta sama zasada co przy trzymaniu fokusu wyżej), więc ostrzeżenie o nieudanym zapisie, które trafia na ekran z innym banerem już otwartym, po prostu go zastępuje – tak samo jak zastąpiłby go kolejny nieudany zapis innego mechanizmu (np. ostrzeżenie archiwum nad wciąż otwartym ostrzeżeniem kariery). Kierunek odwrotny jest inny: zwykłe powiadomienie o decyzji (np. „Pas: ...") nigdy nie zastępuje żywego trwałego ostrzeżenia, dopóki gracz go nie zamknie (decyzja kontrolera po finalnym przeglądzie, 2026-09-23) – bez tej reguły kolejna decyzja gracza po prostu nadpisywała slot swoim zwykłym powiadomieniem, a licznik „raz na serię" nie pozwalał ostrzeżeniu wrócić, dopóki jakiś zapis się nie powiódł. Pod stale zablokowanym magazynem, typowym dla trybu prywatnego, ten zapis nigdy się nie powiódł, więc ostrzeżenie znikało na resztę sesji po pierwszym kliknięciu. Kompromis jest świadomy: karta decyzji zostaje ukryta, dopóki ostrzeżenie stoi na ekranie, bo utrata kariery kosztuje więcej niż jedno spóźnione powiadomienie o transakcji, a gracz może zamknąć ostrzeżenie w dowolnej chwili – przyciskiem, klawiszem Escape albo przeciągnięciem. Po zamknięciu zwykłe powiadomienia wracają do poprzedniego zachowania bez zmian.
+A repeated save error (e.g. a permanently blocked `localStorage`) would show the same banner after every player decision if the counter had no memory. Instead, two flags in refs (`saveFailureNoticeShownRef`, `archiveFailureNoticeShownRef` in `app.tsx`) guard "once per series": after the banner is shown, further failed saves of the same mechanism stay silent until some save succeeds; then the flag returns to `false`, and the next failure shows the banner again. This is **UI state, not game state**: it lives in a ref, not in the reducer, so it never reaches the golden master or the save itself.
 
-Nowa kariera (START_CAREER albo PLAY_AGAIN) resetuje obie flagi „raz na serię" niezależnie od tego, czy poprzedni zapis się powiódł – zablokowany magazyn przy starcie nowej kariery jest tak samo nieuratowaną karierą jak poprzednia, więc ostrzeżenie musi wrócić, a nie milczeć dalej z poprzedniego uruchomienia.
+The notification has one slot (`notification` in `app.tsx`, the same rule as with the focus hold above), so a failed-save warning that lands on the screen with another banner already open simply replaces it, just as a further failed save of another mechanism would replace it (e.g. an archive warning over a still open career warning). The opposite direction is different: an ordinary decision notification (e.g. „Pas: ...”) never replaces a live persistent warning until the player closes it (decision of 2026-09-23); without this rule the next player decision simply overwrote the slot with its ordinary notification, and the "once per series" counter did not let the warning come back until some save succeeded. Under a permanently blocked storage, typical for private mode, that save never succeeded, so the warning disappeared for the rest of the session after the first click. The compromise is deliberate: the decision card stays hidden while the warning stands on the screen, because losing a career costs more than one late transaction notification, and the player can close the warning at any moment: with the button, the Escape key or a swipe. After closing, ordinary notifications return to their previous behaviour unchanged.
 
-### Kontrakt zwracanej wartości
+A new career (`START_CAREER` or `PLAY_AGAIN`) resets both "once per series" flags regardless of whether the previous save succeeded: blocked storage at the start of a new career is just as unsaved a career as the previous one, so the warning must come back, not stay silent from the previous run.
 
-`writeStoredJson` zwraca `true`, gdy zapis faktycznie wylądował w magazynie, `false` gdy `setItem` rzucił albo `window` jest niezdefiniowane. `writeGameSave` zwraca zapisany tekst albo `null`. `saveFinishedGame` zwraca `true` również dla trafienia w idempotentny wczesny powrót (wpis o danym id już istnieje) – to jest sukces z punktu widzenia gracza, nie porażka zapisu – i `false` wyłącznie wtedy, gdy zapis faktycznie się nie powiódł.
+### Return value contract
 
-## Klucze w `localStorage` (wykaz, stan 2026-10-07)
+`writeStoredJson` returns `true` when the save actually landed in storage, `false` when `setItem` threw or `window` is undefined. `writeGameSave` returns the saved text or `null`. `saveFinishedGame` returns `true` also for hitting the idempotent early return (an entry with the given id already exists): this is a success from the player's point of view, not a save failure, and `false` only when the save actually failed.
 
-Każdy klucz ma `schemaVersion` od pierwszego zapisu. Gdy dochodzi albo znika klucz, zaktualizuj ten wykaz w tej samej zmianie.
+## Keys in `localStorage` (list, state 2026-10-07)
 
-| Klucz | Moduł | Co niesie |
+Every key has a `schemaVersion` from the first save. When a key is added or disappears, update this list in the same change.
+
+| Key | Module | What it carries |
 | --- | --- | --- |
-| `deadline-day:game-save` | `src/ui/game-save.ts` | autosave partii w toku, żeby przeładowanie strony (celowe albo wymuszone przez przeglądarkę mobilną wyrzucającą kartę z pamięci) nie kasowało kariery |
-| `deadline-day:setup-draft` | `src/ui/setup-draft.ts` | autosave dwóch ekranów ustawień, zanim kariera istnieje (menedżer, timer, klub, krok); osobny, luźniejszy strażnik kształtu niż `game-save.ts`, bo faza konfiguracji nie ma `club`/`manager`/`careerBaseline`. Gdy istnieją oba klucze, wygrywa zapis w toku |
-| `deadline-day:game-archive` | `src/ui/game-archive.ts` | ukończone partie z replayem (`ReplayV2`) |
-| `deadline-day:ui-preferences` | `src/ui/ui-preferences.tsx` | preferencje interfejsu |
-| `deadline-day:pending-timeout-notice` | `src/ui/game-save.ts` | krótkotrwały znacznik (TTL 10 s) banera „Czas minął”; nie niesie stanu gry |
+| `deadline-day:game-save` | `src/ui/game-save.ts` | autosave of the game in progress, so that a page reload (deliberate or forced by a mobile browser evicting the tab from memory) does not erase the career |
+| `deadline-day:setup-draft` | `src/ui/setup-draft.ts` | autosave of the two setup screens before a career exists (manager, timer, club, step); a separate, looser shape guard than `game-save.ts`, because the setup phase has no `club`/`manager`/`careerBaseline`. When both keys exist, the save in progress wins |
+| `deadline-day:game-archive` | `src/ui/game-archive.ts` | finished games with a replay (`ReplayV2`) |
+| `deadline-day:ui-preferences` | `src/ui/ui-preferences.tsx` | interface preferences |
+| `deadline-day:pending-timeout-notice` | `src/ui/game-save.ts` | short-lived timestamp (TTL 10 s) of the „Czas minął” banner; carries no game state |
