@@ -61,6 +61,7 @@
     "release:notes": "tsx scripts/release-notes.ts",
     "version:bump": "tsx scripts/bump-version.ts",
     "check:version": "tsx scripts/check-version.ts",
+    "gate-canaries": "tsx scripts/gate-canaries.ts",
     "check:bundle": "node scripts/check-bundle-size.mjs",
     "verify:fast": "pnpm lint && pnpm format:check",
     "verify": "pnpm verify:fast && pnpm check:text && pnpm lint:comment-language && pnpm lint:md && pnpm check:conventions && pnpm check:doc-links && pnpm typecheck && pnpm check:career-handicap-anchors && pnpm test:coverage && pnpm test:statistical && pnpm quality:duplicates && pnpm quality:dead && pnpm quality:dead:production",
