@@ -115,10 +115,10 @@ export type Player = {
    * how old he is now, which is not what section 12 of the brief asks for. */
   ageAtSigning: number | null;
   mnoznikPlacy: number;
-  /** Season this player joined the club, 0 for the starting squad ("był
-   * przed tobą"). An academy debutant called up at a season end dates from
-   * the season ahead, because development ran before he arrived. Display
-   * only. */
+  /** Season this player joined the club, 0 for the starting squad (he was
+   * there before the player arrived). An academy debutant called up at a
+   * season end dates from the season ahead, because development ran before he
+   * arrived. Display only. */
   wKlubieOd: number;
   /** Season of the last contract signing (purchase or extension), 0 for the
    * starting squad. Drives PRZEDLUZENIE eligibility - see

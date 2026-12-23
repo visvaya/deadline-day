@@ -1,11 +1,11 @@
 import type { Formation, FormationId, FormationSlot, PositionCode, PositionGroup } from "./types";
 
-// TYPY i KOLEJNOSC_XI znikneły 2026-08-17. Były jedyną listą pozycji
-// prototypu i po podpięciu formacji zostały wyłącznie jako wartość domyślna
-// w squad.ts - a domyślna wartość w tym miejscu znaczyła "wynik, który
-// wygląda wiarygodnie i jest zły": kadra zbudowana z formacji dzieli z tą
-// listą kilka kodów, więc jedenastka wracała mniej więcej pięcioosobowa.
-// Cztery wywołania faktycznie o formację zapomniały. Teraz jest wymagana.
+// TYPY and KOLEJNOSC_XI disappeared on 2026-08-17. They were the prototype's
+// only list of positions, and once formations were wired in they survived only
+// as the default value in squad.ts - and a default there meant "a result that
+// looks plausible and is wrong": a squad built from a formation shares a few
+// codes with that list, so the starting eleven came back with about five
+// players. Four calls had in fact forgotten the formation. Now it is required.
 
 /**
  * Which of the four broad lines a position code belongs to - display

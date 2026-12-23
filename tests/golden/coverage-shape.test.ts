@@ -13,10 +13,9 @@ import type { Scenario } from "./scenarios";
  * Every scenario carries a coverage predicate, and each one still holds - but
  * none of them asks for a full tenure, so nothing noticed when the corpus
  * drifted. Between 2026-08-24 and 2026-08-25 the third relegation place and
- * the lower-league offers together took four careers off their feet:
- * latwy-pas 5 seasons to 1, wszystko-pas 5 to 1, targ-zawsze 5 to 2,
- * trudny-mieszany 4 to 2. Scenarios reaching the epilogue fell from ten to
- * eight. Nothing failed, because nothing was watching the mix.
+ * the lower-league offers together took four careers off their feet (listed
+ * under this block). Scenarios reaching the epilogue fell from ten to eight.
+ * Nothing failed, because nothing was watching the mix.
  *
  * Left alone the drift only goes one way: every balance change that makes the
  * game harder shortens more careers, and the day the count reaches zero the
@@ -29,6 +28,8 @@ import type { Scenario } from "./scenarios";
  * that never touched the engine. A suite-level invariant reads the corpus
  * that already exists and pins the shape without moving a single byte of it.
  */
+// The four careers: latwy-pas 5 seasons to 1, wszystko-pas 5 to 1,
+// targ-zawsze 5 to 2, trudny-mieszany 4 to 2.
 const eventsFor = (scenario: Scenario): TraceEvent[] => playGoldenV1Replay(scenario).result.events;
 
 const shape = () => {

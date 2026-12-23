@@ -182,7 +182,7 @@ const FIXTURE: readonly ClubCharacterFixture[] = [
     revenueRank: "lowerHalf", // "niski przychód"
     operatingMarginBand: "significantDeficit", // "znaczny deficyt"
     europe: null,
-    backerContext: "invested", // "Nowy właściciel już wzmocnił" - past tense
+    backerContext: "invested", // "właściciel już wzmocnił" (the new owner) - past tense
   },
   {
     clubId: "motor-lublin",
