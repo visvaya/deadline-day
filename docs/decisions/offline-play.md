@@ -37,5 +37,5 @@ The worker checks the hash of every file, including `index.html`. Cloudflare zon
 
 - Messages about offline readiness and „Spróbuj ponownie” (Try again): without them every entry retries the registration anyway.
 - Reinstallation when the browser removes the cache while the worker is alive: the game then works online, and offline returns with the next release. Cheap variants for later: the worker fills the cache when the page starts, or `navigator.storage.persist()`.
-- The number of the waiting version in the message, a „zaktualizowano w innym oknie” (updated in another window) note, `release.json` and a check of the deployment by content.
+- The number of the waiting version in the message, a „zaktualizowano w innym oknie” (updated in another window) note.
 - The `maskable` icon: the current drawing reaches the edge and a mask would clip it, so Android shows it smaller on a background; a full icon needs separate artwork with a margin.
