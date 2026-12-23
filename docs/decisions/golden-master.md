@@ -1,24 +1,24 @@
-# Golden master: formaty replayu, rewizja silnika i zamrożony baseline kariery
+# Golden master: replay formats, engine revision and the frozen career baseline
 
-Czytaj, zanim dotkniesz `tests/golden/`, `src/logic/engine-version.ts` (`ENGINE_REVISION`), `pnpm golden:*`, formatu replayu w archiwum albo `CareerBaseline`.
+Read this before you touch `tests/golden/`, `src/logic/engine-version.ts` (`ENGINE_REVISION`), `pnpm golden:*`, the replay format in the archive or `CareerBaseline`.
 
-## Korpus
+## Corpus
 
-`tests/golden/` niesie partie dobrane pod kryteria pokrycia, nie pod liczbę. Każda to para `.replay.json` (trwałe wejście) i `.trace.txt` (odtwarzalny ślad stanu gry). `pnpm test` odtwarza wszystkie przez czysty `gameReducer` (headless, bez DOM) i porównuje bit-identycznie.
+`tests/golden/` holds games chosen for coverage criteria, not for their number. Each one is a pair of `.replay.json` (durable input) and `.trace.txt` (a reproducible trace of the game state). `pnpm test` replays all of them through the pure `gameReducer` (headless, no DOM) and compares them bit for bit.
 
-Golden files nie są nigdy regenerowane po to, żeby test przeszedł. Regeneracja (`pnpm golden:retrace`, `pnpm golden:record`) wymaga przeczytania diffa i wyjaśnienia każdej kategorii różnicy w commicie.
+Golden files are never regenerated just to make a test pass. Regeneration (`pnpm golden:retrace`, `pnpm golden:record`) requires reading the diff and explaining every category of difference in the commit.
 
-## Dwa formaty replayu (od 2026-09-14)
+## Two replay formats (since 2026-09-14)
 
-- **`ReplayV2`** (`src/ui/game-archive.ts`) jest bieżącym kształtem, jaki produkuje runtime i archiwum: `{seed, clubId, manager, actions, engineVersion}`. `engineVersion` to zawsze rzeczywisty `ENGINE_REVISION` z chwili nagrania (`src/logic/engine-version.ts`), nigdy stała literalna.
-- **Pliki `.replay.json` w `tests/golden/` zostają celowo w przejściowym formacie v1**: `{seed, poziom, akcje, engineVersion: "reducer-v1"}`. Migracja na model klubu zmieniła runtime, nie korpus. `tests/golden/headless.ts` rozpoznaje `"reducer-v1"` literalnie i odtwarza taki plik przez adapter (`playGoldenV1Replay`), który pomija pierwszy krok (`START:<poziom>`) i gra przez klub przypisany scenariuszowi w `tests/golden/scenarios.ts`, bo v1 nie zapisuje klubu.
-- **Adapter nie odtwarza nagrania wiernie.** Usunięte losowanie klubu przesunęło kaskadę RNG, a kolejność terminarza przestała zależeć od literału `CLUBS`, więc kadencja może dziś trwać dłużej albo krócej niż nagrana. Gdy nagrane decyzje się skończą, adapter dobiera kolejne z polityki scenariusza (`scenario.policy`); gdy kadencja skończy się wcześniej, reszta nagrania zostaje niewykorzystana. Z replayem porównywany jest tylko **wykorzystany prefiks** nagranych decyzji (`recordedCount`); decyzje dobrane z polityki przypina wyłącznie `.trace.txt`, który obejmuje całą partię.
-- **Nagranie v2.** `pnpm golden:record` umie już zapisać v2, ale nikt go nie uruchamia przed krokiem 8b speka 4 (nagranie v2 tuż przed kalibracją z kroku 9, decyzja z 2026-09-23). Do tego czasu trace'y zostają jedynym pełnym zapisem partii, a `.replay.json` w v1 nie jest pełnym zapisem partii, którą trace opisuje.
+- **`ReplayV2`** (`src/ui/game-archive.ts`) is the current shape that the runtime and the archive produce: `{seed, clubId, manager, actions, engineVersion}`. `engineVersion` is always the actual `ENGINE_REVISION` at the moment of recording (`src/logic/engine-version.ts`), never a literal constant.
+- **The `.replay.json` files in `tests/golden/` deliberately stay in the transitional v1 format**: `{seed, poziom, akcje, engineVersion: "reducer-v1"}`. The migration to the club model changed the runtime, not the corpus. `tests/golden/headless.ts` recognises `"reducer-v1"` literally and replays such a file through an adapter (`playGoldenV1Replay`) that skips the first step (`START:<poziom>`) and plays through the club assigned to the scenario in `tests/golden/scenarios.ts`, because v1 does not record the club.
+- **The adapter does not replay the recording faithfully.** The removed club draw shifted the RNG cascade, and the fixture order no longer depended on the `CLUBS` literal, so a tenure may today last longer or shorter than the recorded one. When the recorded decisions run out, the adapter draws further ones from the scenario policy (`scenario.policy`); when the tenure ends earlier, the rest of the recording stays unused. Only the **used prefix** of the recorded decisions (`recordedCount`) is compared with the replay; decisions drawn from the policy are pinned only by `.trace.txt`, which covers the whole game.
+- **v2 recording.** `pnpm golden:record` can already write v2, but nobody runs it before step 8b of spec 4 (recording v2 just before the calibration from step 9, decision of 2026-09-23). Until then the traces remain the only full record of a game, and the v1 `.replay.json` is not a full record of the game that the trace describes.
 
 ## `ENGINE_REVISION`
 
-Bieżąca wartość mieszka w `src/logic/engine-version.ts` i przypina ją `tests/golden/engine-revision.test.ts`; nie przepisuj jej do notatek, bo starzeje się przy każdym retrace'ie. Podbija się ją przy każdej zmianie, która przesuwa kaskadę RNG albo zachowanie silnika w trace'ach, a commit z retrace'em wyjaśnia, dlaczego różnica jest zamierzona, a nie regresją. Wartość trafia do zapisów: autosave z inną rewizją jest dziś odrzucany (`docs/decisions/autosave.md`).
+The current value lives in `src/logic/engine-version.ts` and is pinned by `tests/golden/engine-revision.test.ts`; do not copy it into notes, because it goes stale with every retrace. It is bumped with every change that shifts the RNG cascade or the engine behaviour in the traces, and the commit with the retrace explains why the difference is intended and not a regression. The value goes into saves: an autosave with a different revision is rejected today (`docs/decisions/autosave.md`).
 
 ## `CareerBaseline`
 
-Zamrażany raz, na `START_CAREER`, i nigdy przeliczany. `buildCareerBaseline(clubId)` (`src/logic/career-baseline.ts`) niesie `advantageScore`, `tenureHandicap`, `legacyHandicap` i pierwszy europejski puchar; werdykt i epilog czytają te pola z zamrożonego stanu, nie z nowego wywołania. Strażnik zapisu sprawdza, że zapisany baseline zgadza się z `buildCareerBaseline` dla bieżącego `ENGINE_REVISION`; inaczej odczyt jest odrzucany (`discarded`).
+Frozen once, at `START_CAREER`, and never recalculated. `buildCareerBaseline(clubId)` (`src/logic/career-baseline.ts`) carries `advantageScore`, `tenureHandicap`, `legacyHandicap` and the first European cup; the verdict and the epilogue read those fields from the frozen state, not from a new call. The save guard checks that the stored baseline matches `buildCareerBaseline` for the current `ENGINE_REVISION`; otherwise the read is rejected (`discarded`).
