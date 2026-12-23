@@ -181,8 +181,8 @@ const Game = () => {
   // to failure the same way (once-per-run notice via saveFailureNoticeShownRef),
   // so the write-then-notify step lives here once instead of twice.
   const writeGameSaveWithNotice = useCallback(
-    (careerState: GameState): void => {
-      if (writeGameSave(careerState)) {
+    (careerState: GameState, savedAt?: number): void => {
+      if (writeGameSave(careerState, savedAt)) {
         saveFailureNoticeShownRef.current = false;
         return;
       }
@@ -346,6 +346,13 @@ const Game = () => {
     notify,
   ]);
 
+  const skipHiddenTick = useHiddenTabTime(
+    state,
+    dispatch,
+    pendingTimeoutNotice,
+    writeGameSaveWithNotice
+  );
+
   // Mirrors the prototype's timer effect :266-273. The reducer itself
   // resolves an expired countdown as an automatic pass (see game-reducer.ts
   // TICK case) - this effect only needs to keep ticking once a second.
@@ -364,9 +371,7 @@ const Game = () => {
   useEffect(() => {
     if (state.faza !== "okno" || !state.timerWl || !state.karta) return;
     const id = setInterval(() => {
-      // Desktop and Android browsers keep firing this in a hidden tab. That
-      // time is charged once, from the wall clock, when the tab comes back.
-      if (document.visibilityState === "hidden") return;
+      if (skipHiddenTick()) return;
       // A plain foreground expiry deserves the same explanation as a
       // background one - otherwise the offer just silently changes under
       // the player with no indication why.
@@ -374,7 +379,7 @@ const Game = () => {
       dispatch({ type: "TICK" });
     }, 1000);
     return () => clearInterval(id);
-  }, [state.faza, state.timerWl, state.karta]);
+  }, [state.faza, state.timerWl, state.karta, skipHiddenTick]);
 
   // Tracks the last COMMITTED render's faza so the guard below can tell "the
   // very first render of this component" apart from "a transition that
@@ -650,6 +655,7 @@ const Game = () => {
   // elapsedSeconds against whatever RECONCILE_TIME just produced (a freshly
   // drawn card, full czas), timing it out a second time instead of leaving
   // it untouched.
+  const lastFingerprint = useRef<string | null>(null);
   const reconciledOnMount = useRef(false);
   useEffect(() => {
     if (reconciledOnMount.current) return;
@@ -659,11 +665,13 @@ const Game = () => {
     const elapsedSeconds = elapsedWholeSeconds(resumedGame.savedAt, Date.now());
     if (elapsedSeconds <= 0) return;
     dispatch({ type: "RECONCILE_TIME", elapsedSeconds });
+    // Keeps the autosave of this same mount off the stored save: it would put a
+    // fresh `savedAt` on the countdown from before the catch-up.
+    lastFingerprint.current = saveFingerprint(resumedGame.state);
   }, []);
 
   // Writes only on a structural change (see saveFingerprint), so TICK's
   // once-a-second countdown doesn't stringify the whole career every render.
-  const lastFingerprint = useRef<string | null>(null);
   useEffect(() => {
     const fingerprint = saveFingerprint(state);
     if (fingerprint === lastFingerprint.current) return;
@@ -679,8 +687,6 @@ const Game = () => {
       clearGameSave();
     }
   }, [state, writeGameSaveWithNotice]);
-
-  useHiddenTabTime(state, dispatch, pendingTimeoutNotice, writeGameSaveWithNotice);
 
   let widok = null;
   if (state.faza === "start")

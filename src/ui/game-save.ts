@@ -82,11 +82,12 @@ export const readGameSave = (): StoredGameSave | null => {
  * writeStoredJson. Callers that need to warn the player on failure (the
  * autosave effect and the visibilitychange flush in app.tsx) read this;
  * callers that don't care may still ignore it. */
-export const writeGameSave = (state: GameState): boolean => {
+/** `savedAt` is the moment `state.czas` was last true: a resume charges the time since then. */
+export const writeGameSave = (state: GameState, savedAt = Date.now()): boolean => {
   const save: StoredGameSave = {
     schemaVersion: CURRENT_SCHEMA_VERSION,
     engineVersion: ENGINE_REVISION,
-    savedAt: Date.now(),
+    savedAt,
     state,
   };
   return writeStoredJson(GAME_SAVE_STORAGE_KEY, save);

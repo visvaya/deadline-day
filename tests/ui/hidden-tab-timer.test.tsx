@@ -27,7 +27,7 @@ const setVisibility = async (next: DocumentVisibilityState): Promise<void> => {
 
 const pass = async (seconds: number): Promise<void> => {
   await act(async () => {
-    await vi.advanceTimersByTimeAsync(seconds * 1000);
+    await vi.advanceTimersByTimeAsync(Math.round(seconds * 1000));
   });
 };
 
@@ -37,12 +37,33 @@ const click = async (action: string): Promise<void> => {
   await act(async () => control.dispatchEvent(new MouseEvent("click", { bubbles: true })));
 };
 
-const startCareer = async (): Promise<void> => {
+const mount = async (): Promise<void> => {
   const container = document.createElement("div");
   document.body.appendChild(container);
   const root = createRoot(container);
   mounted = { container, root };
   await act(async () => root.render(createElement(App)));
+};
+
+const unmount = async (): Promise<void> => {
+  if (!mounted) return;
+  const { container, root } = mounted;
+  await act(async () => root.unmount());
+  container.remove();
+  mounted = undefined;
+};
+
+/** Leaves the page and opens it again in the same, still hidden or visible, tab. */
+const reload = async (): Promise<void> => {
+  await act(async () => {
+    window.dispatchEvent(new Event("pagehide"));
+  });
+  await unmount();
+  await mount();
+};
+
+const startCareer = async (): Promise<void> => {
+  await mount();
   for (const action of ["losuj", "dalej", "klub:gornik-zabrze", "zacznij-kariere"]) {
     await click(action);
   }
@@ -67,12 +88,7 @@ beforeEach(() => {
 });
 
 afterEach(async () => {
-  if (mounted) {
-    const { container, root } = mounted;
-    await act(async () => root.unmount());
-    container.remove();
-    mounted = undefined;
-  }
+  await unmount();
   localStorage.clear();
   vi.useRealTimers();
   vi.restoreAllMocks();
@@ -116,5 +132,49 @@ describe("countdown in a hidden tab", () => {
     await setVisibility("visible");
 
     expect(await countdown()).toBe(opened - 6);
+  });
+
+  test("reloading a hidden tab gives no time back", async () => {
+    await startCareer();
+    await click("oferty");
+    const before = await countdown();
+    await setVisibility("hidden");
+
+    await pass(6);
+    await reload();
+    await reload();
+    await setVisibility("visible");
+
+    expect(await countdown()).toBe(before - 6);
+  });
+
+  test("a crash right after a reload gives no time back", async () => {
+    await startCareer();
+    await click("oferty");
+    const before = await countdown();
+    await unmount();
+
+    await pass(6);
+    await mount();
+    // No pagehide: the tab dies with whatever the mount left in storage.
+    await unmount();
+    await mount();
+
+    expect(await countdown()).toBe(before - 6);
+  });
+
+  test("hides shorter than a second cannot freeze the countdown", async () => {
+    await startCareer();
+    await click("oferty");
+    const before = await countdown();
+
+    for (let tick = 0; tick < 4; tick += 1) {
+      await pass(0.9);
+      await setVisibility("hidden");
+      await pass(0.2);
+      await setVisibility("visible");
+    }
+
+    expect(await countdown()).toBeLessThanOrEqual(before - 4);
   });
 });

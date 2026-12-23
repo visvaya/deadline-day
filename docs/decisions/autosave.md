@@ -57,6 +57,8 @@ UI dispatchuje tę akcję z realnym odstępem czasu w dwóch miejscach (`src/ui/
 
 Jeśli różnica jest mniejsza niż pozostały `czas`, licznik po prostu doszlusowuje w dół — gracz wraca do tej samej karty z krótszym czasem. Jeśli różnica jest większa lub równa, karta zostaje automatycznie spasowana dokładnie tak, jakby wygasła na pierwszym planie — **zawsze tylko jedna karta**, niezależnie od tego, jak długo gracza nie było (nie ma kaskadowego auto-pasowania kolejnych kart za czas, którego nigdy nie widziały).
 
+**Ukryta karta (2026-12-23).** Przeglądarki na komputerze i Androidzie dalej wywołują timer w tle, więc tyknięcia w ukrytej karcie się nie liczą, a czas nalicza się raz, po powrocie (`src/ui/use-hidden-tab-time.ts`). Pominięte tyknięcia są dolną granicą naliczenia, żeby ukrycia krótsze niż sekunda nie zatrzymały licznika. Zapis z ukrytej karty niesie `savedAt` z chwili ukrycia.
+
 **Powiadomienie o treści „Czas na podjęcie decyzji minął. Przechodzisz do kolejnej oferty/ekranu."** pojawia się wyłącznie wtedy, gdy rekoncyliacja faktycznie wygasiła kartę — obliczane synchronicznie *przed* dispatchem (`wouldExpire()` w `app.tsx`), żeby uniknąć migotania: baner ogólny „Wznowiono przerwaną partię." i baner specyficzny „Czas minął..." nigdy nie pokazują się jeden po drugim w tej samej klatce.
 
 Ten sam komunikat pojawia się też przy zwykłym wygaśnięciu timera na pierwszym planie (`TICK`, gracz aktywnie patrzy na ekran) — wcześniej auto-pas po wyczerpaniu 15 sekund był całkowicie cichy, co samo w sobie było źródłem konfuzji niezależnym od wygaszania ekranu.
@@ -172,7 +174,7 @@ Do tej pory `writeStoredJson` (`src/ui/local-storage.ts`) połykał każdy błą
 
 ### Co dostało ostrzeżenie
 
-- **Autosave kariery** (`writeGameSave`, wywoływany z efektu fingerprintu i z flusha `visibilitychange`/`pagehide` w `src/ui/app.tsx`). Nieudany zapis pokazuje baner:
+- **Autosave kariery** (`writeGameSave`, wywoływany z efektu fingerprintu i z flusha `visibilitychange`/`pagehide` w `src/ui/use-hidden-tab-time.ts`). Nieudany zapis pokazuje baner:
 
   > Nie udało się zapisać postępu. Możesz grać dalej, ale po zamknięciu lub odświeżeniu strony ta kariera przepadnie.
 
