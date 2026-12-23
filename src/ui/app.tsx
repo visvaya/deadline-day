@@ -121,8 +121,8 @@ const Game = () => {
   // flash in sequence (see the banner effect below, which reads this).
   //
   // peekPendingTimeoutNotice() takes priority over the fresh wall-clock
-  // check: a same-session background timeout (see the visibilitychange
-  // effect below) already resolved the card and showed its own notice
+  // check: a same-session background timeout (see
+  // useHiddenTabTime) already resolved the card and showed its own notice
   // *before* this reload happened - by the time this mount runs, `czas` on
   // the resumed state is already a fresh, untouched countdown for whatever
   // card came next, so the wall-clock check alone would wrongly read as an
@@ -176,8 +176,8 @@ const Game = () => {
   // storage is just as unsaved as the last one was.
   const saveFailureNoticeShownRef = useRef(false);
   const archiveFailureNoticeShownRef = useRef(false);
-  // Shared by the fingerprint autosave effect and the visibilitychange/
-  // pagehide flush below - both attempt the same writeGameSave() and react
+  // Shared by the fingerprint autosave effect and the flush in
+  // useHiddenTabTime - both attempt the same writeGameSave() and react
   // to failure the same way (once-per-run notice via saveFailureNoticeShownRef),
   // so the write-then-notify step lives here once instead of twice.
   const writeGameSaveWithNotice = useCallback(
@@ -642,7 +642,7 @@ const Game = () => {
   // Dispatches once on mount for a career that survived a reload: real time
   // kept passing while the page was gone, so the saved `czas` needs to catch
   // up to now before the countdown resumes - same wall-clock reasoning as
-  // the visibilitychange effect below, just anchored to `savedAt` instead of
+  // useHiddenTabTime, just anchored to `savedAt` instead of
   // a hidden/visible pair within one session. The banner effect above
   // already showed the right notice synchronously from resumeNotice, so this
   // one only has state to fix, not a message to show - if resumeNotice was

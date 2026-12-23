@@ -50,7 +50,7 @@ Zamiast tego licznik jest rekoncyliowany względem **zegara systemowego** przy k
 
 (`src/data/types.ts`, obsługa w `src/logic/game-reducer.ts`) — ponownie wykorzystuje dokładnie tę samą ścieżkę co wygaśnięcie `TICK` (`decide(rng, base, "pass")`), tylko dla dowolnego odcinka czasu zamiast jednej sekundy. Nigdy nie jest dispatchowana przez `autoAdvance`/`simulateGame`/golden headless, więc golden master i replaye pozostają nietknięte.
 
-UI dispatchuje tę akcję z realnym odstępem czasu w dwóch miejscach (`src/ui/app.tsx`):
+UI dispatchuje tę akcję z realnym odstępem czasu w dwóch miejscach (`src/ui/app.tsx` i `src/ui/use-hidden-tab-time.ts`):
 
 1. **Wznowienie po przeładowaniu** — `savedAt` z zapisu (`game-save.ts`) kontra `Date.now()` przy montażu.
 2. **Ta sama sesja, bez przeładowania** (przeglądarka zawiesiła kartę, ale jej nie wyrzuciła) — para zdarzeń `visibilitychange` (`hidden` zapamiętuje znacznik czasu, `visible` liczy różnicę).

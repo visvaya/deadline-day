@@ -10,7 +10,7 @@ export const elapsedWholeSeconds = (fromMs: number, nowMs: number): number =>
 
 /** Whether `elapsedSeconds` of real time would blow through the countdown on
  * an open, timed offer - shared by the reload-resume and same-session
- * backgrounding paths in app.tsx, since both reconcile against the wall clock. */
+ * backgrounding paths in the UI, since both reconcile against the wall clock. */
 export const wouldExpire = (state: GameState, elapsedSeconds: number): boolean =>
   elapsedSeconds > 0 &&
   state.faza === "okno" &&
