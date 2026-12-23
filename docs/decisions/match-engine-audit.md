@@ -72,7 +72,7 @@ The correction did not invalidate the calibration: the aggregates of the eight-s
 
 The result cell test is an aggregate diagnostic, not a full test of conditional independence. It uses one pair of average lambdas per season and does not control the different strengths of team pairs; a mixture of heterogeneous Poissons may by itself change the number of draws. A proper Dixon–Coles estimate needs raw results with club names and a fitted attack/defence/home model. The report may therefore state that there is no positive signal in the aggregates, but it cannot prove `ρ=0` from them.
 
-**That estimate was carried out on 2026-09-02 and the question is closed as unresolved** (`pnpm audit:rho`, offline, only from the pinned CSV, with no changes in `src/`). Verdict B of the registered study protocol, based on two conditions at once: `p = 0,01005` against the previously registered threshold `p < 0,01`, **and** a material lower end of the conservative envelope. The estimate is `ρ̂ = −0,0644`, the envelope `[−0,1421; −0,0004]`.
+**That estimate was carried out on 2026-09-02 and the question is closed as unresolved** (`pnpm audit:rho`, offline, only from the pinned CSV, with no changes in `src/`). Verdict B of the registered study protocol, based on two conditions at once: `p = 0,01005` against the previously registered threshold `p < 0,01`, **and** a material lower end of the conservative envelope. The estimate is `ρ̂ = −0,0644`, the envelope `[−0,1380; −0,0004]`.
 
 Draw shares implied by the fit, computed over the real fixture list, so without Monte Carlo noise:
 
@@ -128,9 +128,9 @@ The counterfactual tables show both absolute means with SE and the difference fr
 The optional matrix separates three questions:
 
 - Dixon–Coles moves probability only between `0:0`, `0:1`, `1:0` and `1:1`, keeping the marginal Poisson distributions;
-- a shared Poisson component adds to both clubs the same draw with mean `κ`, after first subtracting `κ` from both independent lambdas – so it keeps the marginal means and variances, but introduces a positive covariance;
+- a shared Poisson component adds to both clubs the same random component with mean `κ`, after first subtracting `κ` from both independent lambdas – so it keeps the marginal means and variances, but introduces a positive covariance;
 - the split of home advantage records part of it as a boost to the home attack and the rest as a weakening of the away attack. A share of `100%` is exactly the current formula.
-- the variant `λ stron do 8 sezonów` (sides' λ to 8 seasons) measures the production `expectedGoals` means over the full fixture list and scales the two existing levers so as to hit the historical home and away goals. Thanks to this, after a change of the formula it does not stay with old, hand-entered coefficients.
+- the variant `λ stron do okna kalibracji` (sides' λ to the calibration window) measures the production `expectedGoals` means over the full fixture list and scales the two existing levers so as to hit the historical home and away goals. Thanks to this, after a change of the formula it does not stay with old, hand-entered coefficients.
 
 Each variant reports goals, draws, home/away wins, points advantage, spread, Spearman strength–place, title of the club ranked no. 1, top 4 and entry of the lower half of ratings into the top 4. All differences are paired by season.
 

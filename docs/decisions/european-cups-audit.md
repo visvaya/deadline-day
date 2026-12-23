@@ -94,7 +94,7 @@ Expanded in chapter 5.
 
 ### Robustness defect found along the way
 
-`advanceProbabilities` (`src/logic/european-cups.ts`) clamps only `edge`, not the result. Four of the six fits above give `pQualify > 1`, which passes silently – `r < pQualify` becomes always true. Unreachable today (max `0,70 + 0,25 = 0,95`), but any fit with a slope above `1 − base` breaks through this without warning. Variant A (`0,15 + 0,80 = 0,95`) fits by a hair.
+`advanceProbabilities` (`src/logic/european-cups.ts`) clamps only `edge`, not the result. Three of the six fits above give `pQualify > 1`, which passes silently – `r < pQualify` becomes always true. Unreachable today (max `0,70 + 0,25 = 0,95`), but any fit with a slope above `1 − base` breaks through this without warning. Variant A (`0,15 + 0,80 = 0,95`) fits by a hair.
 
 ---
 
@@ -353,7 +353,7 @@ The report prints the real prizes for the league phase (LM 18,6 / LE 4,31 / LK 3
 
 ### What this run changes in the list from chapter 10
 
-Point 1 is **done** for the baseline variant.
+Point 1 is **done** for the baseline variant. Points 2–9 concern only a change of a constant; the measurement did not need them, because the audit changed nothing in the engine.
 
 ---
 
@@ -423,7 +423,7 @@ The verdict of this audit – "the data is enough for a strong premise, not for 
 
 As material for future transfer destinations (today's `ZAGRANICA` (abroad) is nine hand-picked names) the list is **raw material, not a finished set**, for three reasons:
 
-- **The distribution is skewed downwards.** A typical entry is a club on the level of Sliema or Bangi, not Ajax. Today's `ZAGRANICA` lies clearly higher, and Salzburg, Bologna, Rennes, Feyenoord and Udinese do not drop into LK Q2, so they are not here at all – a one-for-one swap would weaken the departure destinations.
+- **The distribution is skewed downwards.** A typical entry is a club on the level of Sliema or Banga, not Ajax. Today's `ZAGRANICA` lies clearly higher, and Salzburg, Bologna, Rennes, Feyenoord and Udinese do not drop into LK Q2, so they are not here at all – a one-for-one swap would weaken the departure destinations.
 - **It contains Polish clubs** (seven, with Raków and Legia), which must be filtered out of an "abroad" list.
 - **The selection is conditioned on the result.** A club lands here because its league and place gave it exactly this round; Ajax appears for the season in which it did not succeed.
 
