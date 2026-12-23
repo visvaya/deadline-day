@@ -33,6 +33,7 @@ import {
 import { isResumable, type StoredGameSave } from "../logic/game-save-schema";
 import { elapsedWholeSeconds, wouldExpire } from "../logic/time-reconcile";
 import { clearSetupDraft, readSetupDraft } from "./setup-draft";
+import { useHiddenTabTime } from "./use-hidden-tab-time";
 import "./styles.css";
 
 const TIMEOUT_NOTICE = "Czas na podjęcie decyzji minął. Przechodzisz do kolejnej oferty/ekranu.";
@@ -120,8 +121,8 @@ const Game = () => {
   // flash in sequence (see the banner effect below, which reads this).
   //
   // peekPendingTimeoutNotice() takes priority over the fresh wall-clock
-  // check: a same-session background timeout (see the visibilitychange
-  // effect below) already resolved the card and showed its own notice
+  // check: a same-session background timeout (see
+  // useHiddenTabTime) already resolved the card and showed its own notice
   // *before* this reload happened - by the time this mount runs, `czas` on
   // the resumed state is already a fresh, untouched countdown for whatever
   // card came next, so the wall-clock check alone would wrongly read as an
@@ -175,13 +176,13 @@ const Game = () => {
   // storage is just as unsaved as the last one was.
   const saveFailureNoticeShownRef = useRef(false);
   const archiveFailureNoticeShownRef = useRef(false);
-  // Shared by the fingerprint autosave effect and the visibilitychange/
-  // pagehide flush below - both attempt the same writeGameSave() and react
+  // Shared by the fingerprint autosave effect and the flush in
+  // useHiddenTabTime - both attempt the same writeGameSave() and react
   // to failure the same way (once-per-run notice via saveFailureNoticeShownRef),
   // so the write-then-notify step lives here once instead of twice.
   const writeGameSaveWithNotice = useCallback(
-    (careerState: GameState): void => {
-      if (writeGameSave(careerState)) {
+    (careerState: GameState, savedAt?: number): void => {
+      if (writeGameSave(careerState, savedAt)) {
         saveFailureNoticeShownRef.current = false;
         return;
       }
@@ -345,6 +346,14 @@ const Game = () => {
     notify,
   ]);
 
+  const skipHiddenTick = useHiddenTabTime(
+    state,
+    dispatch,
+    pendingTimeoutNotice,
+    writeGameSaveWithNotice,
+    resumedSaveRef
+  );
+
   // Mirrors the prototype's timer effect :266-273. The reducer itself
   // resolves an expired countdown as an automatic pass (see game-reducer.ts
   // TICK case) - this effect only needs to keep ticking once a second.
@@ -363,6 +372,7 @@ const Game = () => {
   useEffect(() => {
     if (state.faza !== "okno" || !state.timerWl || !state.karta) return;
     const id = setInterval(() => {
+      if (skipHiddenTick()) return;
       // A plain foreground expiry deserves the same explanation as a
       // background one - otherwise the offer just silently changes under
       // the player with no indication why.
@@ -370,7 +380,7 @@ const Game = () => {
       dispatch({ type: "TICK" });
     }, 1000);
     return () => clearInterval(id);
-  }, [state.faza, state.timerWl, state.karta]);
+  }, [state.faza, state.timerWl, state.karta, skipHiddenTick]);
 
   // Tracks the last COMMITTED render's faza so the guard below can tell "the
   // very first render of this component" apart from "a transition that
@@ -633,7 +643,7 @@ const Game = () => {
   // Dispatches once on mount for a career that survived a reload: real time
   // kept passing while the page was gone, so the saved `czas` needs to catch
   // up to now before the countdown resumes - same wall-clock reasoning as
-  // the visibilitychange effect below, just anchored to `savedAt` instead of
+  // useHiddenTabTime, just anchored to `savedAt` instead of
   // a hidden/visible pair within one session. The banner effect above
   // already showed the right notice synchronously from resumeNotice, so this
   // one only has state to fix, not a message to show - if resumeNotice was
@@ -646,6 +656,7 @@ const Game = () => {
   // elapsedSeconds against whatever RECONCILE_TIME just produced (a freshly
   // drawn card, full czas), timing it out a second time instead of leaving
   // it untouched.
+  const lastFingerprint = useRef<string | null>(null);
   const reconciledOnMount = useRef(false);
   useEffect(() => {
     if (reconciledOnMount.current) return;
@@ -653,13 +664,18 @@ const Game = () => {
     const resumedGame = resumedSaveRef.current;
     if (!resumedGame) return;
     const elapsedSeconds = elapsedWholeSeconds(resumedGame.savedAt, Date.now());
-    if (elapsedSeconds <= 0) return;
-    dispatch({ type: "RECONCILE_TIME", elapsedSeconds });
+    // A hidden tab has nobody to see the next card: useHiddenTabTime charges the
+    // whole gap once the player is back, so one absence passes one offer.
+    const hidden = document.visibilityState === "hidden";
+    if (!hidden && elapsedSeconds <= 0) return;
+    if (!hidden) dispatch({ type: "RECONCILE_TIME", elapsedSeconds });
+    // Keeps the autosave of this same mount off the stored save: it would put a
+    // fresh `savedAt` on the countdown from before the catch-up.
+    lastFingerprint.current = saveFingerprint(resumedGame.state);
   }, []);
 
   // Writes only on a structural change (see saveFingerprint), so TICK's
   // once-a-second countdown doesn't stringify the whole career every render.
-  const lastFingerprint = useRef<string | null>(null);
   useEffect(() => {
     const fingerprint = saveFingerprint(state);
     if (fingerprint === lastFingerprint.current) return;
@@ -674,41 +690,6 @@ const Game = () => {
     } else {
       clearGameSave();
     }
-  }, [state, writeGameSaveWithNotice]);
-
-  // Catches the countdown's current `czas` right before the tab goes to the
-  // background - the fingerprint above only fires on structural change, so
-  // without this the last few seconds before backgrounding would be lost.
-  // The "visible again" branch is the same-session counterpart to the
-  // mount-time reconciliation effect above: a mobile browser suspends
-  // setInterval while the screen is locked, so without reconciling against
-  // the wall clock here, locking the screen would silently freeze `czas`
-  // instead of it running out - exactly the loophole this closes.
-  const hiddenAtRef = useRef<number | null>(null);
-  useEffect(() => {
-    const flush = (): void => {
-      if (isResumable(state)) writeGameSaveWithNotice(state);
-    };
-    const onVisibility = (): void => {
-      if (document.visibilityState === "hidden") {
-        hiddenAtRef.current = Date.now();
-        flush();
-        return;
-      }
-      const hiddenAt = hiddenAtRef.current;
-      hiddenAtRef.current = null;
-      if (hiddenAt === null) return;
-      const elapsedSeconds = elapsedWholeSeconds(hiddenAt, Date.now());
-      if (elapsedSeconds <= 0) return;
-      if (wouldExpire(state, elapsedSeconds)) pendingTimeoutNotice.current = true;
-      dispatch({ type: "RECONCILE_TIME", elapsedSeconds });
-    };
-    document.addEventListener("visibilitychange", onVisibility);
-    window.addEventListener("pagehide", flush);
-    return () => {
-      document.removeEventListener("visibilitychange", onVisibility);
-      window.removeEventListener("pagehide", flush);
-    };
   }, [state, writeGameSaveWithNotice]);
 
   let widok = null;
