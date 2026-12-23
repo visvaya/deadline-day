@@ -50,12 +50,14 @@ Zamiast tego licznik jest rekoncyliowany względem **zegara systemowego** przy k
 
 (`src/data/types.ts`, obsługa w `src/logic/game-reducer.ts`) — ponownie wykorzystuje dokładnie tę samą ścieżkę co wygaśnięcie `TICK` (`decide(rng, base, "pass")`), tylko dla dowolnego odcinka czasu zamiast jednej sekundy. Nigdy nie jest dispatchowana przez `autoAdvance`/`simulateGame`/golden headless, więc golden master i replaye pozostają nietknięte.
 
-UI dispatchuje tę akcję z realnym odstępem czasu w dwóch miejscach (`src/ui/app.tsx`):
+UI dispatchuje tę akcję z realnym odstępem czasu w dwóch miejscach (`src/ui/app.tsx` i `src/ui/use-hidden-tab-time.ts`):
 
 1. **Wznowienie po przeładowaniu** — `savedAt` z zapisu (`game-save.ts`) kontra `Date.now()` przy montażu.
 2. **Ta sama sesja, bez przeładowania** (przeglądarka zawiesiła kartę, ale jej nie wyrzuciła) — para zdarzeń `visibilitychange` (`hidden` zapamiętuje znacznik czasu, `visible` liczy różnicę).
 
 Jeśli różnica jest mniejsza niż pozostały `czas`, licznik po prostu doszlusowuje w dół — gracz wraca do tej samej karty z krótszym czasem. Jeśli różnica jest większa lub równa, karta zostaje automatycznie spasowana dokładnie tak, jakby wygasła na pierwszym planie — **zawsze tylko jedna karta**, niezależnie od tego, jak długo gracza nie było (nie ma kaskadowego auto-pasowania kolejnych kart za czas, którego nigdy nie widziały).
+
+**Ukryta karta (2026-12-23).** Przeglądarki na komputerze i Androidzie dalej wywołują timer w tle, więc tyknięcia w ukrytej karcie się nie liczą, a czas nalicza się raz, po powrocie (`src/ui/use-hidden-tab-time.ts`). Pominięte tyknięcia są dolną granicą naliczenia, żeby ukrycia krótsze niż sekunda nie zatrzymały licznika. Zapis z ukrytej karty niesie `savedAt` z chwili ukrycia, cofnięte w razie potrzeby tak, żeby objęło pominięte tyknięcia. Przeładowanie ukrytej karty niczego nie nalicza: całą przerwę rozlicza się raz, po powrocie, więc jedna nieobecność pasuje najwyżej jedną ofertę.
 
 **Powiadomienie o treści „Czas na podjęcie decyzji minął. Przechodzisz do kolejnej oferty/ekranu."** pojawia się wyłącznie wtedy, gdy rekoncyliacja faktycznie wygasiła kartę — obliczane synchronicznie *przed* dispatchem (`wouldExpire()` w `app.tsx`), żeby uniknąć migotania: baner ogólny „Wznowiono przerwaną partię." i baner specyficzny „Czas minął..." nigdy nie pokazują się jeden po drugim w tej samej klatce.
 
@@ -172,7 +174,7 @@ Do tej pory `writeStoredJson` (`src/ui/local-storage.ts`) połykał każdy błą
 
 ### Co dostało ostrzeżenie
 
-- **Autosave kariery** (`writeGameSave`, wywoływany z efektu fingerprintu i z flusha `visibilitychange`/`pagehide` w `src/ui/app.tsx`). Nieudany zapis pokazuje baner:
+- **Autosave kariery** (`writeGameSave`, wywoływany z efektu fingerprintu i z flusha `visibilitychange`/`pagehide` w `src/ui/use-hidden-tab-time.ts`). Nieudany zapis pokazuje baner:
 
   > Nie udało się zapisać postępu. Możesz grać dalej, ale po zamknięciu lub odświeżeniu strony ta kariera przepadnie.
 
