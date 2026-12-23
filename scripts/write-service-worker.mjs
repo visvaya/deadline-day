@@ -73,7 +73,8 @@ export const renderServiceWorker = (template, precache) => {
   return parts.join(JSON.stringify(release, null, 2));
 };
 
-const listFiles = (dir, prefix = "") =>
+/** Every file under a directory, as paths relative to it with forward slashes. */
+export const listFiles = (dir, prefix = "") =>
   readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const relative = prefix === "" ? entry.name : `${prefix}/${entry.name}`;
     return entry.isDirectory() ? listFiles(path.join(dir, entry.name), relative) : [relative];

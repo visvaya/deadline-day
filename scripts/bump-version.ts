@@ -33,7 +33,7 @@ const main = (): void => {
   const fork = git("merge-base", values.base, "HEAD").trim();
   const basePackage = JSON.parse(git("show", `${fork}:${PACKAGE_FILE}`)) as { version: string };
   const headPackage = JSON.parse(readFileSync(PACKAGE_FILE, "utf8")) as { version: string };
-  const changedPaths = git("diff", "--name-only", fork).split("\n").filter(Boolean);
+  const changedPaths = git("diff", "--name-only", "--no-renames", fork).split("\n").filter(Boolean);
   const version = expectedVersion({ title, changedPaths, basePackage, headPackage });
   writeFileSync(PACKAGE_FILE, `${JSON.stringify({ ...headPackage, version }, null, 2)}\n`);
 

@@ -22,7 +22,9 @@ const main = (): void => {
   }
   const problems = versionProblems({
     title: values.title,
-    changedPaths: git("diff", "--name-only", values.base, "HEAD").split("\n").filter(Boolean),
+    changedPaths: git("diff", "--name-only", "--no-renames", values.base, "HEAD")
+      .split("\n")
+      .filter(Boolean),
     basePackage: JSON.parse(git("show", `${values.base}:package.json`)) as { version: string },
     headPackage: JSON.parse(git("show", "HEAD:package.json")) as { version: string },
   });
