@@ -27,7 +27,9 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
   {
     version: "0.38.28",
     date: "2026-12-23",
-    notes: ["Drobne poprawki techniczne."],
+    notes: [
+      "Ekran startowy mówi teraz, gdy gra nie zapisała się do grania bez sieci, i nie gubi nowej wersji gotowej do instalacji.",
+    ],
   },
   {
     version: "0.38.27",
