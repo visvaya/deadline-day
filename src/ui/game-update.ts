@@ -13,6 +13,7 @@ export type UpdateStatus =
   | "waiting"
   | "installing"
   | "failed"
+  | "notStored"
   | "unreachable"
   | "saving"
   | "unavailable";
@@ -62,7 +63,8 @@ export const checkForUpdate = async (
 
 /**
  * Reports a release that waits now or later, and one that could not be stored. A new worker of the very
- * first visit is the game being stored, not an update. Returns the means to stop.
+ * first visit is the game being stored, not an update; when it cannot be stored, the game does not work
+ * offline. Returns the means to stop.
  */
 export const watchForUpdates = (
   registration: RegistrationLike,
@@ -74,11 +76,15 @@ export const watchForUpdates = (
     // A stored release that a still newer one replaces is not a failure; one that never got stored is.
     let stored = worker.state === "installed";
     const onState = () => {
-      if (isUpdate && worker.state === "installed") {
+      if (worker.state === "installed") {
         stored = true;
-        report("waiting");
+        if (isUpdate) report("waiting");
       }
-      if (isUpdate && worker.state === "redundant" && !stored) report("failed");
+      if (worker.state === "redundant" && !stored) {
+        // A release that waited before the failed one still waits.
+        if (!isUpdate) report("notStored");
+        else report(registration.waiting === null ? "failed" : "waiting");
+      }
       // Taken over without waiting: the game stored on a first visit, a release installed from another
       // window, or one that no window of the running release kept waiting (a page of the first visit is not
       // one of its pages). Nothing waits any more; the next start gets it.

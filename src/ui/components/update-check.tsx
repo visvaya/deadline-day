@@ -9,8 +9,9 @@ const STATUS_TEXT: Record<UpdateStatus, string> = {
   installing: "Instaluję…",
   failed: "Nie udało się zaktualizować gry: spróbuj później.",
   unreachable: "Brak połączenia: nie można sprawdzić.",
+  notStored: "Gra nie zapisała się do grania bez sieci. Odśwież stronę, aby spróbować ponownie.",
   saving: "Gra jeszcze zapisuje się na tym urządzeniu.",
-  unavailable: "Ta przeglądarka nie pozwala sprawdzić.",
+  unavailable: "Nie można teraz sprawdzić. Odśwież stronę.",
 };
 
 /**
