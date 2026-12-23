@@ -10,8 +10,27 @@
     <!-- The colour of the bar with the time and battery: the panels at the top of every screen (--surface-panel). -->
     <meta name="theme-color" content="#ffffff" />
     <title>Deadline Day</title>
+    <!-- Flags a browser older than the build target (README, "Supported browsers"): no oklch colours or no
+         lookbehind in regular expressions. The flag shows the old-browser notice until the game's module
+         runs and removes it (src/main.tsx). ES5 only, because such a browser must be able to parse it. Its
+         hash is in the content security policy (public/_headers); a test fails until the two agree. -->
+    <script>
+      (function () {
+        try {
+          new RegExp("(?<=a)b");
+          if (CSS.supports("color", "oklch(50% 0.1 100)")) return;
+        } catch (error) {
+          // A missing CSS.supports or lookbehind is the answer too.
+        }
+        document.documentElement.setAttribute("data-unsupported-browser", "");
+      })();
+    </script>
   </head>
   <body>
+    <p class="dd-old-browser-note" role="status" hidden>
+      Ta przeglądarka jest za stara, żeby uruchomić grę. Zaktualizuj ją albo otwórz grę w innej
+      przeglądarce.
+    </p>
     <div id="root">
       <!-- Shown only while the game has not started: it appears after a moment (src/ui/styles.css) and the
            game replaces it on its first render. If a script of the game cannot be fetched, this is what is

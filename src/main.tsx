@@ -15,6 +15,10 @@ if (import.meta.env.PROD && window.isSecureContext && "serviceWorker" in navigat
   registerGameWorker();
 }
 
+// This module runs, so the browser gets the game and its saves even if the page flagged it as old
+// (index.html): the old-browser notice is left for a browser that cannot run the module.
+document.documentElement.removeAttribute("data-unsupported-browser");
+
 createRoot(rootElement).render(
   <StrictMode>
     <ErrorBoundary>
