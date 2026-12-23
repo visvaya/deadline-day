@@ -13,7 +13,6 @@ import {
   GAME_SAVE_STORAGE_KEY,
   clearGameSave,
   inspectGameSave,
-  readGameSave,
   writeGameSave,
 } from "../../src/ui/game-save";
 import { isResumable } from "../../src/logic/game-save-schema";
@@ -32,6 +31,13 @@ import { testClub, testManager } from "../logic/fixtures";
  * change to what the reducer actually produces cannot silently drift away
  * from what this file assumes it produces.
  */
+
+/** What the app does with the slot on load: read it and clear an entry it cannot use. */
+const readGameSave = () => {
+  const result = inspectGameSave();
+  if (result.kind === "discarded") clearGameSave();
+  return result.kind === "loaded" ? result.save : null;
+};
 
 const startGame = (state: GameState, manager = testManager): GameState =>
   gameReducer(state, { type: "START_GAME", manager });
