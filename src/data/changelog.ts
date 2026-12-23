@@ -10,7 +10,7 @@ export type ChangelogEntry = {
  * came to accept saves from three different engines, because this number
  * moves when there is news and an engine changes whether or not there is.
  */
-export const CURRENT_VERSION = "0.38.29";
+export const CURRENT_VERSION = "0.38.30";
 
 /**
  * The changelog note of a version the player never sees a difference in (a
@@ -24,6 +24,14 @@ export const DEVELOPMENT_NOTICE =
   "Wersja rozwojowa: partia w toku i zapisane kariery mogą przepaść po aktualizacji gry.";
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
+  {
+    version: "0.38.30",
+    date: "2026-12-23",
+    notes: [
+      "Druga karta z grą nie nadpisuje już i nie kasuje sama kariery z pierwszej. Zapisuje się ta karta, w której grasz jako ostatniej.",
+      "Po skasowaniu zapisu dopiskiem ?reset w adresie nowa kariera nie znika już przy odświeżeniu.",
+    ],
+  },
   {
     version: "0.38.29",
     date: "2026-12-23",
