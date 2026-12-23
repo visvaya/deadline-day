@@ -72,22 +72,6 @@ export const inspectGameSave = (): GameSaveLoadResult => {
   };
 };
 
-/**
- * Destructive convenience wrapper kept for callers (and the large existing
- * test suite) that want a single synchronous "read or null, and clean up
- * anything unusable right away" call rather than the render-safe
- * `inspectGameSave`/effect-clear pair. `?reset` and a genuinely empty slot
- * already clear nothing extra; only `discarded` triggers a clear here, and
- * it does so eagerly rather than deferring to an effect, since nothing
- * about a plain function call cares about React's render/commit split.
- */
-export const readGameSave = (): StoredGameSave | null => {
-  const result = inspectGameSave();
-  if (result.kind === "loaded") return result.save;
-  if (result.kind === "discarded") clearGameSave();
-  return null;
-};
-
 /** Returns the text now stored, or `null` when the write did not land (see
  * local-storage.ts's writeStoredText), so that the player can be warned.
  * `savedAt` is the moment `state.czas` was last true: a resume charges the time since then. */

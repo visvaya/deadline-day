@@ -32,7 +32,7 @@ Zapis jest odrzucany, gdy `engineVersion` (stemplowany z `CURRENT_VERSION` w `sr
 
 ## Furtka: `?reset` w URL
 
-`readGameSave()` kasuje zapis i zwraca `null`, gdy `window.location.search` zawiera `reset`. Daje graczowi (i deweloperowi przy debugowaniu) pewny sposób wyjścia z ewentualnego zatrutego zapisu bez otwierania devtoolsów.
+`inspectGameSave()` kasuje zapis i zwraca `empty`, gdy `window.location.search` zawiera `reset`. Daje graczowi (i deweloperowi przy debugowaniu) pewny sposób wyjścia z ewentualnego zatrutego zapisu bez otwierania devtoolsów.
 
 Po skasowaniu sam parametr `reset` znika z adresu (`dropResetParam`, `history.replaceState` w efekcie; od 2026-12-23). Zostawiony w adresie kasował nową karierę przy każdym kolejnym przeładowaniu.
 
@@ -215,7 +215,7 @@ Nowa kariera (START_CAREER albo PLAY_AGAIN) resetuje obie flagi „raz na serię
 
 ### Kontrakt zwracanej wartości
 
-`writeStoredJson` zwraca `true`, gdy zapis faktycznie wylądował w magazynie, `false` gdy `setItem` rzucił albo `window` jest niezdefiniowane. `writeGameSave` przekazuje tę wartość dalej. `saveFinishedGame` zwraca `true` również dla trafienia w idempotentny wczesny powrót (wpis o danym id już istnieje) – to jest sukces z punktu widzenia gracza, nie porażka zapisu – i `false` wyłącznie wtedy, gdy zapis faktycznie się nie powiódł.
+`writeStoredJson` zwraca `true`, gdy zapis faktycznie wylądował w magazynie, `false` gdy `setItem` rzucił albo `window` jest niezdefiniowane. `writeGameSave` zwraca zapisany tekst albo `null`. `saveFinishedGame` zwraca `true` również dla trafienia w idempotentny wczesny powrót (wpis o danym id już istnieje) – to jest sukces z punktu widzenia gracza, nie porażka zapisu – i `false` wyłącznie wtedy, gdy zapis faktycznie się nie powiódł.
 
 ## Klucze w `localStorage` (wykaz, stan 2026-10-07)
 
