@@ -15,14 +15,14 @@ if (import.meta.env.PROD && window.isSecureContext && "serviceWorker" in navigat
   registerGameWorker();
 }
 
-// A browser the page flagged as too old (index.html) reads why instead of getting a game it cannot show
-// properly.
-if (!document.documentElement.hasAttribute("data-unsupported-browser")) {
-  createRoot(rootElement).render(
-    <StrictMode>
-      <ErrorBoundary>
-        <App />
-      </ErrorBoundary>
-    </StrictMode>
-  );
-}
+// This module runs, so the browser gets the game and its saves even if the page flagged it as old
+// (index.html): the old-browser notice is left for a browser that cannot run the module.
+document.documentElement.removeAttribute("data-unsupported-browser");
+
+createRoot(rootElement).render(
+  <StrictMode>
+    <ErrorBoundary>
+      <App />
+    </ErrorBoundary>
+  </StrictMode>
+);

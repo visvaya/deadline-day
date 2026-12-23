@@ -19,14 +19,6 @@ const removeLookbehind = (page: Page) =>
     });
   });
 
-const expectNoticeInsteadOfGame = async (page: Page) => {
-  const notice = page.getByRole("status");
-  await expect(notice).toBeVisible();
-  await expect(notice).toHaveText(NOTICE_TEXT);
-  await expect(page.locator(".dd-boot-note")).toBeHidden();
-  await expect(page.locator(".dd-root")).toHaveCount(0);
-};
-
 test.use({ serviceWorkers: "block" });
 
 for (const { name, viewport } of SIZES) {
@@ -35,18 +27,21 @@ for (const { name, viewport } of SIZES) {
 
     test("an old browser that cannot run the scripts reads why", async ({ page }) => {
       await removeLookbehind(page);
-      // In a real old browser the module fails to parse, so nothing of the game runs.
+      // Stands for a module the browser cannot parse: nothing of the game runs.
       await page.route("**/assets/*.js", (route) => route.abort());
       await page.goto("/");
-      await expectNoticeInsteadOfGame(page);
-      await expect(page.locator("html")).toHaveAttribute("data-unsupported-browser");
+      const notice = page.getByRole("status");
+      await expect(notice).toBeVisible();
+      await expect(notice).toHaveText(NOTICE_TEXT);
+      await expect(page.locator(".dd-boot-note")).toBeHidden();
     });
 
-    test("an old browser that can parse the scripts does not start the game", async ({ page }) => {
+    test("a flagged browser that can run the scripts gets the game", async ({ page }) => {
       await removeLookbehind(page);
       await page.goto("/");
-      await expectNoticeInsteadOfGame(page);
-      await expect(page.locator("html")).toHaveAttribute("data-unsupported-browser");
+      await expect(page.locator(".dd-root[data-dd-screen]")).toBeVisible();
+      await expect(page.getByText(NOTICE_TEXT)).toBeHidden();
+      await expect(page.locator("html")).not.toHaveAttribute("data-unsupported-browser");
     });
 
     test("a current browser never sees the notice", async ({ page }) => {

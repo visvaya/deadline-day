@@ -6,7 +6,7 @@ import { describe, expect, test } from "vitest";
 
 import { allPathHeaders } from "../../scripts/static-headers.ts";
 
-const INLINE_SCRIPT = /<script(?![^>]*\b(?:src|type)=)[^>]*>([\s\S]*?)<\/script>/g;
+const INLINE_SCRIPT = /<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/g;
 
 // A browser hashes the script text after turning CRLF into LF.
 const html = readFileSync("index.html", "utf8").replaceAll("\r\n", "\n");
@@ -22,7 +22,14 @@ const flags = (globals: Record<string, unknown>): boolean => {
   return attributes.has("data-unsupported-browser");
 };
 
-const withOklch = { supports: () => true };
+const OKLCH_PROBE = "oklch(50% 0.1 100)";
+// A current browser is asked about exactly this declaration; an old one knows every value but oklch().
+const withOklch = {
+  supports: (property: string, value: string) => property === "color" && value === OKLCH_PROBE,
+};
+const withoutOklch = {
+  supports: (_property: string, value: string) => !value.startsWith("oklch("),
+};
 
 describe("the inline scripts of index.html", () => {
   test("are allowed by the content security policy, each by its hash", () => {
@@ -52,7 +59,7 @@ describe("the inline scripts of index.html", () => {
   });
 
   test("flag a browser without oklch colours", () => {
-    expect(flags({ CSS: { supports: () => false } })).toBe(true);
+    expect(flags({ CSS: withoutOklch })).toBe(true);
     expect(flags({})).toBe(true);
   });
 

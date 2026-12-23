@@ -32,8 +32,9 @@ with axe for end-to-end and accessibility checks.
 
 The build keeps Vite 8's default target, `baseline-widely-available`: Chrome and Edge 111, Firefox
 114, Safari and iOS 16.4, or newer. It is not overridden, so it moves with Vite's major releases. A
-browser without `oklch` colours or regular expression lookbehind reads a short notice instead of the
-game (the inline script of `index.html`); change the notice's tests when the target moves.
+browser without `oklch` colours or regular expression lookbehind (the inline script of `index.html`)
+that also cannot run the game's script reads a short notice. One that can run it gets the game, after
+a brief flash of the notice. Change the notice's tests when the target moves.
 
 ## Getting started
 
