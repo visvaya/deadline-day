@@ -35,7 +35,8 @@ const config: KnipConfig = {
 
   // The deploy jobs run wrangler from deploy/, a separate pnpm project with
   // its own lockfile, so the root package.json does not list it on purpose.
-  ignoreBinaries: ["wrangler"],
+  // lychee is a release binary, pinned in .github/scripts/install-scanners.sh.
+  ignoreBinaries: ["wrangler", "lychee"],
 
   // Exclude exports tagged @internal from being reported as unused.
   // Applies to MetricSemantics and MetricDisplayScale, forward-looking public

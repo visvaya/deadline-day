@@ -231,7 +231,17 @@ const fileGates: readonly Gate[] = [
     name: "documentation links",
     command: "pnpm check:doc-links",
     staged: true,
-    canaries: [canary(`docs/${ID}.md`, "# A\n\n[b](missing-file.md) and `src/missing-file.ts`\n")],
+    canaries: [
+      canary(`docs/${ID}.md`, "# A\n\n`src/missing-file.ts`\n", "src/missing-file.ts"),
+      canary(`docs/${ID}-link.md`, "# A\n\n[b](missing-file.md)\n", "missing-file.md"),
+      canary(`docs/${ID}-image.md`, "# A\n\n![b](missing-file.png)\n", "missing-file.png"),
+      canary(
+        `docs/${ID}-reference.md`,
+        "# A\n\n[b][r]\n\n[r]: missing-file.md\n",
+        "missing-file.md"
+      ),
+      canary(`docs/${ID}-anchor.md`, "# A\n\n[b](#missing-part)\n", "Cannot find fragment"),
+    ],
   },
   {
     name: "conventions",

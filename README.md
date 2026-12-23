@@ -43,7 +43,7 @@ a brief flash of the notice. Change the notice's tests when the target moves.
 
 ## Getting started
 
-Requires Node.js 26 and pnpm 12 (pinned in `packageManager`). pnpm 12 ships as a native binary: a global pnpm older than 12 may download it but fail to start it on Windows, so update the global one first (`pnpm self-update`).
+Requires Node.js 26 and pnpm 12 (pinned in `packageManager`). pnpm 12 ships as a native binary: a global pnpm older than 12 may download it but fail to start it on Windows, so update the global one first (`pnpm self-update`). `pnpm verify` also needs [lychee](https://github.com/lycheeverse/lychee); see `CONTRIBUTING.md`.
 
 ```sh
 pnpm install     # also activates the git hooks
