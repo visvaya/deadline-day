@@ -13,7 +13,6 @@ on:
       - "scripts/gate-canaries.ts"
       - "scripts/check-*"
       - "scripts/comment-language.json"
-      - "scripts/check-doc-links.ts"
       - "scripts/doc-links-core.ts"
       - "scripts/career-handicap-anchors.ts"
       - "scripts/oxlint-plugin-deadline-day.mjs"

@@ -246,6 +246,7 @@ const fileGates: readonly Gate[] = [
       brokenLink("link", "[b](no-such-link.md)", "no-such-link.md"),
       brokenLink("image", "![b](no-such-image.png)", "no-such-image.png"),
       brokenLink("reference", "[b][r]\n\n[r]: no-such-reference.md", "no-such-reference.md"),
+      brokenLink("[glob]", "[b](no-such-glob.md)", "no-such-glob.md"),
       canary(`docs/${ID}-anchor.md`, "# A\n\n[b](#missing-part)\n", "Cannot find fragment"),
     ],
   },

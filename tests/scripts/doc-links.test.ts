@@ -16,10 +16,9 @@ const check = (file: string, text: string): string[] =>
   findDocLinkProblems([{ file, text }], { exists, roots: ROOTS });
 
 describe("documentation link check", () => {
-  test("paths and links that exist pass", () => {
-    const text = [
-      "The generator is `src/logic/rng.ts`, tested in `tests` and used across `src/logic`.",
-    ].join("\n");
+  test("paths that exist pass", () => {
+    const text =
+      "The generator is `src/logic/rng.ts`, tested in `tests` and used across `src/logic`.";
     expect(check("README.md", text)).toEqual([]);
   });
 
