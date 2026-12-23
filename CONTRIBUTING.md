@@ -13,7 +13,8 @@ replies and reviews come as time allows.
 
 ## Setup
 
-Node.js 26 and pnpm 12 (pinned in `packageManager`); see the README for details.
+Node.js 26 and pnpm 12 (pinned in `packageManager`); see the README for details. On Linux and macOS, `pnpm verify` also needs `bash` and `jq`
+(the tests of the CI scripts run them; CI runners ship both).
 
 ```sh
 pnpm install     # dependencies and git hooks
