@@ -8,6 +8,8 @@ Menedżer pakietów to **pnpm**, nigdy `npm` ani `npx`. Lockfile: `pnpm-lock.yam
 
 - **`pnpm install`** – instaluje zależności i aktywuje git hooki (`prepare` → `scripts/install-git-hooks.mjs` ustawia `core.hooksPath`; poza work tree i przy `CI` krok jest pomijany).
 - **`pnpm dev`** – serwer deweloperski Vite.
+- **`pnpm screenshot:readme`** – `scripts/readme-screenshot.ts`: buduje obraz do README (`docs/screenshots/offer-card.png`) z bundla przy stałym ziarnie; sam najpierw buduje grę. Wymaga Chromium (`pnpm exec playwright install chromium`).
+- **`pnpm mutation`** – Stryker na silniku według `stryker.config.json`; zakres i koszt: `docs/decisions/ci-and-supply-chain.md`.
 - **`pnpm typecheck`** – `tsc --noEmit` (TypeScript 7, natywny kompilator) na całym repo, z `noUncheckedIndexedAccess`.
 - **`pnpm build`** – `pnpm typecheck` w tej samej postaci, potem `vite build` do `dist/`.
 - **`pnpm preview`** – `vite preview`, serwuje zbudowany bundle lokalnie; używa go `pnpm test:e2e`.
