@@ -108,6 +108,17 @@ describe("countdown in a hidden tab", () => {
     expect(await countdown()).toBe(before - 6);
   });
 
+  test("going into the background stores the countdown as it stands", async () => {
+    await startCareer();
+    await click("oferty");
+    const opened = storedSave().state.czas;
+
+    await pass(4);
+    await setVisibility("hidden");
+
+    expect(storedSave().state.czas).toBe(opened - 4);
+  });
+
   test("closing a hidden tab keeps the time it was hidden at", async () => {
     await startCareer();
     await click("oferty");

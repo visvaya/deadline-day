@@ -1,0 +1,216 @@
+/**
+ * @vitest-environment jsdom
+ *
+ * Two tabs share one save slot. The slot belongs to the last tab the player
+ * acted in; the other one is played by writing to storage directly.
+ */
+import { act, createElement } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+
+import { App } from "../../src/ui/app";
+import { GAME_SAVE_STORAGE_KEY } from "../../src/ui/game-save";
+import { UI_PREFERENCES_STORAGE_KEY } from "../../src/ui/ui-preferences";
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+const SUPERSEDED_TEXT =
+  "Ta gra zmieniła się w innej karcie. Zapisze się stan z karty, w której zagrasz jako ostatniej. Odśwież stronę, żeby wczytać najnowszy zapis.";
+
+let mounted: { container: HTMLDivElement; root: Root } | undefined;
+let visibility: DocumentVisibilityState = "visible";
+
+const stored = (): string | null => localStorage.getItem(GAME_SAVE_STORAGE_KEY);
+
+const storedState = (): { faza: string; kasa: number; decisionIndex: number } =>
+  JSON.parse(stored() ?? "null").state;
+
+/** What another tab's write leaves behind: the same career, played further. */
+const writeFromOtherTab = (): string => {
+  const save = JSON.parse(stored() ?? "null");
+  save.savedAt += 1;
+  save.state.kasa += 1;
+  const raw = JSON.stringify(save);
+  localStorage.setItem(GAME_SAVE_STORAGE_KEY, raw);
+  return raw;
+};
+
+const emit = async (target: EventTarget, event: Event): Promise<void> => {
+  await act(async () => {
+    target.dispatchEvent(event);
+  });
+};
+
+const storageEvent = (): Promise<void> => emit(window, new StorageEvent("storage"));
+
+const setVisibility = async (next: DocumentVisibilityState): Promise<void> => {
+  visibility = next;
+  await emit(document, new Event("visibilitychange"));
+};
+
+/** Hides and then closes this tab. */
+const leave = async (): Promise<void> => {
+  await setVisibility("hidden");
+  await emit(window, new Event("pagehide"));
+};
+
+const click = async (selector: string): Promise<void> => {
+  const control = mounted?.container.querySelector<HTMLElement>(selector);
+  if (!control) throw new Error(`No control matching "${selector}"`);
+  await act(async () => control.click());
+};
+
+const action = (name: string): Promise<void> => click(`[data-dd-action="${name}"]`);
+
+const notice = (): string | null =>
+  mounted?.container.querySelector(".dd-notification p")?.textContent ?? null;
+
+const mount = async (): Promise<void> => {
+  const container = document.createElement("div");
+  document.body.appendChild(container);
+  const root = createRoot(container);
+  mounted = { container, root };
+  await act(async () => root.render(createElement(App)));
+};
+
+const pickClubAndStart = async (): Promise<void> => {
+  await action("klub:gornik-zabrze");
+  await action("zacznij-kariere");
+};
+
+const startCareer = async (): Promise<void> => {
+  await mount();
+  await action("losuj");
+  await action("dalej");
+  await pickClubAndStart();
+};
+
+beforeEach(() => {
+  visibility = "visible";
+  vi.spyOn(document, "visibilityState", "get").mockImplementation(() => visibility);
+  vi.stubGlobal(
+    "matchMedia",
+    vi.fn(() => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() }))
+  );
+});
+
+afterEach(async () => {
+  if (mounted) {
+    await act(async () => mounted?.root.unmount());
+    mounted.container.remove();
+    mounted = undefined;
+  }
+  localStorage.clear();
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
+
+describe("a tab left behind by another one", () => {
+  test("hiding or closing it leaves the other tab's save", async () => {
+    await startCareer();
+    await action("oferty");
+    const other = writeFromOtherTab();
+
+    await leave();
+
+    expect(stored()).toBe(other);
+  });
+
+  test("an offer that expires in it is not saved, and the player is told", async () => {
+    vi.useFakeTimers();
+    await startCareer();
+    await action("oferty");
+    const other = writeFromOtherTab();
+
+    for (let second = 0; second < 20; second += 1) {
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1000);
+      });
+    }
+
+    expect(stored()).toBe(other);
+    expect(notice()).toBe(SUPERSEDED_TEXT);
+  });
+
+  test("it does not bring back a career the other tab abandoned", async () => {
+    await startCareer();
+    localStorage.removeItem(GAME_SAVE_STORAGE_KEY);
+
+    await leave();
+
+    expect(stored()).toBeNull();
+  });
+
+  test("playing on in it takes the save back and says so", async () => {
+    await startCareer();
+    await action("oferty");
+    const { kasa } = storedState();
+    writeFromOtherTab();
+
+    await action("pas");
+
+    expect(notice()).toBe(SUPERSEDED_TEXT);
+    expect(storedState()).toMatchObject({ kasa, decisionIndex: 1 });
+  });
+
+  test("abandoning its own career keeps the other tab's", async () => {
+    await startCareer();
+    const other = writeFromOtherTab();
+
+    await action("restart-pytaj");
+    await action("restart-tak");
+
+    expect(stored()).toBe(other);
+  });
+
+  test("the other tab's write is announced at once, another key is not", async () => {
+    await startCareer();
+
+    localStorage.setItem(UI_PREFERENCES_STORAGE_KEY, "{}");
+    await storageEvent();
+    expect(notice()).toBeNull();
+
+    writeFromOtherTab();
+    await storageEvent();
+    expect(notice()).toBe(SUPERSEDED_TEXT);
+  });
+
+  test("a suspended tab that missed the event is told when it comes back", async () => {
+    await startCareer();
+    writeFromOtherTab();
+
+    await setVisibility("visible");
+
+    expect(notice()).toBe(SUPERSEDED_TEXT);
+  });
+});
+
+describe("a tab that never held a career", () => {
+  test("leaves a career from another tab until the player starts one here", async () => {
+    await mount();
+    localStorage.setItem(GAME_SAVE_STORAGE_KEY, "another tab's career");
+
+    await click('[data-timer-choice="off"]');
+    await action("losuj");
+    await action("dalej");
+    await storageEvent();
+
+    expect(stored()).toBe("another tab's career");
+    expect(notice()).toBeNull();
+
+    await pickClubAndStart();
+
+    expect(storedState().faza).toBe("przeglad");
+  });
+});
+
+describe("a save that cannot be read", () => {
+  test("is still removed", async () => {
+    localStorage.setItem(GAME_SAVE_STORAGE_KEY, "not-json");
+
+    await mount();
+
+    expect(stored()).toBeNull();
+  });
+});

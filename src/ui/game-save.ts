@@ -1,6 +1,6 @@
 import type { GameState } from "../data/types";
 import { ENGINE_REVISION } from "../logic/engine-version";
-import { readStoredEntry, removeStoredKey, writeStoredJson } from "./local-storage";
+import { readStoredEntry, readStoredText, removeStoredKey, writeStoredJson } from "./local-storage";
 import { defined } from "../logic/invariant";
 import {
   CURRENT_SCHEMA_VERSION,
@@ -95,6 +95,51 @@ export const writeGameSave = (state: GameState, savedAt = Date.now()): boolean =
 
 export const clearGameSave = (): void => {
   removeStoredKey(GAME_SAVE_STORAGE_KEY);
+};
+
+/** Removes `?reset` from the address once the save is cleared: left there, it
+ * would clear the next career on every reload. */
+export const dropResetParam = (): void => {
+  if (!hasResetParam()) return;
+  const url = new URL(window.location.href);
+  url.searchParams.delete("reset");
+  window.history.replaceState(window.history.state, "", url);
+};
+
+/**
+ * One tab's hold on the single save slot, which belongs to the last tab the
+ * player acted in. The stored text itself serves as its revision: the format
+ * needs no new field, and a suspended tab that missed the `storage` event still
+ * finds out before it writes.
+ */
+export const createSaveSlot = () => {
+  const read = (): string | null => readStoredText(GAME_SAVE_STORAGE_KEY);
+  // `seen` is the text this tab may replace, `own` the one it may remove.
+  // `takeOver` moves only the first, so abandoning a career in a stale tab
+  // keeps the other tab's.
+  let seen = read();
+  let own = seen;
+  return {
+    /** True when this tab holds a career and another one has changed the slot. */
+    changedElsewhere: (): boolean => own !== null && read() !== seen,
+    takeOver: (): void => {
+      seen = read();
+    },
+    write: (state: GameState, savedAt?: number): "saved" | "failed" | "superseded" => {
+      if (read() !== seen) return "superseded";
+      if (!writeGameSave(state, savedAt)) return "failed";
+      seen = read();
+      own = seen;
+      return "saved";
+    },
+    clear: (): void => {
+      if (own !== null && read() === own) {
+        clearGameSave();
+        seen = null;
+      }
+      own = null;
+    },
+  };
 };
 
 /**

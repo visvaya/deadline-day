@@ -22,7 +22,7 @@ Implementacja: `src/ui/game-save.ts` (odczyt i zapis `localStorage`) i `src/logi
 
 ## Zasada: zapisujemy tylko fazy rozgrywki
 
-`RESUMABLE_PHASES` w `game-save-schema.ts`: `przeglad`, `okno`, `polSezonu`, `koniecSezonu`, `werdykt`, `epilog` i — od 2026-09-14 — `final`. Zapis kasuje się w `start` i `wybor`, więc porzucenie kariery (`CONFIRM_RESTART` → `wybor`) i rozpoczęcie następnej czyszczą go same, bez osobnej logiki.
+`RESUMABLE_PHASES` w `game-save-schema.ts`: `przeglad`, `okno`, `polSezonu`, `koniecSezonu`, `werdykt`, `epilog` i — od 2026-09-14 — `final`. Zapis kasuje się w `start` i `wybor`, więc porzucenie kariery (`CONFIRM_RESTART` → `wybor`) i rozpoczęcie następnej czyszczą go same. Kasuje tylko karta, która ten zapis sama wczytała albo zrobiła (niżej, „Dwie karty”).
 
 **`final` dołączyło 2026-09-14 i warto zapisać dlaczego, bo pierwotne wykluczenie brzmiało rozsądnie.** Argumentem było, że ukończoną partię trzyma już archiwum (`saveFinishedGame`). Trzyma jednak **wynik, nie ekran**: wpis archiwum niesie klub, tytuł, punkty dziedzictwa, liczbę podpisanych zawodników i replay — i ani linijki „ten, któremu odmówiłeś", ani nagłówków, ani „Wyjątkowych historii". Przełączenie karty na ekranie dziedzictwa kasowało więc **całą wypłatę** za osiem do dwunastu minut gry, zostawiając wiersz w tabeli — i to dokładnie w sytuacji, dla której ten zapis powstał: mobilna przeglądarka wyrzucająca kartę z pamięci. Zapis w `final` nic nie psuje, bo `saveFinishedGame` jest idempotentne, a następna kariera i tak przechodzi przez `wybor`.
 
@@ -34,9 +34,26 @@ Zapis jest odrzucany, gdy `engineVersion` (stemplowany z `CURRENT_VERSION` w `sr
 
 `readGameSave()` kasuje zapis i zwraca `null`, gdy `window.location.search` zawiera `reset`. Daje graczowi (i deweloperowi przy debugowaniu) pewny sposób wyjścia z ewentualnego zatrutego zapisu bez otwierania devtoolsów.
 
+Po skasowaniu sam parametr `reset` znika z adresu (`dropResetParam`, `history.replaceState` w efekcie; od 2026-12-23). Zostawiony w adresie kasował nową karierę przy każdym kolejnym przeładowaniu.
+
 ## Zapis odciskiem palca, nie na każdy render
 
 `TICK` zmienia `czas` co sekundę; stringifikacja całego stanu raz na sekundę na telefonie byłaby marnotrawstwem. `saveFingerprint()` w `game-save.ts` buduje krótki string z pól strukturalnych (`faza`, `krok`, `ruchy`, `decisionIndex`, `przeciagniecia`, `epilogIdx`, `timerWl`, id zawodnika z karty) — zapis leci tylko, gdy odcisk się zmieni, czyli raz na akcję gracza. Dodatkowo `visibilitychange → hidden` i `pagehide` wymuszają zapis tuż przed zejściem w tło, żeby złapać aktualny `czas`, którego fingerprint nie śledzi.
+
+## Dwie karty: zapis należy do tej, w której gracz działał ostatnio (2026-12-23)
+
+Zapis jest jeden, a kart może być kilka. Karta ze starszym stanem nadpisywała go przy zamknięciu albo zejściu w tło. Karta na ekranie startowym kasowała karierę rozpoczętą obok.
+
+Reguła:
+
+- **Działanie gracza przejmuje zapis.** Każda akcja z ekranu idzie przez `playerDispatch` (`src/ui/use-save-slot.ts`) i od tej chwili ta karta może zapisywać.
+- **Sam z siebie nikt cudzego nie nadpisuje.** Timer, rozliczenie czasu w tle i zapis przy `visibilitychange`/`pagehide` idą zwykłym `dispatch`. Gdy zapis zmienił ktoś inny, nie zapisują i nie kasują.
+- **Kasuje tylko właściciel zapisu.** Karta usuwa wyłącznie to, co sama wczytała albo zapisała. Porzucenie kariery w karcie ze starszym stanem zostawia karierę z drugiej. Karta, która nie miała kariery, nie kasuje nic.
+- **Karta mówi o tym graczowi.** Trwały baner „Ta gra zmieniła się w innej karcie. Zapisze się stan z karty, w której zagrasz jako ostatniej. Odśwież stronę, żeby wczytać najnowszy zapis.” Pojawia się raz do następnego działania w tej karcie i tylko w karcie, która ma własną karierę.
+
+Rewizją zapisu jest jego tekst w `localStorage` (`createSaveSlot` w `game-save.ts`): przed zapisem i kasowaniem karta porównuje go z tym, co sama ostatnio widziała. Format zapisu się nie zmienia. Sam listener `storage` nie wystarcza, bo uśpiona karta może zdarzenie przegapić. Listener (razem z `visibilitychange`) służy tylko temu, żeby baner pojawił się od razu.
+
+Odrzucone: karta tylko do odczytu aż do odświeżenia (gracz, który gra dalej w starej karcie, traciłby postęp) i samoczynne przeładowanie starej karty (dwie widoczne karty przeładowywałyby się nawzajem).
 
 ## Timer w tle: pogodzenie z zegarem systemowym (rewizja 2026-08-13)
 

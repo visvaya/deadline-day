@@ -29,18 +29,22 @@ export type StoredEntryResult =
   | { readonly kind: "parsed"; readonly value: unknown }
   | { readonly kind: "invalid" };
 
-export const readStoredEntry = (key: string): StoredEntryResult => {
-  if (typeof window === "undefined") return { kind: "empty" };
+/** The stored text as it is; `null` when there is none or storage is inaccessible. */
+export const readStoredText = (key: string): string | null => {
+  if (typeof window === "undefined") return null;
 
-  let raw: string | null;
   try {
-    raw = window.localStorage.getItem(key);
+    return window.localStorage.getItem(key);
   } catch {
     // Storage inaccessible entirely (private tab, disabled API) - treated the
     // same as "nothing stored", never as a corrupt entry: there is nothing to
     // warn the player about.
-    return { kind: "empty" };
+    return null;
   }
+};
+
+export const readStoredEntry = (key: string): StoredEntryResult => {
+  const raw = readStoredText(key);
   if (raw === null) return { kind: "empty" };
 
   try {

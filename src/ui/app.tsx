@@ -21,19 +21,19 @@ import { ArchiveScreen } from "./screens/archive-screen";
 import { UiPreferencesProvider } from "./ui-preferences";
 import { archiveEntryId, saveFinishedGame } from "./game-archive";
 import {
-  clearGameSave,
   clearPendingTimeoutNotice,
+  dropResetParam,
   inspectGameSave,
   markPendingTimeoutNotice,
   peekPendingTimeoutNotice,
   saveFingerprint,
-  writeGameSave,
   type GameSaveLoadResult,
 } from "./game-save";
 import { isResumable, type StoredGameSave } from "../logic/game-save-schema";
 import { elapsedWholeSeconds, wouldExpire } from "../logic/time-reconcile";
 import { clearSetupDraft, readSetupDraft } from "./setup-draft";
 import { useHiddenTabTime } from "./use-hidden-tab-time";
+import { useSaveSlot } from "./use-save-slot";
 import "./styles.css";
 
 const TIMEOUT_NOTICE = "Czas na podjęcie decyzji minął. Przechodzisz do kolejnej oferty/ekranu.";
@@ -176,21 +176,21 @@ const Game = () => {
   // storage is just as unsaved as the last one was.
   const saveFailureNoticeShownRef = useRef(false);
   const archiveFailureNoticeShownRef = useRef(false);
+  // `dispatch` below stays for the timer and the catch-up; screens get `playerDispatch`.
+  const { playerDispatch, saveSlot, writeSave } = useSaveSlot(dispatch, notify);
   // Shared by the fingerprint autosave effect and the flush in
-  // useHiddenTabTime - both attempt the same writeGameSave() and react
+  // useHiddenTabTime - both attempt the same write and react
   // to failure the same way (once-per-run notice via saveFailureNoticeShownRef),
   // so the write-then-notify step lives here once instead of twice.
   const writeGameSaveWithNotice = useCallback(
     (careerState: GameState, savedAt?: number): void => {
-      if (writeGameSave(careerState, savedAt)) {
-        saveFailureNoticeShownRef.current = false;
-        return;
-      }
-      if (saveFailureNoticeShownRef.current) return;
+      const result = writeSave(careerState, savedAt);
+      if (result === "saved") saveFailureNoticeShownRef.current = false;
+      if (result !== "failed" || saveFailureNoticeShownRef.current) return;
       saveFailureNoticeShownRef.current = true;
       notify(SAVE_FAILED_NOTICE, "neutral", { persistent: true });
     },
-    [notify]
+    [notify, writeSave]
   );
   // Ruling (final review, round 2, 2026-09-23): both once-per-run latches
   // reset when a new career starts (START_CAREER or PLAY_AGAIN), not only on
@@ -629,15 +629,17 @@ const Game = () => {
   useEffect(() => {
     if (!saveDiscarded) return;
     notify(DISCARDED_SAVE_NOTICE, "neutral");
-    clearGameSave();
-  }, [saveDiscarded, notify]);
+    saveSlot.clear();
+  }, [saveDiscarded, notify, saveSlot]);
 
   // Clears whatever markPendingTimeoutNotice() may have left behind, once
   // resumeNotice has already read it above. Unconditional and unguarded
   // because removeItem is idempotent - a StrictMode double-invoke just
   // removes an already-removed key.
+  // `?reset` was already honoured while the save was read.
   useEffect(() => {
     clearPendingTimeoutNotice();
+    dropResetParam();
   }, []);
 
   // Dispatches once on mount for a career that survived a reload: real time
@@ -688,18 +690,18 @@ const Game = () => {
       // draft behind to resurface once that career ends.
       clearSetupDraft();
     } else {
-      clearGameSave();
+      saveSlot.clear();
     }
-  }, [state, writeGameSaveWithNotice]);
+  }, [state, writeGameSaveWithNotice, saveSlot]);
 
   let widok = null;
   if (state.faza === "start")
     widok = (
       <ManagerScreen
         initialManager={state.manager ?? draftPrefillRef.current}
-        onContinue={(manager) => dispatch({ type: "START_GAME", manager })}
+        onContinue={(manager) => playerDispatch({ type: "START_GAME", manager })}
         timerWl={state.timerWl}
-        dispatch={dispatch}
+        dispatch={playerDispatch}
         onOpenArchive={() => setArchiveOpen(true)}
       />
     );
@@ -712,10 +714,10 @@ const Game = () => {
         initialSelectedClubId={readSetupDraft()?.clubId ?? null}
         manager={defined(state.manager, "manager")}
         timerWl={state.timerWl}
-        onBack={() => dispatch({ type: "BACK" })}
+        onBack={() => playerDispatch({ type: "BACK" })}
         onStart={(clubId) => {
           clearSetupDraft();
-          dispatch({
+          playerDispatch({
             type: "START_CAREER",
             clubId,
             manager: defined(state.manager, "manager"),
@@ -724,27 +726,31 @@ const Game = () => {
         }}
       />
     );
-  if (state.faza === "przeglad") widok = <MarketScreen state={state} dispatch={dispatch} />;
+  if (state.faza === "przeglad") widok = <MarketScreen state={state} dispatch={playerDispatch} />;
   if (state.faza === "okno" && state.karta)
     widok = (
       <OfferWindowScreen
         state={state}
-        dispatch={dispatch}
+        dispatch={playerDispatch}
         onNotify={notify}
         onDecisionPending={registerPendingDecision}
       />
     );
   if (state.faza === "polSezonu" && state.tabela)
-    widok = <HalfSeasonScreen state={state} dispatch={dispatch} />;
+    widok = <HalfSeasonScreen state={state} dispatch={playerDispatch} />;
   if (state.faza === "koniecSezonu" && state.wynikSezonu)
-    widok = <SeasonEndScreen state={state} dispatch={dispatch} />;
+    widok = <SeasonEndScreen state={state} dispatch={playerDispatch} />;
   if (state.faza === "werdykt" && state.werdykt)
-    widok = <VerdictScreen state={state} dispatch={dispatch} />;
+    widok = <VerdictScreen state={state} dispatch={playerDispatch} />;
   if (state.faza === "epilog" && state.epilog[state.epilogIdx])
-    widok = <EpilogueScreen state={state} dispatch={dispatch} />;
+    widok = <EpilogueScreen state={state} dispatch={playerDispatch} />;
   if (state.faza === "final" && state.finalne)
     widok = (
-      <FinalScreen state={state} dispatch={dispatch} onOpenArchive={() => setArchiveOpen(true)} />
+      <FinalScreen
+        state={state}
+        dispatch={playerDispatch}
+        onOpenArchive={() => setArchiveOpen(true)}
+      />
     );
   if (archiveOpen) {
     const lastEntryId =
