@@ -1,0 +1,3 @@
+Contact: https://github.com/visvaya/deadline-day/security/advisories/new
+Expires: 2027-12-01T00:00:00Z
+Preferred-Languages: en, pl

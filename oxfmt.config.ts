@@ -18,6 +18,9 @@ export default defineConfig({
     "dist",
     "package-lock.json",
     "pnpm-lock.yaml",
+
+    // Byte-for-byte copy of a shared script, compared with its source; formatting it would fork it.
+    "scripts/check-freshness.mjs",
     "test-results",
     "playwright-report",
 
