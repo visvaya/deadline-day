@@ -52,19 +52,35 @@ describe.skipIf(process.platform === "win32")("a renamed file, by its old path",
     git("commit", "--quiet", "--allow-empty", "--message", "base");
   });
 
-  test("the CI gate runs in full", () => {
+  const runGate = (): string => {
     execFileSync("bash", [path.join(ROOT, ".github/scripts/ci-gate.sh"), "verify"], {
       cwd: dir,
       env,
     });
-    expect(readFileSync(path.join(dir, "output"), "utf8")).toContain("docs_only=false\n");
-  });
+    return readFileSync(path.join(dir, "output"), "utf8");
+  };
 
-  test("the deployment dry run is needed", () => {
+  const runDryRunDecision = (): string => {
     const workflow = readFileSync(path.join(ROOT, ".github/workflows/ci.yml"), "utf8");
     const step = workflow.slice(workflow.indexOf("- name: Does the deployment need a dry run"));
     const script = step.slice(step.indexOf("run: |\n") + 7, step.indexOf("      - name: The "));
     execFileSync("bash", ["-eo", "pipefail", "-c", script], { cwd: dir, env });
-    expect(readFileSync(path.join(dir, "output"), "utf8")).toBe("needed=true\n");
+    return readFileSync(path.join(dir, "output"), "utf8");
+  };
+
+  test("the CI gate runs in full", () => {
+    expect(runGate()).toContain("docs_only=false\n");
+  });
+
+  test("the deployment dry run is needed", () => {
+    expect(runDryRunDecision()).toBe("needed=true\n");
+  });
+
+  // Guards the other side: a file that was not renamed must add no second name.
+  test("a docs-only pull request still skips both", () => {
+    write("files.json", JSON.stringify([{ filename: "docs/a.md", status: "modified" }]));
+    expect(runGate()).toContain("docs_only=true\n");
+    write("output", "");
+    expect(runDryRunDecision()).toBe("needed=false\n");
   });
 });
