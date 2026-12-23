@@ -243,7 +243,7 @@ export type SeasonalEuropeanOutcome = {
 
 /**
  * The whole european-cup story for one season's end, in the draw order
- * shared by game-reducer's symulujRunde and epilogue's runEpilogue: cup
+ * shared by season-round's playRound and epilogue's runEpilogue: cup
  * winner, then this season's own campaign (if any), then next season's
  * assignment. Both call sites need the identical sequence to keep the
  * golden-master RNG stream aligned, so it lives here once.

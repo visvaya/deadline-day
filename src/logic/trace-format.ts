@@ -98,7 +98,7 @@ export type TraceEvent =
        * cannot answer "what did the manager hand over", and the running total
        * is what the five-season drift control is computed against. */
       kasa: number;
-      /** squadStrength as symulujRunde computed it for the spring round -
+      /** squadStrength as playRound computed it for the spring round -
        * the exact number that went into the league table, the Polish Cup
        * draw and resolveSeasonalEuropeanOutcome. Recorded because it is
        * load-bearing and was, until 2026-09-02, invisible: an audit could

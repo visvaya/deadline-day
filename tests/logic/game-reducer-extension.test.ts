@@ -77,9 +77,9 @@ const stateMidWindow = (overrides: Partial<GameState> = {}): GameState =>
 
 /** krok: 2 (winter window) + ruchy: 1 - the decision is the window's last
  * card, so a single DECIDE dispatch cascades all the way into this
- * season's second half and koniecSezonu (game-reducer.ts's dalejKrok).
+ * season's second half and koniecSezonu (cascade.ts's advanceStep).
  * The spring round reads state.liga from the autumn round it never played
- * within this test, so it's seeded here the same shape symulujRunde would
+ * within this test, so it's seeded here the same shape playRound would
  * have left it in. */
 const clubShortNames = CLUBS.map((club) => club.shortName);
 

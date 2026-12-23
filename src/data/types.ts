@@ -333,11 +333,11 @@ export type Phase =
   | "epilog"
   | "final";
 
-type DecisionChoice = "take" | "haggle" | "pass";
+export type DecisionChoice = "take" | "haggle" | "pass";
 
 /**
  * Mirrors the 28 useState hooks in DeadlineDay() one field at a time, so the
- * transcription in game-reducer.ts stays auditable 1:1 against the prototype.
+ * transcription in the reducer modules stays auditable 1:1 against the prototype.
  * trace/akcje/cardActions/decisionIndex correspond to the mutable refs.
  */
 /**

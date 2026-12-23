@@ -312,7 +312,7 @@ export const renderEuropeanCupsAudit = (audit: EuropeanCupsAudit): string => {
   } else {
     const run = audit.campaigns;
     lines.push(
-      `Pomiar na pełnych, headlessowych karierach: ${run.careers} partii (${audit.cli.careers} na komórkę \`klub × polityka\`, ${CAREER_CLUBS.length} kluby × ${Object.keys(CAREER_POLICIES).length} polityk), z których wypadło ${run.observations.length} kampanii europejskich. Siła to **dokładna wartość \`sila\` zapisana przez silnik** na linii sezonu — ta sama liczba, którą \`symulujRunde\` podało do \`resolveSeasonalEuropeanOutcome\`, ważona ławką dla faktycznie granego pucharu i wzięta z kadry po transferach i rozwoju. Żadnego mapowania rang siły na miejsca w tabeli.`
+      `Pomiar na pełnych, headlessowych karierach: ${run.careers} partii (${audit.cli.careers} na komórkę \`klub × polityka\`, ${CAREER_CLUBS.length} kluby × ${Object.keys(CAREER_POLICIES).length} polityk), z których wypadło ${run.observations.length} kampanii europejskich. Siła to **dokładna wartość \`sila\` zapisana przez silnik** na linii sezonu — ta sama liczba, którą \`playRound\` podało do \`resolveSeasonalEuropeanOutcome\`, ważona ławką dla faktycznie granego pucharu i wzięta z kadry po transferach i rozwoju. Żadnego mapowania rang siły na miejsca w tabeli.`
     );
     const [firstError] = run.errors;
     if (firstError !== undefined) {

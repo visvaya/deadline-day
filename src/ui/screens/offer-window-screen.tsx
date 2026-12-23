@@ -4,7 +4,7 @@ import type { GameAction, GameState, Offer } from "../../data/types";
 import { zaokr } from "../../logic/format";
 import { annualForecastBreakdown } from "../../logic/finance";
 import { buyPrice, extensionWage, sellPrice } from "../../logic/offers";
-import { reportPeriod } from "../../logic/game-reducer";
+import { reportPeriod } from "../../logic/report-period";
 import { squadReportContextOvr } from "../../logic/squad-reports";
 import { acquisitionCapacityOutcome, formationOf } from "../../logic/squad";
 import { isExternalSigningType } from "../../logic/offers";

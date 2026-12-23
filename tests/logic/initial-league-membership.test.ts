@@ -4,7 +4,7 @@ import { CLUBS } from "../../src/data/clubs";
 import { startingMembership } from "../../src/logic/league-membership";
 
 /**
- * Order matters more than it looks: game-reducer shuffles this list to build
+ * Order matters more than it looks: season-round shuffles this list to build
  * the fixture order, and Fisher-Yates over a differently ordered array
  * consumes the same draws but produces a different schedule. CLUBS is now
  * the source `startingMembership` builds from, so the starting eighteen must

@@ -203,8 +203,8 @@ export const createPlayer = (
     cenaZakupu: null,
     ageAtSigning: null,
     mnoznikPlacy: 1,
-    // Callers that stamp a real join/contract season (game-reducer.ts, for
-    // a fresh signing or a season-end debutant) override these afterward.
+    // Callers that stamp a real join/contract season (decision-outcomes.ts for a
+    // fresh signing, season-round.ts for a season-end debutant) override these afterward.
     wKlubieOd: 0,
     kontraktOd: 0,
     wygasa: false,

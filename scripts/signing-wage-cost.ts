@@ -10,8 +10,8 @@ import { playerWage, totalPayroll } from "../src/logic/wages";
  *
  * The squad here is NOT `before.kadra` of the dispatch that carries the
  * `season` event. The winter window's last card is always decided in the
- * SAME dispatch that settles the season - `nastepnaKarta` cascades straight
- * into the settlement once `ruchy` hits zero (game-reducer.ts) - so that
+ * SAME dispatch that settles the season - `nextCard` cascades straight
+ * into the settlement once `ruchy` hits zero (cascade.ts) - so that
  * card's own effect (a signing, an eviction, a contract renewal's new wage)
  * is already inside `event.place` but not yet inside `before.kadra`.
  * `reconstructSettledSquad` below undoes the one transformation the reducer

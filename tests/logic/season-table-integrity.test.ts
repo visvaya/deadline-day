@@ -87,7 +87,7 @@ const playFirstSeason = (seed: number, boost = 0): Snapshot => {
  * draw that the spring quietly replaces.
  *
  * Worth pinning because the two are computed in the same branch of
- * symulujRunde and it would be easy to reset the standings at the spring
+ * playRound and it would be easy to reset the standings at the spring
  * round: the game would still look right season by season, and the player's
  * autumn would simply stop counting.
  */

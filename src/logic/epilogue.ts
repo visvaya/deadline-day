@@ -165,7 +165,7 @@ export const runEpilogue = (rng: Rng, input: EpilogueInput): EpilogueResult => {
       standings.find((row) => row.club === input.club.shortName),
       "own standings row"
     ).points;
-    // Same draw order as game-reducer's symulujRunde: the cup winner and this
+    // Same draw order as season-round's playRound: the cup winner and this
     // season's campaign come right after the player's own cup draw.
     const { europeanRun, nextCup, polishCupWinner } = resolveSeasonalEuropeanOutcome(
       rng,
@@ -175,7 +175,7 @@ export const runEpilogue = (rng: Rng, input: EpilogueInput): EpilogueResult => {
       cup,
       s
     );
-    // Same draw order as game-reducer's symulujRunde: the european campaign
+    // Same draw order as season-round's playRound: the european campaign
     // first, the Super Cup after it.
     const superCup = resolveSuperCup(rng, tab, polishCupWinner, input.club.shortName, ratings);
     // Age the squad based on this season's performance

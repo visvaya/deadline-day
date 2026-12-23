@@ -267,7 +267,7 @@ A minimal, reproducible tool. **No network** – the access list enters as a pin
 
 Three changes beyond the script itself. First: `advanceProbabilities` is now exported from `src/logic/european-cups.ts` – for measurement only, because the `[0, 1]` contract on the **result** cannot be seen through a drawn stage (`r < pQualify` with `pQualify > 1` is simply always true). Second: `tests/logic/european-cups.test.ts` got the three cases announced below.
 
-The third is the only one that moved the golden master: **the season line in the trace now carries `sila=`** – the exact value of `squadStrength` that `symulujRunde` computed for the spring round and passed to the table, the Polish Cup draw and `resolveSeasonalEuropeanOutcome`. Without it the audit has no way to see the strength of a cup participant other than through a proxy – and a proxy was exactly what invalidated the first version of chapter 11. The retrace touched 54 lines in 13 files and **every difference is an appended `sila=`**; no value changed, no draw moved.
+The third is the only one that moved the golden master: **the season line in the trace now carries `sila=`** – the exact value of `squadStrength` that `playRound` computed for the spring round and passed to the table, the Polish Cup draw and `resolveSeasonalEuropeanOutcome`. Without it the audit has no way to see the strength of a cup participant other than through a proxy – and a proxy was exactly what invalidated the first version of chapter 11. The retrace touched 54 lines in 13 files and **every difference is an appended `sila=`**; no value changed, no draw moved.
 
 The audit builds the model **twice**: analytically from the constants and empirically through draws. For the baseline variant it adds a third pass with the real `resolveEuropeanCampaign` on the same seeds and compares leg by leg – without this the local twin needed for the variants could silently drift away from the engine. The number of draws is **counted with a counter wrapped around the RNG stream**, not derived from the formula being examined.
 
@@ -323,7 +323,7 @@ There is no threshold comparing `pQualify` between LM, LE and LK. Each aggregate
 
 **The first version of this chapter was wrong and has been withdrawn.** It equated the fourth strongest squad with the club finishing the league in fourth place, measured the season 1 starting squads and weighted the bench as for a club without cups. None of these three describes a participant: the table is played by the match engine with its own randomness, so strength rank is not the place; a squad at the moment of playing in Europe has up to five seasons of transfers and development behind it; and the game computes strength with the bench weight for the **cup actually played**.
 
-The corrected measurement takes **3000 full, headless careers** (200 per `difficulty × policy` cell, three difficulties × five policies) and reads the **exact `sila` value** that the engine writes on the season line – the same one that `symulujRunde` passes to `resolveSeasonalEuropeanOutcome`. No proxy. This yielded 4594 European campaigns.
+The corrected measurement takes **3000 full, headless careers** (200 per `difficulty × policy` cell, three difficulties × five policies) and reads the **exact `sila` value** that the engine writes on the season line – the same one that `playRound` passes to `resolveSeasonalEuropeanOutcome`. No proxy. This yielded 4594 European campaigns.
 
 | cup | campaigns | P25 | median strength | P75 | model `pQualify` at the median |
 | --- | ---: | ---: | ---: | ---: | ---: |
