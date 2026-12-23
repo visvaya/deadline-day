@@ -1,5 +1,5 @@
 /**
- * Everything zadanie 4 of the rho study needs between the pinned CSV and a
+ * Everything task 4 of the rho study needs between the pinned CSV and a
  * report: window selection, the two resampling schemes, and the season-level
  * diagnostics.
  *
@@ -523,14 +523,14 @@ export type WindowPlan = {
  */
 export const planRun = (options: RunOptions): WindowPlan[] => [
   {
-    name: "dziesięć sezonów",
+    name: "ten seasons",
     seasons: ALL_SEASONS,
     lrtReplications: options.lrtReplications,
     blockReplications: options.blockReplications,
     seedOffset: options.seedShift,
   },
   {
-    name: "dziewięć sezonów",
+    name: "nine seasons",
     seasons: CALIBRATION_WINDOW,
     lrtReplications: Math.min(options.lrtReplications, SENSITIVITY_REPLICATIONS),
     blockReplications: Math.min(options.blockReplications, SENSITIVITY_REPLICATIONS),
@@ -545,7 +545,7 @@ export type ReportStatus = "smoke" | "escalation-owed" | "inconclusive" | "final
  *
  * The protocol's replication counts are binding, so a run below them is a
  * smoke run whatever its p-value does - without this the tool stamped
- * "ostateczny" on two replications that happened to miss the escalation band.
+ * "final" on two replications that happened to miss the escalation band.
  */
 export const reportStatus = (
   pValue: { lower: number; upper: number },

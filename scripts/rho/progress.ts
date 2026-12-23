@@ -37,9 +37,9 @@ export const stderrProgress = (label: string, intervalMs = 20_000): ProgressSink
     const elapsed = (now - started) / 1000;
     const share = total === 0 ? 1 : done / total;
     const remaining = done === 0 ? Number.NaN : (elapsed / done) * (total - done);
-    const eta = Number.isFinite(remaining) ? `, zostało ~${duration(remaining)}` : "";
+    const eta = Number.isFinite(remaining) ? `, remaining ~${duration(remaining)}` : "";
     process.stderr.write(
-      `  ${label}: ${done}/${total} (${(share * 100).toFixed(1)}%), minęło ${duration(elapsed)}${eta}\n`
+      `  ${label}: ${done}/${total} (${(share * 100).toFixed(1)}%), elapsed ${duration(elapsed)}${eta}\n`
     );
   };
 };

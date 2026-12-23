@@ -1,9 +1,9 @@
 /**
- * Zadanie 4 of the rho study: the measurement itself.
+ * Task 4 of the rho study: the measurement itself.
  *
  * Offline, from the pinned CSV only, and it changes nothing in src/. What it
  * produces is a report - the decision about whether any of it reaches the
- * game belongs to zadanie 6 onward and to the product owner.
+ * game belongs to task 6 onward and to the product owner.
  *
  * Runs only after `pnpm audit:rho-power` has shown the estimator can find
  * what it is being pointed at. The order is not politeness: if power at
@@ -89,7 +89,7 @@ const measure = (
 [${name}]
 `);
   const window = buildWindow(seasons);
-  const doneFit = stderrStep("dopasowanie pięciostartowe i profil");
+  const doneFit = stderrStep("five-start fit and profile");
   const fit = fitProfile(window.matches, { starts: 5 });
   if (fit.startSpread > 1e-6) {
     throw new Error(`starts disagree by ${fit.startSpread.toExponential(2)} on window ${name}`);
@@ -101,7 +101,7 @@ const measure = (
     fit,
     lrtReplications,
     BASE_LRT_SEED + seedOffset,
-    stderrProgress("bootstrap parametryczny")
+    stderrProgress("parametric bootstrap")
   );
   // Separable path: identical draws to the direct implementation, agreeing
   // to 2.4e-6 on rho and under 1.1e-6 on the interval ends over 200 paired
@@ -111,7 +111,7 @@ const measure = (
     blockReplications,
     BASE_BLOCK_SEED + seedOffset,
     BLOCK_GRID,
-    stderrProgress("bootstrap blokowy")
+    stderrProgress("block bootstrap")
   );
   const blockInterval = conservativePercentileInterval(blockRun, 0.99);
   return {
@@ -145,57 +145,57 @@ const observedDrawShare = (seasons: readonly string[]): number => {
 
 const renderWindow = (result: WindowResult, format: TableFormat): string =>
   renderTable(
-    ["wielkość", "wartość"],
+    ["quantity", "value"],
     [
-      ["sezonów / meczów", `${result.window.seasons.length} / ${result.window.matches.length}`],
+      ["seasons / matches", `${result.window.seasons.length} / ${result.window.matches.length}`],
       ["**ρ̂**", `**${num(result.fit.rho)}**`],
-      ["przedział profilowy 99%", `[${num(result.profile.lower)}; ${num(result.profile.upper)}]`],
+      ["99% profile interval", `[${num(result.profile.lower)}; ${num(result.profile.upper)}]`],
       [
-        "przedział blokowy, nominalnie 99% / zmierzone pokrycie 95,9%",
+        "block interval, nominally 99% / measured coverage 95,9%",
         result.blockInterval.estimable
           ? `[${num(result.blockInterval.lower)}; ${num(result.blockInterval.upper)}]`
-          : "**nieoszacowalny — awarie mogłyby wypełnić ogon**",
+          : "**not estimable – failures could fill a tail**",
       ],
       [
-        "**obwiednia konserwatywna** (pokrycie ≥ 98,2%)",
+        "**conservative envelope** (coverage ≥ 98,2%)",
         `**[${num(result.envelope.lower)}; ${num(result.envelope.upper)}]**`,
       ],
       [
-        "obwiednia obejmuje zero",
-        result.envelope.lower < 0 && result.envelope.upper > 0 ? "tak" : "nie",
+        "envelope includes zero",
+        result.envelope.lower < 0 && result.envelope.upper > 0 ? "yes" : "no",
       ],
-      ["statystyka LRT", num(result.fit.likelihoodRatio, 3)],
+      ["LRT statistic", num(result.fit.likelihoodRatio, 3)],
       [
-        "**p (bootstrap parametryczny)**",
+        "**p (parametric bootstrap)**",
         result.pValue.lower === result.pValue.upper
           ? `**${num(result.pValue.lower, 5)}**`
           : `**[${num(result.pValue.lower, 5)}; ${num(result.pValue.upper, 5)}]**`,
       ],
-      ["rozrzut między pięcioma startami", result.fit.startSpread.toExponential(2)],
+      ["spread between five starts", result.fit.startSpread.toExponential(2)],
       [
-        "ρ bez dopasowania: profil / szukanie przedziału",
+        "ρ without fit: profile / interval search",
         `${result.fit.searchFailures} / ${result.profile.failures}`,
       ],
-      ["przedział profilowy ucięty", result.profile.truncated ? "**tak**" : "nie"],
+      ["profile interval truncated", result.profile.truncated ? "**yes**" : "no"],
       [
-        "dopuszczalny zakres ρ z danych",
+        "admissible range of ρ from the data",
         `[${num(result.fit.feasible.lower, 3)}; ${num(result.fit.feasible.upper, 3)}]`,
       ],
       [
-        "replikacje wykonane / zamówione (LRT)",
+        "replications done / ordered (LRT)",
         `${result.lrt.values.length} / ${result.lrt.requested}`,
       ],
       [
-        "replikacje wykonane / zamówione (blokowy)",
+        "replications done / ordered (block)",
         `${result.block.values.length} / ${result.block.requested}`,
       ],
       [
-        "awarie optymalizatora w krzywych / punkty poza dziedziną sezonu",
+        "optimiser failures in curves / points outside the season domain",
         `${result.blockDiagnostics.curveFailures} / ${result.blockDiagnostics.curvesOutsideDomain}`,
       ],
-      ["minima ocenzurowane na brzegu siatki", String(result.blockDiagnostics.edgeMinima)],
+      ["minima censored at the edge of the grid", String(result.blockDiagnostics.edgeMinima)],
       [
-        "minima zgrubne (bez paraboli, dokładność pół kroku siatki)",
+        "coarse minima (no parabola, accuracy half a grid step)",
         String(result.blockDiagnostics.coarseMinima),
       ],
     ],
@@ -217,32 +217,32 @@ const buildReport = (
     sensitivity.envelope.lower <= main.envelope.upper;
 
   lines.push(
-    `# Zależność wyników stron (ρ) — pomiar (${new Date().toISOString().slice(0, 10)})`,
+    `# Dependence between the sides' results (ρ) – measurement (${new Date().toISOString().slice(0, 10)})`,
     "",
-    `Odtworzenie: \`pnpm audit:rho --lrt-replications ${lrtReplications} --block-replications ${blockReplications} --md <plik>\`. Wyłącznie z przypiętego \`scripts/data/ekstraklasa-results.csv\`, offline, bez zmian w \`src/\`. Czas obliczeń: ${(elapsed / 60).toFixed(1)} min.`,
+    `Reproduction: \`pnpm audit:rho --lrt-replications ${lrtReplications} --block-replications ${blockReplications} --md <file>\`. Only from the pinned \`scripts/data/ekstraklasa-results.csv\`, offline, with no changes in \`src/\`. Computation time: ${(elapsed / 60).toFixed(1)} min.`,
     "",
-    "Metoda, budżet i protokół decyzyjny: `docs/decisions/rho-estimator-method.md`. Moc i obciążenie estymatora: `pnpm audit:rho-power` — **liczby niżej czyta się razem z tamtym obciążeniem**.",
+    "Method, budget and decision protocol: `docs/decisions/rho-estimator-method.md`. Power and bias of the estimator: `pnpm audit:rho-power` – **the numbers below are read together with that bias**.",
     "",
-    "## 1. Okno główne — dziesięć sezonów",
+    "## 1. Main window – ten seasons",
     "",
     renderWindow(main, format),
     "",
-    "## 2. Analiza wrażliwości — dziewięć sezonów bez 2020/21",
+    "## 2. Sensitivity analysis – nine seasons without 2020/21",
     "",
     renderWindow(sensitivity, format),
     "",
-    "**Dlaczego przedział blokowy nosi dwie liczby.** Jego nominalne 99% pokrywa zmierzone **95,9% ± 0,70 p.p.** (`pnpm audit:rho-power`), bo o pokryciu przedziału percentylowego rządzi liczba klastrów — dziesięć sezonów — a nie 2944 mecze ani 2000 losowań. Nazywanie go dalej „przedziałem 99%” byłoby nazywaniem czegoś, o czym wiadomo, że tym nie jest. **Rozstrzyga jednak obwiednia, nie on**, a pokrycie sumy dwóch przedziałów jest nie mniejsze niż każdego z osobna: przy nominalnym pokryciu przedziału profilowego (98,2–99,1%) obwiednia pokrywa **co najmniej 98,2%**. To jest granica dolna wyprowadzona, nie zmierzona — za wąski składnik blokowy nie zawęża obwiedni, tylko przestaje ją poszerzać.",
+    '**Why the block interval carries two numbers.** Its nominal 99% covers a measured **95,9% ± 0,70 p.p.** (`pnpm audit:rho-power`), because the coverage of a percentile interval is ruled by the number of clusters – ten seasons – not by 2944 matches or 2000 draws. To keep calling it a "99% interval" would be to call something what it is known not to be. **The envelope decides, however, not it**, and the coverage of the union of two intervals is no smaller than that of each separately: at the nominal coverage of the profile interval (98,2–99,1%) the envelope covers **at least 98,2%**. This is a derived lower bound, not a measured one – a too narrow block component does not narrow the envelope, it only stops widening it.',
     "",
-    "## 3. Zgodność okien (punkt 3 z 2.2)",
+    "## 3. Agreement of the windows (point 3 of 2.2)",
     "",
     renderTable(
-      ["kryterium", "wynik"],
+      ["criterion", "result"],
       [
-        ["ten sam znak ρ̂", sameSign ? "tak" : "**nie**"],
-        ["obwiednie zachodzą na siebie", overlap ? "tak" : "**nie**"],
+        ["same sign of ρ̂", sameSign ? "yes" : "**no**"],
+        ["envelopes overlap", overlap ? "yes" : "**no**"],
         [
-          "werdykt punktu 3",
-          sameSign && overlap ? "spełniony" : "**niespełniony — całe 2.2 upada, werdykt B**",
+          "verdict of point 3",
+          sameSign && overlap ? "met" : "**not met – the whole of 2.2 falls, verdict B**",
         ],
       ],
       format
@@ -250,7 +250,7 @@ const buildReport = (
     ""
   );
 
-  lines.push("## 4. Reguła zatrzymania — czy ten raport jest ostateczny", "");
+  lines.push("## 4. Stopping rule – whether this report is final", "");
   const status = reportStatus(main.pValue, {
     lrtReplications,
     blockReplications,
@@ -259,113 +259,113 @@ const buildReport = (
   const straddles = main.pValue.lower <= 0.01 && main.pValue.upper > 0.01;
   lines.push(
     renderTable(
-      ["kryterium", "wynik"],
+      ["criterion", "result"],
       [
-        ["replikacje LRT / blokowe w tym przebiegu", `${lrtReplications} / ${blockReplications}`],
+        ["LRT / block replications in this run", `${lrtReplications} / ${blockReplications}`],
         [
-          "pas eskalacji",
+          "escalation band",
           `[${ESCALATION_BAND.lower.toFixed(4)}; ${ESCALATION_BAND.upper.toFixed(4)}]`,
         ],
         [
-          "p wpada w pas",
+          "p falls in the band",
           main.pValue.upper >= ESCALATION_BAND.lower && main.pValue.lower <= ESCALATION_BAND.upper
-            ? "tak"
-            : "nie",
+            ? "yes"
+            : "no",
         ],
         [
-          "przedział p przekracza próg 0,01",
-          straddles ? "**tak — sam przebieg nie rozstrzyga**" : "nie",
+          "interval p crosses the 0,01 threshold",
+          straddles ? "**yes – this run alone does not decide**" : "no",
         ],
         [
-          "**status raportu**",
+          "**report status**",
           status === "inconclusive"
-            ? "**NIEROZSTRZYGNIĘTY — przedział p przecina 0,01 przez awarie replikacji, a trzeciego przebiegu protokół nie przewiduje**"
+            ? "**INCONCLUSIVE – the p interval crosses 0,01 because of failed replications, and the protocol provides no third run**"
             : status === "smoke"
-              ? `**NIEOSTATECZNY — przebieg dymny, poniżej wiążących ${DEFAULT_LRT_REPLICATIONS} / ${DEFAULT_BLOCK_REPLICATIONS}**`
+              ? `**NOT FINAL – smoke run, below the binding ${DEFAULT_LRT_REPLICATIONS} / ${DEFAULT_BLOCK_REPLICATIONS}**`
               : status === "escalation-owed"
-                ? `**NIEOSTATECZNY — protokół żąda jednokrotnej powtórki przy \`--lrt-replications ${ESCALATION_REPLICATIONS}\`, i decyduje tamten wynik**`
-                : "**ostateczny**",
+                ? `**NOT FINAL – the protocol requires a one-off repeat at \`--lrt-replications ${ESCALATION_REPLICATIONS}\`, and that result decides**`
+                : "**final**",
         ],
       ],
       format
     ),
     "",
-    "Reguła pochodzi z `docs/decisions/rho-estimator-method.md` i została spisana przed jakimkolwiek przebiegiem. Jest jednorazowa: po powtórce przy 20 000 nie ma trzeciej próby, a poza pasem nie ma nawet pierwszej.",
+    "The rule comes from `docs/decisions/rho-estimator-method.md` and was written down before any run. It is one-off: after the repeat at 20 000 there is no third attempt, and outside the band there is not even a first one.",
     ""
   );
 
-  lines.push("## 5. Udział remisów implikowany przez dopasowanie", "");
+  lines.push("## 5. Share of draws implied by the fit", "");
   const observed = observedDrawShare(main.window.seasons);
   lines.push(
     renderTable(
-      ["model", "udział remisów"],
+      ["model", "share of draws"],
       [
-        ["dane rzeczywiste (dziesięć sezonów)", pct(observed)],
+        ["real data (ten seasons)", pct(observed)],
         [
-          "dopasowanie bez τ (ρ = 0, dopasowanie ograniczone)",
+          "fit without τ (ρ = 0, constrained fit)",
           pct(impliedDrawShare(main.window, main.fit.layout, main.fit.nullParams, 0)),
         ],
         [
-          "dopasowanie z τ (ρ = ρ̂)",
+          "fit with τ (ρ = ρ̂)",
           pct(impliedDrawShare(main.window, main.fit.layout, main.fit.params, main.fit.rho)),
         ],
       ],
       format
     ),
     "",
-    "Liczone po prawdziwej liście spotkań z rozkładu implikowanego przez dopasowanie, nie symulowane — więc bez szumu Monte Carlo. To jest ta część nadwyżki remisów, której **nie** tłumaczy heterogeniczność klubów; reszta luki silnika ma inne źródło.",
+    "Computed over the real fixture list from the distribution implied by the fit, not simulated – so without Monte Carlo noise. This is the part of the excess of draws that club heterogeneity does **not** explain; the rest of the engine's gap has another source.",
     ""
   );
 
-  lines.push("## 6. Efekt gry u siebie, sezon po sezonie", "");
+  lines.push("## 6. Home advantage, season by season", "");
   const homeRows = main.window.seasons.map((season, index) => {
     const value = valueAt(main.fit.params, main.fit.layout.homeOffset + index);
     return [season, num(value, 4), num(Math.exp(value), 4)];
   });
   const engineAdvantage = MATCH_HOME_ADVANTAGE;
   lines.push(
-    renderTable(["sezon", "home (log)", "mnożnik"], homeRows, format),
+    renderTable(["season", "home (log)", "multiplier"], homeRows, format),
     "",
-    `Średni mnożnik z dopasowania: **${num(Math.exp(mean(main.window.seasons.map((_, index) => valueAt(main.fit.params, main.fit.layout.homeOffset + index)))), 4)}**, wobec \`MATCH_HOME_ADVANTAGE\` = ${num(engineAdvantage, 4)} w silniku. Te dwie liczby **nie muszą się zgadzać** i rozjazd nie jest usterką: silnik stosuje przewagę jako jednostronny mnożnik gospodarza przy wspólnej bazie, a tutaj \`home\` jest efektem w logarytmie obok pełnego zestawu sił klubów.`,
+    `Average multiplier from the fit: **${num(Math.exp(mean(main.window.seasons.map((_, index) => valueAt(main.fit.params, main.fit.layout.homeOffset + index)))), 4)}**, against \`MATCH_HOME_ADVANTAGE\` = ${num(engineAdvantage, 4)} in the engine. These two numbers **do not have to agree** and the divergence is not a defect: the engine applies the advantage as a one-sided multiplier of the home side on a shared base, while here \`home\` is a log effect next to the full set of club strengths.`,
     ""
   );
 
-  lines.push("## 7. ρ sezon po sezonie — wyłącznie diagnostyka stabilności", "");
+  lines.push("## 7. ρ season by season – stability diagnostic only", "");
   lines.push(
     renderTable(
-      ["sezon", "ρ̂ z jednego sezonu"],
+      ["season", "ρ̂ from one season"],
       rhoPerSeason(main.window).map((row) => [row.season, row.rho === null ? "—" : num(row.rho)]),
       format
     ),
     "",
-    "Model tego badania ma **jedno wspólne ρ** (rozdział 3 planu); tabela wyżej istnieje po to, żeby zobaczyć, czy któryś sezon nie ciągnie wyniku sam. Pojedynczy sezon to 306 meczów przy 35 parametrach, więc te wartości są z założenia bardzo niedokładne i **nie są wynikiem**.",
+    "The model of this study has **one common ρ** (chapter 3 of the plan); the table above exists to see whether some season is pulling the result on its own. A single season is 306 matches with 35 parameters, so these values are by design very imprecise and **are not a result**.",
     ""
   );
 
   const transport = transportability(main.window, main.fit, main.window.seasons.length - 1);
-  lines.push("## 8. Transportowalność ocen klubów — diagnostyka, nie rozstrzygnięcie", "");
+  lines.push("## 8. Transportability of club ratings – diagnostic, not a resolution", "");
   lines.push(
     renderTable(
-      ["wielkość", "wartość"],
+      ["quantity", "value"],
       [
-        ["klubów dopasowanych do `TEAM_RATINGS`", String(transport.matched)],
+        ["clubs matched to `TEAM_RATINGS`", String(transport.matched)],
         [
-          "klubów bez pary",
+          "clubs without a pair",
           transport.unmatched.length === 0 ? "—" : transport.unmatched.join(", "),
         ],
         [
-          "korelacja rang ataku",
+          "attack rank correlation",
           transport.attackCorrelation === null ? "—" : num(transport.attackCorrelation, 3),
         ],
         [
-          "korelacja rang obrony",
+          "defence rank correlation",
           transport.defenceCorrelation === null ? "—" : num(transport.defenceCorrelation, 3),
         ],
       ],
       format
     ),
     "",
-    '**Tej tabeli nie wolno awansować na rozstrzygnięcie, z następującego powodu.** `TEAM_RATINGS` niesie `snapshotDate: "2026-08-13"` i opisuje dzisiejszy skład ligi — jest tam Wieczysta, której w przypiętym CSV kończącym się na 2024/25 nie ma w ogóle. To nie są te same kluby w tym samym momencie ani ta sama skala parametrów, więc korelacja rang mierzy głównie to, że silne kluby bywają silne przez lata. Rozstrzygnięcie wymagałoby przypiętych historycznych snapshotów ocen; repo ich nie ma, a to badanie ich nie zdobywa.',
+    `**This table must not be promoted to a resolution, for the following reason.** \`TEAM_RATINGS\` carries \`snapshotDate: "2026-08-13"\` and describes today's set of the league – it includes Wieczysta, which is not in the pinned CSV ending at 2024/25 at all. These are not the same clubs at the same moment, nor the same scale of parameters, so the rank correlation mostly measures that strong clubs tend to stay strong over the years. A resolution would require pinned historical snapshots of ratings; the repo does not have them, and this study does not obtain them.`,
     ""
   );
 
@@ -377,17 +377,17 @@ const main = (): void => {
   if (cli.has("--help")) {
     console.log(
       [
-        "pnpm audit:rho --md <plik> [--lrt-replications N] [--block-replications N]",
+        "pnpm audit:rho --md <file> [--lrt-replications N] [--block-replications N]",
         "",
-        `  --lrt-replications    bootstrap parametryczny pod H0 (domyślnie ${DEFAULT_LRT_REPLICATIONS})`,
-        `  --block-replications  bootstrap blokowy po sezonach (domyślnie ${DEFAULT_BLOCK_REPLICATIONS})`,
-        "  --md                  plik docelowy raportu (wymagany)",
+        `  --lrt-replications    parametric bootstrap under H0 (default ${DEFAULT_LRT_REPLICATIONS})`,
+        `  --block-replications  block bootstrap by seasons (default ${DEFAULT_BLOCK_REPLICATIONS})`,
+        "  --md                  target file of the report (required)",
       ].join("\n")
     );
     return;
   }
   const target = cli.get("--md");
-  if (!target) throw new Error("--md <plik> is required: this run is too slow to print and lose");
+  if (!target) throw new Error("--md <file> is required: this run is too slow to print and lose");
   const lrtReplications = Number(cli.get("--lrt-replications") ?? DEFAULT_LRT_REPLICATIONS);
   const blockReplications = Number(cli.get("--block-replications") ?? DEFAULT_BLOCK_REPLICATIONS);
   const seedShift = Number(cli.get("--seed") ?? 0);
@@ -406,7 +406,7 @@ const main = (): void => {
   );
   const elapsed = (Date.now() - started) / 1000;
   process.stderr.write(`
-Składanie raportu (diagnostyka sezonowa i transportowalność)...
+Building the report (season and transportability diagnostics)...
 `);
 
   if (mainWindow === undefined || sensitivity === undefined) {
@@ -417,7 +417,7 @@ Składanie raportu (diagnostyka sezonowa i transportowalność)...
     buildReport(mainWindow, sensitivity, elapsed, lrtReplications, blockReplications),
     "utf8"
   );
-  console.log(`Raport zapisany: ${target}`);
+  console.log(`Report written: ${target}`);
 };
 
 main();
