@@ -8,6 +8,8 @@
  * Usage: pnpm gate-canaries (needs a clean tree, gitleaks, actionlint,
  * shellcheck, and pipx or uvx for zizmor; .github/workflows/gate-canaries.yml)
  * A canary that passes means a blind gate: fix the gate, never the canary.
+ * Runs under plain node, not tsx: tsx kills a script that answers a signal late, which would
+ * leave the planted files behind.
  *
  * Gates without a canary, and why:
  * - e2e and accessibility (`pnpm test:e2e`): needs browsers and a build, minutes per run.
@@ -22,8 +24,9 @@
  * - git hooks (identity, absolute paths): local only, CI never runs them.
  * - mutation testing: reports a score, gates nothing.
  */
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
+import { once } from "node:events";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 
@@ -70,8 +73,9 @@ const securityStep = (step: string): string => {
 /** ubuntu-latest has pipx; a developer machine may have uvx only. */
 const zizmor = (): string => {
   const command = securityStep("Audit workflows with zizmor");
-  // Asked through the shell: knip reads a spawned binary name as an unlisted dependency.
-  return run("command -v pipx").ok ? command : command.replace("pipx run zizmor==", "uvx zizmor@");
+  const uvx = command.replace("pipx run zizmor==", "uvx zizmor@");
+  // Asked in the shell: knip reads a spawned binary name as an unlisted dependency.
+  return `if command -v pipx >/dev/null; then ${command}; else ${uvx}; fi`;
 };
 
 const unused = (name: string): string => `export const ${name} = 1;\n`;
@@ -146,11 +150,6 @@ const lintGate: Gate = {
       "export const Box = ({ go }: { go: () => void }) => <div onClick={go}>x</div>;\n",
       "Static HTML elements"
     ),
-    canary(
-      `src/ui/${ID}-key.tsx`,
-      "export const L = ({ a }: { a: string[] }) => a.map((v, i) => <li key={i}>{v}</li>);\n",
-      "Array index"
-    ),
     canary(`src/logic/${ID}-directive.ts`, `${UNUSED_DIRECTIVE}\nexport const x = 1;\n`, "Unused"),
     ...inEveryDir("any.ts", "export const x: any = 1;\n", "Unexpected `any`"),
     ...inEveryDir("floating.ts", floating, "Promises must be awaited"),
@@ -159,6 +158,19 @@ const lintGate: Gate = {
       `tests/e2e/${ID}-wait.spec.ts`,
       'import { test } from "@playwright/test";\ntest("x", async ({ page }) => {\n  await page.waitForTimeout(1);\n});\n',
       "waitForTimeout"
+    ),
+  ],
+};
+
+// Its own run: beside errors, a warning that no longer fails the command would go unnoticed.
+const warningGate: Gate = {
+  name: "lint warnings fail the run",
+  command: "pnpm lint",
+  canaries: [
+    canary(
+      `src/ui/${ID}-key.tsx`,
+      "export const L = ({ a }: { a: string[] }) => a.map((v, i) => <li key={i}>{v}</li>);\n",
+      "Array index"
     ),
   ],
 };
@@ -289,16 +301,6 @@ const fileGates: readonly Gate[] = [
     ],
   },
   {
-    name: "bundle size budget",
-    prepare: "pnpm build",
-    command: "pnpm check:bundle",
-    canaries: ["js", "css"].map((kind) => ({
-      file: `dist/assets/${ID}.${kind}`,
-      content: bulk(),
-      expect: [[`${kind.toUpperCase()} bundle gzip size`]],
-    })),
-  },
-  {
     name: "statistical tests",
     command: "pnpm test:statistical",
     canaries: [
@@ -328,6 +330,16 @@ const fileGates: readonly Gate[] = [
 /** Gates of CI outside `pnpm verify`. */
 const ciGates = (): Gate[] => [
   {
+    name: "bundle size budget",
+    prepare: "pnpm build",
+    command: "pnpm check:bundle",
+    canaries: ["js", "css"].map((kind) => ({
+      file: `dist/assets/${ID}.${kind}`,
+      content: bulk(),
+      expect: [[`${kind.toUpperCase()} bundle gzip size`]],
+    })),
+  },
+  {
     name: "pull request title (commitlint)",
     // The planted file stands for the title CI reads from the API.
     command: `{ cat ${ID}-title.txt 2>/dev/null || echo "ci: x"; } | pnpm exec commitlint`,
@@ -354,7 +366,8 @@ const ciGates = (): Gate[] => [
     canaries: [
       canary(
         `.github/workflows/${ID}-actionlint.yml`,
-        "on: push\njobs:\n  a:\n    runs-on: no-such-runner\n    steps:\n      - run: echo\n"
+        "on: push\njobs:\n  a:\n    runs-on: no-such-runner\n    steps:\n      - run: echo\n",
+        "[runner-label]"
       ),
     ],
   },
@@ -364,7 +377,8 @@ const ciGates = (): Gate[] => [
     canaries: [
       canary(
         `.github/workflows/${ID}-zizmor.yml`,
-        'on: pull_request_target\npermissions: {}\njobs:\n  a:\n    name: a\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo "${{ github.event.pull_request.title }}"\n'
+        'on: pull_request_target\npermissions: {}\njobs:\n  a:\n    name: a\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo "${{ github.event.pull_request.title }}"\n',
+        "template-injection"
       ),
     ],
   },
@@ -373,50 +387,78 @@ const ciGates = (): Gate[] => [
     command: securityStep("Check shell scripts with ShellCheck"),
     staged: true,
     // ShellCheck prints the file and the rule on different lines.
-    canaries: [
-      {
-        file: `scripts/${ID}.sh`,
-        content: "#!/bin/sh\necho $1\n",
-        expect: [[`scripts/${ID}.sh`], ["SC2086"]],
-      },
-    ],
+    canaries: [`scripts/${ID}.sh`, `.githooks/${ID}`].map((file) => ({
+      file,
+      content: "#!/bin/sh\necho $1\n",
+      expect: [[`In ${file} line 2`], ["SC2086"]],
+    })),
   },
 ];
 
 const git = (...args: string[]): string => {
-  const result = spawnSync("git", args, { encoding: "utf8" });
+  // Its own process group: Ctrl-C must not kill the git that undoes a `git add`.
+  const options = { encoding: "utf8", detached: true } as const;
+  const result = spawnSync("git", args, options);
   if (result.status !== 0) throw new Error(`git ${args.join(" ")}: ${result.stderr}`);
   return result.stdout;
 };
 
-const run = (command: string): { ok: boolean; output: string } => {
-  const result = spawnSync("bash", ["-c", `set -o pipefail; ${command}`], {
-    encoding: "utf8",
+let stopped: NodeJS.Signals | undefined;
+/** Process group of the command in progress. */
+let running: number | undefined;
+
+const stop = (signal: NodeJS.Signals): void => {
+  stopped = signal;
+  if (running === undefined) return;
+  try {
+    process.kill(-running, "SIGKILL");
+  } catch {
+    // The group has already ended.
+  }
+};
+
+const throwIfStopped = (): void => {
+  if (stopped !== undefined) throw new Error(`stopped by ${stopped}; planted files are deleted`);
+};
+
+/** Asynchronous, so that a signal is handled while the command runs. */
+const run = async (command: string): Promise<{ ok: boolean; output: string }> => {
+  throwIfStopped();
+  const child = spawn("bash", ["-c", `set -o pipefail; ${command}`], {
+    detached: true,
     env: { ...process.env, NO_COLOR: "1", FORCE_COLOR: "0" },
-    maxBuffer: 64 * 1024 * 1024,
+    stdio: ["ignore", "pipe", "pipe"],
   });
-  if (result.signal !== null) throw new Error(`${command}: stopped by ${result.signal}`);
-  const slashed = `${result.stdout}${result.stderr}`.replaceAll(String.fromCharCode(92), "/");
-  return { ok: result.status === 0, output: slashed };
+  running = child.pid;
+  const out: Buffer[] = [];
+  const errors: Buffer[] = [];
+  child.stdout.on("data", (chunk: Buffer) => out.push(chunk));
+  child.stderr.on("data", (chunk: Buffer) => errors.push(chunk));
+  const [status, signal] = (await once(child, "close")) as [number | null, string | null];
+  running = undefined;
+  throwIfStopped();
+  if (signal !== null) throw new Error(`${command}: stopped by ${signal}`);
+  const output = Buffer.concat([...out, ...errors]).toString("utf8");
+  return { ok: status === 0, output: output.replaceAll(String.fromCharCode(92), "/") };
 };
 
 /** What is wrong with a gate; empty when it passes clean and fails on every violation. */
-const problemsOf = (gate: Gate): string[] => {
-  for (const command of [gate.prepare, gate.command].filter((c) => c !== undefined)) {
-    const clean = run(command);
-    if (!clean.ok) return [`fails before any canary is planted (${command}):\n${clean.output}`];
-  }
-  const planted: string[] = [];
+const problemsOf = async (gate: Gate): Promise<string[]> => {
+  const clean =
+    gate.prepare === undefined
+      ? await run(gate.command)
+      : await run(`${gate.prepare} && ${gate.command}`);
+  if (!clean.ok) return [`fails before any canary is planted:\n${clean.output}`];
+  /** What each planted file held before; null when it did not exist. */
+  const planted = new Map<string, string | null>();
   try {
     for (const { file, content } of gate.canaries) {
-      const original = existsSync(file) ? readFileSync(file, "utf8") : null;
+      planted.set(file, existsSync(file) ? readFileSync(file, "utf8") : null);
       mkdirSync(dirname(file), { recursive: true });
       writeFileSync(file, content);
-      planted.push(file);
-      originals.set(file, original);
     }
-    if (gate.staged === true) git("add", "--", ...planted);
-    const { ok, output } = run(gate.command);
+    if (gate.staged === true) git("add", "--", ...planted.keys());
+    const { ok, output } = await run(gate.command);
     const lines = output.split("\n");
     const missed = gate.canaries
       .flatMap((c) => c.expect)
@@ -425,34 +467,63 @@ const problemsOf = (gate: Gate): string[] => {
     const why = ok ? "passes with the violations planted" : "fails without reporting";
     return [`${why}: ${missed.map((texts) => texts.join(" + ")).join("; ")}\n${output}`];
   } finally {
-    if (gate.staged === true && planted.length > 0) git("reset", "--quiet", "--", ...planted);
-    for (const file of planted) {
-      const original = originals.get(file);
-      if (original === null || original === undefined) rmSync(file, { force: true });
+    for (const [file, original] of planted) {
+      if (original === null) rmSync(file, { force: true });
       else writeFileSync(file, original);
     }
+    if (gate.staged === true && planted.size > 0) git("reset", "--quiet", "--", ...planted.keys());
   }
 };
 
-const originals = new Map<string, string | null>();
+/** The commands of `pnpm verify`, with `verify:fast` written out. */
+const verifyCommands = (): string[] => {
+  const { scripts } = JSON.parse(readFileSync("package.json", "utf8")) as {
+    scripts: Record<string, string>;
+  };
+  const commandsOf = (name: string): string[] =>
+    (scripts[name] ?? "")
+      .split("&&")
+      .map((part) => part.trim())
+      .flatMap((part) => (part === "pnpm verify:fast" ? commandsOf("verify:fast") : [part]));
+  return commandsOf("verify");
+};
 
-const main = (): number => {
+/** A command added to `verify` needs a canary; a canary for a removed one proves nothing. */
+const checkAgainstVerify = (gates: readonly Gate[]): void => {
+  const verify = verifyCommands();
+  const listed = gates.map((gate) => gate.command);
+  const differing = [
+    ...verify.filter((command) => !listed.includes(command)),
+    ...listed.filter((command) => !verify.includes(command)),
+  ];
+  if (differing.length > 0) {
+    throw new Error(`verify and the listed gates differ: ${differing.join(", ")}`);
+  }
+};
+
+/** One gate after another: they share the tree. */
+const problemCount = async ([gate, ...rest]: readonly Gate[]): Promise<number> => {
+  if (gate === undefined) return 0;
+  const started = performance.now();
+  const problems = await problemsOf(gate);
+  const seconds = ((performance.now() - started) / 1000).toFixed(1);
+  console.log(`${problems.length === 0 ? "ok  " : "FAIL"} ${gate.name} (${seconds} s)`);
+  for (const problem of problems) console.error(`${gate.name}: ${problem}`);
+  return problems.length + (await problemCount(rest));
+};
+
+const main = async (): Promise<number> => {
+  const verifyGates = [lintGate, warningGate, ...fileGates];
+  checkAgainstVerify(verifyGates);
   if (git("status", "--porcelain") !== "") {
     throw new Error("the tree is not clean; commit or stash first");
   }
   // Without a handler a signal kills the process before `finally` deletes the planted files.
-  for (const signal of ["SIGINT", "SIGTERM"] as const) process.on(signal, () => {});
-  let failed = 0;
-  for (const gate of [lintGate, ...fileGates, ...ciGates()]) {
-    const started = performance.now();
-    const problems = problemsOf(gate);
-    const seconds = ((performance.now() - started) / 1000).toFixed(1);
-    console.log(`${problems.length === 0 ? "ok  " : "FAIL"} ${gate.name} (${seconds} s)`);
-    for (const problem of problems) console.error(`${gate.name}: ${problem}`);
-    failed += problems.length;
-  }
+  for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const) process.on(signal, stop);
+  const failed = await problemCount([...verifyGates, ...ciGates()]);
+  throwIfStopped();
   if (git("status", "--porcelain") !== "") throw new Error("the canaries left the tree dirty");
   return failed === 0 ? 0 : 1;
 };
 
-process.exitCode = main();
+process.exitCode = await main();
