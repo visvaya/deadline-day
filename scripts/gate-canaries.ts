@@ -27,7 +27,7 @@
 import { spawn, spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { once } from "node:events";
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 
 /** Every string of one entry must appear on the same line of the output. */
@@ -442,6 +442,16 @@ const run = async (command: string): Promise<{ ok: boolean; output: string }> =>
   return { ok: status === 0, output: output.replaceAll(String.fromCharCode(92), "/") };
 };
 
+/** What a file holds, or null when it does not exist: one read, so no check can go stale before it. */
+const contentOf = (file: string): string | null => {
+  try {
+    return readFileSync(file, "utf8");
+  } catch (error) {
+    if (error instanceof Error && "code" in error && error.code === "ENOENT") return null;
+    throw error;
+  }
+};
+
 /** What is wrong with a gate; empty when it passes clean and fails on every violation. */
 const problemsOf = async (gate: Gate): Promise<string[]> => {
   const clean =
@@ -453,7 +463,7 @@ const problemsOf = async (gate: Gate): Promise<string[]> => {
   const planted = new Map<string, string | null>();
   try {
     for (const { file, content } of gate.canaries) {
-      planted.set(file, existsSync(file) ? readFileSync(file, "utf8") : null);
+      planted.set(file, contentOf(file));
       mkdirSync(dirname(file), { recursive: true });
       writeFileSync(file, content);
     }
