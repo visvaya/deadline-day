@@ -28,6 +28,13 @@ TypeScript (strict) across the whole of `src/`, React 19, Vite 8, pnpm. Vitest
 for unit tests and a headless golden master, Playwright (Chromium and WebKit)
 with axe for end-to-end and accessibility checks.
 
+## Supported browsers
+
+The build keeps Vite 8's default target, `baseline-widely-available`: Chrome and Edge 111, Firefox
+114, Safari and iOS 16.4, or newer. It is not overridden, so it moves with Vite's major releases. A
+browser without `oklch` colours or regular expression lookbehind reads a short notice instead of the
+game (the inline script of `index.html`); change the notice's tests when the target moves.
+
 ## Getting started
 
 Requires Node.js 26 and pnpm 12 (pinned in `packageManager`). pnpm 12 ships as a native binary: a global pnpm older than 12 may download it but fail to start it on Windows, so update the global one first (`pnpm self-update`).

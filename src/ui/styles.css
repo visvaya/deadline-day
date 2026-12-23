@@ -141,10 +141,12 @@ body {
   box-sizing: border-box;
 }
 
-/* The note index.html carries inside #root until the game replaces it. Hidden for the first moment, so a
-   normal start never shows it; a start that never comes leaves it with its reload link. No inline script
-   or style: the content security policy allows neither. */
-.dd-boot-note {
+/* The two notes index.html carries. The boot note sits inside #root until the game replaces it: hidden for
+   the first moment, so a normal start never shows it, and left with its reload link when a start never
+   comes. The old-browser note takes its place in a browser the page's inline script flagged. No inline
+   style: the content security policy does not allow one. */
+.dd-boot-note,
+.dd-old-browser-note {
   margin: 0;
   padding: calc(24px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px))
     24px calc(16px + env(safe-area-inset-left, 0px));
@@ -152,7 +154,18 @@ body {
   font-family: "Figtree", ui-sans-serif, system-ui, sans-serif;
   font-size: 15px;
   line-height: 1.6;
+}
+
+.dd-boot-note {
   animation: dd-boot-note-appear 0s linear 1.5s both;
+}
+
+[data-unsupported-browser] .dd-old-browser-note {
+  display: block;
+}
+
+[data-unsupported-browser] .dd-boot-note {
+  display: none;
 }
 
 .dd-boot-note a {

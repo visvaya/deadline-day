@@ -15,10 +15,14 @@ if (import.meta.env.PROD && window.isSecureContext && "serviceWorker" in navigat
   registerGameWorker();
 }
 
-createRoot(rootElement).render(
-  <StrictMode>
-    <ErrorBoundary>
-      <App />
-    </ErrorBoundary>
-  </StrictMode>
-);
+// A browser the page flagged as too old (index.html) reads why instead of getting a game it cannot show
+// properly.
+if (!document.documentElement.hasAttribute("data-unsupported-browser")) {
+  createRoot(rootElement).render(
+    <StrictMode>
+      <ErrorBoundary>
+        <App />
+      </ErrorBoundary>
+    </StrictMode>
+  );
+}
