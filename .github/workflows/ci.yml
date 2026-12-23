@@ -52,6 +52,9 @@ jobs:
           check-latest: true # newest patch of the .nvmrc line; no bot updates .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Install lychee
+        if: steps.gate.outputs.full == 'true' || steps.gate.outputs.docs_only == 'true'
+        run: bash .github/scripts/install-scanners.sh lychee
       - name: Formatting, text rules, Markdown lint and links (documentation-only pull request)
         if: steps.gate.outputs.docs_only == 'true'
         run: |

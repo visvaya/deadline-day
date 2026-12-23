@@ -57,6 +57,16 @@ const canary = (file: string, content: string, ...texts: string[]): Canary => ({
   expect: [[file, ...texts]],
 });
 
+/**
+ * lychee names the document in a heading and the target on the line of the error,
+ * so each broken link is told apart by a target of its own.
+ */
+const brokenLink = (name: string, markdown: string, target: string): Canary => ({
+  file: `docs/${ID}-${name}.md`,
+  content: `# A\n\n${markdown}\n`,
+  expect: [[target]],
+});
+
 /** The same violation in every top-level directory that holds code. */
 const inEveryDir = (name: string, content: string, ...texts: string[]): Canary[] =>
   TOP_DIRS.map((dir) => canary(`${dir}/${ID}-${name}`, content, ...texts));
@@ -231,7 +241,14 @@ const fileGates: readonly Gate[] = [
     name: "documentation links",
     command: "pnpm check:doc-links",
     staged: true,
-    canaries: [canary(`docs/${ID}.md`, "# A\n\n[b](missing-file.md) and `src/missing-file.ts`\n")],
+    canaries: [
+      canary(`docs/${ID}.md`, "# A\n\n`src/missing-file.ts`\n", "src/missing-file.ts"),
+      brokenLink("link", "[b](no-such-link.md)", "no-such-link.md"),
+      brokenLink("image", "![b](no-such-image.png)", "no-such-image.png"),
+      brokenLink("reference", "[b][r]\n\n[r]: no-such-reference.md", "no-such-reference.md"),
+      brokenLink("[glob]", "[b](no-such-glob.md)", "no-such-glob.md"),
+      canary(`docs/${ID}-anchor.md`, "# A\n\n[b](#missing-part)\n", "Cannot find fragment"),
+    ],
   },
   {
     name: "conventions",

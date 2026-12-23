@@ -14,7 +14,10 @@ replies and reviews come as time allows.
 ## Setup
 
 Node.js 26 and pnpm 12 (pinned in `packageManager`); see the README for details. On Linux and macOS, `pnpm verify` also needs `bash` and `jq`
-(the tests of the CI scripts run them; CI runners ship both).
+(the tests of the CI scripts run them; CI runners ship both). `pnpm verify` also needs
+[lychee](https://github.com/lycheeverse/lychee) on the `PATH` to check the links in the documentation: take the
+version pinned in `.github/scripts/install-scanners.sh` from its releases, or on Windows run
+`winget install --id lycheeverse.lychee`.
 
 ```sh
 pnpm install     # dependencies and git hooks
