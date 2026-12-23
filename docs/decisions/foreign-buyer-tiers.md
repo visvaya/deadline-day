@@ -179,7 +179,7 @@ Column shorthand: **revenue** is the fact reported by the source (currency and p
 - League 2026/27: Ligue 1 (permanent participant).
 - Purchase from the Ekstraklasa: none documented.
 - Conversion: not applicable.
-- Tier justification: an order of magnitude above Legia, but below the clubs with confirmed revenue >140 mln €. `wysoki`, explicitly `estimated` with a range.
+- Tier justification: revenue in a range above Legia's, but below the clubs with confirmed revenue >140 mln €. `wysoki`, explicitly `estimated` with a range.
 
 ### `krc-genk` – Genk
 

@@ -256,7 +256,7 @@ excluding participants of the league phases – arithmetically 0,2396875 mln EUR
 The resolution does not prove the transfer date nor the recognition in any particular financial statement.
 
 This explains why not taking part in the cups does not prove zero proceeds from UEFA.
-**We do not subtract this money**: the game does not charge it again. `EUROPEAN_PRIZE_MONEY` pays
+**We do not subtract this money**: the game does not credit it a second time. `EUROPEAN_PRIZE_MONEY` pays
 for a campaign, not for youth training.
 
 ## 9. Clubs without a record in the reports
@@ -265,7 +265,7 @@ Six clubs of the game have no row in either of the two reports.
 
 **Wieczysta Kraków** (`estimated`). KSW-2025 shows 37,96 mln of revenue from statutory
 activity for a **calendar year**, in a categorisation not comparable with the league report
-and without separating first-team wages from owner proceeds. §2.3 of the spec sets
+and without separating first-team wages from inflows from the owner. §2.3 of the spec sets
 `recurringRevenuePln = 18,00 mln`, `ownerBudgetPercentile = 0,80`, `wageToRevenueRatio = 0,95`.
 The difference of 19,96 mln is a **model correction**, not a booked category – the statement does not
 show such a transaction, and calling it an owner payment would be inventing it.

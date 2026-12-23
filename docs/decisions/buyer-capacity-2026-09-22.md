@@ -8,7 +8,7 @@ a random `1,0–1,6` multiplier. This document is the control measurement of the
 
 ## Runs
 
-**Baseline run** – the engine from Task 2 (schedule by `clubId`), the sales observer from Task 5, the buyer not yet
+**Baseline run** – the engine from Task 2 (fixture order by `clubId`), the sales observer from Task 5, the buyer not yet
 connected:
 
 ```sh
@@ -145,7 +145,7 @@ The compressed `--dump-raw` and `--dump-sales` dumps of both runs are in
 | `activation-raw.csv.gz` | `cae2d65a02a77bed1165ad7c3cd16012290dedab7c5e95af119d46d0b3eb7bef` |
 | `activation-sales.csv.gz` | `2ebf6b587c0fc66ad85ab11f89d9f5847f0a593d2f6f750064875da24e112895` |
 
-Reproduction (unpacks to `<plik>.csv` alongside, the sha256 of the uncompressed files is given in the “Runs” section above):
+Reproduction (unpacks to `<file>.csv` alongside, the sha256 of the uncompressed files is given in the “Runs” section above):
 
 ```sh
 gunzip -k scripts/data/buyer-capacity-2026-09-22/baseline-raw.csv.gz
