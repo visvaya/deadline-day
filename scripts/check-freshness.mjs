@@ -10,7 +10,8 @@
 //     endoflife.date product) against its end of support, EOL_LEAD_DAYS ahead when a newer line exists, and
 //     against the newer line itself once that has been out for NEWER_LINE_AFTER_DAYS.
 // Usage: node scripts/check-freshness.mjs [path/to/freshness.json]   (GITHUB_TOKEN raises the API limit)
-// Exit codes: 0 all current, 1 outdated item, unreadable pin or release source, invalid list, 2 network or API failure.
+// Exit codes: 0 all current, 1 outdated item, unreadable pin or release source, invalid list, 2 network or API failure
+// (every other item is still checked and reported).
 import { readFileSync, realpathSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -155,6 +156,15 @@ const findLine = (releases, cycle) => {
     .reduce((best, release) => (best === undefined || release.name.length > best.name.length ? release : best), undefined);
 };
 
+/** The outcome that a line's end date alone forces when it cannot be read; undefined to judge it further. */
+const undatedEndResult = (line) => {
+  if (!Number.isNaN(Date.parse(line.eolFrom ?? ''))) return undefined;
+  // endoflife.date marks some old lines out of support without a date (Node 3, 2026-12-12).
+  if (line.isEol === true) return { status: 'outdated', text: `line ${line.name} out of support (no readable end date)` };
+  if (line.eolFrom === null || line.eolFrom === undefined) return undefined;
+  return { status: 'unreadable', text: `line ${line.name} has an end date that cannot be read: ${line.eolFrom}` };
+};
+
 /**
  * Outcome of a release line against endoflife.date (releases newest first): out of support is outdated; within
  * leadDays of its end it is outdated only when a newer supported line exists to move to (for an LTS line, a
@@ -166,9 +176,8 @@ export const eolResult = ({ cycle, releases, nowMs, leadDays, newerAfterDays }) 
     return { status: 'unreadable', text: 'line not found: fix file or pattern in the freshness list' };
   const line = findLine(releases, cycle);
   if (line === undefined) return { status: 'unreadable', text: `line ${cycle} is not listed by endoflife.date` };
-  // endoflife.date marks some old lines out of support without a date (Node 3, 2026-12-12).
-  if ((line.eolFrom === null || line.eolFrom === undefined) && line.isEol === true)
-    return { status: 'outdated', text: `line ${line.name} out of support (no end date given)` };
+  const undated = undatedEndResult(line);
+  if (undated !== undefined) return undated;
   const lts = line.isLts === true;
   // Newer supported lines to move to, newest first; for an LTS line only newer LTS lines.
   const candidates = releases
@@ -204,12 +213,18 @@ export const eolResult = ({ cycle, releases, nowMs, leadDays, newerAfterDays }) 
   };
 };
 
+/** 2 when a request failed, else 1 when an item is not current, else 0. */
+const exitCodeOf = (results) => {
+  if (results.some((result) => result.status === 'failed')) return 2;
+  return results.every((result) => result.status === 'ok') ? 0 : 1;
+};
+
 /**
  * The printed report and the exit code for all items.
  * @param {{ name: string, status: string, text: string }[]} results
  */
 export const formatReport = (results) => ({
-  exitCode: results.some((result) => result.status !== 'ok') ? 1 : 0,
+  exitCode: exitCodeOf(results),
   text: `${results.map((result) => `${result.name}: ${result.status === 'ok' ? '' : `${result.status.toUpperCase()}, `}${result.text}`).join('\n')}\n`,
 });
 
@@ -246,42 +261,55 @@ const runtimeLine = (readText) => {
   }
 };
 
-/** Checks every job item; I/O comes in as parameters so tests run without a network. */
+const checkItem = async (item, { minAgeDays, readText, fetchJson, nowMs }) => {
+  const { check } = item;
+  if (check.nodeFloor === true) {
+    const engines = JSON.parse(readText('package.json')).engines?.node;
+    const index = await fetchJson('https://nodejs.org/dist/index.json');
+    return { name: item.name, ...nodeFloorResult({ nvmrc: runtimeLine(readText), engines, index }) };
+  }
+  if (typeof check.eol === 'string') {
+    // The pattern comes from the committed freshness list, not from outside input.
+    // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp
+    const cycle = new RegExp(check.pattern, 'm').exec(readText(check.file))?.[1];
+    const doc = await fetchJson(`https://endoflife.date/api/v1/products/${check.eol}`);
+    const result = eolResult({
+      cycle,
+      releases: doc.result?.releases ?? [],
+      nowMs,
+      leadDays: EOL_LEAD_DAYS,
+      newerAfterDays: NEWER_LINE_AFTER_DAYS,
+    });
+    const text = result.status === 'outdated' ? `${result.text}: ${item.howToBump}` : result.text;
+    return { name: item.name, ...result, text };
+  }
+  const pinned = readPin(readText(check.file), check.pattern);
+  const source = Object.keys(RELEASE_SOURCES).find((key) => typeof check[key] === 'string');
+  /** @type {{ version: string, publishedAt: string }[]} */
+  const releases = await RELEASE_SOURCES[source](fetchJson, check[source]);
+  // An answer without one dated stable x.y.z release says nothing about the pin, so it must not pass as current.
+  if (!releases.some((release) => isDatedStable(release)))
+    return { name: item.name, status: 'unreadable', text: `${source} lists no dated stable x.y.z release of ${check[source]}` };
+  const newest = newestEligible(releases, { nowMs, minAgeDays });
+  return { name: item.name, ...pinResult({ pinned, newest, howToBump: item.howToBump, minAgeDays }) };
+};
+
+/**
+ * Checks every job item; I/O comes in as parameters so tests run without a network. An item that
+ * throws is reported under its own name, so one failed request does not hide the other results.
+ */
 export const checkItems = async ({ list, readText, fetchJson, nowMs }) => {
-  const minAgeDays = list.minimumReleaseAgeDays;
+  const context = { minAgeDays: list.minimumReleaseAgeDays, readText, fetchJson, nowMs };
   const jobs = list.items.filter((item) => item.mechanism === 'job');
   return Promise.all(
     jobs.map(async (item) => {
-      const { check } = item;
-      if (check.nodeFloor === true) {
-        const engines = JSON.parse(readText('package.json')).engines?.node;
-        const index = await fetchJson('https://nodejs.org/dist/index.json');
-        return { name: item.name, ...nodeFloorResult({ nvmrc: runtimeLine(readText), engines, index }) };
+      try {
+        return await checkItem(item, context);
+      } catch (error) {
+        // A missing or malformed file is the repository's problem; anything else is the network or an API.
+        const status = error instanceof SyntaxError || error.code === 'ENOENT' ? 'unreadable' : 'failed';
+        return { name: item.name, status, text: error.message };
       }
-      if (typeof check.eol === 'string') {
-        // The pattern comes from the committed freshness list, not from outside input.
-        // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp
-        const cycle = new RegExp(check.pattern, 'm').exec(readText(check.file))?.[1];
-        const doc = await fetchJson(`https://endoflife.date/api/v1/products/${check.eol}`);
-        const result = eolResult({
-          cycle,
-          releases: doc.result?.releases ?? [],
-          nowMs,
-          leadDays: EOL_LEAD_DAYS,
-          newerAfterDays: NEWER_LINE_AFTER_DAYS,
-        });
-        const text = result.status === 'outdated' ? `${result.text}: ${item.howToBump}` : result.text;
-        return { name: item.name, ...result, text };
-      }
-      const pinned = readPin(readText(check.file), check.pattern);
-      const source = Object.keys(RELEASE_SOURCES).find((key) => typeof check[key] === 'string');
-      /** @type {{ version: string, publishedAt: string }[]} */
-      const releases = await RELEASE_SOURCES[source](fetchJson, check[source]);
-      // An answer without one dated stable x.y.z release says nothing about the pin, so it must not pass as current.
-      if (!releases.some((release) => isDatedStable(release)))
-        return { name: item.name, status: 'unreadable', text: `${source} lists no dated stable x.y.z release of ${check[source]}` };
-      const newest = newestEligible(releases, { nowMs, minAgeDays });
-      return { name: item.name, ...pinResult({ pinned, newest, howToBump: item.howToBump, minAgeDays }) };
     }),
   );
 };
@@ -332,20 +360,15 @@ const main = async () => {
     process.stderr.write(`${list.error.join('\n')}\n`);
     return 1;
   }
-  try {
-    const results = await checkItems({
-      list: list.value,
-      readText,
-      fetchJson: fetchJsonWith(process.env.GITHUB_TOKEN),
-      nowMs: Date.now(),
-    });
-    const report = formatReport(results);
-    process.stdout.write(report.text);
-    return report.exitCode;
-  } catch (error) {
-    process.stderr.write(`${error.message}\n`);
-    return error instanceof SyntaxError || error.code === 'ENOENT' ? 1 : 2;
-  }
+  const results = await checkItems({
+    list: list.value,
+    readText,
+    fetchJson: fetchJsonWith(process.env.GITHUB_TOKEN),
+    nowMs: Date.now(),
+  });
+  const report = formatReport(results);
+  process.stdout.write(report.text);
+  return report.exitCode;
 };
 
 // Compared through realpath: Node reports a symlinked or junctioned script by its real path.
