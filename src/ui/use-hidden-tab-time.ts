@@ -11,10 +11,10 @@ export const useHiddenTabTime = (
   writeGameSaveWithNotice: (state: GameState) => void
 ): void => {
   // Catches the countdown's current `czas` right before the tab goes to the
-  // background - the fingerprint above only fires on structural change, so
+  // background - the autosave fingerprint in app.tsx only fires on structural change, so
   // without this the last few seconds before backgrounding would be lost.
   // The "visible again" branch is the same-session counterpart to the
-  // mount-time reconciliation effect above: a mobile browser suspends
+  // mount-time reconciliation effect in app.tsx: a mobile browser suspends
   // setInterval while the screen is locked, so without reconciling against
   // the wall clock here, locking the screen would silently freeze `czas`
   // instead of it running out - exactly the loophole this closes.
