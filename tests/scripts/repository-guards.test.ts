@@ -190,3 +190,12 @@ test("the release package keeps hidden entries of dist (public/.well-known)", ()
   const upload = workflow.slice(workflow.indexOf("name: release-${{ github.sha }}"));
   expect(upload.slice(0, upload.indexOf("retention-days"))).toContain("include-hidden-files: true");
 });
+
+// The worker does not keep the file, so the check of the served release does not read it.
+test("the deploy asks the host for security.txt", () => {
+  const workflow = readFileSync(".github/workflows/ci.yml", "utf8");
+  const served = workflow.slice(workflow.indexOf("name: The served game is this release"));
+  expect(served.slice(0, served.indexOf("name: Report"))).toContain(
+    '"$PRODUCTION_URL/.well-known/security.txt" | grep'
+  );
+});

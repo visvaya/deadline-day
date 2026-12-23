@@ -388,6 +388,8 @@ jobs:
           if [ "$PUBLISHED" = "success" ]; then commit=(--source-sha "$GITHUB_SHA"); fi
           node scripts/served-release.mjs check "$PRODUCTION_URL" "${commit[@]}" --wait-s 180
           curl -fsSI "$PRODUCTION_URL/" | grep -i '^content-security-policy:'
+          # The worker does not keep security.txt, so the check above does not read it.
+          curl -fsS --retry 5 --retry-all-errors "$PRODUCTION_URL/.well-known/security.txt" | grep '^Contact:'
       - name: Report
         if: ${{ !cancelled() }}
         env:
