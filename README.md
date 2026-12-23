@@ -9,6 +9,11 @@ The heart of the game is a hidden ceiling: every player has a potential you
 never see directly, only through noisy staff reports, until the legacy screen
 at the end.
 
+![The game on a phone, in Polish: Lech Poznań is offered a 26-year-old right-back rated 71, with the fee, the yearly wage, the club's money after the deal, the players already in that position and the buttons to buy, haggle or pass.](docs/screenshots/offer-card.png)
+
+The first offer of a career with a fixed seed; player names are generated. `pnpm screenshot:readme`
+makes the picture again.
+
 ## Status
 
 In active development. Play the development preview at

@@ -18,6 +18,7 @@
     "prepare": "node scripts/install-git-hooks.mjs",
     "dev": "vite",
     "build": "tsc --noEmit && vite build && node scripts/write-service-worker.mjs && node scripts/served-release.mjs write",
+    "screenshot:readme": "pnpm build && tsx scripts/readme-screenshot.ts",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint",
