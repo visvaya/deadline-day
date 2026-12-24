@@ -60,7 +60,7 @@ const storeRaw = (value: unknown): void =>
 
 const storeCurrent = (state: unknown, overrides: Record<string, unknown> = {}): void =>
   storeRaw({
-    schemaVersion: 16,
+    schemaVersion: 17,
     engineVersion: ENGINE_REVISION,
     savedAt: Date.now(),
     state,
@@ -82,7 +82,7 @@ describe("game-save schema 16", () => {
     const restored = readGameSave();
 
     expect(restored?.state).toEqual(state);
-    expect(restored?.schemaVersion).toBe(16);
+    expect(restored?.schemaVersion).toBe(17);
     expect(restored?.engineVersion).toBe(ENGINE_REVISION);
     expect(restored?.savedAt).toBeGreaterThanOrEqual(before);
   });
@@ -194,14 +194,14 @@ describe("game-save: schemas 7-12 are refused, not migrated", () => {
   });
 });
 
-describe("game-save schema 16: guard rejections", () => {
+describe("game-save schema 17: guard rejections", () => {
   test("rejects malformed JSON", () => {
     localStorage.setItem(GAME_SAVE_STORAGE_KEY, "not-json");
     expect(readGameSave()).toBeNull();
   });
 
   test("rejects a save missing savedAt", () => {
-    storeRaw({ schemaVersion: 16, engineVersion: ENGINE_REVISION, state: reachOpenOffer(1) });
+    storeRaw({ schemaVersion: 17, engineVersion: ENGINE_REVISION, state: reachOpenOffer(1) });
     expect(readGameSave()).toBeNull();
   });
 
@@ -371,6 +371,12 @@ describe("game-save schema 16: guard rejections", () => {
     expect(state.careerBaseline).toEqual(buildCareerBaseline("lech-poznan"));
     writeGameSave(state);
     expect(readGameSave()?.state).toEqual(state);
+  });
+
+  test("rejects a card whose purchase-swap mark is not a flag", () => {
+    const state = reachOpenOffer(1);
+    storeCurrent({ ...state, karta: { ...state.karta!, replacesPurchase: "yes" } });
+    expect(readGameSave()).toBeNull();
   });
 
   test("rejects a save without the window's list of shown players", () => {

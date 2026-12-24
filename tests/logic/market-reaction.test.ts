@@ -182,3 +182,42 @@ describe("fair prices", () => {
     expect(compared).toBeGreaterThan(50);
   });
 });
+
+describe("no money", () => {
+  const share = (cards: readonly Offer[], typ: Offer["typ"]): number =>
+    cards.filter((offer) => offer.typ === typ).length / cards.length;
+
+  test.each([
+    { lastCard: false, low: 0.07, high: 0.13 },
+    { lastCard: true, low: 0.035, high: 0.075 },
+  ])(
+    "a purchase out of reach gives way to a sale or an extension, now and then a free agent",
+    ({ lastCard, low, high }) => {
+      const swapped = deals(4000, { cash: 0, lastCard }).filter((offer) => offer.replacesPurchase);
+
+      expect(swapped.length).toBeGreaterThan(1000);
+      expect(new Set(swapped.map((offer) => offer.typ))).toEqual(
+        new Set(["SPRZEDAZ", "PRZEDLUZENIE", "WOLNY"])
+      );
+      expect(share(swapped, "WOLNY")).toBeGreaterThan(low);
+      expect(share(swapped, "WOLNY")).toBeLessThan(high);
+    }
+  );
+
+  test("a club that can pay sees no swap", () => {
+    expect(deals(400).some((offer) => offer.replacesPurchase)).toBe(false);
+  });
+
+  test("a club in debt is offered no free agent", () => {
+    expect(share(deals(400, { cash: -0.5 }), "WOLNY")).toBe(0);
+  });
+
+  test("with nobody to extend, no purchase takes the extension's place", () => {
+    const cards = deals(4000, { season: 1 });
+
+    expect(share(cards, "PRZEDLUZENIE")).toBe(0);
+    // 40 of the 83 points left, not the 57 of 100 the old substitution gave.
+    expect(share(cards, "KUPNO")).toBeGreaterThan(0.45);
+    expect(share(cards, "KUPNO")).toBeLessThan(0.52);
+  });
+});

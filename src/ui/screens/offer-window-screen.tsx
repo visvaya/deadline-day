@@ -8,7 +8,11 @@ import { reportPeriod } from "../../logic/report-period";
 import { squadReportContextOvr } from "../../logic/squad-reports";
 import { acquisitionCapacityOutcome, formationOf } from "../../logic/squad";
 import { isExternalSigningType } from "../../logic/offers";
-import { budgetForecastMessage, stallMessage } from "../../logic/decision-messages";
+import {
+  budgetForecastMessage,
+  purchaseSwapMessage,
+  stallMessage,
+} from "../../logic/decision-messages";
 import { at, defined } from "../../logic/invariant";
 import { totalPayroll, baseWage, playerWage, signingWageMultiplier } from "../../logic/wages";
 import { ActionBar } from "../components/action-bar";
@@ -374,6 +378,9 @@ export const OfferWindowScreen = ({
         totalOffers={windowStep.ruchy}
       />
       <main className="dd-wrap dd-offer-content">
+        <div role="status">
+          {karta.replacesPurchase && <p className="dd-note">{purchaseSwapMessage(karta.typ)}</p>}
+        </div>
         <OfferCard
           offer={karta}
           squad={kadra}

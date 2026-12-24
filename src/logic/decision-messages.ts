@@ -1,4 +1,4 @@
-import type { Player, PositionCode } from "../data/types";
+import type { OfferType, Player, PositionCode } from "../data/types";
 import { money, pluralPl, YEAR_FORMS, zaokr, znak } from "./format";
 
 /**
@@ -134,3 +134,11 @@ export const stallMessage = (
   const summary = terms.join(", ");
   return `Przeciągnąłeś negocjacje: ${playerFacts(player)}. ${summary.charAt(0).toUpperCase()}${summary.slice(1)}.`;
 };
+
+// --- The card itself ---------------------------------------------------------
+
+/** On a card dealt in place of a purchase the club cannot pay for. */
+export const purchaseSwapMessage = (type: OfferType): string =>
+  type === "SPRZEDAZ"
+    ? "Nie stać Cię na zakupy. Kluby pytają o Twoich zawodników."
+    : "Nie stać Cię na zakupy.";

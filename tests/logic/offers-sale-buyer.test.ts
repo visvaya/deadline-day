@@ -9,6 +9,7 @@ import type {
   PositionCode,
 } from "../../src/data/types";
 import type { LeagueMembership } from "../../src/data/types";
+import { OFFER_TYPE_WEIGHTS } from "../../src/data/market-reaction";
 import { FORMACJE } from "../../src/data/positions";
 import { domesticCandidates, FOREIGN_CANDIDATES } from "../../src/logic/buyers";
 import { startingMembership } from "../../src/logic/league-membership";
@@ -96,8 +97,9 @@ const cardTable = (membership: LeagueMembership): CardTable => ({
   formation: FORMACJE["4-3-3"],
   context: buildContext(membership),
   positions: ratePositions(FIXED_SQUAD, FORMACJE["4-3-3"], false),
-  lastCard: false,
-  sezon: 1,
+  weights: OFFER_TYPE_WEIGHTS.regular,
+  // Late enough for the whole squad to be up for an extension.
+  sezon: 3,
 });
 
 /** Forces the generator's card type without disturbing the draw order: the

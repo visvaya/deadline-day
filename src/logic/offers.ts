@@ -25,6 +25,7 @@ import {
 import { zaokr } from "./format";
 import { createPlayer, marketValue } from "./player";
 import { pickMarketPosition } from "./market";
+import { drawOfferType, mixAfterRejection, openingMix, type OfferWeights } from "./offer-mix";
 import { ratePositions, weakestPosition, type PositionRating } from "./position-quality";
 import { pick, rand, type Rng } from "./rng";
 import { playerWage } from "./wages";
@@ -82,8 +83,8 @@ export type CardTable = {
   formation: Formation;
   context: OfferReportContext;
   positions: readonly PositionRating[];
-  /** PANIC only ever draws as the window's last card. */
-  lastCard: boolean;
+  /** What this attempt may be. PANIC is only among them on a last card. */
+  weights: OfferWeights;
   /** Decides PRZEDLUZENIE eligibility. In season 1 nobody qualifies (the
    * starting squad needs a season to pass first). */
   sezon: number;
@@ -94,19 +95,6 @@ type Terms = Pick<Offer, "typ" | "zawodnik" | "cena" | "buyer">;
 
 /** An outside club a player comes from, drawn before he exists. */
 type Source = ReturnType<typeof pickSourceClub>;
-
-const drawOfferType = (rng: Rng, lastCard: boolean): OfferType => {
-  const r = rng.next();
-  if (lastCard) {
-    if (r < 0.3) return "KUPNO";
-    if (r < 0.51) return "SPRZEDAZ";
-    if (r < 0.6375) return "PRZEDLUZENIE";
-    return r < 0.75 ? "WOLNY" : "PANIC";
-  }
-  if (r < 0.4) return "KUPNO";
-  if (r < 0.68) return "SPRZEDAZ";
-  return r < 0.85 ? "PRZEDLUZENIE" : "WOLNY";
-};
 
 const purchaseCard = (rng: Rng, table: CardTable, source: Source): Terms => {
   const poz = pickMarketPosition(rng, table.rynek, table.positions, "kupno");
@@ -242,9 +230,7 @@ const withReports = (
 };
 
 /**
- * One card, not yet judged. A PRZEDLUZENIE roll with no eligible candidate
- * falls through to KUPNO, a substitution rule rather than a separate
- * distribution.
+ * One card, not yet judged.
  *
  * Exported so tests can force a specific card type without standing up the
  * full retry loop in `rollOffer` - `forcedType` already exists for the
@@ -255,14 +241,14 @@ export const rollOfferCandidate = (rng: Rng, table: CardTable, forcedType?: Offe
   // Only the bounded fallback sets forcedType. The draw still happens, so a
   // forced card consumes the same rng as any other; everything after it goes
   // down the ordinary branch for that type.
-  const rolled = drawOfferType(rng, table.lastCard);
+  const rolled = drawOfferType(rng, table.weights);
   const typ = forcedType ?? rolled;
 
   if (typ === "PRZEDLUZENIE") {
-    const eligible = eligibleForExtension(table.kadra, table.sezon);
-    return eligible.length
-      ? ownOffer(table, extensionCard(rng, table, eligible))
-      : externalOffer(rng, table, "KUPNO");
+    return ownOffer(
+      table,
+      extensionCard(rng, table, eligibleForExtension(table.kadra, table.sezon))
+    );
   }
   if (typ === "SPRZEDAZ") return ownOffer(table, saleCard(rng, table));
   return externalOffer(rng, table, typ);
@@ -286,6 +272,19 @@ export const selectDisplayableOffer = (
   return draw("SPRZEDAZ");
 };
 
+/** Why a card cannot be shown: no room for the player, or no money for him. */
+const rejection = (
+  offer: Offer,
+  kadra: readonly Player[],
+  formation: Formation,
+  kasa: number
+): "room" | "money" | null => {
+  if (!isExternalSigningType(offer.typ)) return null;
+  const outcome = acquisitionCapacityOutcome(kadra, offer.zawodnik, formation);
+  if (outcome.kind === "rejectsIncoming") return "room";
+  return feeReach(offer.cena, kasa) === "none" ? "money" : null;
+};
+
 /**
  * The card the window actually shows.
  *
@@ -299,7 +298,8 @@ export const selectDisplayableOffer = (
  * Rerolling only the player would be worse than doing nothing: a full
  * position would be handed a run of ever-better candidates until one cleared
  * the bar, quietly inflating offer quality exactly where the squad is
- * deepest.
+ * deepest. After a dropped purchase the next attempts are no purchases at all
+ * (mixAfterRejection), and the card says why (replacesPurchase).
  *
  * After MAX_DISPLAYABLE_OFFER_ATTEMPTS the fallback forces a SPRZEDAZ, which
  * is always useful and always has a candidate - the game never lets the whole
@@ -319,25 +319,19 @@ export const rollOffer = (
   kasa: number,
   sezon: number
 ): Offer => {
-  const table: CardTable = {
-    kadra,
-    rynek,
-    formation,
-    context,
-    // Rated once per card: every attempt at it faces the same squad.
-    positions: ratePositions(kadra, formation, context.inEurope),
-    lastCard,
-    sezon,
-  };
-  const draw = (forcedType?: OfferType): Offer => rollOfferCandidate(rng, table, forcedType);
+  let mix = openingMix(lastCard, eligibleForExtension(kadra, sezon).length > 0, kasa);
+  // Rated once per card: every attempt at it faces the same squad.
+  const positions = ratePositions(kadra, formation, context.inEurope);
+  const table = { kadra, rynek, formation, context, positions, sezon };
+  const draw = (forcedType?: OfferType): Offer =>
+    rollOfferCandidate(rng, { ...table, weights: mix.weights }, forcedType);
 
-  return selectDisplayableOffer(
-    draw,
-    (offer) =>
-      isExternalSigningType(offer.typ) &&
-      (acquisitionCapacityOutcome(kadra, offer.zawodnik, formation).kind === "rejectsIncoming" ||
-        feeReach(offer.cena, kasa) === "none")
-  );
+  const card = selectDisplayableOffer(draw, (offer) => {
+    const why = rejection(offer, kadra, formation, kasa);
+    if (why !== null) mix = mixAfterRejection(rng, mix, offer.typ, why === "money");
+    return why !== null;
+  });
+  return mix.replacesPurchase ? { ...card, replacesPurchase: true } : card;
 };
 
 /** Mirrors prototype's cenaKupna/cenaSprzedazy :410-411. */
