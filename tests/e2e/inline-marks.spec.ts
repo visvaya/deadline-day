@@ -214,6 +214,15 @@ const signOf = async (analyst: Page, rating: Locator) => {
   return { sign, next, before: sign.left - number.right, after: next.left - sign.right };
 };
 
+/** Where the ink of an element starts and ends on the page. */
+const inkEdges = async (analyst: Page, element: Locator) => {
+  const [box, ink] = [await element.boundingBox(), await inkOf(analyst, element)];
+  const [first, last] = [ink.at(0), ink.at(-1)];
+  if (!box || !first || !last) throw new Error("A part of a rating is on the screen");
+  // The picture of an element starts on a whole CSS pixel.
+  return { left: Math.floor(box.x) + first.left, right: Math.floor(box.x) + last.right };
+};
+
 /** How far two measurements of one thing may differ, in CSS pixels. */
 const SAME_PX = 0.35;
 const near = (actual: number, wanted: number, what: string) =>
@@ -262,6 +271,11 @@ test.describe("the marks of a squad tile's rating", () => {
         near(arrow.before, plus.before, `${row} ↕${value} gap after the number`);
         near(arrow.after, plus.after, `${row} ↕${value} gap after the sign`);
       }
+      // The number stands between the age and the change, about as far from one as from the other.
+      const age = await inkEdges(analyst, rating.locator(".dd-player-age"));
+      const number = await inkEdges(analyst, rating.locator("strong"));
+      const { before } = await signOf(analyst, rating);
+      near(before, number.left - age.right, `${row} change side against age side`);
     }
     // The bottom row is set smaller, and the space beside its number with it.
     const [top = 0, reserve = 0] = gaps;

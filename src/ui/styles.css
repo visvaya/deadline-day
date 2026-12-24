@@ -799,8 +799,9 @@ button.dd-player-tile:hover {
 }
 
 .dd-player-rating.is-reserve {
-  /* The space beside the change shrinks with this row's smaller number. */
-  --rating-outer-gap: 1px;
+  /* The space beside the change shrinks with this row's smaller number, to
+     what the age has on the other side of it. */
+  --rating-outer-gap: 1.5px;
 
   font-size: 11px;
   letter-spacing: 0;
