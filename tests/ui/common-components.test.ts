@@ -1343,8 +1343,8 @@ describe("squad tiles open their position", () => {
     const [starter, reserve] = Array.from(container.querySelectorAll(".dd-season-change"));
     expect(starter!.textContent).toBe("+3");
     expect(starter!.className).toContain("is-up");
-    expect(reserve!.textContent).toBe("•0");
-    expect(reserve!.querySelector(".dd-season-change-marker")?.textContent).toBe("•");
+    expect(reserve!.textContent).toBe("↕0");
+    expect(reserve!.querySelector(".dd-season-change-marker")?.textContent).toBe("↕");
     expect(reserve!.querySelector(".dd-season-change-value")?.textContent).toBe("0");
     expect(reserve!.className).toContain("is-neutral");
     expect(reserve!.getAttribute("aria-label")).toBe("ocena bez zmian od poprzedniego sezonu");
@@ -1358,8 +1358,8 @@ describe("squad tiles open their position", () => {
     });
     const change = container.querySelector(".dd-season-change");
 
-    expect(change?.textContent).toBe("•?");
-    expect(change?.querySelector(".dd-season-change-marker")?.textContent).toBe("•");
+    expect(change?.textContent).toBe("↕?");
+    expect(change?.querySelector(".dd-season-change-marker")?.textContent).toBe("↕");
     expect(change?.className).toContain("is-neutral");
     expect(change?.getAttribute("aria-label")).toBe("brak danych o zmianie oceny");
   });
@@ -1374,8 +1374,8 @@ describe("squad tiles open their position", () => {
     });
 
     const change = container.querySelector(".dd-season-change");
-    expect(change?.textContent).toBe("•?");
-    expect(change?.querySelector(".dd-season-change-marker")?.textContent).toBe("•");
+    expect(change?.textContent).toBe("↕?");
+    expect(change?.querySelector(".dd-season-change-marker")?.textContent).toBe("↕");
   });
 
   test("a fresh delta is coloured, the same delta seen again in winter is not", () => {

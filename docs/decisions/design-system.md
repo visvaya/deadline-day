@@ -12,7 +12,9 @@ Reguły, do których sięga się przy pisaniu każdego komponentu UI. Powstały 
 
 Nigdy `fonts.googleapis.com` ani inny zewnętrzny host — zakaz pobierania fontów z sieci obowiązuje.
 
-Grubości: **400** tekst, **700** etykiety i wyróżnienia w zdaniu, **800** nazwiska, liczby i tytuły. Nic pośredniego.
+**Znaki spoza Figtree rysuje gra** (decyzja właściciela z 2026-12-24: symbole wyglądają tak samo na każdym urządzeniu). `↕ ▲ ▼ ≈ ▴ ▾ ✓ ✕ ★ ☆` nie ma w plikach Figtree, więc każdy telefon brał je z własnego fontu, w innym kształcie i rozmiarze. Ich obrysy są w `scripts/build-symbols-font.py`, a wynik w `src/ui/fonts/symbols.woff2` (rodzina „Deadline Symbols” w tym samym stosie co Figtree). Nowy znak w tekście gry, którego nie ma w żadnym z tych plików, nie przejdzie testu `tests/ui/font-coverage.test.ts`: dopisz go do skryptu i wygeneruj font.
+
+Grubości: **400** tekst, **700** etykiety i wyróżnienia w zdaniu, **800** nazwiska, liczby i tytuły. Nic pośredniego. Wyjątek przy ocenie (decyzja właściciela z 2026-12-24): wiek na kafelku i w raporcie pozycji ma **600**, a zmiana oceny **700**, żeby obie strony oceny ważyły dla oka tyle samo.
 
 Wszystkie cyfry, które stoją w kolumnie albo się zmieniają, dostają `font-variant-numeric: tabular-nums`. Bez tego licznik sekund i kwoty skaczą.
 
@@ -73,7 +75,7 @@ Promienie: **6 px** drobne elementy, **7–8 px** kafelki i pigułki, **9 px** p
 
 **Zero cieni** poza jednym: pasek akcji rzuca cień do góry (`0 -5px 14px rgba(15,20,24,.05)`), bo musi być widać, że treść pod nim się przewija.
 
-**Zero ikon w interfejsie.** Jedyne znaki graficzne w warstwie sterowania to trójkąty wieku i ptaszek potwierdzenia — oba są znakami z fontu. Ta reguła dotyczy **ikonografii interfejsu** i zostaje: strzałka, koło zębate czy kosz na śmieci jako plik nie wchodzą, bo estetyka narzędzia transferowego stoi na typografii, a nie na obrazkach.
+**Zero ikon w interfejsie.** Jedyne znaki graficzne w warstwie sterowania to trójkąty wieku i ptaszek potwierdzenia — oba są znakami z fontu gry (patrz „Krój pisma”). Ta reguła dotyczy **ikonografii interfejsu** i zostaje: strzałka, koło zębate czy kosz na śmieci jako plik nie wchodzą, bo estetyka narzędzia transferowego stoi na typografii, a nie na obrazkach.
 
 **Zakaz plików graficznych zniesiony 2026-09-03**, a **prawdziwe herby, loga rozgrywek i flagi weszły 2026-12-23** (decyzja właściciela produktu). Właściciel świadomie przyjął ryzyko znaków towarowych: gra pokazuje prawdziwe herby klubów z `public/crests/`, loga rozgrywek z `public/competitions/` i flagi krajów z `public/flags/`. Herby nie są już rysowanym monogramem ani SVG wklejanym w markup – herby i loga idą przez `<img>` z pustym `alt=""` (nazwa tekstowa stoi obok), a flaga przy zagranicznym kupcu ma `alt` z polską nazwą kraju (patrz „Herby i koszulki").
 
@@ -171,6 +173,18 @@ Rozwinięcie wiersza przewija listę tak, żeby raport był widoczny, zostawiaj�
 W szufladzie przewija się **dokładnie jeden pojemnik**: treść. Lista raportów nie może być drugim — dwa zagnieżdżone dają dwa paski obok siebie i sprawiają, że to loteria, który z nich ruszy gest. Kod przewijający do rozwiniętego wiersza musi **znaleźć** faktyczny scroller, a nie zakładać, że jest nim lista.
 
 **Glif wieku w wierszu zostaje wygaszony i nie wolno go nazwać „potencjałem".** Liczy się wyłącznie z wieku i pozycji; kolorowanie go łamałoby regułę „jeden kolor = jedno znaczenie", bo zielone `▼` czytałoby się jak dobra wiadomość o zawodniku po szczycie. Kolor niesie liczbowa zmiana oceny, bo ona jest zmierzoną różnicą, a nie etykietą.
+
+## Znaki przy ocenie
+
+Kreska `≈` jest tak gruba jak cyfry wieku obok, a `✓` jak `✕` obok (obrysy w `scripts/build-symbols-font.py`).
+
+Obok oceny stoi zmiana: `+3`, `−2`, `↕0` (bez zmian) albo `↕?` (brak danych) – decyzja właściciela z 2026-12-24. Kropka, która stała przed `0` i `?`, zniknęła.
+
+- **Strzałka `↕`** ma wysokość cyfry obok, stoi na linii bazowej i ma takie same odstępy jak plus w `+3`. Wynika to z obrysu w foncie (jego wysokości i światła po bokach), nie z reguł CSS.
+- **Dolny wiersz kafelka** (zmiennik) ma odstęp między oceną a zmianą równy 1,5 px zamiast 2 px: jego liczba jest mniejsza, a po obu jej stronach ma zostać mniej więcej tyle samo miejsca.
+- **Znaki przy wieku** (`▲ ▼ ≈ ·`) są pismem wielkości 5/6 wieku, przy każdym wieku w grze: na kafelku (oba wiersze), w raporcie pozycji i na karcie oferty. Trójkąty mają 0,76 wysokości cyfr wieku i szerokość około 1,1 swojej wysokości. Na kafelku stoją około 1,3 px od wieku; przed wiekiem zaczynającym się od „1” odstęp jest większy o około 0,8 px, bo to światło samej cyfry.
+
+Pilnuje tego `tests/e2e/inline-marks.spec.ts`, który mierzy piksele w Chromium i WebKit.
 
 ## Herby i koszulki
 

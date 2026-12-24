@@ -871,20 +871,23 @@ test("spaces a rating the same way wherever it is rendered", async ({ page }) =>
       const ovr = box("strong");
       const delta = box(".dd-season-change");
       if (!age || !ovr || !delta) return [];
-      return [{ before: ovr.left - age.right, after: delta.left - ovr.right }];
+      const reserve = rating.classList.contains("is-reserve");
+      return [{ before: ovr.left - age.right, after: delta.left - ovr.right, reserve }];
     })
   );
 
   expect(tiles.length).toBeGreaterThan(10);
-  for (const { before, after } of tiles) {
+  for (const { before, after, reserve } of tiles) {
     // Both gaps present - neither side glued to the number.
     expect(before).toBeGreaterThanOrEqual(1.4);
-    expect(after).toBeGreaterThanOrEqual(1.9);
-    // The age's side is the tighter one, and only just: this is a correction of
-    // well under a pixel, not a structural asymmetry.
-    expect(after - before).toBeGreaterThan(0);
-    expect(after - before).toBeLessThan(1);
+    // The bottom row's change stands closer to its smaller number.
+    expect(after).toBeGreaterThanOrEqual(reserve ? 0.9 : 1.9);
+    // The two sides differ by well under a pixel: a correction, not a
+    // structural asymmetry. On the top row the age's side is the tighter one.
+    expect(Math.abs(after - before)).toBeLessThan(1);
+    if (!reserve) expect(after - before).toBeGreaterThan(0);
   }
+  expect(tiles.some(({ reserve }) => reserve)).toBe(true);
 
   // The same delta gap in the position report, which renders the pair at a
   // third size again. Reached by opening a position's reports, so this cannot

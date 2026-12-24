@@ -85,9 +85,9 @@ describe("rating spacing", () => {
     const block = root.slice(0, root.indexOf("}"));
 
     // px, not em. These were em for a while, resolving against the ovr, which
-    // gave a starter twice a substitute's gaps. The two sit one above the other
-    // in the same tile, so the mismatch is what the eye catches - not either
-    // one being off for its own size. Product owner's call, 2026-08-22.
+    // gave a starter twice a substitute's gaps. Product owner's call,
+    // 2026-08-22. The bottom row's outer gap is set smaller by hand, still in
+    // px; its width on screen is measured in tests/e2e/inline-marks.spec.ts.
     for (const token of ["--rating-inner-gap", "--rating-outer-gap", "--rating-age-gap"]) {
       const at = block.indexOf(`${token}:`);
       expect(at, `${token} is not declared on :root`).toBeGreaterThan(-1);
@@ -164,15 +164,6 @@ describe("rating spacing", () => {
     // is - so an end alignment indented the word by however much shorter it
     // happened to be, visibly further under a long surname than a short one.
     expect(ruleBody(styles(), ".dd-player-row-role")).toContain("justify-self: start");
-  });
-
-  test("the neutral marker is visible without becoming a second delta", () => {
-    const body = ruleBody(styles(), ".dd-season-change-marker");
-
-    expect(body).toContain("font-size: inherit");
-    expect(body).toContain("font-weight: inherit");
-    expect(body).toContain("color: inherit");
-    expect(body).toContain("width: 0.64em");
   });
 });
 

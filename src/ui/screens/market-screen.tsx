@@ -92,14 +92,14 @@ export const MarketScreen = ({
           onOpenPosition={setReportsFor}
         />
         <p className="dd-note dd-formation-note">
-          Duża liczba to podstawowy, mniejsza pod spodem to zmiennik. Strzałka mówi wyłącznie o
-          wieku: ▲ wzrastający potencjał, ≈ szczytowa forma, ▼ osłabienie. Moment szczytu zależy od
-          pozycji gracza.
+          Duża liczba to podstawowy, mniejsza pod spodem to zmiennik. Znak przed wiekiem mówi
+          wyłącznie o wieku: ▲ wzrastający potencjał, ≈ szczytowa forma, ▼ osłabienie. Moment
+          szczytu zależy od pozycji gracza.
           {changePeriod === "unknown"
-            ? " Liczba obok oceny pokaże jej zmianę wobec poprzedniego sezonu – na razie stoi tam znak zapytania, bo pierwszy sezon się jeszcze nie skończył."
+            ? " Obok oceny pojawi się jej zmiana wobec poprzedniego sezonu. Na razie stoi tam ↕?, bo pierwszy sezon się jeszcze nie skończył."
             : changePeriod === "fresh"
-              ? " Liczba obok oceny to zmiana wobec poprzedniego sezonu. Kolor pokazujemy tylko tutaj, raz na sezon."
-              : " Liczba obok oceny to zmiana wobec poprzedniego sezonu; widziałeś ją już na początku sezonu, więc stoi tu bez koloru."}
+              ? " Obok oceny stoi jej zmiana wobec poprzedniego sezonu (↕0: bez zmian, ↕?: brak danych). Kolor pokazujemy tylko tutaj, raz na sezon."
+              : " Obok oceny stoi jej zmiana wobec poprzedniego sezonu (↕0: bez zmian, ↕?: brak danych). Widziałeś ją już na początku sezonu, więc nie ma tu koloru."}
         </p>
 
         <MarketAnomaliesSection
