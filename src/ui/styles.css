@@ -1342,7 +1342,7 @@ button.dd-player-tile:hover {
 
 .dd-offer-score .dd-offer-age {
   margin-top: 3px;
-  color: var(--text-secondary);
+  color: var(--text-faint);
   font-size: 13px;
   white-space: nowrap;
 }
@@ -2284,6 +2284,11 @@ button.dd-player-tile:hover {
 
 .dd-formation-note {
   margin-top: 2px;
+}
+
+/* A sign quoted in the legend is as faded as it is in the squad above. */
+.dd-mark {
+  color: var(--text-faint);
 }
 
 .dd-summary-list {
@@ -3843,6 +3848,7 @@ button.dd-player-tile:hover {
 .dd-player-row-age {
   display: flex;
   justify-self: end;
+  color: var(--text-faint);
   align-items: baseline;
   gap: var(--rating-inner-gap);
   /* As on a squad tile. */
