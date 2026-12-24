@@ -139,7 +139,7 @@ Blok niesie podgląd kafelków pozycji i dwa wiersze etykieta–wartość w tej 
 | wiersz | treść | uwagi |
 | --- | --- | --- |
 | `Głębia pozycji` | `1 podstawowy · 1 zmiennik` | **ukryty w UI**, zostawiony w kodzie — kafelki obok mówią to samo. Wraca po zdjęciu `hidden`, ale wymaga też reguły CSS: `display: flex` bije UA-owe `[hidden]` |
-| `Jakość pozycji` | `dobra` / `średnia` / `słaba` | ocena z widocznego OVR: średnia podstawowych po wszystkich miejscach formacji (brakujący liczy się jako zero) wobec średniej naszej XI plus zabezpieczenie za najlepszym z nich; Europa podnosi wymóg głębi, bo `squadRatings` waży wtedy ławkę mocniej |
+| `Jakość pozycji` | `dobra` / `średnia` / `słaba` | ocena z widocznego OVR: średnia podstawowych po wszystkich miejscach formacji (gdy brakuje choć jednego, ta część oceny nie daje punktów, więc pozycja jest `słaba`) wobec średniej naszej XI plus zabezpieczenie za najlepszym z nich; Europa podnosi wymóg głębi, bo `squadRatings` waży wtedy ławkę mocniej |
 | `Status zawodnika po transferze` | `podstawowy` / `pierwszy zmiennik` / `uzupełnienie kadry` | gdzie oferowany zawodnik wskoczyłby **na swojej pozycji**. Przy ofercie sprzedaży i przedłużenia etykieta brzmi `Obecny status zawodnika` — to samo pytanie z drugiej strony |
 
 Sygnał otwarcia to **`cała kadra ›`**, nie `rozwiń`: nic nie rozwija się w miejscu, nad kartą wysuwa się szuflada z całą formacją. Szewron mówi „to prowadzi dalej", czyli prawdę.

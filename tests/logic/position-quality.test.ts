@@ -83,7 +83,10 @@ describe("positionQuality rates the starters by all the slots the formation requ
   });
 
   test("a position short of a starter is rated lowest, however good the others are", () => {
-    const squad = [...others, at("ŚO", 90, "a"), at("ŚO", 90, "b")];
+    // The others are weak on purpose: counting the missing starter as zero would
+    // still put two 94s on three slots above this XI's mean.
+    const weakOthers = others.map((player) => ({ ...player, ovr: 50 }));
+    const squad = [...weakOthers, at("ŚO", 94, "a"), at("ŚO", 94, "b")];
     expect(positionQuality(squad, formation, "ŚO", false)).toBe("słaba");
   });
 });
