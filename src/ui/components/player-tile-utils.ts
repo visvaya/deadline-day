@@ -1,23 +1,16 @@
 import type { SquadSlot } from "../../logic/squad";
 import { AGE_PROFILES, AGE_PROFILE_DEFAULT } from "../../data/balance";
 
-export type AgeTrend = {
-  glyph: "▲" | "≈" | "▼" | "·";
-  label: string;
-  /** A triangle is sized to the age's digits, the other marks are not. */
-  className: "dd-age-trend" | "dd-age-trend is-triangle";
-};
+export type AgeTrend = { glyph: "▲" | "≈" | "▼" | "·"; label: string };
 
 export const getAgeTrend = (player: SquadSlot): AgeTrend => {
   if ("brak" in player || player.wiek == null || player.poz == null)
-    return { glyph: "·", label: "brak danych o wieku", className: "dd-age-trend" };
+    return { glyph: "·", label: "brak danych o wieku" };
 
   const { peakStart, peakEnd } = AGE_PROFILES[player.poz] ?? AGE_PROFILE_DEFAULT;
-  if (player.wiek < peakStart)
-    return { glyph: "▲", label: "wiek poniżej szczytu", className: "dd-age-trend is-triangle" };
-  if (player.wiek > peakEnd)
-    return { glyph: "▼", label: "wiek powyżej szczytu", className: "dd-age-trend is-triangle" };
-  return { glyph: "≈", label: "w szczytowej formie", className: "dd-age-trend" };
+  if (player.wiek < peakStart) return { glyph: "▲", label: "wiek poniżej szczytu" };
+  if (player.wiek > peakEnd) return { glyph: "▼", label: "wiek powyżej szczytu" };
+  return { glyph: "≈", label: "w szczytowej formie" };
 };
 
 /**

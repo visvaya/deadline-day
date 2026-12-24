@@ -64,7 +64,8 @@
      ratings sit one directly above the other in the same tile, so what reads
      as wrong is the pair not matching, not either one being off for its own
      size. Product owner's call, 2026-08-22: one pair of values, tuned to the
-     tighter end of what the em model produced.
+     tighter end of what the em model produced. One exception since: the
+     reserve row's change stands a little closer (.dd-player-rating.is-reserve).
      
      Both are container gaps, which keeps the symmetry structural - one
      declaration feeds both sides of the ovr, so they cannot drift apart. The
@@ -822,10 +823,6 @@ button.dd-player-tile:hover {
 
 .dd-player-rating.is-reserve .dd-season-change.is-down {
   color: var(--trend-reserve-negative);
-}
-
-.dd-player-rating.is-reserve .dd-age-trend:not(.is-triangle) {
-  font-size: 6.5px;
 }
 
 .dd-player-rating.is-reserve .dd-player-age {
@@ -3880,11 +3877,10 @@ button.dd-player-tile:hover {
   font-weight: 600;
 }
 
-/* A triangle is as large beside its age here as on a squad tile, where the
-   age is 9 px and the triangle 7.5 px: the two ages below are set larger. The
-   other marks keep their size. */
-.dd-player-row-age .dd-age-trend.is-triangle,
-.dd-offer-age .dd-age-trend.is-triangle {
+/* A mark is as large beside its age here as on a squad tile, where the age is
+   9 px and the mark 7.5 px: the two ages below are set larger. */
+.dd-player-row-age .dd-age-trend,
+.dd-offer-age .dd-age-trend {
   font-size: calc(1em * 5 / 6);
 }
 

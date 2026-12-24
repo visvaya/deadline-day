@@ -1457,7 +1457,7 @@ describe("squad tiles open their position", () => {
       .filter((name) => name !== "dd-player-rating-lead");
 
     expect(order).toEqual([
-      "dd-age-trend is-triangle",
+      "dd-age-trend",
       "dd-player-age",
       "strong",
       "dd-season-change is-up",

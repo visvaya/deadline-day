@@ -180,7 +180,7 @@ Obok oceny stoi zmiana: `+3`, `−2`, `↕0` (bez zmian) albo `↕?` (brak danyc
 
 - **Strzałka `↕`** ma wysokość cyfry obok, stoi na linii bazowej i ma takie same odstępy jak plus w `+3`. Wynika to z obrysu w foncie (jego wysokości i światła po bokach), nie z reguł CSS.
 - **Dolny wiersz kafelka** (zmiennik) ma odstęp między oceną a zmianą równy 1,5 px zamiast 2 px: jego liczba jest mniejsza, a po obu jej stronach ma zostać mniej więcej tyle samo miejsca.
-- **Trójkąty wieku** mają 0,76 wysokości cyfr wieku i szerokość około 1,1 swojej wysokości, przy każdym wieku w grze: na kafelku (oba wiersze), w raporcie pozycji i na karcie oferty. Na kafelku stoją około 1,3 px od wieku; przed wiekiem zaczynającym się od „1” odstęp jest większy o około 0,8 px, bo to światło samej cyfry. `≈` i `·` mają rozmiar zbliżony do dawnego.
+- **Znaki przy wieku** (`▲ ▼ ≈ ·`) są pismem wielkości 5/6 wieku, przy każdym wieku w grze: na kafelku (oba wiersze), w raporcie pozycji i na karcie oferty. Trójkąty mają 0,76 wysokości cyfr wieku i szerokość około 1,1 swojej wysokości. Na kafelku stoją około 1,3 px od wieku; przed wiekiem zaczynającym się od „1” odstęp jest większy o około 0,8 px, bo to światło samej cyfry.
 
 Pilnuje tego `tests/e2e/inline-marks.spec.ts`, który mierzy piksele w Chromium i WebKit.
 

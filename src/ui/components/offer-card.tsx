@@ -141,7 +141,7 @@ const OfferScore = ({
       </p>
       {/* The glyph stands against the age it is computed from, as on a squad tile. */}
       <p className="dd-offer-age">
-        <span className={trend.className} aria-label={trend.label}>
+        <span className="dd-age-trend" aria-label={trend.label}>
           {trend.glyph}
         </span>{" "}
         <strong>{player.wiek}</strong> {pluralFormPl(player.wiek, YEAR_FORMS)}

@@ -52,7 +52,7 @@ const Rating = ({
       }`}
     >
       <span className="dd-player-rating-lead">
-        <span className={trend.className} aria-label={trend.label}>
+        <span className="dd-age-trend" aria-label={trend.label}>
           {trend.glyph}
         </span>
         <span className="dd-player-age" aria-label={pluralPl(player.wiek, YEAR_FORMS)}>

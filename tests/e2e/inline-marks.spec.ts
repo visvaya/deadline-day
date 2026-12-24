@@ -127,6 +127,13 @@ test("prints every symbol in a font stack that ends in the game's own drawing", 
   await openGame(page);
   expect(await symbolsOnScreen(page)).toEqual(DRAWN_HERE);
   await openOffer(page);
+  // A stack that names the font says nothing about the file having arrived.
+  const loaded = await page.evaluate(() =>
+    [...document.fonts].some(
+      (face) => face.family.includes("Deadline Symbols") && face.status === "loaded"
+    )
+  );
+  expect(loaded).toBe(true);
   expect(await symbolsOnScreen(page)).toEqual(DRAWN_HERE);
   await page.locator(".dd-offer-squad-trigger").click();
   await page.locator("button.dd-player-tile").first().click();
@@ -281,6 +288,44 @@ test.describe("the marks of a squad tile's rating", () => {
     const [top = 0, reserve = 0] = gaps;
     expect(reserve / top).toBeGreaterThan(0.5);
     expect(reserve / top).toBeLessThan(0.85);
+  });
+
+  test("draws the peak-age mark as large beside its age on every screen", async ({
+    page,
+    context,
+  }) => {
+    const analyst = await context.newPage();
+    /** The height of each "≈" against the age digit after it. */
+    const ratiosOf = async (lines: Locator) => {
+      const count = await lines.filter({ hasText: "≈" }).count();
+      expect(count).toBeGreaterThan(0);
+      const ratios: number[] = [];
+      for (let index = 0; index < count; index++) {
+        const line = lines.filter({ hasText: "≈" }).nth(index);
+        await line.evaluate((element) => {
+          if (element instanceof HTMLElement) element.style.textRendering = "geometricPrecision";
+        });
+        const [mark, digit] = await inkOf(analyst, line);
+        if (!mark || !digit) throw new Error("A line shows its mark and the age");
+        ratios.push(mark.height / digit.height);
+      }
+      return ratios;
+    };
+
+    const tiles = "button.dd-player-tile:not(.is-highlighted) .dd-player-rating";
+    const top = await ratiosOf(page.locator(`${tiles}:not(.is-reserve)`));
+    const reserve = await ratiosOf(page.locator(`${tiles}.is-reserve`));
+    await page.locator("button.dd-player-tile").first().click();
+    const report = await ratiosOf(page.locator(".dd-player-row-age"));
+    await act(page, "kadra-zamknij").click();
+    const card = await ratiosOf(page.locator(".dd-offer-age"));
+
+    const [wanted = 0] = top;
+    for (const [where, ratios] of Object.entries({ top, reserve, report, card })) {
+      for (const ratio of ratios) {
+        expect(Math.abs(ratio - wanted), `${where}: ${ratio} against ${wanted}`).toBeLessThan(0.04);
+      }
+    }
   });
 
   test("sizes the age triangles to the age digits", async ({ page, context }) => {

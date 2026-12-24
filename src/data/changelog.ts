@@ -29,7 +29,7 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
     date: "2026-12-24",
     notes: [
       "Zamiast kropki przy ocenie stoi strzałka: „↕0” to brak zmiany, „↕?” to brak danych.",
-      "Trójkąty przy wieku pasują wielkością do cyfr.",
+      "Znaki przy wieku (▲, ≈, ▼) pasują wielkością do cyfr.",
       "Strzałki, trójkąty i gwiazdki wyglądają tak samo na każdym telefonie.",
     ],
   },
