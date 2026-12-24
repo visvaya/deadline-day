@@ -117,7 +117,7 @@ export const SIZE_LIMITS = {
 type SizeRule = keyof typeof SIZE_LIMITS;
 
 export const SIZE_EXCEPTIONS: Readonly<Record<string, Partial<Record<SizeRule, number>>>> = {
-  "src/data/balance.ts": { "max-lines": 916 },
+  "src/data/balance.ts": { "max-lines": 909 },
   "src/ui/app.tsx": { "max-lines": 808, "max-lines-per-function": 741, complexity: 54 },
   "src/ui/screens/club-select-screen.tsx": { "max-lines-per-function": 364 },
   "src/ui/screens/offer-window-screen.tsx": { "max-lines-per-function": 342, complexity: 23 },

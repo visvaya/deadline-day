@@ -47,8 +47,8 @@ test("a stalled card counts once", () => {
 // Seed 4242 gives youngBuySellStars a career with zero SPRZEDAZ cards for an
 // own star (ownStarSaleCards === 0), which would make the assertion below
 // pass vacuously. Chosen by the loop the brief prescribes: starting at 4242
-// and taking the first seed where ownStarSaleCards > 0, which is 4261.
-const STAR_SALE_SEED = 4261;
+// and taking the first seed where ownStarSaleCards > 0, which is 4248.
+const STAR_SALE_SEED = 4248;
 
 test("the star seller never accepts a sale of a non-star", () => {
   const { result, cards } = observed(youngBuySellStars, STAR_SALE_SEED);

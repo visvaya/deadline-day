@@ -27,8 +27,8 @@ import { ENGINE_REVISION } from "../../src/logic/engine-version";
  * Both in the same commit as the retrace. Updating only the digest defeats
  * the entire point of the test.
  */
-const EXPECTED_REVISION = "2026-09-22.2";
-const EXPECTED_TRACE_DIGEST = "117bef8e7d473e29";
+const EXPECTED_REVISION = "2026-12-24.1";
+const EXPECTED_TRACE_DIGEST = "dffc20b224edf97d";
 
 const traceDigest = (): string => {
   const dir = join(process.cwd(), "tests", "golden", "traces");
