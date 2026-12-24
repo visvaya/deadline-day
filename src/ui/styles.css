@@ -1110,6 +1110,11 @@ button.dd-player-tile:hover {
   bottom: auto;
 }
 
+/* Closed, it waits a little higher, so it appears to drop from the mark. */
+.dd-offer-sender .dd-info-popover-panel:not([data-open="true"]) {
+  transform: translateY(-3px);
+}
+
 .dd-offer-clock {
   display: block;
   flex: 0 0 auto;
@@ -4211,6 +4216,11 @@ button.dd-player-tile:hover {
 }
 
 .dd-info-popover-trigger {
+  /* `vertical-align: middle` puts the circle's centre at half the x-height,
+     which reads low. Like a crest in a line, it sits between the lowercase
+     and the capitals. */
+  position: relative;
+  top: -0.75px;
   display: inline-flex;
   align-items: center;
   justify-content: center;

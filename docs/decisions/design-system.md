@@ -210,7 +210,7 @@ Koszulka pojawia się **wyłącznie tam, gdzie mowa o konkretnym zawodniku**. W 
 
 ## Popover objaśniający (`InfoPopover`, 2026-08-26)
 
-Wspólny, wielokrotnego użytku komponent `src/ui/components/info-popover.tsx`: małe `?`, które objaśnia regułę podaną obok. Używają go wiersz pewności w ocenie sztabu oraz każda kanoniczna nazwa metryki w raporcie analityka. Metryka zachowuje angielską nazwę, ale tekst panelu jest po polsku i objaśnia definicję, jednostkę oraz kierunek wyniku. Każdy kolejny wiersz raportu podający regułę zamiast liczby ma używać tego samego komponentu; druga ręczna kopia rozjechałaby się dokładnie na tym, co najłatwiej zepsuć — obsłudze dotyku i powiązaniu dostępnościowym.
+Wspólny, wielokrotnego użytku komponent `src/ui/components/info-popover.tsx`: małe `?`, które objaśnia regułę podaną obok. Używają go wiersz pewności w ocenie sztabu, każda kanoniczna nazwa metryki w raporcie analityka, prognoza w pasku liczb i zdanie nadawcy na karcie, która zastąpiła zakup. Metryka zachowuje angielską nazwę, ale tekst panelu jest po polsku i objaśnia definicję, jednostkę oraz kierunek wyniku. Każdy kolejny wiersz raportu podający regułę zamiast liczby ma używać tego samego komponentu; druga ręczna kopia rozjechałaby się dokładnie na tym, co najłatwiej zepsuć — obsłudze dotyku i powiązaniu dostępnościowym.
 
 **Co komponent ma na własność:** otwieranie myszą (hover), klawiaturą (focus) i **jednym** tapnięciem; zamykanie przez zjechanie myszą, utratę fokusu, `Escape`, drugie tapnięcie i **dowolny pointer poza nim** (co obejmuje przełączenie na raport innego zawodnika); `aria-describedby`.
 
