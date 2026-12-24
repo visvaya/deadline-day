@@ -1295,7 +1295,7 @@ button.dd-player-tile:hover {
   font-size: 30px;
   font-weight: 800;
   letter-spacing: -0.02em;
-  /* The big digits carry more side space than the small lines under them,
+  /* The big digits carry more side space than the small lines around them,
      which otherwise stick out past the number. */
   margin-right: -0.04em;
 }

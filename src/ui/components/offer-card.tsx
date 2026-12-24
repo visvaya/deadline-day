@@ -507,7 +507,7 @@ export const OfferCard = ({
           {sender}
           {/* Always in the page, so a screen reader hears it when such a card arrives. */}
           <span className="dd-offer-swap" role="status">
-            {offer.replacesPurchase && PURCHASE_SWAP_MESSAGE}
+            {offer.replacesPurchase && <span key={offer.zawodnik.id}>{PURCHASE_SWAP_MESSAGE}</span>}
           </span>
         </span>
         {timer && (
