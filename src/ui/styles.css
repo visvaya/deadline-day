@@ -21,6 +21,19 @@
     U+A720-A7FF;
 }
 
+/* The symbols the game prints and Figtree does not have, drawn by
+   scripts/build-symbols-font.py, so that no phone picks a shape and a size of
+   its own. Never inlined into this sheet: the content security policy takes
+   fonts from the game's own files only. */
+@font-face {
+  font-family: "Deadline Symbols";
+  font-style: normal;
+  font-weight: 300 900;
+  font-display: block;
+  src: url("./fonts/symbols.woff2?no-inline") format("woff2");
+  unicode-range: U+2195, U+2248, U+25B2, U+25B4, U+25BC, U+25BE, U+2605-2606, U+2713, U+2715;
+}
+
 :root {
   --surface-page: oklch(96.62% 0.0034 247.86);
   --surface-panel: oklch(100% 0 0);
@@ -202,7 +215,7 @@ body {
     env(safe-area-inset-left, 0px);
   background: var(--surface-page);
   color: var(--text-primary);
-  font-family: "Figtree", ui-sans-serif, system-ui, sans-serif;
+  font-family: "Figtree", "Deadline Symbols", ui-sans-serif, system-ui, sans-serif;
   font-size: 14px;
   font-weight: 400;
   font-variant-numeric: tabular-nums;
@@ -665,6 +678,9 @@ button.dd-player-tile:hover {
   color: var(--text-faint);
   font-size: 7.5px;
   font-weight: 700;
+  /* The gap to the age is the same on both rows of a tile, whatever tracking
+     the rating's number has. */
+  letter-spacing: 0;
 }
 
 .dd-season-change {
@@ -673,17 +689,6 @@ button.dd-player-tile:hover {
   font-size: 8.5px;
   font-weight: 800;
   letter-spacing: -0.01em;
-}
-
-.dd-season-change-marker {
-  display: inline-block;
-  width: 0.64em;
-  color: inherit;
-  font-size: inherit;
-  font-weight: inherit;
-  line-height: 1;
-  text-align: center;
-  transform: translateY(-0.04em);
 }
 
 .dd-season-change.is-up {
@@ -794,6 +799,9 @@ button.dd-player-tile:hover {
 }
 
 .dd-player-rating.is-reserve {
+  /* The space beside the change shrinks with this row's smaller number. */
+  --rating-outer-gap: 1px;
+
   font-size: 11px;
   letter-spacing: 0;
   line-height: 1.5;
@@ -815,7 +823,7 @@ button.dd-player-tile:hover {
   color: var(--trend-reserve-negative);
 }
 
-.dd-player-rating.is-reserve .dd-age-trend {
+.dd-player-rating.is-reserve .dd-age-trend:not(.is-triangle) {
   font-size: 6.5px;
 }
 
@@ -3871,10 +3879,12 @@ button.dd-player-tile:hover {
   font-weight: 600;
 }
 
-/* The glyph keeps the size it has on a squad tile. It means the same thing
-   in both places, so it has no business being bigger in one of them. */
-.dd-player-row-age .dd-age-trend {
-  font-size: 7.5px;
+/* A triangle is as large beside its age here as on a squad tile, where the
+   age is 9 px and the triangle 7.5 px: the two ages below are set larger. The
+   other marks keep their size. */
+.dd-player-row-age .dd-age-trend.is-triangle,
+.dd-offer-age .dd-age-trend.is-triangle {
+  font-size: calc(1em * 5 / 6);
 }
 
 .dd-player-report {

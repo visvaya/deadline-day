@@ -155,7 +155,7 @@ const PlayerRow = ({
         <span className="dd-player-row-role">{status}</span>
         <span className="dd-player-row-leader" aria-hidden="true" />
         <span className="dd-player-row-age">
-          <span className="dd-age-trend" aria-label={trend.label}>
+          <span className={trend.className} aria-label={trend.label}>
             {trend.glyph}
           </span>
           {pluralPl(player.wiek, YEAR_FORMS)}

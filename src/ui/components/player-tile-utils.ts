@@ -1,16 +1,23 @@
 import type { SquadSlot } from "../../logic/squad";
 import { AGE_PROFILES, AGE_PROFILE_DEFAULT } from "../../data/balance";
 
-export type AgeTrend = { glyph: "▲" | "≈" | "▼" | "·"; label: string };
+export type AgeTrend = {
+  glyph: "▲" | "≈" | "▼" | "·";
+  label: string;
+  /** A triangle is sized to the age's digits, the other marks are not. */
+  className: "dd-age-trend" | "dd-age-trend is-triangle";
+};
 
 export const getAgeTrend = (player: SquadSlot): AgeTrend => {
   if ("brak" in player || player.wiek == null || player.poz == null)
-    return { glyph: "·", label: "brak danych o wieku" };
+    return { glyph: "·", label: "brak danych o wieku", className: "dd-age-trend" };
 
   const { peakStart, peakEnd } = AGE_PROFILES[player.poz] ?? AGE_PROFILE_DEFAULT;
-  if (player.wiek < peakStart) return { glyph: "▲", label: "wiek poniżej szczytu" };
-  if (player.wiek > peakEnd) return { glyph: "▼", label: "wiek powyżej szczytu" };
-  return { glyph: "≈", label: "w szczytowej formie" };
+  if (player.wiek < peakStart)
+    return { glyph: "▲", label: "wiek poniżej szczytu", className: "dd-age-trend is-triangle" };
+  if (player.wiek > peakEnd)
+    return { glyph: "▼", label: "wiek powyżej szczytu", className: "dd-age-trend is-triangle" };
+  return { glyph: "≈", label: "w szczytowej formie", className: "dd-age-trend" };
 };
 
 /**
@@ -30,7 +37,7 @@ export type SeasonChangePeriod = "fresh" | "past" | "unknown";
 
 export type SeasonChangeBadge = {
   text: string;
-  marker?: "•";
+  marker?: "↕";
   tone: string;
   label: string;
 };
@@ -58,8 +65,8 @@ export const seasonChangePeriod = (
 };
 
 /**
- * The delta as one glyph-wide cell, always present so a column of ratings
- * reads down the page instead of jumping.
+ * The delta as one cell, always present so a column of ratings reads down the
+ * page instead of jumping.
  *
  * Three outcomes rather than two, because "did not move" and "we have no
  * reading" are different facts and collapsing them into a blank cell said
@@ -71,13 +78,13 @@ export const seasonChangePeriod = (
  * Shared by the tile, the position report and the offer card, so the three
  * cannot drift apart on the sign or on which cases get a colour.
  *
- * `0` and `?` carry a leading bullet where a sign would be. A rating reads
+ * `0` and `?` carry a double arrow where a sign would be. A rating reads
  * glyph, age, ovr, delta, so the left of the number always has two things
  * against it and the right only one - and at one character the delta was
- * shorter still, tipping the whole cell left. The bullet holds the sign
- * column with less visual weight than an underscore. It is rendered as
- * aria-hidden decoration; the aria-label spells the case out in full either
- * way.
+ * shorter still, tipping the whole cell left. The arrow holds the sign
+ * column, drawn as tall as the digit and spaced like a plus
+ * (scripts/build-symbols-font.py). It is aria-hidden decoration; the
+ * aria-label spells the case out in full either way.
  */
 export const seasonChangeBadge = (
   change: number | undefined,
@@ -85,11 +92,11 @@ export const seasonChangeBadge = (
   measured: boolean
 ): SeasonChangeBadge => {
   if (period === "unknown" || !measured)
-    return { text: "?", marker: "•", tone: "is-neutral", label: "brak danych o zmianie oceny" };
+    return { text: "?", marker: "↕", tone: "is-neutral", label: "brak danych o zmianie oceny" };
   if (!change)
     return {
       text: "0",
-      marker: "•",
+      marker: "↕",
       tone: "is-neutral",
       label: "ocena bez zmian od poprzedniego sezonu",
     };

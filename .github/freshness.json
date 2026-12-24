@@ -22,6 +22,11 @@
       "where": "Expires in public/.well-known/security.txt (RFC 9116); publish a new date at most a year ahead before it passes"
     },
     {
+      "name": "fonttools and brotli of the symbols font",
+      "mechanism": "manual",
+      "where": "the pins in the header of scripts/build-symbols-font.py; they run only when a symbol is redrawn, so bump them then, to releases at least minimumReleaseAgeDays old"
+    },
+    {
       "name": "Node patch release",
       "mechanism": "check-latest",
       "where": ".nvmrc major line; actions/setup-node check-latest: true"
