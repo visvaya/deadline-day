@@ -85,6 +85,7 @@ describe("screen primitives", () => {
       )
     );
     expect(contextHud.querySelectorAll("dd")).toHaveLength(3);
+    expect(contextHud.querySelectorAll("dd")[2]?.textContent).not.toBe("–");
     expect(contextHud.textContent).not.toContain("oferta");
 
     const offerHud = parse(

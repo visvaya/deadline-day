@@ -22,9 +22,11 @@ import { pathToFileURL } from "node:url";
 // Raises so far: 130 to 140 KiB on 2026-09-30 for React 19 (JS 113 694 ->
 // 136 425 bytes); 140 to 142 KiB on 2026-12-23 for club crests, kits and
 // flags (JS 143 431 bytes when raised, 144 790 with the whole feature, mostly
-// the sixty-club visual table).
+// the sixty-club visual table); 142 to 143 KiB on 2026-12-24 for the season-end
+// explanations (JS 145 387 bytes before them, 21 under the budget, 145 528
+// with them). The release notes ship in the bundle and grow with every version.
 export const BUNDLE_SIZE_BUDGETS = {
-  jsGzipBytesBudget: 142 * 1024,
+  jsGzipBytesBudget: 143 * 1024,
   cssGzipBytesBudget: 12 * 1024,
 };
 

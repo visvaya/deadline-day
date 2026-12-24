@@ -80,7 +80,9 @@ export const Hud = ({
             <span className="dd-hud-label">prognoza</span>
             <InfoPopover
               text={"absent" in frozen ? frozen.absent : FORECAST_NOTE}
-              label="Co oznacza prognoza budżetu"
+              label={
+                "absent" in frozen ? "Dlaczego nie ma prognozy" : "Co oznacza prognoza budżetu"
+              }
               action="forecast-help"
               align="right"
             />
