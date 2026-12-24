@@ -228,6 +228,63 @@ describe("redesigned gameplay screens", () => {
     expect(headerAfter(["LE", "LK"], null)).toBe("Sezon 1 zakończony · Liga Europy");
   });
 
+  const NEXT_FORECAST = "Sezon się skończył. Nową prognozę zobaczysz na początku następnego.";
+  const NO_FORECAST = "Kadencja dobiegła końca, więc nie ma już prognozy.";
+
+  test.each([
+    { sezon: 1, spadek: false, note: NEXT_FORECAST },
+    { sezon: 5, spadek: false, note: NO_FORECAST },
+    { sezon: 2, spadek: true, note: NO_FORECAST },
+  ])(
+    "season $sezon (relegated: $spadek) marks what belongs to next season",
+    ({ sezon, spadek, note }) => {
+      const state: GameState = {
+        ...baseState(),
+        faza: "koniecSezonu",
+        krok: 2,
+        wynikSezonu: {
+          sezon,
+          pkt: 44,
+          miejsce: spadek ? 17 : 9,
+          puchar: false,
+          mistrz: false,
+          bilans: 0.2,
+          place: 2.8,
+          przychodZLigi: 2.4,
+          spadek,
+          emeryci: [],
+          debiutanci: [],
+          odeszli: [],
+          europeanCup: null,
+          europeanRun: [],
+          europeanSpots: assignEuropeanSpots(table, club.shortName),
+          polishCupWinner: club.shortName,
+          europeanIncome: 0,
+          polishCupIncome: 0,
+          superCup: null,
+          superCupIncome: 0,
+        },
+      };
+      const screen = renderScreen(createElement(SeasonEndScreen, { state, dispatch }));
+
+      const forecast = screen.querySelector(".dd-hud-forecast");
+      expect(forecast?.querySelector("dd")?.textContent).toBe("–");
+      expect(forecast?.querySelector("dd")?.getAttribute("class")).toBeNull();
+      expect(forecast?.querySelector('[role="note"]')?.textContent).toBe(note);
+      const labels = Array.from(
+        screen.querySelectorAll('[aria-label="Rozstrzygnięcia sezonu"] dt'),
+        (term) => term.textContent
+      );
+      expect(labels).toEqual(
+        expect.arrayContaining([
+          "Kwalifikacje Ligi Mistrzów",
+          "Kwalifikacje Ligi Europy",
+          "Kwalifikacje Ligi Konferencji",
+        ])
+      );
+    }
+  );
+
   test("a season ended by relegation promises no next season", () => {
     const europeanSpots = assignEuropeanSpots(table, club.shortName);
     const state: GameState = {

@@ -1,7 +1,7 @@
-import type { ClubRecord, EuropeanCup, LeagueMembership, Player } from "../../data/types";
-import type { SeasonForecast } from "../../logic/finance";
+import type { ClubRecord, EuropeanCup, Player } from "../../data/types";
 import { Hud } from "./hud";
 import { TopBar } from "./top-bar";
+import type { ComponentProps } from "react";
 
 /** The TopBar+Hud pair every gameplay screen opens with. Pulled out once
  * both needed the same `cup` prop, which would otherwise duplicate the same
@@ -13,7 +13,6 @@ export const ScreenHeader = ({
   squad,
   cash,
   forecast,
-  membership,
   currentOffer,
   totalOffers,
 }: {
@@ -22,17 +21,11 @@ export const ScreenHeader = ({
   cup: EuropeanCup | null;
   squad: readonly Player[];
   cash: number;
-  /** The season's frozen income forecast, straight out of the state. */
-  forecast: SeasonForecast;
-  membership: LeagueMembership;
+  /** The season's frozen income forecast, or why there is none. */
+  forecast: ComponentProps<typeof Hud>["forecast"];
   currentOffer?: number;
   totalOffers?: number;
 }) => {
-  // A relegated club is no longer in the top flight, so there is no league
-  // season left to forecast income from.
-  const inTopFlight = membership.clubs.some(
-    (member) => member.clubId === club.clubId && member.tier === "league"
-  );
   return (
     <>
       <TopBar prawa={prawa} club={club} cup={cup} />
@@ -40,7 +33,7 @@ export const ScreenHeader = ({
         squad={squad}
         cash={cash}
         clubId={club.clubId}
-        forecast={inTopFlight ? forecast : null}
+        forecast={forecast}
         currentOffer={currentOffer}
         totalOffers={totalOffers}
       />

@@ -16,7 +16,7 @@ import { AppHero } from "../components/app-hero";
 import { SectionHeading } from "../components/section-heading";
 import { StickyActionBar } from "../components/sticky-action-bar";
 import { clubSelectScrollTarget } from "../club-select-scroll";
-import { EUROPEAN_CUP_NAMES } from "../european-cup-names";
+import { europeanCupGenitive } from "../european-cup-names";
 import { getInputModality } from "../input-modality";
 import { writeSetupDraftFields } from "../setup-draft";
 import { mapAt } from "../../logic/invariant";
@@ -503,12 +503,8 @@ export const ClubSelectScreen = ({
 
                 <p className="dd-club-caption">
                   {detail.cup
-                    ? // Genitive after "kwalifikacje": "Liga Mistrzów" -> "Ligi
-                      // Mistrzów" (only the first word inflects; "Mistrzów" /
-                      // "Europy" / "Konferencji" are already genitive).
-                      // This is a qualifying round, not a guaranteed
-                      // league phase.
-                      `Europejskie puchary w 1. sezonie: kwalifikacje ${EUROPEAN_CUP_NAMES[detail.cup].replace(/^Liga/, "Ligi")}.`
+                    ? // This is a qualifying round, not a guaranteed league phase.
+                      `Europejskie puchary w 1. sezonie: kwalifikacje ${europeanCupGenitive(detail.cup)}.`
                     : "Europejskie puchary w 1. sezonie: brak."}
                 </p>
 

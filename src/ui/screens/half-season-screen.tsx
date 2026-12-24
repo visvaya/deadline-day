@@ -30,7 +30,6 @@ export const HalfSeasonScreen = ({
           expectedPlace: state.seasonForecastExpectedPlace,
           europeanIncome: state.seasonForecastEuropeanIncome,
         }}
-        membership={state.membership}
         prawa={`Sezon ${season} · po rundzie jesiennej`}
         club={club}
         cup={europeanCup}
