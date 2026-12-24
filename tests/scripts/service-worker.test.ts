@@ -13,6 +13,7 @@ import {
   cacheIdOf,
   precacheOf,
   renderServiceWorker,
+  workerOf,
   sha256Hex,
 } from "../../scripts/write-service-worker.mjs";
 
@@ -45,6 +46,7 @@ const precacheFor = (release: Release) =>
   );
 
 const cacheNameOf = (release: Release) => `${CACHE_PREFIX}${cacheIdOf(precacheFor(release))}`;
+const crestCacheNameOf = (release: Release) => `${cacheNameOf(release)}-crests`;
 const sorted = (names: Iterable<string>) => [...names].sort();
 
 type Store = Map<string, Response>;
@@ -203,6 +205,11 @@ describe("the release written into the worker", () => {
       "_headers",
       "assets/b.js",
       "assets/a.css",
+      "flags/germany.svg",
+      "competitions/ucl.svg",
+      // Large club crests are loaded on demand, not part of the install.
+      "crests/lech-poznan.svg",
+      "crests/ajax.png",
       // A copy kept by an old release would go on serving its old expiry date.
       ".well-known/security.txt",
     ].map((path) => ({
@@ -212,8 +219,20 @@ describe("the release written into the worker", () => {
     expect(precacheOf(files)).toEqual([
       { url: "/assets/a.css", sha256: "assets/a.css" },
       { url: "/assets/b.js", sha256: "assets/b.js" },
+      { url: "/competitions/ucl.svg", sha256: "competitions/ucl.svg" },
+      { url: "/flags/germany.svg", sha256: "flags/germany.svg" },
       { url: "/", sha256: "index.html" },
     ]);
+  });
+
+  test("a release that changes only a crest is another worker", () => {
+    const workerWith = (crest: string) =>
+      workerOf(TEMPLATE, [
+        { path: "index.html", sha256: "a" },
+        { path: "crests/x.svg", sha256: crest },
+      ]);
+
+    expect(workerWith("1")).not.toBe(workerWith("2"));
   });
 
   test("names its cache after its files, so a changed file is another release", () => {
@@ -387,6 +406,38 @@ describe("answers", () => {
       expect((await worker.fetch(path, { mode }))?.type, path).toBe("error");
     }
   });
+
+  test("a crest fetched once is kept in the release's runtime cache and answers offline", async () => {
+    const CREST = "/crests/lech-poznan.svg";
+    const w = world();
+    const worker = await installed(RELEASE_A, w);
+    w.network.served[CREST] = "<svg>lech</svg>";
+    w.network.calls.length = 0;
+
+    expect(await (await worker.fetch(CREST))?.text()).toBe("<svg>lech</svg>");
+    expect(w.network.calls.map((call) => call.path)).toEqual([CREST]);
+    expect(storeOf(w, RELEASE_A).has(CREST), "not precached into the main store").toBe(false);
+
+    w.network.offline = true;
+    expect(await (await worker.fetch(CREST))?.text()).toBe("<svg>lech</svg>");
+    expect(await (await worker.fetch(`${CREST}?v=2`))?.text()).toBe("<svg>lech</svg>");
+    expect(w.network.calls).toHaveLength(1);
+    expect([...w.caches.stores.get(crestCacheNameOf(RELEASE_A))!.keys()]).toEqual([CREST]);
+  });
+
+  test("a missing crest or a broken connection is not stored", async () => {
+    const w = world();
+    const worker = await installed(RELEASE_A, w);
+    const missing = "/crests/missing.svg";
+    expect((await worker.fetch(missing))?.status).toBe(404);
+    expect(w.caches.stores.has(crestCacheNameOf(RELEASE_A))).toBe(false);
+
+    const crest = "/crests/ajax.png";
+    w.network.served[crest] = "png";
+    w.network.offline = true;
+    expect((await worker.fetch(crest))?.type).toBe("error");
+    expect(w.caches.stores.has(crestCacheNameOf(RELEASE_A))).toBe(false);
+  });
 });
 
 describe("one release after another", () => {
@@ -433,6 +484,30 @@ describe("one release after another", () => {
     expect(sorted(w.caches.stores.keys())).toEqual(
       sorted([cacheNameOf(RELEASE_A), "someone-elses-cache"])
     );
+  });
+
+  test("a crest cache belongs to its release and goes when the next release starts a page", async () => {
+    const CREST = "/crests/lech-poznan.svg";
+    const w = world();
+    const workerA = await installed(RELEASE_A, w);
+    w.network.served[CREST] = "<svg>a</svg>";
+    await workerA.fetch(CREST);
+
+    w.network.served = { ...RELEASE_B, [CREST]: "<svg>b</svg>" };
+    const workerB = await installed(RELEASE_B, w);
+    await workerB.activate();
+    expect(sorted(w.caches.stores.keys())).toEqual(
+      sorted([cacheNameOf(RELEASE_A), crestCacheNameOf(RELEASE_A), cacheNameOf(RELEASE_B)])
+    );
+    // A page of the outgoing release still gets its crest from that release while the network is gone.
+    w.network.offline = true;
+    expect(await (await workerB.fetch(CREST))?.text()).toBe("<svg>a</svg>");
+
+    await workerB.fetch("/", { mode: "navigate" });
+    expect(sorted(w.caches.stores.keys())).toEqual([cacheNameOf(RELEASE_B)]);
+    w.network.offline = false;
+    expect(await (await workerB.fetch(CREST))?.text()).toBe("<svg>b</svg>");
+    expect([...w.caches.stores.get(crestCacheNameOf(RELEASE_B))!.keys()]).toEqual([CREST]);
   });
 
   for (const pending of ["installing", "waiting"] as const) {

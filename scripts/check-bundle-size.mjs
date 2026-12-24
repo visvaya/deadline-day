@@ -14,12 +14,17 @@ import { pathToFileURL } from "node:url";
 // not a derived limit, and may be tightened as the bundle is understood
 // better - never raised just to make a failing build pass.
 //
-// The one deliberate exception so far: the owner raised the JS budget from
-// 130 to 140 KiB on 2026-09-30 to take React 19, which alone added about
-// 22.7 kB gzip (JS 113 694 -> 136 425 bytes). Lazy-loading the late screens
-// is the noted way to win it back.
+// The owner allows a raise for a feature added on purpose, with the reason
+// written here and in the pull request (2026-12-23); a sudden, unexplained
+// growth is a bug to investigate. Every .js file of the build is summed, so
+// splitting a screen into its own chunk does not win anything back.
+//
+// Raises so far: 130 to 140 KiB on 2026-09-30 for React 19 (JS 113 694 ->
+// 136 425 bytes); 140 to 142 KiB on 2026-12-23 for club crests, kits and
+// flags (JS 143 431 bytes when raised, 144 790 with the whole feature, mostly
+// the sixty-club visual table).
 export const BUNDLE_SIZE_BUDGETS = {
-  jsGzipBytesBudget: 140 * 1024,
+  jsGzipBytesBudget: 142 * 1024,
   cssGzipBytesBudget: 12 * 1024,
 };
 

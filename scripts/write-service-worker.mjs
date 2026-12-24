@@ -21,12 +21,21 @@ const NOT_PRECACHED_FILES = new Set([
   "release.json",
   ".well-known/security.txt",
 ]);
+// Club crests are fetched on demand into the worker's runtime cache on first
+// use: the sixty files are about 2 MB together,
+// while most screens show one or two. Keeping them out of the install keeps
+// the offline package small; flags and competition logos are tiny and stay
+// precached.
+const NOT_PRECACHED_PREFIXES = ["crests/"];
 const RELEASE_PLACEHOLDER = "self.DEADLINE_DAY_RELEASE_PLACEHOLDER";
 export const CACHE_PREFIX = "deadline-day-release-";
 const CACHE_ID_LENGTH_CHARS = 16;
 const TEMPLATE_FILE = fileURLToPath(new URL("service-worker-template.js", import.meta.url));
 
 export const sha256Hex = (content) => createHash("sha256").update(content).digest("hex");
+
+const byPath = (a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
+const isOnDemand = (file) => NOT_PRECACHED_PREFIXES.some((prefix) => file.path.startsWith(prefix));
 
 /**
  * What the worker keeps: every file the browser can ask for, sorted by path. The start page is fetched at
@@ -37,28 +46,38 @@ export const sha256Hex = (content) => createHash("sha256").update(content).diges
  */
 export const precacheOf = (files) =>
   files
-    .filter((file) => !NOT_PRECACHED_FILES.has(file.path))
-    .sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0))
+    .filter((file) => !NOT_PRECACHED_FILES.has(file.path) && !isOnDemand(file))
+    .sort(byPath)
     .map((file) => ({
       url: file.path === START_PAGE_FILE ? "/" : `/${file.path}`,
       sha256: file.sha256,
     }));
 
+/** The files fetched on first use, sorted by path. */
+const onDemandOf = (files) =>
+  files
+    .filter(isOnDemand)
+    .sort(byPath)
+    .map((file) => ({ url: `/${file.path}`, sha256: file.sha256 }));
+
 /**
- * The release's cache, named after the kept files, so two releases never share one.
+ * The release's cache, named after its files, the ones fetched on demand included, so two releases
+ * never share one.
  *
  * @param {{ url: string, sha256: string }[]} precache
+ * @param {{ url: string, sha256: string }[]} [onDemand]
  */
-export const cacheIdOf = (precache) =>
-  sha256Hex(JSON.stringify(precache)).slice(0, CACHE_ID_LENGTH_CHARS);
+export const cacheIdOf = (precache, onDemand = []) =>
+  sha256Hex(JSON.stringify([precache, onDemand])).slice(0, CACHE_ID_LENGTH_CHARS);
 
 /**
  * The worker of one release: the template with the release written into its placeholder.
  *
  * @param {string} template
  * @param {{ url: string, sha256: string }[]} precache
+ * @param {{ url: string, sha256: string }[]} [onDemand]
  */
-export const renderServiceWorker = (template, precache) => {
+export const renderServiceWorker = (template, precache, onDemand = []) => {
   const parts = template.split(RELEASE_PLACEHOLDER);
   if (parts.length !== 2) {
     throw new Error(
@@ -67,11 +86,22 @@ export const renderServiceWorker = (template, precache) => {
   }
   const release = {
     cachePrefix: CACHE_PREFIX,
-    cacheId: cacheIdOf(precache),
+    cacheId: cacheIdOf(precache, onDemand),
     precache,
+    // The worker does not read it; the check of a deployed release does (served-release.mjs).
+    onDemand,
   };
   return parts.join(JSON.stringify(release, null, 2));
 };
+
+/**
+ * The worker of one build, from all its files.
+ *
+ * @param {string} template
+ * @param {{ path: string, sha256: string }[]} files paths relative to dist/, with forward slashes
+ */
+export const workerOf = (template, files) =>
+  renderServiceWorker(template, precacheOf(files), onDemandOf(files));
 
 /** Every file under a directory, as paths relative to it with forward slashes. */
 export const listFiles = (dir, prefix = "") =>
@@ -93,10 +123,9 @@ const main = (distDir) => {
     path: file,
     sha256: sha256Hex(readFileSync(path.join(distDir, file))),
   }));
-  const precache = precacheOf(files);
-  const worker = renderServiceWorker(readFileSync(TEMPLATE_FILE, "utf8"), precache);
+  const worker = workerOf(readFileSync(TEMPLATE_FILE, "utf8"), files);
   writeFileSync(path.join(distDir, SERVICE_WORKER_FILE), worker);
-  console.log(`write-service-worker: ${precache.length} files kept for offline play`);
+  console.log(`write-service-worker: ${precacheOf(files).length} files kept for offline play`);
   return 0;
 };
 

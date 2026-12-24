@@ -75,11 +75,9 @@ Promienie: **6 px** drobne elementy, **7–8 px** kafelki i pigułki, **9 px** p
 
 **Zero ikon w interfejsie.** Jedyne znaki graficzne w warstwie sterowania to trójkąty wieku i ptaszek potwierdzenia — oba są znakami z fontu. Ta reguła dotyczy **ikonografii interfejsu** i zostaje: strzałka, koło zębate czy kosz na śmieci jako plik nie wchodzą, bo estetyka narzędzia transferowego stoi na typografii, a nie na obrazkach.
 
-**Zakaz plików graficznych zniesiony 2026-09-03** (decyzja właściciela produktu). Do tej daty reguła brzmiała „nie pliki graficzne" i obejmowała także herby. Powód zniesienia: **prawdziwe herby klubowe są celem produktu na odległą przyszłość** — gry tego gatunku je mają i właściciel nie uznaje tego za ryzyko, którego trzeba unikać projektem. Herb przestaje więc być ograniczony do SVG rysowanego z danych.
+**Zakaz plików graficznych zniesiony 2026-09-03**, a **prawdziwe herby, loga rozgrywek i flagi weszły 2026-12-23** (decyzja właściciela produktu). Właściciel świadomie przyjął ryzyko znaków towarowych: gra pokazuje prawdziwe herby klubów z `public/crests/`, loga rozgrywek z `public/competitions/` i flagi krajów z `public/flags/`. Herby nie są już rysowanym monogramem ani SVG wklejanym w markup – herby i loga idą przez `<img>` z pustym `alt=""` (nazwa tekstowa stoi obok), a flaga przy zagranicznym kupcu ma `alt` z polską nazwą kraju (patrz „Herby i koszulki").
 
-Co to **nie** zmienia. Dopóki prawdziwych herbów nie ma, obowiązuje dotychczasowa forma: herby i koszulki są SVG rysowanym z danych klubu (patrz niżej). Zniesienie zakazu otwiera drogę, nie zmienia dzisiejszego wyglądu. I nie dotyczy ikonografii interfejsu, która zostaje przy foncie.
-
-Kto to kiedyś wdroży, musi wiedzieć jedno: **prawdziwe godła Lecha czy Legii to cudze znaki towarowe.** To jest kwestia praw do materiału, nie decyzja projektowa — i dlatego dzisiejsza forma rysowana z barw pozostaje sensownym stanem domyślnym, dopóki tamta sprawa nie jest załatwiona.
+Co to **nie** zmienia: **ikonografia interfejsu** zostaje przy foncie. Strzałka, koło zębate czy kosz na śmieci jako plik nadal nie wchodzą; pliki graficzne to wyłącznie herby klubów, flagi i logotypy rozgrywek.
 
 ## Reguły niosące mechanikę
 
@@ -120,17 +118,18 @@ Nazwa klubu i rozgrywki europejskie stoją nad HUD-em jako **słowa**, więc lim
 Jedna gramatyka dla wszystkich czterech typów, w tej kolejności:
 
 ```text
-pasek nadawcy: herb klubu + zdanie + zegar
+pasek nadawcy: herb klubu (i flaga przy obcym kupcu) + zdanie + zegar
 ─────────────────────────────────────────
-typ · pozycja (skrótem: POM, ŚO, ŚN)
-nazwisko                        [koszulka]
-ocena · wiek
-klub zawodnika
+[koszulka]  typ · pozycja (skrótem: POM, ŚO, ŚN)    ocena (duża liczba)
+            nazwisko                                 „ocena” · zmiana
+            klub zawodnika                           wiek
 blok kwot
 kadra na tej pozycji  →  Rozwiń
 ocena sztabu (Staff Assessment) — zawsze obecna, semantyka zależna od wieku
 raport analityka (Analyst Report) — dwie metryki
 ```
+
+**Góra karty ma trzy kolumny** (decyzja właściciela z 2026-12-24): koszulka, kto to jest, dwie liczby do oceny. Ocena jest duża i w kolorze swojego pasma, pod nią słowo „ocena” i wiek ze strzałką. Zmiana oceny własnego zawodnika stoi przy słowie „ocena”, a nie przy liczbie, bo dwucyfrowa zmiana wychodziłaby tam poza krawędź karty. Przy 340 px i węziej nazwisko ma 23 px. Linia pod nazwiskiem to klub z herbem, a u wolnego agenta „ostatnio X” (etykieta typu mówi już, że nie ma klubu). Na kartach własnych zawodników nazwy naszego klubu się nie powtarza: sprzedaż nie ma tej linii, przedłużenie pokazuje sam staż.
 
 **Blok „Kadra" na karcie oferty** (stan z 2026-08-20; **wyprzedza mockup z 18 sierpnia**). Cały blok jest jednym przyciskiem otwierającym szufladę — kafelki są tym, w co gracz celuje najpierw, a wcześniej nie robiły nic. Jest to legalne, bo nieinteraktywny `Tile` renderuje się jako phrasing content (`<span>` ze `<span>`ami, bez `<div>` i `<ul>`), a `role="group"` nie jest interaktywne, więc nie powstaje `nested-interactive`.
 
@@ -173,106 +172,29 @@ W szufladzie przewija się **dokładnie jeden pojemnik**: treść. Lista raport�
 
 ## Herby i koszulki
 
-Rysowane z danych klubu, nie wgrywane jako pliki. Klub ma parę kolorów i wzór (pasy, szarfa, połowy); herb i koszulka biorą je z tego samego zestawu.
+**Koszulka jest płaska**, bez cieniowania, z małym numerem i czarnymi wykończeniami na jasnych strojach bez drugiego koloru. Strój bez klubu jest jasnoszary (decyzje właściciela z 2026-12-24).
 
-Przygaszenie jest obowiązkowe — `opacity` 0,55–0,6 plus obniżona saturacja i kontrast. To ozdoba, nie nośnik informacji: nazwisko czytelne stoi obok, w 27 px.
+**Znak w linii tekstu** (herb przy nazwie klubu pod nazwiskiem, znak pucharu w nagłówku) ma 12 px i jest wyśrodkowany na wysokości wielkich liter.
+
+**Herby są prawdziwymi plikami** z `public/crests/<clubId>.svg|png` (wszystkie 60 klubów trzech populacji: Ekstraklasa, pula pierwszej ligi i kluby zagraniczne). Renderują się przez `<img>` w `ClubHeading`, w `ClubBadge` ekranu wyboru klubu i w pasku nadawcy karty oferty (`dd-offer-sender`), gdy karta dotyczy znanego klubu. Monogram zniknął z ekranów razem z prowizorycznym `PROVISIONAL_CLUB_ACCENT`; nie ma już rysowanego herbu ani dwóch liter w środku. Pasek nadawcy oferty agenta z nieujawnionego klubu i wolnego agenta nie ma herbu. **Własnego herbu się nie powtarza** (decyzja właściciela z 2026-12-24): jest w nagłówku, więc nie ma go ani w pasku przedłużenia, ani w linii pod nazwiskiem.
+
+**Flagi stoją przy zagranicznym klubie** wszędzie tam, gdzie pokazuje się go jako kupującego: w pasku nadawcy karty sprzedaży obok herbu i nazwy. Flaga ma `alt` z polską nazwą kraju (np. „Niemcy”), bo zdanie obok nazywa klub, nie kraj; nazwa klubu zostaje tekstem zdania. **Loga rozgrywek** pokazują się tam, gdzie nazwana jest rozgrywka: w nagłówku klubu przy nazwie pucharu (`EUROPEAN_CUP_LOGOS`) oraz przy nazwie ligi nad tabelą. Są to same znaki bez napisu, wysokości tekstu obok (12–14 px), bo nazwa stoi w tekście. Plakietki pucharów w tabeli zostają tekstowe: ciemny znak na barwnej plakietce jest nieczytelny i podnosi wiersze. Tekst nazwy rozgrywki nigdy nie znika – obraz nigdy nie niesie informacji sam.
+
+**Koszulka (`PlayerKit` w `offer-card.tsx`)** bierze domowy zestaw klubu, w którym jest zawodnik: kolor tułowia, wzór, drugi kolor i kolor rękawów z `src/data/club-visuals.ts`. Klub oferty kupna/paniki pochodzi z `sourceClub`, a sprzedaży i przedłużenia z bieżącego klubu; nazwy rozwiązuje `clubIdForName`. Na koszulce jest **tylko numer**: nazwisko przy tym rozmiarze było nieczytelne, a stoi obok jako nagłówek karty (decyzja właściciela z 2026-12-24). Numer jest ozdobą, deterministycznie wyprowadzoną z widocznych na karcie danych (ocena, wiek, nazwisko) – nigdy z `id`, sufitu ani RNG.
+
+**Kolory i czytelność.** Kolory koszulki są prawdziwe, bez przygaszania. Numer (oraz kołnierzyk i mankiety koszulki bez drugiego koloru) dostaje jasny albo ciemny atrament według relatywnej luminancji koloru tułowia (`accentOutlineTone` w `src/ui/contrast-tone.ts`): jasne barwy ciemny tekst, ciemne jasny. Obrys z `paint-order` trzyma napis czytelnym także na wzorze. **Wolny agent** ma szarą, gładką koszulkę i pasek bez herbu – nigdzie nie gra. Klub bez potwierdzonego zestawu (albo nieznany) dostaje neutralną koszulkę bez barw klubowych.
 
 Koszulka pojawia się **wyłącznie tam, gdzie mowa o konkretnym zawodniku**. W kadrze byłaby szumem.
 
-Nadruk: nazwisko po łagodnym łuku, pod nim duży numer. **Jeden stopień pisma i jeden łuk na wszystkich koszulkach** — nazwiska, które się nie mieszczą, są skracane z kropką („JĘDRZ."), a nie zmniejszane. Tak samo robi prawdziwy nadruk.
+### Barwy klubowe – model danych (2026-12-23)
 
-Wolny agent ma **szarą, gładką koszulkę i pasek bez herbu** — nigdzie nie gra.
+**Dane mieszkają w `src/data/club-visuals.ts`**, w jednej tabeli kluczowanej `clubId`, obejmującej wszystkie trzy populacje. Rekord runtime niesie tylko to, co czyta UI: `crest` (ścieżka pliku herbu), `homeKit` (kolor tułowia jako hex, opcjonalny wzór, drugi kolor i kolor rękawów) i `country` tylko dla klubów zagranicznych. Zestawy wyjazdowe, `sourceUrl`, `accessedOn` (`2026-12-23`) oraz `patternSource` mieszkają w `src/data/club-visual-sources.ts`, którego UI nie importuje; testy sprawdzają pochodzenie każdego wzoru i każdego zestawu wyjazdowego. Źródłem są infoboksy artykułów Wikipedii (najpierw angielska: ma wzory i rękawy, polska uzupełnia braki) oraz odczytane z nich obrazy `Kit_body`.
 
-### Barwy klubowe — model danych i kolejność wdrożenia (2026-09-11)
+**Wzór to mały zamknięty zbiór:** `vertical-stripes`, `hoops`, `halves`, `center-stripe`, `chest-band`. Gładka koszulka nie ma wzoru (`plain` nie istnieje jako wartość). **Faktu, którego dokumentacja nie potwierdza, się nie zgaduje:** brak wzoru, brak drugiego koloru, brak rękawa czy brak całego zestawu oznacza pominięcie pola, nie wymyśloną wartość. Drugi kolor bez wzoru nie jest przechowywany, bo nie byłby narysowany. Brakujące zestawy wyjazdowe są po prostu pominięte. Zestawy wyjazdowe są na razie tylko danymi – żaden ekran ich nie rysuje.
 
-**Barw jeszcze nie ma i dzisiejszy herb jest neutralnym monogramem.** Zdanie wyżej o „parze kolorów
-i wzorze" opisuje **stan docelowy**, nie dane w repo: `src/data/clubs.ts` nigdy nie miał pola
-`colors`, a spek 4 §8.1 obiecywał, że barwy „przenoszą się z dzisiejszych wartości w kodzie" —
-czego zrobić się nie da, bo takich wartości nie ma. Poniżej jest rozstrzygnięcie, żeby nikt
-nie wymyślił palet ani nie szukał ich tam, gdzie ich nie było.
+**Barwy z jednego źródła, nie z plików lig.** `clubs.ts`, `first-division.ts` i `foreign-clubs.ts` zachowują swoje kształty; wspólna tabela `club-visuals.ts` jest jedynym miejscem, gdzie mieszkają herby, barwy i kraje. Test pilnuje dokładnie jednego rekordu na każdy klub każdej populacji i istnienia każdej ścieżki herbu na dysku.
 
-**Klub ma od jednego do trzech kolorów, nie parę.** Cracovia jest biało-czerwona, Legia zielono-
-biało-czerwona, a niejeden klub identyfikuje się jednym kolorem. Model danych musi to unieść:
-lista `1..3` kolorów, a **wzór** (pasy, szarfa, połowy) ma sens dopiero od dwóch. Wymuszenie pary
-kazałoby dopisać drugi kolor tam, gdzie klub go nie ma — czyli wymyślić dane.
-
-**Czytelność rozwiązuje reaktywna obwódka, nie dobór barw.** Herb i koszulka dostają obrys, którego
-kolor — biały albo czarny — wybiera się z **relatywnej luminancji sąsiadującej barwy**: jasne barwy
-dostają ciemny obrys, ciemne jasny. Dzięki temu **żadna barwa klubowa nie jest zdyskwalifikowana**,
-łącznie z żółtą i białą, które na jasnym panelu same by zniknęły — a przypomnijmy, że przygaszenie
-do `opacity` 0,55–0,6 dodatkowo je osłabia. Obwódka jest tańsza i uczciwsza niż podkręcanie barw
-klubu do kontrastu: klub ma wyglądać jak on sam, nie jak jego czytelniejszy wariant.
-
-**Obwódka jest własnością wspólnego komponentu, nie pojedynczego ekranu.** Znak klubu renderuje
-dziś jeden `ClubHeading` (`src/ui/components/club-heading.tsx`) wołany przez `top-bar`, więc pojawia
-się w HUD, przy ofertach i wszędzie tam, gdzie pasek jest widoczny. Reguła luminancji ma mieszkać
-**w tym komponencie**, żeby nie dało się jej wdrożyć na jednym ekranie i zapomnieć o pozostałych.
-To samo dotyczy przyszłej koszulki.
-
-**Rozróżnienie tekstu jest dwustopniowe i pierwsza wersja tej sekcji była tu nieprecyzyjna.**
-Herb **jest** monogramem, czyli dwiema literami wewnątrz kształtu, a koszulka niesie nadruk
-z nazwiskiem i numerem — więc „barwa nigdy nie maluje tekstu" byłoby zdaniem bez sensu:
-
-- **tekst wewnątrz pokolorowanego kształtu** (litery monogramu, nadruk koszulki) bierze kolor
-  z **tej samej reguły luminancji co obwódka**. To jeden mechanizm, nie dwa: obrys i napis
-  odcinają się od barwy klubu w ten sam sposób;
-- **tekst obok kształtu** (nazwa klubu, sześć liczb na ekranie wyboru, etykiety) zostaje na palecie
-  systemu i nigdy nie przechodzi na barwy klubowe.
-
-Tam, gdzie kolor jest dekoracją, obowiązuje czytelność; gdzie niesie treść, obowiązuje pełny
-kontrast WCAG 2.2 AA — i dlatego treść czyta się z palety, a nie z barwy klubu.
-
-**Dane mieszkają we własnej tabeli, nie w plikach lig.** Kluby siedzą dziś w trzech populacjach
-o trzech różnych kształtach rekordu: `clubs.ts` (osiemnastka Ekstraklasy), `first-division.ts`
-(pula awansów z `strength`) i `foreign-clubs.ts` (same nazwy, **bez `clubId`**). Barwy obejmują
-wszystkie trzy, więc dopisanie ich do każdego z tych plików z osobna dałoby trzy kształty tej samej
-danej i trzy miejsca do rozjechania — dokładnie to, przed czym ostrzega komentarz w `clubs.ts`
-(„tabela edytowana w dwóch miejscach rozjedzie się w jednym"). Barwy idą więc do **osobnego
-`club-visuals.ts` w `src/data` (plik jeszcze nie istnieje), kluczowanego `clubId`**, tak samo jak finanse i miejsca europejskie.
-Test wymaga dokładnie jednego rekordu na każdy klub każdej populacji.
-
-**Pochodzenie jest obowiązkowe, jak przy każdej innej tabeli danych w tym repo.** Wzorem
-`club-finance-sources.ts` i `uecl-sources.ts` każdy wpis niesie źródło i datę dostępu.
-
-**Źródła istnieją i są sprawdzone — to nie jest temat do zgadywania.** Pierwotna wersja tej sekcji
-sugerowała, że przy klubach niższych szczebli barwy trzeba będzie zgadywać; **to była nieprawda**
-i została sprawdzona 2026-09-11:
-
-- **[RSSSF, Poland Team Colours](https://www.rsssf.org/colours/poland.html)** — źródło **już zaufane
-  i przypięte w tym repo** (`scripts/data/ekstraklasa-sources.ts` czyta z RSSSF wyniki ligowe).
-  Obejmuje Ekstraklasę, II ligę i część niższych szczebli, a opisy niosą **także wzór**: pasy,
-  połowy, obręcze, rękawy, szarfy i krawędzie — czyli dokładnie to, czego potrzebuje model wyżej.
-  Przykłady odczytane przy sprawdzeniu: Znicz Pruszków „żółty, czerwone krawędzie", Stal Stalowa
-  Wola „biały, czerwone krawędzie", GKS Katowice „żółto-czarne pasy".
-- **Strony klubów** dla tego, czego RSSSF nie ma (przy sprawdzeniu brakowało Chrobrego, Pogoni
-  Siedlce, Unii i Wieczystej). Chrobry Głogów podaje własną identyfikację wizualną — pomarańczowy
-  i czarny — [w ogłoszeniu na stronie klubu](https://www.chrobry-glogow.pl/Klub/Aktualnosci/Nowa-identyfikacja-wizualna-Chrobrego-Glogow-SA~n2935).
-
-RSSSF opisuje barwy **nazwami**, nie kodami; hex bierze się z identyfikacji wizualnej klubu, a RSSSF
-rozstrzyga **wzór i układ**. Dwa źródła na dwie różne rzeczy, każde oznaczone osobno.
-
-Reguła bezpieczeństwa zostaje mimo to: barwa, której nie da się potwierdzić, **nie jest zgadywana** —
-rekord zostaje pusty, a klub renderuje neutralny monogram do czasu potwierdzenia. Po powyższym jest
-to jednak **rzadki wyjątek, nie spodziewany wynik**.
-
-**Monogram znika wraz z barwami — ale zostaje jako awaryjny.** Decyzja właściciela produktu
-z 2026-09-11: gdy herb ma własne barwy i wzór, dwie litery w środku przestają być potrzebne i mają
-zniknąć. Sprawdzone i bezpieczne: `ClubHeading` renderuje herb z `aria-hidden="true"`, a **nazwa
-klubu stoi zawsze obok, w `<h1>`** — litery nie niosą więc żadnej informacji, której nie ma
-w sąsiednim tekście, a WCAG 1.4.1 („kolor nie jest jedynym nośnikiem") nie wiąże, bo nośnikiem jest
-ta nazwa, nie kształt.
-
-Zastrzeżenie jest jedno i wynika z reguły „czego nie potwierdzisz, tego nie zgadujesz": **klub bez
-potwierdzonych barw nadal renderuje monogram.** Inaczej dwa kluby bez danych byłyby nieodróżnialnymi
-szarymi kształtami, a brak danych przestałby być widoczny. Monogram przestaje być domyślnym
-wyglądem i staje się **sygnałem luki**.
-
-**Kolejność: po kroku 7 speka 4.** Krok 7 rozszerza pulę zagraniczną z dziewięciu nazw do około
-dwudziestu czterech i dopiero wtedy nadaje im identyfikatory. Zrobienie barw wcześniej znaczy
-zrobienie ich dwa razy. Do tego czasu obowiązuje monogram — **z jednym jawnym wyjątkiem**: ekran
-wyboru klubu może nieść prowizoryczny akcent barwny dla osiemnastki Ekstraklasy, opisany w planie
-kroków 5–6 i przeznaczony do wymiany razem z resztą. Prowizorka ma być mała i oznaczona, żeby nikt
-nie wziął jej za docelowy model.
+**Tekst zawsze obok obrazu.** Herb i logo są dekoracją z `alt=""`, a nazwa klubu czy rozgrywki stoi w tekście obok; flaga ma `alt` z polską nazwą kraju, bo kraj nie pojawia się w zdaniu obok. Dzięki temu WCAG 1.4.1 („kolor nie jest jedynym nośnikiem") i dostępność obrazów nie opierają się na obrazku. Kolory klubu nie przechodzą na tekst poza koszulką: nazwa klubu i liczby ekranu wyboru zostają na palecie systemu.
 
 ## Język
 
@@ -400,7 +322,7 @@ Ten wpis jest **obowiązujący** dla wszystkiego, co dotyczy raportów na karcie
 
 9. **Dwie metryki jakości mówią dwie różne rzeczy.** Każda dostaje trwałe `metricDelta` z `[-20, 20]` pp względem wspólnej bazy domeny, wyprowadzone z ID zawodnika i ID metryki. Wcześniej obie obserwowały jedną liczbę i różniły się wyłącznie szumem: zmierzona korelacja `0,86`, a przy dużej próbie `0,94`. Druga linijka nie mogła więc zaprzeczyć pierwszej — a skoro nie mogła zaprzeczyć, jej zgodność z pierwszą nic nie znaczyła. Promień `20` wybrano pomiarem na 12 000 zawodników: mediana rozstępu pary rośnie z 9 do 11 pp, ale udział par rozjeżdżających się o 25 pp i więcej rośnie z `6,7%` do `16,7%` — zgodność zostaje przypadkiem typowym, a wyraźny rozjazd przestaje być ewenementem. `metricDelta` jest **wyłącznie warstwą prezentacji**: silnik dalej czyta `marketEdge`, więc zmiana nie wymagała retrace'u golden mastera. Ziarno nie dotyka sufitu ani niczego z nim skorelowanego.
 
-10. **Karta nazywa klub, z którego zawodnik przychodzi.** `KUPNO` i `PANIC` pokazują nazwę zamiast `Klub nieujawniony`, a wolny agent `Bez klubu · ostatnio <klub>`. Nazwa i poziom w linii `Poziom klubu, w którym występuje/występował` pochodzą **z tego samego, raz wybranego klubu** (`externalAnalystContext`), więc nie mogą wskazać dwóch różnych miejsc. Wybór był deterministyczny już wcześniej — zmiana dokłada wyłącznie nazwę, nie rusza głównego RNG i nie zmienia śladu golden mastera. `SPRZEDAŻ` i `PRZEDŁUŻENIE` mają `sourceClub: null`, bo zawodnik jest już nasz. Odczyt na karcie jest odporny na brak pola: partia zapisana przed tą zmianą wznawia się bez niego, a `ENGINE_REVISION` nie rośnie, więc taki zapis nadal się wczytuje.
+10. **Karta nazywa klub, z którego zawodnik przychodzi.** `KUPNO` i `PANIC` pokazują nazwę zamiast `Klub nieujawniony`, a wolny agent `ostatnio <klub>`. Nazwa i poziom w linii `Poziom klubu, w którym występuje/występował` pochodzą **z tego samego, raz wybranego klubu** (`externalAnalystContext`), więc nie mogą wskazać dwóch różnych miejsc. Wybór był deterministyczny już wcześniej — zmiana dokłada wyłącznie nazwę, nie rusza głównego RNG i nie zmienia śladu golden mastera. `SPRZEDAŻ` i `PRZEDŁUŻENIE` mają `sourceClub: null`, bo zawodnik jest już nasz. Odczyt na karcie jest odporny na brak pola: partia zapisana przed tą zmianą wznawia się bez niego, a `ENGINE_REVISION` nie rośnie, więc taki zapis nadal się wczytuje.
 
 11. **Trzy wiersze metadanych mówią wprost, z czym porównujemy** (2026-08-20). Wiersz percentyli podaje `… z całej ligi w ubiegłym sezonie` — bez tego czytał się tak, jakby grupą odniesienia mógł być własny klub, a to zmienia sens całej liczby. Wiersz próby nosi etykietę `Wielkość próby minutowej` i wartość `mała` / `średnia` / `duża`: rzeczownik stał wcześniej po obu stronach lidera, a „minutowej” nazywa to, czego próba dotyczy. Wartości wszystkich trzech wierszy pozostają **z małej litery** — to dopowiedzenia do etykiety, nie samodzielne zdania.
 

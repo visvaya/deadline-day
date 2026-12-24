@@ -25,6 +25,10 @@
 const RELEASE = self.DEADLINE_DAY_RELEASE_PLACEHOLDER;
 
 const CACHE_NAME = `${RELEASE.cachePrefix}${RELEASE.cacheId}`;
+// Club crests are not precached, so they are kept on first fetch in a runtime cache of their own, named after
+// the same release and removed with it.
+const CREST_CACHE_NAME = `${CACHE_NAME}-crests`;
+const CREST_PREFIX = "/crests/";
 const START_URL = "/";
 // The start page under its file name too: the host redirects it to the root, the worker answers both alike.
 const START_PATHS = new Set(["/", "/index.html"]);
@@ -90,9 +94,11 @@ async function install() {
 // Set once this release is the only one stored: from then on a path it does not have is left to the browser.
 let onlyThisReleaseIsStored = false;
 
+const isOwnCache = (name) => name === CACHE_NAME || name === CREST_CACHE_NAME;
+
 async function otherReleaseCaches() {
   const names = await caches.keys();
-  return names.filter((name) => name.startsWith(RELEASE.cachePrefix) && name !== CACHE_NAME);
+  return names.filter((name) => name.startsWith(RELEASE.cachePrefix) && !isOwnCache(name));
 }
 
 async function removeOtherReleases() {
@@ -136,6 +142,29 @@ async function fromOtherRelease(path) {
   return copies.find((copy) => copy !== undefined);
 }
 
+// A crest already seen in this release comes from its runtime cache; the first fetch comes from the network
+// and is kept (when it is a real same-origin answer, not a 404 or a broken connection). During an update an
+// older release's cached crest still answers a page of that release when the network is gone.
+async function crestResponse(request, path) {
+  const kept = await caches.match(path, { ...STORED_COPY, cacheName: CREST_CACHE_NAME });
+  if (kept !== undefined) return kept;
+  const response = await fromNetwork(request);
+  if (response.ok && response.type === "basic") {
+    try {
+      const cache = await caches.open(CREST_CACHE_NAME);
+      await cache.put(path, response.clone());
+    } catch {
+      // A full disk or a cache removed meanwhile only means the next visit needs the network again.
+    }
+    return response;
+  }
+  if (!onlyThisReleaseIsStored) {
+    const previous = await fromOtherRelease(path);
+    if (previous !== undefined) return previous;
+  }
+  return response;
+}
+
 self.addEventListener("install", (event) => {
   event.waitUntil(install());
 });
@@ -159,6 +188,10 @@ self.addEventListener("fetch", (event) => {
   }
   if (KEPT_URLS.has(path)) {
     event.respondWith(fromThisRelease(path).then((kept) => kept ?? fromNetwork(request)));
+    return;
+  }
+  if (path.startsWith(CREST_PREFIX)) {
+    event.respondWith(crestResponse(request, path));
     return;
   }
   // A page always comes from this release or from the network, never from another release.

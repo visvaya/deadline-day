@@ -31,10 +31,10 @@ const DELTA_RENDERERS: ReadonlyArray<{ selector: string; declaration: string }> 
   },
   // The position report has no age beside its ovr, so one container gap does.
   { selector: ".dd-player-row-ovr", declaration: "gap: var(--rating-outer-gap)" },
-  // Running text has no container to hang a gap on, so this one is a margin on
-  // the delta itself - the same token, carried differently.
+  // On the offer card the delta sits beside the word under the number, in a
+  // grid cell of its own, like the tile.
   {
-    selector: ".dd-offer-meta .dd-season-change",
+    selector: ".dd-offer-rating > .dd-season-change",
     declaration: "margin-left: var(--rating-outer-gap)",
   },
 ];

@@ -46,25 +46,11 @@ describe("raw colours", () => {
 
 /**
  * Colours in .ts/.tsx code under src/ui must also come from CSS tokens, not
- * hex/rgb/hsl/oklch literals hardcoded in TypeScript - see
- * accentOutlineTone (club-select-screen.tsx), which picks a TONE and leaves
- * the actual colour to styles.css.
- *
- * One explicit, commented allowlist entry: PROVISIONAL_CLUB_ACCENT in
- * screens/club-select-screen.tsx is club DATA (RSSSF-sourced club colours),
- * not a design-system colour - it is scheduled to move to club-visuals.ts
- * once club colours arrive after step 7 of spec 4. The same
- * line shape is therefore allowlisted only in that one file - elsewhere it
- * is reported like any other literal, never silently allowlisted.
+ * hex/rgb/hsl/oklch literals hardcoded in TypeScript - accentOutlineTone
+ * picks a TONE and leaves the actual colour to styles.css; club data (kits,
+ * crests) lives in src/data/club-visuals.ts, outside this tree.
  */
 const TS_COLOUR = /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\(/gi;
-
-/** Matches a `PROVISIONAL_CLUB_ACCENT`-shaped entry: `"<id>": "#xxxxxx",`. */
-const CLUB_ACCENT_TABLE_ENTRY = /^\s*(?:"[^"]+"|[\w-]+)\s*:\s*"#[0-9a-fA-F]{3,8}"\s*,?\s*$/;
-
-/** Path (relative to `src/ui`, forward slashes) of the one file allowed to
- * hold the club accent data table. */
-const CLUB_ACCENT_TABLE_FILE = "screens/club-select-screen.tsx";
 
 const isCommentLine = (line: string): boolean => {
   const trimmed = line.trimStart();
@@ -78,29 +64,21 @@ const listTsFiles = (dir: string): string[] =>
     return entry.isFile() && /\.tsx?$/.test(entry.name) ? [path] : [];
   });
 
-/** Raw colour literals in a .ts/.tsx file's non-comment lines. `relativePath`
- * is the file's path relative to `src/ui` with forward slashes; the club
- * accent data table shape is allowlisted only when it equals
- * `CLUB_ACCENT_TABLE_FILE`. */
-const rawColoursInFile = (source: string, relativePath: string): string[] =>
+/** Raw colour literals in a .ts/.tsx file's non-comment lines. */
+const rawColoursInFile = (source: string): string[] =>
   source
     .split("\n")
-    .filter((line) => {
-      if (isCommentLine(line)) return false;
-      const isAllowlistedTableLine =
-        relativePath === CLUB_ACCENT_TABLE_FILE && CLUB_ACCENT_TABLE_ENTRY.test(line);
-      return !isAllowlistedTableLine;
-    })
+    .filter((line) => !isCommentLine(line))
     .flatMap((line) => [...line.matchAll(TS_COLOUR)].map((match) => match[0]));
 
 describe("rawColoursInFile", () => {
-  it("reports hex, rgb( and oklch( literals outside the club accent table", () => {
+  it("reports hex, rgb( and oklch( literals", () => {
     const source = `
       const a = "#ff00aa";
       const b = "rgb(0 0 0)";
       const c = "oklch(50% 0.1 200)";
     `;
-    expect(rawColoursInFile(source, "components/foo.tsx")).toEqual(["#ff00aa", "rgb(", "oklch("]);
+    expect(rawColoursInFile(source)).toEqual(["#ff00aa", "rgb(", "oklch("]);
   });
 
   it("ignores comment lines", () => {
@@ -110,26 +88,17 @@ describe("rawColoursInFile", () => {
       * still inside a block comment with #000
       const real = "#123456";
     `;
-    expect(rawColoursInFile(source, "components/foo.tsx")).toEqual(["#123456"]);
-  });
-
-  it("allows the club accent table shape only in club-select-screen.tsx", () => {
-    const source = `
-      "lech-poznan": "#1b4f9c",
-      cracovia: "#c8102e",
-    `;
-    expect(rawColoursInFile(source, CLUB_ACCENT_TABLE_FILE)).toEqual([]);
-    expect(rawColoursInFile(source, "screens/other-screen.tsx")).toEqual(["#1b4f9c", "#c8102e"]);
+    expect(rawColoursInFile(source)).toEqual(["#123456"]);
   });
 });
 
 describe("raw colours in src/ui TypeScript", () => {
-  it("has no colour literal outside the allowlisted club accent data table", () => {
+  it("has no colour literals", () => {
     const root = resolve(process.cwd(), "src/ui");
     const offenders = listTsFiles(root).flatMap((path) => {
       const source = readFileSync(path, "utf8");
       const relativePath = relative(root, path).split(sep).join("/");
-      return rawColoursInFile(source, relativePath).map((literal) => `${relativePath}: ${literal}`);
+      return rawColoursInFile(source).map((literal) => `${relativePath}: ${literal}`);
     });
     expect(offenders).toEqual([]);
   });

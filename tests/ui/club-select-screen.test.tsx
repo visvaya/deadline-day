@@ -7,9 +7,9 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 
 import { CLUBS } from "../../src/data/clubs";
 import { PANEL_TOP_MARGIN } from "../../src/ui/club-select-scroll";
+import { accentOutlineTone } from "../../src/ui/contrast-tone";
 import {
   ClubSelectScreen,
-  accentOutlineTone,
   ratingDots,
   ratingLabel,
   ratingLevel,
@@ -291,37 +291,25 @@ describe("club select screen", () => {
     expect(second.backs).toBe(1);
   });
 
-  test("a club with a confirmed accent renders a coloured badge with a reactive outline", async () => {
+  test("every club badge shows the club's real crest image, not a monogram", async () => {
     const { container } = await render();
-    await click(radio(container, "legia-warszawa"));
-
-    const badge = container.querySelector(".dd-club-badge.has-accent") as HTMLElement;
-    expect(badge).not.toBeNull();
-    expect(badge.style.getPropertyValue("--dd-club-accent")).toBeTruthy();
+    const badges = Array.from(container.querySelectorAll(".dd-club-badge"));
+    expect(badges).toHaveLength(18);
+    for (const badge of badges) {
+      const image = badge.querySelector("img");
+      expect(image?.getAttribute("src")).toMatch(/^\/crests\/[a-z0-9-]+\.(svg|png)$/);
+      expect(image?.getAttribute("alt")).toBe("");
+      expect(badge.textContent).toBe("");
+    }
   });
 
-  test("a club without a confirmed accent still renders a neutral monogram without crashing", async () => {
+  test("the selected club's detail panel shows its crest image", async () => {
     const { container } = await render();
-    // rakow-czestochowa has no RSSSF colours-page entry (see the table's own
-    // doc comment), so it exercises the fallback path directly rather than
-    // relying on a club that happens to lack a colour today.
     await click(radio(container, "rakow-czestochowa"));
 
     const badge = container.querySelector(".dd-club-detail-heading .dd-club-badge") as HTMLElement;
-    expect(badge).not.toBeNull();
-    expect(badge.classList.contains("has-accent")).toBe(false);
-    expect(badge.textContent).toBe("RC");
-  });
-
-  test("a light accent colour (Jagiellonia's yellow) resolves a dark outline and dark monogram", async () => {
-    const { container } = await render();
-    await click(radio(container, "jagiellonia-bialystok"));
-
-    const badge = container.querySelector(".dd-club-detail-heading .dd-club-badge") as HTMLElement;
-    expect(badge.classList.contains("has-accent")).toBe(true);
-    expect(badge.classList.contains("is-dark-outline")).toBe(true);
-    // The outline colour is a CSS token per tone class, not an inline value.
-    expect(badge.style.getPropertyValue("--dd-club-outline")).toBe("");
+    expect(badge.querySelector("img")?.getAttribute("src")).toBe("/crests/rakow-czestochowa.svg");
+    expect(badge.textContent).toBe("");
   });
 
   test("no text outside the badge shape ever takes a club colour", async () => {

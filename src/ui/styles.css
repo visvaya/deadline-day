@@ -55,8 +55,8 @@
      
      Both are container gaps, which keeps the symmetry structural - one
      declaration feeds both sides of the ovr, so they cannot drift apart. The
-     one exception is running text, which has no container to hang a gap on;
-     see .dd-offer-meta .dd-season-change. */
+     tile and the offer card give the delta a grid cell of its own, so there the
+     same token is a margin on that cell. */
   --rating-inner-gap: 1px;
   --rating-outer-gap: 2px;
   /* The age's side of the ovr, half a pixel tighter than the delta's, so the
@@ -267,27 +267,27 @@ body {
 
 .dd-club-crest {
   display: block;
-  width: 28px;
-  height: 32px;
+  width: 18px;
+  height: 20px;
   flex: 0 0 auto;
-  filter: saturate(0.45) contrast(0.8);
-  opacity: 0.58;
 }
 
-.dd-club-crest svg {
+.dd-club-crest img {
   display: block;
   width: 100%;
   height: 100%;
+  object-fit: contain;
 }
 
-.dd-club-crest path {
-  fill: var(--text-secondary);
-}
-
-.dd-club-crest text {
-  fill: var(--surface-panel);
-  font-size: 7px;
-  font-weight: 800;
+/* A mark inside a line of text, centred on the capitals rather than on the
+   x-height that `vertical-align: middle` would use. */
+.dd-cup-i,
+.dd-club-mark {
+  width: auto;
+  height: 12px;
+  margin-right: 4px;
+  object-fit: contain;
+  vertical-align: -0.08em;
 }
 
 .dd-h {
@@ -1072,6 +1072,36 @@ button.dd-player-tile:hover {
   line-height: 1.35;
 }
 
+.dd-sc {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 4px;
+}
+
+.dd-offer-sender .dd-sc {
+  margin-right: -4px;
+}
+
+.dd-scr {
+  display: block;
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+
+.dd-sf {
+  display: block;
+  width: 16px;
+  height: 11px;
+  border: 1px solid var(--border-subtle);
+  object-fit: cover;
+}
+
+.dd-st {
+  flex: 1 1 auto;
+}
+
 .dd-offer-clock {
   display: block;
   flex: 0 0 auto;
@@ -1111,6 +1141,14 @@ button.dd-player-tile:hover {
   padding: 13px 13px 12px;
 }
 
+/* Shirt, who he is, then the two numbers that judge him. */
+.dd-offer-identity {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 10px;
+}
+
 .dd-offer-kind {
   margin-bottom: 3px;
   color: var(--offer-purchase);
@@ -1132,11 +1170,6 @@ button.dd-player-tile:hover {
   color: var(--offer-extension);
 }
 
-.dd-offer-name-row {
-  display: flex;
-  align-items: flex-start;
-}
-
 .dd-offer-name {
   margin: 0;
   font-size: 27px;
@@ -1147,30 +1180,22 @@ button.dd-player-tile:hover {
   text-wrap: balance;
 }
 
+/* On the narrowest phones the name shares its row with the shirt and the
+   rating; a smaller size and tighter columns keep a long surname on one line. */
+@media (max-width: 340px) {
+  .dd-offer-identity {
+    column-gap: 8px;
+  }
+
+  .dd-offer-name {
+    font-size: 23px;
+  }
+}
+
 .dd-player-kit {
-  position: absolute;
-  top: 12px;
-  right: 13px;
   display: block;
-  width: 42px;
+  width: 40px;
   height: 40px;
-  flex: 0 0 auto;
-  color: var(--offer-purchase);
-  filter: saturate(0.45) contrast(0.75);
-  opacity: 0.58;
-}
-
-.dd-offer-card.is-sale .dd-player-kit {
-  color: var(--offer-sale);
-}
-
-.dd-offer-card.is-extension .dd-player-kit {
-  color: var(--offer-extension);
-}
-
-.dd-player-kit.is-free-agent {
-  color: var(--offer-free-agent);
-  filter: none;
 }
 
 .dd-player-kit svg {
@@ -1178,49 +1203,117 @@ button.dd-player-tile:hover {
   height: 100%;
 }
 
-.dd-player-kit path {
-  fill: currentcolor;
+/* No club: lighter than any real kit, so it does not shout over them. */
+.dd-player-kit.is-free-agent .dd-kb,
+.dd-player-kit.is-neutral .dd-kb {
+  fill: color-mix(in srgb, var(--offer-free-agent) 40%, var(--surface-panel));
 }
 
 .dd-player-kit text {
-  fill: var(--surface-panel);
-  font-size: 3.3px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
+  font-size: 7px;
+  font-weight: 700;
   paint-order: stroke;
-  stroke: color-mix(in srgb, var(--shadow-base) 32%, transparent);
-  stroke-width: 0.5px;
+  stroke-width: 1.1px;
 }
 
-/* Running text, so there is no container gap to use: the offer card's rating
-   line is a paragraph, not a grid. Same value, carried by the delta. */
-.dd-offer-meta .dd-season-change {
-  margin-left: var(--rating-outer-gap);
+/* The outline is the opposite tone of the print, so both stay readable when a
+   stripe or a half of another colour runs under them. */
+.dd-player-kit.is-dark text {
+  fill: var(--text-primary);
+  stroke: var(--text-on-emphasis);
 }
 
-.dd-offer-meta {
-  margin: 3px 0 0;
-  color: var(--text-secondary);
-  font-size: 13.5px;
+.dd-player-kit.is-light text {
+  fill: var(--text-on-emphasis);
+  stroke: var(--text-primary);
 }
 
-.dd-offer-meta strong {
+.dd-player-kit .dd-kit-edge {
+  fill: none;
+  stroke: color-mix(in srgb, var(--shadow-base) 30%, transparent);
+  stroke-width: 0.6px;
+}
+
+.dd-player-kit .dd-kit-trim {
+  fill: none;
+  stroke-width: 1.6px;
+}
+
+.dd-player-kit .dd-kit-trim.is-cuff {
+  stroke-width: 3.2px;
+}
+
+.dd-player-kit.is-dark .dd-kit-trim.is-ink {
+  stroke: var(--text-primary);
+}
+
+.dd-player-kit.is-light .dd-kit-trim.is-ink {
+  stroke: var(--text-on-emphasis);
+}
+
+.dd-player-kit.is-free-agent .dd-kit-trim.is-ink,
+.dd-player-kit.is-neutral .dd-kit-trim.is-ink {
+  stroke: var(--surface-panel);
+}
+
+.dd-offer-score {
+  text-align: right;
+  line-height: 1.15;
+}
+
+.dd-offer-score p {
+  margin: 0;
+}
+
+/* The number is flush right. Its change sits beside the word under it: next to
+   the number, a two-digit change would run past the card's edge. */
+.dd-offer-rating {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+}
+
+.dd-offer-rating > strong {
+  grid-area: 1 / 1 / 2 / -1;
   color: var(--text-primary);
-  font-size: 15.5px;
+  font-size: 30px;
   font-weight: 800;
   letter-spacing: -0.02em;
 }
 
-.dd-offer-meta strong.is-negative {
+.dd-offer-rating > .dd-offer-rating-label {
+  grid-area: 2 / 1;
+  color: var(--text-label);
+  font-size: 10.5px;
+}
+
+.dd-offer-rating > .dd-season-change {
+  grid-area: 2 / 2;
+  margin-left: var(--rating-outer-gap);
+}
+
+.dd-offer-rating > strong.is-negative {
   color: var(--meaning-negative);
 }
 
-.dd-offer-meta strong.is-warning {
+.dd-offer-rating > strong.is-warning {
   color: var(--meaning-warning);
 }
 
-.dd-offer-meta strong.is-positive {
+.dd-offer-rating > strong.is-positive {
   color: var(--meaning-positive);
+}
+
+.dd-offer-score .dd-offer-age {
+  margin-top: 5px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.dd-offer-age strong {
+  color: var(--text-primary);
+  font-weight: 800;
 }
 
 .dd-offer-club {
@@ -2322,11 +2415,14 @@ button.dd-player-tile:hover {
 }
 
 .dd-league-club {
+  overflow: hidden;
+  text-align: left;
+}
+
+.dd-league-club-line {
   display: flex;
   align-items: center;
   gap: 6px;
-  overflow: hidden;
-  text-align: left;
 }
 
 .dd-league-club-name {
@@ -2336,14 +2432,37 @@ button.dd-player-tile:hover {
 }
 
 .dd-cup-badge {
+  display: inline-flex;
   flex: 0 0 auto;
   padding: 1px 5px;
+  align-items: center;
+  gap: 3px;
   border-radius: 6px;
   color: var(--text-on-emphasis);
   font-size: 9px;
   font-weight: 800;
   letter-spacing: 0.02em;
   text-transform: uppercase;
+}
+
+.dd-lg-logo {
+  display: flex;
+  padding: 8px 16px;
+  align-items: center;
+  gap: 6px;
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.dd-lg-logo img {
+  position: relative;
+  top: -1px;
+  display: block;
+  width: auto;
+  height: 14px;
+  object-fit: contain;
 }
 
 .dd-cup-badge--lm {
@@ -3111,33 +3230,15 @@ button.dd-player-tile:hover {
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
-  border: 1px solid var(--border-card);
-  border-radius: 8px;
-  background: var(--surface-inset);
-  color: var(--text-secondary);
-  font-size: 11px;
-  font-weight: 800;
+  width: 20px;
+  height: 20px;
 }
 
-/* The club's own accent colour arrives as data through one custom property
-   set inline on the badge. The outline's tone is picked in TypeScript
-   (accentOutlineTone), but the colour itself is one of the two palette
-   tokens below, so no colour value is written outside :root. */
-.dd-club-badge.has-accent {
-  border-width: 2px;
-  border-color: var(--dd-club-outline);
-  background: var(--dd-club-accent);
-  color: var(--dd-club-outline);
-}
-
-.dd-club-badge.is-dark-outline {
-  --dd-club-outline: var(--text-primary);
-}
-
-.dd-club-badge.is-light-outline {
-  --dd-club-outline: var(--text-on-emphasis);
+.dd-club-badge img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 /* Screen-reader-only utility (a11y fix, 2026-09-16): visually removed via
@@ -3243,7 +3344,6 @@ button.dd-player-tile:hover {
 .dd-club-detail-heading .dd-club-badge {
   width: 36px;
   height: 36px;
-  font-size: 13px;
 }
 
 .dd-club-detail-heading h2 {

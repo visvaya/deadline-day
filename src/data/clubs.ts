@@ -17,11 +17,9 @@ import type { ClubRecord, TeamRating } from "./types";
  * schedule from the same draws. Reordering this array is therefore a
  * behaviour change, not a cosmetic one.
  *
- * `colors` is deliberately absent. design-system.md describes crests and
- * shirts as drawn from a club's colour pair, but no such data exists in the
- * repo yet - the crest is a monogram - so there is nothing to carry over,
- * and inventing eighteen unsourced pairs here would put data into the game
- * that nothing verified.
+ * `colors` is deliberately absent here: crests, kits and flags live in
+ * `club-visuals.ts`, keyed by the same `clubId`, so each catalogue keeps one
+ * shape and the sourced visual facts have one home.
  */
 export const CLUBS: readonly ClubRecord[] = [
   {

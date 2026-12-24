@@ -1,4 +1,12 @@
 import { useId } from "react";
+import {
+  CLUB_COUNTRY_NAMES,
+  clubIdForName,
+  clubVisual,
+  type ClubVisual,
+  type KitPattern,
+} from "../../data/club-visuals";
+import { accentOutlineTone } from "../contrast-tone";
 import type {
   EuropeanCup,
   Formation,
@@ -60,20 +68,88 @@ const OFFER_DETAILS: Record<
 };
 
 /**
- * The club line under the player's name.
+ * The club line split around the club's name, so its crest can sit beside it.
  *
  * A free agent has no club now, but he played somewhere last season - and the
- * analyst report names that club's level three lines below, in the past tense.
- * Saying only "Bez klubu" left that line referring to a place the card never
- * named. Both read the same `sourceClub`, so they cannot drift apart.
+ * analyst report names that club's level further down, in the past tense, so
+ * the line has to say which club that was. Both read the same `sourceClub`,
+ * so they cannot drift apart.
  */
-const offerClubLine = (offer: Offer, fallback: string): string => {
+const offerClubLine = (offer: Offer, fallback: string): { lead: string; club: string } => {
   // Falsy, not `=== null`, on purpose: a game saved before this field existed
   // resumes with the key absent, and the engine revision does not change here,
   // so that save is still loaded rather than discarded.
-  if (!offer.sourceClub) return fallback;
-  if (offer.typ === "WOLNY") return `Bez klubu · ostatnio ${offer.sourceClub}`;
-  return offer.sourceClub;
+  if (!offer.sourceClub) return { lead: "", club: fallback };
+  const lead = offer.typ === "WOLNY" ? "ostatnio " : "";
+  return { lead, club: offer.sourceClub };
+};
+
+/**
+ * The line under the player's name. For someone else's player: the club he
+ * comes from and its crest. For our own the header already names the club, so
+ * only an extension has something left to say: the tenure.
+ */
+const OfferClubLine = ({ offer, currentClubName }: { offer: Offer; currentClubName: string }) => {
+  if (offer.typ === "SPRZEDAZ") return null;
+  if (offer.typ === "PRZEDLUZENIE") {
+    const since = offer.zawodnik.wKlubieOd;
+    return (
+      <p className="dd-offer-club">
+        {since === 0 ? "w klubie od początku" : `w klubie od ${ord(since)} sezonu`}
+      </p>
+    );
+  }
+  const { lead, club } = offerClubLine(offer, OFFER_DETAILS[offer.typ].club);
+  const clubId = clubIdForName(club);
+  /* Our own crest is already in the header, so the line does not repeat it. */
+  const visual = clubId === clubIdForName(currentClubName) ? undefined : clubVisual(clubId);
+  return (
+    <p className="dd-offer-club">
+      {lead}
+      {visual && <img className="dd-club-mark" src={visual.crest} alt="" />}
+      {club}
+    </p>
+  );
+};
+
+/**
+ * The rating, its change and the age, in the card's right-hand column. The
+ * word comes first in the markup, so it is read as "ocena 68"; the stylesheet
+ * puts the number above it.
+ */
+const OfferScore = ({
+  player,
+  change,
+}: {
+  player: Player;
+  change: ReturnType<typeof seasonChangeBadge> | null;
+}) => {
+  const trend = getAgeTrend(player);
+  return (
+    <div className="dd-offer-score">
+      <p className="dd-offer-rating">
+        <span className="dd-offer-rating-label">ocena</span>
+        <strong className={getOvrTone(player.ovr)}>{player.ovr}</strong>
+        {change && (
+          <span className={`dd-season-change ${change.tone}`} aria-label={change.label}>
+            {change.marker && (
+              <span className="dd-season-change-marker" aria-hidden="true">
+                {change.marker}
+              </span>
+            )}
+            <span className="dd-season-change-value">{change.text}</span>
+          </span>
+        )}
+      </p>
+      {/* The glyph stands against the age it is computed from, as on a squad tile. */}
+      <p className="dd-offer-age">
+        <span className="dd-age-trend" aria-label={trend.label}>
+          {trend.glyph}
+        </span>{" "}
+        <strong>{player.wiek}</strong> {pluralFormPl(player.wiek, YEAR_FORMS)}
+      </p>
+    </div>
+  );
 };
 
 /** Noun phrase for "Kontrakt twojego {X} wygasa po sezonie." - accusative,
@@ -122,30 +198,65 @@ const SELLER_MARKET_LABELS: Record<MarketState, MarketLabel> = {
 export const marketLabel = (offerType: Offer["typ"], marketState: MarketState): MarketLabel =>
   (offerType === "SPRZEDAZ" ? SELLER_MARKET_LABELS : BUYER_MARKET_LABELS)[marketState];
 
-const shirtName = (name: string): string => {
-  const surname = name.split(" ").at(-1)?.toLocaleUpperCase("pl-PL") ?? name;
-  return surname.length > 6 ? `${surname.slice(0, 5)}.` : surname;
+/* A 32x32 shirt: round collar, set-in sleeves and a slightly curved hem. */
+const SHIRT_PATH =
+  "M11.5 3 6 5 2 11.5l4.5 3L8 13v16q8 1.8 16 0V13l1.5 1.5 4.5-3L26 5l-5.5-2q-4.5 4-9 0z";
+const SLEEVES = "M0 0h9.5L8 13v3H0zM32 0h-9.5L24 13v3h8z";
+const COLLAR = "M11.5 3q4.5 4 9 0";
+const CUFFS = "M2 11.5l4.5 3M30 11.5l-4.5 3";
+const PATTERN_PATHS: Record<KitPattern, string> = {
+  "vertical-stripes": "M9 0h3v32H9zM15 0h3v32h-3zM21 0h3v32h-3z",
+  hoops: "M0 8h32v4H0zM0 16h32v4H0zM0 24h32v4H0z",
+  halves: "M16 0h16v32H16z",
+  "center-stripe": "M12 0h8v32h-8z",
+  "chest-band": "M0 13h32v6H0z",
 };
 
-const PlayerKit = ({ offer }: { offer: Offer }) => {
-  const arcId = useId();
+const playerClubKit = (offer: Offer, currentClubName: string) => {
+  if (offer.typ === "WOLNY") return undefined;
+  const name =
+    offer.typ === "SPRZEDAZ" || offer.typ === "PRZEDLUZENIE"
+      ? currentClubName
+      : (offer.sourceClub ?? "");
+  return clubVisual(clubIdForName(name))?.homeKit;
+};
+
+const PlayerKit = ({ offer, currentClubName }: { offer: Offer; currentClubName: string }) => {
+  const clipId = useId();
+  const kit = playerClubKit(offer, currentClubName);
+  const isFreeAgent = offer.typ === "WOLNY";
+  const tone = kit ? accentOutlineTone(kit.bodyColor) : "dark";
+  const classes = `dd-player-kit${isFreeAgent ? " is-free-agent" : kit ? "" : " is-neutral"} is-${tone}`;
+  const { nazwa, wiek, ovr } = offer.zawodnik;
+  const number = 1 + ((ovr * 7 + wiek * 11 + nazwa.length) % 98);
+  /* A plain shirt has no second colour, so its collar and cuffs take the ink
+     of the number and stay visible on the body. */
+  const trim = kit?.secondColor ?? kit?.sleeveColor;
   return (
-    <span
-      className={`dd-player-kit${offer.typ === "WOLNY" ? " is-free-agent" : ""}`}
-      aria-hidden="true"
-    >
-      <svg viewBox="0 0 30 28" focusable="false">
-        <path
-          id={arcId}
-          d="M7.8 14.6a7.2 1.9 0 0 1 14.4 0"
-          fill="none"
-          className="dd-player-kit-arc"
-        />
-        <path d="M10.5 1 4 4 1 9.5l4.5 2.6V27h19V12.1L29 9.5 26 4l-6.5-3c0 2.4-1.9 4-4.5 4s-4.5-1.6-4.5-4z" />
-        <text className="name">
-          <textPath href={`#${arcId}`} startOffset="50%" textAnchor="middle">
-            {shirtName(offer.zawodnik.nazwa)}
-          </textPath>
+    <span className={classes} aria-hidden="true">
+      <svg viewBox="0 0 32 32" focusable="false">
+        <defs>
+          <clipPath id={clipId}>
+            <path d={SHIRT_PATH} />
+          </clipPath>
+        </defs>
+        <g clipPath={`url(#${clipId})`}>
+          <path className="dd-kb" d={SHIRT_PATH} fill={kit?.bodyColor} />
+          {kit?.pattern && kit.secondColor && (
+            <path
+              className="dd-kit-pattern"
+              d={PATTERN_PATHS[kit.pattern]}
+              fill={kit.secondColor}
+            />
+          )}
+          {kit?.sleeveColor && <path d={SLEEVES} fill={kit.sleeveColor} />}
+          <path className={`dd-kit-trim is-cuff${trim ? "" : " is-ink"}`} d={CUFFS} stroke={trim} />
+        </g>
+        <path className={`dd-kit-trim${trim ? "" : " is-ink"}`} d={COLLAR} stroke={trim} />
+        {/* Drawn over the fills, so a white kit keeps its shape on the white card. */}
+        <path className="dd-kit-edge" d={SHIRT_PATH} />
+        <text className="dd-kn" x="16" y="24" textAnchor="middle">
+          {number}
         </text>
       </svg>
     </span>
@@ -300,6 +411,35 @@ const PositionSquad = ({
   );
 };
 
+/* Only another club: ours is already in the header. */
+const senderClubVisual = (offer: Offer) =>
+  offer.typ === "SPRZEDAZ" && offer.buyer ? clubVisual(offer.buyer.clubId) : undefined;
+
+const offerSenderText = (
+  offer: Offer,
+  details: (typeof OFFER_DETAILS)[Offer["typ"]],
+  buyer: string | null,
+  isExtension: boolean
+): string =>
+  isExtension
+    ? `Kontrakt twojego ${POSITION_NOUN_ACCUSATIVE[offer.zawodnik.poz]} wygasa po sezonie.`
+    : buyer
+      ? `${buyer} chce kupić twojego zawodnika.`
+      : details.sender;
+
+const SenderClubMark = ({ visual }: { visual: ClubVisual }) => (
+  <span className="dd-sc">
+    <img className="dd-scr" src={visual.crest} alt="" />
+    {visual.country && (
+      <img
+        className="dd-sf"
+        src={`/flags/${visual.country}.svg`}
+        alt={CLUB_COUNTRY_NAMES[visual.country]}
+      />
+    )}
+  </span>
+);
+
 export const OfferCard = ({
   offer,
   squad,
@@ -339,7 +479,6 @@ export const OfferCard = ({
 }) => {
   const details = OFFER_DETAILS[offer.typ];
   const market = marketLabel(offer.typ, marketState);
-  const trend = getAgeTrend(offer.zawodnik);
   const buyer = offer.buyer?.name ?? null;
   const isSale = offer.typ === "SPRZEDAZ";
   const isExtension = offer.typ === "PRZEDLUZENIE";
@@ -360,16 +499,14 @@ export const OfferCard = ({
     : null;
   const share =
     cash > 0 && !isSale && !isExtension ? Math.min(100, Math.max(0, (price / cash) * 100)) : 0;
-  const sender = isExtension
-    ? `Kontrakt twojego ${POSITION_NOUN_ACCUSATIVE[offer.zawodnik.poz]} wygasa po sezonie.`
-    : buyer
-      ? `${buyer} chce kupić twojego zawodnika.`
-      : details.sender;
+  const sender = offerSenderText(offer, details, buyer, isExtension);
+  const senderVisual = senderClubVisual(offer);
 
   return (
     <article className={`dd-offer-card ${details.className}`} aria-labelledby="offer-player-name">
       <div className="dd-offer-sender">
-        <span>{sender}</span>
+        {senderVisual && <SenderClubMark visual={senderVisual} />}
+        <span className="dd-st">{sender}</span>
         {timer && (
           <span className="dd-offer-clock">
             <strong>{timer.current}</strong>
@@ -390,43 +527,19 @@ export const OfferCard = ({
         </div>
       )}
       <div className="dd-offer-body">
-        <PlayerKit offer={offer} />
-        <div className="dd-offer-kind">
-          {details.label} · {offer.zawodnik.poz}
+        <div className="dd-offer-identity">
+          <PlayerKit offer={offer} currentClubName={currentClubName} />
+          <div className="dd-offer-who">
+            <div className="dd-offer-kind">
+              {details.label} · {offer.zawodnik.poz}
+            </div>
+            <h2 className="dd-offer-name" id="offer-player-name">
+              {offer.zawodnik.nazwa}
+            </h2>
+            <OfferClubLine offer={offer} currentClubName={currentClubName} />
+          </div>
+          <OfferScore player={offer.zawodnik} change={ownChange} />
         </div>
-        <div className="dd-offer-name-row">
-          <h2 className="dd-offer-name" id="offer-player-name">
-            {offer.zawodnik.nazwa}
-          </h2>
-        </div>
-        <p className="dd-offer-meta">
-          {/* Same reading order as a squad tile: the glyph against the age it
-              is computed from, the delta against the ovr it is a change in. */}
-          Ocena <strong className={getOvrTone(offer.zawodnik.ovr)}>{offer.zawodnik.ovr}</strong>
-          {ownChange && (
-            <span className={`dd-season-change ${ownChange.tone}`} aria-label={ownChange.label}>
-              {ownChange.marker && (
-                <span className="dd-season-change-marker" aria-hidden="true">
-                  {ownChange.marker}
-                </span>
-              )}
-              <span className="dd-season-change-value">{ownChange.text}</span>
-            </span>
-          )}{" "}
-          ·{" "}
-          <span className="dd-age-trend" aria-label={trend.label}>
-            {trend.glyph}
-          </span>{" "}
-          <strong>{offer.zawodnik.wiek}</strong> {pluralFormPl(offer.zawodnik.wiek, YEAR_FORMS)}
-        </p>
-        <p className="dd-offer-club">
-          {isOwnPlayer ? currentClubName : offerClubLine(offer, details.club)}
-          {/* One line with the club, as one more field after a middle dot. */}
-          {isExtension &&
-            (offer.zawodnik.wKlubieOd === 0
-              ? " · w klubie od początku"
-              : ` · w klubie od ${ord(offer.zawodnik.wKlubieOd)} sezonu`)}
-        </p>
 
         <section className="dd-offer-fee" aria-label="Warunki i skutki transakcji">
           <div className="dd-offer-fee-primary">

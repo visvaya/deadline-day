@@ -1,5 +1,6 @@
 import type { EuropeanCup, EuropeanSpot, LeagueStanding } from "../../data/types";
 import { RELEGATED_COUNT } from "../../data/balance";
+import { LEAGUE_LOGO } from "../european-cup-names";
 
 const PREVIEW_SIZE = 5;
 /** First position in the drop zone, counted from the bottom of whatever
@@ -46,9 +47,13 @@ const TableRows = ({
         <tr key={row.club} className={row.isPlayer ? "ja" : undefined}>
           <td className="dd-league-position">{position}.</td>
           <td className="dd-league-club">
-            <span className="dd-league-club-name">{row.club}</span>
-            {spot && <CupBadge cup={spot.puchar} />}
-            {final && !spot && position >= relegationFrom(tableSize) && <RelegationBadge />}
+            {/* The flex line is inside the cell: a flex cell drops out of the row's
+                height and its bottom border steps. */}
+            <div className="dd-league-club-line">
+              <span className="dd-league-club-name">{row.club}</span>
+              {spot && <CupBadge cup={spot.puchar} />}
+              {final && !spot && position >= relegationFrom(tableSize) && <RelegationBadge />}
+            </div>
           </td>
           <td className="dd-league-goals">
             {row.goalsFor}:{row.goalsAgainst}
@@ -120,6 +125,10 @@ export const LeagueTable = ({
   const indexedRows = rows.map((row, index): [LeagueStanding, number] => [row, index]);
   return (
     <div className="dd-league-table">
+      <div className="dd-lg-logo">
+        <img src={LEAGUE_LOGO} alt="" />
+        <span>Ekstraklasa</span>
+      </div>
       <details>
         <summary>
           <span className="when-closed">Pokaż całą tabelę</span>

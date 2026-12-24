@@ -94,13 +94,17 @@ export const comparisonWithServed = (local, servedText) => {
       };
 };
 
-/** The files a served worker keeps, read from the release written into it (write-service-worker.mjs). */
-export const precacheOfWorker = (workerText) => {
+/**
+ * The files a served worker names, read from the release written into it (write-service-worker.mjs): the
+ * ones it installs and the ones it fetches on first use.
+ */
+export const filesOfWorker = (workerText) => {
   const match = /const RELEASE = (\{[\s\S]*?\n\});/u.exec(workerText);
   if (!match?.[1]) throw new Error("the served sw.js carries no release");
-  const { precache } = JSON.parse(match[1]);
+  // A release from before the on-demand list has none, and can still be the one served.
+  const { precache, onDemand = [] } = JSON.parse(match[1]);
   if (!Array.isArray(precache)) throw new Error("the served sw.js lists no files");
-  return precache;
+  return [...precache, ...onDemand];
 };
 
 const sourceSha = () =>
@@ -161,9 +165,9 @@ const servedProblems = async (address, expectedSha) => {
   if (expectedSha && release.sourceSha !== expectedSha) {
     return [`${RELEASE_FILE}: built from ${release.sourceSha}, not ${expectedSha}`];
   }
-  const precache = precacheOfWorker(await fetchText(`${address}/sw.js`));
+  const listed = filesOfWorker(await fetchText(`${address}/sw.js`));
   const checks = await Promise.all(
-    precache.map(async (entry) => {
+    listed.map(async (entry) => {
       const response = await fetch(`${address}${entry.url}`, {
         cache: "no-store",
         signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
