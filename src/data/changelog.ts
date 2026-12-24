@@ -28,10 +28,10 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
     version: "0.41",
     date: "2026-12-24",
     notes: [
-      "Rynek patrzy na Twoją kadrę. Na słabe pozycje częściej przychodzą oferty kupna, a o zawodników z mocnych częściej pytają inne kluby.",
+      "Rynek patrzy na twoją kadrę. Na słabe pozycje częściej przychodzą oferty kupna, a o zawodników z mocnych częściej pytają inne kluby.",
       "Transfer w ostatniej chwili dotyczy zawsze najsłabszej pozycji.",
       "W jednym oknie nikt nie pyta dwa razy o tego samego zawodnika, dopóki jest kogo wybierać.",
-      "Ceny nie zależą już od stanu kasy. Gdy nie stać Cię na zakup nawet po obniżce, dostajesz inną propozycję.",
+      "Ceny nie zależą już od stanu kasy. Gdy nie stać cię na zakup nawet po obniżce, dostajesz inną propozycję.",
     ],
   },
   {
