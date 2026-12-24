@@ -1,11 +1,8 @@
-/**
- * @vitest-environment jsdom
- */
 import { describe, expect, test } from "vitest";
 
 import { FORMACJE } from "../../src/data/positions";
 import type { Player, PositionCode } from "../../src/data/types";
-import { positionQuality } from "../../src/ui/components/position-summary";
+import { positionQuality } from "../../src/logic/position-quality";
 
 /**
  * Cover wanted scales with the formation's slot count for the position
@@ -66,5 +63,30 @@ describe("positionQuality scales cover with the formation's slots", () => {
   test("no cover at all is still the worst answer, whatever the slot count", () => {
     const squad = squadFor("5-3-2", []);
     expect(positionQuality(squad, FORMACJE["5-3-2"], "ŚO", false)).toBe("słaba");
+  });
+});
+
+describe("positionQuality rates the starters by all the slots the formation requires", () => {
+  const formation = FORMACJE["5-3-2"];
+  const others = squadFor("5-3-2", []).filter((player) => player.poz !== "ŚO");
+
+  test("one good centre-back does not hide two weak ones", () => {
+    const squad = [
+      ...others,
+      at("ŚO", 72, "good"),
+      at("ŚO", 62, "weak1"),
+      at("ŚO", 62, "weak2"),
+      at("ŚO", 62, "res1"),
+      at("ŚO", 62, "res2"),
+    ];
+    expect(positionQuality(squad, formation, "ŚO", false)).toBe("średnia");
+  });
+
+  test("a position short of a starter is rated lowest, however good the others are", () => {
+    // The others are weak on purpose: counting the missing starter as zero would
+    // still put two 94s on three slots above this XI's mean.
+    const weakOthers = others.map((player) => ({ ...player, ovr: 50 }));
+    const squad = [...weakOthers, at("ŚO", 94, "a"), at("ŚO", 94, "b")];
+    expect(positionQuality(squad, formation, "ŚO", false)).toBe("słaba");
   });
 });
