@@ -6,7 +6,13 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test, vi } from "vitest";
 
 import { clubById } from "../../src/data/clubs";
-import type { GameAction, GameState, LeagueStanding, Market } from "../../src/data/types";
+import type {
+  EuropeanCup,
+  GameAction,
+  GameState,
+  LeagueStanding,
+  Market,
+} from "../../src/data/types";
 import { assignEuropeanSpots } from "../../src/logic/european-cups";
 import { FORMACJE } from "../../src/data/positions";
 import { initialState } from "../../src/logic/game-state";
@@ -183,10 +189,7 @@ describe("redesigned gameplay screens", () => {
 
   test("the finished season's header names the cup played in it, not next year's", () => {
     const europeanSpots = assignEuropeanSpots(table, club.shortName);
-    const headerAfter = (
-      played: GameState["europeanCup"][],
-      qualified: GameState["europeanCup"]
-    ) => {
+    const headerAfter = (played: EuropeanCup[], qualified: EuropeanCup | null) => {
       const state: GameState = {
         ...baseState(),
         faza: "koniecSezonu",
@@ -207,7 +210,7 @@ describe("redesigned gameplay screens", () => {
           debiutanci: [],
           odeszli: [],
           europeanCup: qualified,
-          europeanRun: played.map((cup) => ({ cup: cup!, stage: "qualifying", money: 0 })),
+          europeanRun: played.map((cup) => ({ cup, stage: "qualifying", money: 0 })),
           europeanSpots,
           polishCupWinner: club.shortName,
           europeanIncome: 0,
