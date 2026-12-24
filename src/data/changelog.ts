@@ -30,6 +30,7 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
     notes: [
       "Na karcie oferty słowo „ocena” stoi nad liczbą.",
       "Czemu zamiast zakupu przyszła inna oferta, wyjaśnia znak „?” na karcie.",
+      "Znaki „?” stoją równo z tekstem.",
     ],
   },
   {
