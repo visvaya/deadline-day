@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import type { CSSProperties } from "react";
 import { CLUBS, ratingForClubId } from "../../data/clubs";
+import { clubVisual } from "../../data/club-visuals";
 import { initialEuropeanBerth } from "../../data/european-berths-2026";
 import type { ClubRecord, ManagerIdentity } from "../../data/types";
 import {
@@ -97,116 +97,6 @@ export const ratingDots = (value: number): readonly RatingDotState[] => {
     index < level ? "filled" : "empty"
   );
 };
-
-/**
- * Provisional per-club accent colour - deliberately small, deliberately not
- * `src/data/club-visuals.ts`. See design-system.md, "Barwy klubowe", for why
- * the real model (1-3 colours, a pattern, all three club populations,
- * sourced from RSSSF and club sites) is separate, later, step-7+ work: this
- * table is a narrower fill-in, not that model.
- *
- * Product owner decision, 2026-09-15: fill in all eighteen clubs from RSSSF
- * Poland Team Colours (https://www.rsssf.org/colours/poland.html), the
- * source the plan already names as the basis for the eventual full table.
- * RSSSF describes kits in words ("green shirts, white shorts"), never hex,
- * so every value below is a REPRESENTATIVE rendering of a colour NAME from
- * that source, not an official club brand colour - each entry's comment
- * quotes the exact RSSSF wording it came from. Where RSSSF lists a
- * multi-colour shirt ("Red & blue halves", "Yellow & black stripes"), the
- * FIRST-listed colour is taken as the accent; this is a judgement call, not
- * something RSSSF states, and several clubs share the same named colour
- * ("red", "blue", "yellow") and therefore the same representative hex - that
- * is honest reuse of one word's rendering, not a claim that those clubs'
- * real kits match.
- *
- * Legia is the one exception: its green predates this pass and already has
- * traceable provenance (the 2026-08-09 UI mockup renders its crest with
- * `fill="#116639"`), so it is kept as-is even though
- * RSSSF actually lists Legia's shirt as "White with black edges" - the two
- * disagree, and the mockup value wins per explicit instruction, not because
- * it is more correct.
- *
- * Three clubs have no RSSSF line at all (Raków Częstochowa, Radomiak Radom,
- * Wieczysta Kraków - all either newly promoted or too recently reformed for
- * that page) and correctly keep no entry: they render the neutral monogram,
- * exactly as every club did before this pass.
- */
-const PROVISIONAL_CLUB_ACCENT: Readonly<Record<string, string>> = {
-  // RSSSF: "Blue & white stripes" (jersey) - first-listed colour, blue.
-  "lech-poznan": "#1b4f9c",
-  // Kept as-is; see the block comment above for why this stays #116639
-  // despite RSSSF listing Legia's shirt as "White with black edges".
-  "legia-warszawa": "#116639",
-  // RSSSF: "Yellow; red edges" (jersey) - first-listed colour, yellow.
-  "jagiellonia-bialystok": "#ffd500",
-  // RSSSF: "Dark blue & red halves" (jersey) - first-listed colour, dark blue.
-  "pogon-szczecin": "#0c2f5e",
-  // RSSSF: "Red; white sleeves" (jersey) - first-listed colour, red.
-  "gornik-zabrze": "#c8102e",
-  // RSSSF: "Red & white stripes; black edges" (jersey) - first-listed colour, red.
-  cracovia: "#c8102e",
-  // RSSSF: "Red; white edges" (jersey) - first-listed colour, red.
-  "widzew-lodz": "#c8102e",
-  // RSSSF: "Green; white edges" (jersey) - first-listed colour, green.
-  "slask-wroclaw": "#1e7a34",
-  // RSSSF: "Red & blue halves" (jersey) - first-listed colour, red.
-  "piast-gliwice": "#c8102e",
-  // RSSSF: "Red & yellow stripes" (jersey) - first-listed colour, red.
-  "korona-kielce": "#c8102e",
-  // RSSSF: "Yellow; blue edges" (jersey) - first-listed colour, yellow.
-  "motor-lublin": "#ffd500",
-  // RSSSF: "Orange; black & green edges" (jersey) - first-listed colour, orange.
-  "zaglebie-lubin": "#e8720c",
-  // RSSSF: "Blue; white edges" (jersey) - first-listed colour, blue.
-  "wisla-plock": "#1b4f9c",
-  // RSSSF: "Red; white edges" (jersey) - first-listed colour, red.
-  "wisla-krakow": "#c8102e",
-  // RSSSF: "Yellow & black stripes" (jersey) - first-listed colour, yellow.
-  "gks-katowice": "#ffd500",
-};
-
-const hexChannels = (hex: string): readonly [number, number, number] => {
-  const normalized = hex.replace("#", "");
-  return [
-    parseInt(normalized.slice(0, 2), 16),
-    parseInt(normalized.slice(2, 4), 16),
-    parseInt(normalized.slice(4, 6), 16),
-  ];
-};
-
-const linearize = (channel: number): number => {
-  const c = channel / 255;
-  return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-};
-
-/** WCAG relative luminance of a `#rrggbb` colour, 0 (black) to 1 (white). */
-const relativeLuminance = (hex: string): number => {
-  const [r, g, b] = hexChannels(hex);
-  return 0.2126 * linearize(r) + 0.7152 * linearize(g) + 0.0722 * linearize(b);
-};
-
-/**
- * The reactive outline design-system.md requires "from the first line":
- * light accent colours (relative luminance above the halfway point) get a
- * dark outline, dark ones get a light outline. This is what keeps a future
- * yellow or white club colour from disappearing against the light panel -
- * and by the same rule, colours the monogram letter sitting inside the
- * badge, since that text is INSIDE the coloured shape, not beside it.
- *
- * This only picks the TONE. The colour itself lives in styles.css as one of
- * two palette tokens - `--text-primary` for "dark", `--text-on-emphasis` for
- * "light" - so no colour value lives in TypeScript.
- */
-export const accentOutlineTone = (hex: string): "dark" | "light" =>
-  relativeLuminance(hex) > 0.5 ? "dark" : "light";
-
-const clubMonogram = (name: string): string =>
-  name
-    .split(" ")
-    .map((part) => part[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
 
 type ClubStatKey = "miejsce" | "punkty" | "budzet" | "przychod" | "zmiana-budzetu" | "udzial-plac";
 
@@ -342,27 +232,11 @@ const RatingDotsRow = ({ value }: { value: number }) => (
 const RADIO_GROUP_NAME = "club-select";
 const CLUB_DETAIL_PANEL_ID = "club-detail-panel";
 
-const ClubBadge = ({ club }: { club: ClubRecord }) => {
-  const accent = PROVISIONAL_CLUB_ACCENT[club.clubId];
-  const monogram = clubMonogram(club.name);
-  if (!accent) {
-    return (
-      <span className="dd-club-badge" aria-hidden="true">
-        {monogram}
-      </span>
-    );
-  }
-  const tone = accentOutlineTone(accent);
-  return (
-    <span
-      className={`dd-club-badge has-accent is-${tone}-outline`}
-      aria-hidden="true"
-      style={{ "--dd-club-accent": accent } as CSSProperties}
-    >
-      {monogram}
-    </span>
-  );
-};
+const ClubBadge = ({ club }: { club: ClubRecord }) => (
+  <span className="dd-club-badge">
+    <img src={clubVisual(club.clubId)?.crest} alt="" />
+  </span>
+);
 
 export const ClubSelectScreen = ({
   onBack,

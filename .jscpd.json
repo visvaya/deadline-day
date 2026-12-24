@@ -8,7 +8,8 @@
     ".git/**",
     "tests/golden/replays/**",
     "tests/golden/traces/**",
-    "scripts/data/*-20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]/**"
+    "scripts/data/*-20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]/**",
+    "public/crests/**"
   ],
   "minLines": 30,
   "threshold": 0,

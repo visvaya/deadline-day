@@ -284,7 +284,7 @@ describe("shared redesign components", () => {
       Array.from(hud?.querySelectorAll("dt") ?? []).map(
         (node) => node.querySelector(".dd-hud-label")?.textContent ?? node.textContent
       )
-    ).toEqual(["kasa mln\u00a0€", "śr. płaca/rok", "prognoza", "oferta"]);
+    ).toEqual(["kasa mln\u00a0€", "śr. płaca", "prognoza", "oferta"]);
     expect(hud?.textContent).toContain("0/4");
     expect(hud?.textContent).not.toContain("PŁACE/ROK");
   });
@@ -368,7 +368,7 @@ describe("shared redesign components", () => {
     expect(card?.querySelector(".dd-offer-sender")).not.toBeNull();
     expect(card?.querySelector(".dd-offer-kind")).not.toBeNull();
     expect(card?.querySelector(".dd-offer-name")).not.toBeNull();
-    expect(card?.querySelector(".dd-offer-meta")).not.toBeNull();
+    expect(card?.querySelector(".dd-offer-score")).not.toBeNull();
     expect(card?.querySelector(".dd-offer-fee")).not.toBeNull();
     expect(card?.querySelector(".dd-offer-position-squad")).not.toBeNull();
     expect(card?.querySelector(".dd-analyst-report")).not.toBeNull();
@@ -465,7 +465,7 @@ describe("shared redesign components", () => {
 
     // The analyst report names this club's level in the past tense three lines
     // below, so the card has to say which club that was.
-    expect(card.querySelector(".dd-offer-club")?.textContent).toBe("Bez klubu · ostatnio Cracovia");
+    expect(card.querySelector(".dd-offer-club")?.textContent).toBe("ostatnio Cracovia");
   });
 
   test("falls back to the placeholder when a resumed save carries no club", () => {
@@ -490,11 +490,26 @@ describe("shared redesign components", () => {
       changes: { "offer-player": 3 },
     });
 
-    const meta = card.querySelector(".dd-offer-meta");
-    expect(meta?.textContent).toContain("+3");
-    // Same reading order as a squad tile: ovr and its delta first, then the
-    // glyph against the age it is computed from.
-    expect(meta?.textContent?.replace(/\s+/g, " ").trim()).toBe("Ocena 68+3 · ≈ 25 lat");
+    // Read out as: the rating, its change, then the glyph against the age it is
+    // computed from.
+    expect(card.querySelector(".dd-offer-score")?.textContent).toBe("ocena68+3≈ 25 lat");
+  });
+
+  test("the card opens with the shirt, who he is, then his rating and age", () => {
+    const identity = renderOfferCard("KUPNO", undefined, "Górnik Zabrze").querySelector(
+      ".dd-offer-identity"
+    );
+
+    expect([...identity!.children].map((node) => node.classList[0])).toEqual([
+      "dd-player-kit",
+      "dd-offer-who",
+      "dd-offer-score",
+    ]);
+    expect(identity!.querySelector(".dd-offer-who")?.textContent).toContain("Górnik Zabrze");
+  });
+
+  test("our own player's card does not repeat the club named in the header", () => {
+    expect(renderOfferCard("SPRZEDAZ").querySelector(".dd-offer-club")).toBeNull();
   });
 
   test("a sale card marks which player in the squad tiles the offer is about", () => {
@@ -533,7 +548,7 @@ describe("shared redesign components", () => {
       changes: { "offer-player": 3 },
     });
 
-    expect(card.querySelector(".dd-offer-meta")?.textContent).not.toContain("+3");
+    expect(card.querySelector(".dd-offer-score")?.textContent).not.toContain("+3");
     expect(card.querySelector(".dd-offer-position-tiles")?.textContent).toContain("+3");
   });
 
@@ -544,7 +559,7 @@ describe("shared redesign components", () => {
       changes: { "offer-player": 3 },
       period: "past",
     });
-    const change = card.querySelector(".dd-offer-meta .dd-season-change");
+    const change = card.querySelector(".dd-offer-score .dd-season-change");
 
     expect(change?.className).toContain("is-neutral");
     expect(change?.className).not.toContain("is-up");
@@ -1724,10 +1739,10 @@ describe("analyst rail markers at the same percentile", () => {
   });
 });
 
-test("an extension card states the club and the tenure on one line", () => {
+test("an extension card states the tenure alone: the header already names the club", () => {
   const card = renderOfferCard("PRZEDLUZENIE");
   const club = card.querySelector(".dd-offer-club");
-  expect(club?.textContent).toMatch(/ · w klubie od początku$/);
+  expect(club?.textContent).toBe("w klubie od początku");
   expect(card.textContent).not.toContain("W klubie od");
 });
 

@@ -73,6 +73,9 @@ docs/        technical notes (mostly in Polish)
 - [SECURITY.md](SECURITY.md) explains how to report a vulnerability.
 - `docs/decisions/` holds technical notes behind the measurements, data
   sources and conventions (mostly in Polish).
+- [docs/decisions/club-image-sources.md](docs/decisions/club-image-sources.md)
+  lists the club crests, competition logos and flags with their Wikipedia file
+  pages and licence marks.
 
 ## Contributing
 
@@ -94,5 +97,10 @@ License 1.1; its licence is served with the game as
 [`public/licenses/figtree-OFL.txt`](public/licenses/figtree-OFL.txt).
 
 Club names and colours belong to their respective owners and are used
-for identification only. Player names are generated and do not refer to real
-people.
+for identification only. The image files in `public/crests` and
+`public/competitions` (and the flags in `public/flags`) belong to their
+respective owners and are **not** covered by the repository licence; their
+Wikipedia file pages and licence marks are listed in
+[docs/decisions/club-image-sources.md](docs/decisions/club-image-sources.md).
+The league logo in `public/competitions/ekstraklasa.svg` was cropped to remove
+the title sponsor. Player names are generated and do not refer to real people.

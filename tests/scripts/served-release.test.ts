@@ -9,10 +9,10 @@ import {
   compareVersions,
   comparisonWithServed,
   contentIdOf,
-  precacheOfWorker,
+  filesOfWorker,
 } from "../../scripts/served-release.mjs";
 import { makeTestTempDir } from "../temp-dir";
-import { precacheOf, renderServiceWorker } from "../../scripts/write-service-worker.mjs";
+import { precacheOf, renderServiceWorker, workerOf } from "../../scripts/write-service-worker.mjs";
 
 const files = [
   { path: "index.html", sha256: "a" },
@@ -70,7 +70,21 @@ test("compareVersions orders by number, not by text", () => {
   expect(() => compareVersions("0.35", "0.35.1")).toThrow();
 });
 
-test("precacheOfWorker reads the list the build writes into the worker", () => {
+test("filesOfWorker includes the crests fetched on demand", () => {
+  const worker = workerOf(readFileSync("scripts/service-worker-template.js", "utf8"), [
+    { path: "index.html", sha256: "a" },
+    { path: "crests/x.svg", sha256: "c" },
+  ]);
+
+  expect(filesOfWorker(worker)).toEqual([
+    { url: "/", sha256: "a" },
+    { url: "/crests/x.svg", sha256: "c" },
+  ]);
+  // The worker of a release from before the on-demand list is still served.
+  expect(filesOfWorker('const RELEASE = {"precache": []\n};')).toEqual([]);
+});
+
+test("filesOfWorker reads the list the build writes into the worker", () => {
   const precache = precacheOf([
     { path: "index.html", sha256: "a" },
     { path: "assets/index-1.js", sha256: "b" },
@@ -79,8 +93,8 @@ test("precacheOfWorker reads the list the build writes into the worker", () => {
     readFileSync("scripts/service-worker-template.js", "utf8"),
     precache
   );
-  expect(precacheOfWorker(worker)).toEqual(precache);
-  expect(() => precacheOfWorker("self.addEventListener('fetch', () => {});")).toThrow(/no release/);
+  expect(filesOfWorker(worker)).toEqual(precache);
+  expect(() => filesOfWorker("self.addEventListener('fetch', () => {});")).toThrow(/no release/);
 });
 
 describe("the command line against a host", () => {

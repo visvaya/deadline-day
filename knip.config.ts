@@ -22,6 +22,7 @@ const config: KnipConfig = {
     "src/main.tsx!",
     // Not part of the bundle: read by the balance scripts and the tests.
     "src/data/analyst-metric-sources.ts!",
+    "src/data/club-visual-sources.ts!",
     "src/data/money-constants-manifest.ts!",
     "src/logic/simulate-policies.ts!",
     "src/logic/simulate.ts!",

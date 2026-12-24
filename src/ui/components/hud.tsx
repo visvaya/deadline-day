@@ -73,7 +73,7 @@ export const Hud = ({
           <dd>{pl(cash)}</dd>
         </div>
         <div>
-          <dt>śr. płaca/rok</dt>
+          <dt>śr. płaca</dt>
           <dd>{pl(averageWage(squad))}</dd>
         </div>
         <div className="dd-hud-forecast">
