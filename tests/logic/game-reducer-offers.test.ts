@@ -312,14 +312,15 @@ const cardsAgainstPackedSquad = (ovr: number, want: number): CardAgainstWall[] =
         })
       )
     );
-    state = { ...state, kadra: packed };
+    // Cash is not what this walk is about: a fee out of reach drops a card too.
+    state = { ...state, kadra: packed, kasa: 1000 };
 
     for (let guard = 0; guard < 3000 && seen.length < want; guard += 1) {
       const advanced = autoAdvance(state);
       if (advanced) {
         // Season rollover would develop and reshuffle the wall; re-pack so
         // every window keeps meeting a squad with no room anywhere.
-        state = { ...advanced, kadra: packed };
+        state = { ...advanced, kadra: packed, kasa: 1000 };
         continue;
       }
       if (state.faza === "final") break;

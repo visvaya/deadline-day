@@ -510,7 +510,6 @@ export const NOT_MONETARY: Readonly<Partial<Record<BalanceExportName, NotMonetar
   HAGGLE_SALE_BONUS: "relativeMultiplier",
   SALE_PRICE_DEVIATION_MIN: "relativeMultiplier",
   SALE_PRICE_DEVIATION_MAX: "relativeMultiplier",
-  PURCHASE_PRICE_CAP: "relativeMultiplier",
   EXTENSION_MIN_AGE: "noMoney",
   EXTENSION_MIN_TENURE: "noMoney",
   EXTENSION_WAGE_ASK_MIN: "relativeMultiplier",

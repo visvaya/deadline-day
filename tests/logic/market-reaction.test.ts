@@ -153,3 +153,32 @@ describe("one player once per window", () => {
     expect(ownPlayers(deals(200, { shown })).size).toBeGreaterThan(5);
   });
 });
+
+describe("fair prices", () => {
+  const signing = (offer: Offer): boolean =>
+    offer.typ === "KUPNO" || offer.typ === "PANIC" || offer.typ === "WOLNY";
+
+  test("a purchase out of reach even after a haggle is never dealt", () => {
+    const signings = deals(600, { cash: 1 }).filter(signing);
+
+    for (const offer of signings) {
+      // HAGGLE_FEE_DISCOUNT off, the most a haggle can take.
+      expect(Math.round(offer.cena * 80) / 100, offer.zawodnik.id).toBeLessThanOrEqual(1);
+    }
+    // One that only a haggle pays for is still shown: that is the dilemma.
+    expect(signings.some((offer) => offer.cena > 1)).toBe(true);
+  });
+
+  test("the price follows the player, never the cash", () => {
+    let compared = 0;
+    for (let seed = 1; seed <= 600; seed += 1) {
+      const rich = deal(seed, { cash: 1000 });
+      const poor = deal(seed, { cash: 1 });
+      if (!signing(rich) || poor.zawodnik.id !== rich.zawodnik.id) continue;
+      expect(poor.cena, `seed ${seed}`).toBe(rich.cena);
+      compared += 1;
+    }
+
+    expect(compared).toBeGreaterThan(50);
+  });
+});

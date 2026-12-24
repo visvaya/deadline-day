@@ -97,7 +97,6 @@ const cardTable = (membership: LeagueMembership): CardTable => ({
   context: buildContext(membership),
   positions: ratePositions(FIXED_SQUAD, FORMACJE["4-3-3"], false),
   lastCard: false,
-  kasa: 0,
   sezon: 1,
 });
 

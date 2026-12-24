@@ -528,52 +528,6 @@ export const bandReach = (
     })
     .sort((a, b) => a.budget - b.budget);
 
-export type PriceCapRow = {
-  readonly clubShortName: string;
-  readonly budget: number;
-  /** Ovr values in the band whose rolled price the cap cuts. */
-  readonly cutCount: number;
-  /** The deepest cut as a share of the uncut price, over the band. */
-  readonly deepestCutShare: number;
-};
-
-/**
- * How much of that reach is an illusion produced by `capPurchasePrice`.
- *
- * The cap trims a KUPNO or PANIC card's price to `cash x PURCHASE_PRICE_CAP`,
- * so a club with no money sees a strong player at a price that says how much
- * it HAS rather than what he is worth. Spec 5 chapter 6 removes that
- * mechanism, so this plan must neither repair it nor pin it as correct - but
- * while it runs, it distorts this step's own measurement, and the number
- * below is the baseline against which spec 5 will show how big a cliff
- * appears once the cap is gone.
- */
-export const priceCapReach = (
-  budgets: readonly { readonly clubShortName: string; readonly budget: number }[],
-  uncutFeeAt: (_ovr: number) => number,
-  purchasePriceCap: number
-): PriceCapRow[] =>
-  budgets
-    .map((entry) => {
-      let cutCount = 0;
-      let deepestCutShare = 0;
-      for (let ovr = READY_BAND.minOvr; ovr <= READY_BAND.maxOvr; ovr += 1) {
-        const uncut = uncutFeeAt(ovr);
-        const ceiling = entry.budget * purchasePriceCap;
-        if (uncut > ceiling) {
-          cutCount += 1;
-          deepestCutShare = Math.max(deepestCutShare, (uncut - ceiling) / uncut);
-        }
-      }
-      return {
-        clubShortName: entry.clubShortName,
-        budget: entry.budget,
-        cutCount,
-        deepestCutShare,
-      };
-    })
-    .sort((a, b) => a.budget - b.budget);
-
 export type VerdictShift = {
   readonly title: string;
   readonly before: number;

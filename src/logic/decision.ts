@@ -22,6 +22,7 @@ import { defined } from "./invariant";
 import {
   buyPrice,
   extensionWage,
+  haggledFee,
   isExternalSigningType,
   marketHaggleShift,
   sellPrice,
@@ -79,7 +80,7 @@ const haggle = (rng: Rng, base: GameState, karta: Offer, asked: Terms): Terms =>
     return {
       ...asked,
       accepted: true,
-      price: zaokr(cena * (sale ? 1 + HAGGLE_SALE_BONUS : 1 - HAGGLE_FEE_DISCOUNT), 2),
+      price: sale ? zaokr(cena * (1 + HAGGLE_SALE_BONUS), 2) : haggledFee(cena),
       note: sale ? HAGGLE_WON.higherFee : HAGGLE_WON.lowerFee,
       wynikId: "UTARG_KWOTA",
     };
@@ -208,12 +209,9 @@ export const decide = (
     // negotiation is often what put the deal out of reach, and saying
     // only "no funds" hides that from the person who caused it.
     //
-    // The no-stall branch is reachable, not dead: capPurchasePrice caps
-    // a card at kasa * PURCHASE_PRICE_CAP, which is 1 / (1 - 0.2) = 1.25,
-    // so a fresh card can ask up to a quarter more than we hold. That is
-    // the cap doing its job - such a card is affordable only after a
-    // successful haggle, which takes HAGGLE_FEE_DISCOUNT (-20%) off and
-    // brings 1.25 * kasa back to kasa. Taking it outright fails here.
+    // The no-stall branch is reachable, not dead: a card only a won fee
+    // haggle pays for is shown (feeReach), and a haggle that wins the wage
+    // instead leaves the fee out of reach.
     const sentence = insufficientFundsMessage(
       karta.zawodnik,
       price,

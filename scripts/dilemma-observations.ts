@@ -59,7 +59,6 @@ export const DILEMMA_COLUMNS = [
   "externalAffordable",
   "externalStrengthening",
   "externalAffordableStrengthening",
-  "atPriceCapCards",
   "windows",
   "windowsUnderPressure",
   "salesAccepted",
@@ -84,7 +83,7 @@ export type DilemmaCareer = {
   usefulPurchaseCost: number;
   /**
    * KUPNO, PANIC and WOLNY cards, per classifyExternalCard's own contract.
-   * paidExternalCards and atPriceCapCards count only KUPNO and PANIC, so a
+   * paidExternalCards counts only KUPNO and PANIC, so a
    * zero-price WOLNY never dilutes the affordability rate of a paid offer -
    * report both shares (of externalCards and of paidExternalCards) rather
    * than picking one denominator.
@@ -94,7 +93,6 @@ export type DilemmaCareer = {
   externalAffordable: number;
   externalStrengthening: number;
   externalAffordableStrengthening: number;
-  atPriceCapCards: number;
   /** Count of distinct windowStep values the career saw a card in. */
   windows: number;
   /** Windows whose FIRST card was shown with kasa below usefulPurchaseCost. */
@@ -147,7 +145,6 @@ export const extractDilemmaCareer = (
   let externalAffordable = 0;
   let externalStrengthening = 0;
   let externalAffordableStrengthening = 0;
-  let atPriceCapCards = 0;
   let salesAccepted = 0;
   let pressureSales = 0;
   let ownStarSaleCards = 0;
@@ -178,7 +175,6 @@ export const extractDilemmaCareer = (
       if (cls.affordable && cls.strengthens) externalAffordableStrengthening += 1;
       if (PAID_EXTERNAL_CARD_TYPES.has(card.typ)) {
         paidExternalCards += 1;
-        if (cls.atPriceCap) atPriceCapCards += 1;
       }
     }
 
@@ -232,7 +228,6 @@ export const extractDilemmaCareer = (
     externalAffordable,
     externalStrengthening,
     externalAffordableStrengthening,
-    atPriceCapCards,
     windows: windowSteps.size,
     windowsUnderPressure: windowsUnderPressureSteps.size,
     salesAccepted,

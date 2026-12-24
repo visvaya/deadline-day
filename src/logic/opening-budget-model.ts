@@ -28,12 +28,6 @@ import { at } from "./invariant";
 /**
  * The median of the KUPNO card's price multiplier, `rand(rng, 0.9, 1.5)` in
  * `offers.ts`. Uniform, so the median is the midpoint.
- *
- * NOT `PURCHASE_PRICE_CAP`. That constant caps a card at `kasa * 1.25` and is
- * therefore a function of the cash the club already has - using it here would
- * define "what a useful signing costs" in terms of the very budget this model
- * is being asked to size, and spec 5 removes the cap outright. The test pins
- * that the two numbers differ, so the substitution cannot be made quietly.
  */
 export const KUPNO_MEDIAN_PRICE_MULTIPLIER = 1.2;
 

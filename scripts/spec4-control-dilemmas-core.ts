@@ -138,8 +138,6 @@ export type ShareRow = {
   /** Null when the cell saw no external cards at all - a share of zero
    * observations, never reported as zero. */
   share: number | null;
-  atPriceCapShareOfExternal: number | null;
-  atPriceCapShareOfPaidCards: number | null;
 };
 
 const buildShareRow = (
@@ -148,16 +146,12 @@ const buildShareRow = (
   dimension: ShareRow["dimension"]
 ): ShareRow => {
   const externalCards = sumBy(rows, (row) => row.externalCards);
-  const paidExternalCards = sumBy(rows, (row) => row.paidExternalCards);
   const affordableStrengthening = sumBy(rows, (row) => row.externalAffordableStrengthening);
-  const atPriceCap = sumBy(rows, (row) => row.atPriceCapCards);
   return {
     key,
     dimension,
     externalCards,
     share: externalCards > 0 ? affordableStrengthening / externalCards : null,
-    atPriceCapShareOfExternal: externalCards > 0 ? atPriceCap / externalCards : null,
-    atPriceCapShareOfPaidCards: paidExternalCards > 0 ? atPriceCap / paidExternalCards : null,
   };
 };
 

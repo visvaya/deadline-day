@@ -25,7 +25,6 @@ const dilemma = (over: Partial<Record<string, number | string>>) => ({
   externalAffordable: 0,
   externalStrengthening: 0,
   externalAffordableStrengthening: 0,
-  atPriceCapCards: 0,
   windows: 10,
   windowsUnderPressure: 0,
   salesAccepted: 0,
@@ -107,7 +106,6 @@ test("affordable-strengthening share pools cards, not careers", () => {
       externalCards: 10,
       paidExternalCards: 8,
       externalAffordableStrengthening: 1,
-      atPriceCapCards: 5,
     }),
     dilemma({
       seed: 2,
@@ -119,8 +117,6 @@ test("affordable-strengthening share pools cards, not careers", () => {
   const rowsResult = affordableStrengtheningShare(rows as never);
   const byClub = rowsResult.find((r) => r.key === "legia-warszawa")!;
   expect(byClub.share).toBeCloseTo(10 / 40);
-  expect(byClub.atPriceCapShareOfExternal).toBeCloseTo(5 / 40);
-  expect(byClub.atPriceCapShareOfPaidCards).toBeCloseTo(5 / 30);
   expect(byClub.dimension).toBe("club");
   const byPolicy = rowsResult.find((r) => r.key === "alwaysPass")!;
   expect(byPolicy.dimension).toBe("policy");

@@ -219,9 +219,6 @@ export const OfferWindowScreen = ({
     : isExtension
       ? extensionWage(karta, stalls)
       : buyPrice(karta, stalls);
-  // A PRZEDLUZENIE ask is never blocked by cash - it's a wage commitment,
-  // not a fee.
-  const canTake = isSale || isExtension || price <= kasa;
   // The same helper the reducer applies, so the card and the transfer cannot
   // disagree - including the WOLNY signing premium, which at a zero fee is the
   // whole price of the card.
@@ -406,7 +403,7 @@ export const OfferWindowScreen = ({
         wage={wage}
         stalls={stalls}
         timerEnabled={timerWl}
-        canTake={canTake}
+        cash={kasa}
         onTake={handleTake}
         onHaggle={handleHaggle}
         onStall={handleStall}

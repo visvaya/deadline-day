@@ -1,8 +1,6 @@
-import { HAGGLE_FEE_DISCOUNT, PURCHASE_PRICE_CAP } from "../src/data/balance";
 import type { Formation, Offer, Player } from "../src/data/types";
 import { acquisitionCapacityOutcome, startingXi, substitutes } from "../src/logic/squad";
-import { isExternalSigningType } from "../src/logic/offers";
-import { zaokr } from "../src/logic/format";
+import { haggledFee, isExternalSigningType } from "../src/logic/offers";
 
 /**
  * The visible slice of GameState a card classification needs: cash, the
@@ -19,7 +17,6 @@ export type CardView = {
 export type ExternalCardClass = {
   affordable: boolean;
   affordableWithHaggle: boolean;
-  atPriceCap: boolean;
   entersXi: boolean;
   improvesBench: boolean;
   strengthens: boolean;
@@ -42,17 +39,8 @@ export const classifyExternalCard = (view: CardView, card: Offer): ExternalCardC
   const affordable = card.cena <= kasa;
 
   // Lower bound on the price after haggling, hence an upper bound on
-  // reachability: haggling can still fail. Rounded exactly like
-  // decision.ts rounds a successful haggle.
-  const affordableWithHaggle = zaokr(card.cena * (1 - HAGGLE_FEE_DISCOUNT), 2) <= kasa;
-
-  // An observable marker that the price sits at the cap, not proof that the
-  // generator actually clipped a higher price - the original price is not
-  // recorded on the card.
-  const atPriceCap =
-    (card.typ === "KUPNO" || card.typ === "PANIC") &&
-    kasa > 0 &&
-    card.cena === zaokr(kasa * PURCHASE_PRICE_CAP, 2);
+  // reachability: haggling can still fail.
+  const affordableWithHaggle = haggledFee(card.cena) <= kasa;
 
   const outcome = acquisitionCapacityOutcome(squad, player, formation);
   if (outcome.kind === "rejectsIncoming") {
@@ -76,5 +64,5 @@ export const classifyExternalCard = (view: CardView, card: Offer): ExternalCardC
 
   const strengthens = entersXi || improvesBench;
 
-  return { affordable, affordableWithHaggle, atPriceCap, entersXi, improvesBench, strengthens };
+  return { affordable, affordableWithHaggle, entersXi, improvesBench, strengthens };
 };

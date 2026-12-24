@@ -1,7 +1,18 @@
 import type { OfferType } from "../../data/types";
 import { CZAS_DODATKOWY, MAX_PRZECIAGNIEC } from "../../data/balance";
 import { money } from "../../logic/format";
+import { feeReach } from "../../logic/offers";
 import { StickyActionBar } from "./sticky-action-bar";
+
+/** What the haggle can do, or what only it can do when cash is short. */
+const haggleDetail = (offerType: OfferType, reach: ReturnType<typeof feeReach>): string => {
+  if (reach === "haggle") return "Zakup możliwy po obniżce odstępnego";
+  if (reach === "none") return "Nawet po obniżce nie wystarczy";
+  if (offerType === "SPRZEDAZ") return "Losowo: wyższa kwota transferu albo oferta przepada";
+  if (offerType === "WOLNY") return "Losowo: niższa płaca albo wybiera inny klub";
+  if (offerType === "PRZEDLUZENIE") return "Losowo: niższa płaca albo odchodzi od razu";
+  return "Losowo: niższa kwota transferu, niższa płaca albo oferta przepada";
+};
 
 export const ActionBar = ({
   offerType,
@@ -9,7 +20,7 @@ export const ActionBar = ({
   wage,
   stalls,
   timerEnabled,
-  canTake,
+  cash,
   onTake,
   onHaggle,
   onStall,
@@ -20,7 +31,7 @@ export const ActionBar = ({
   wage: number;
   stalls: number;
   timerEnabled: boolean;
-  canTake: boolean;
+  cash: number;
   onTake: () => void;
   onHaggle: () => void;
   onStall: () => void;
@@ -36,18 +47,16 @@ export const ActionBar = ({
       : isExtension
         ? "Przedłuż kontrakt"
         : "Bierz";
-  const takeDetail = isSale
-    ? `Wpływ ${money(price)}. Z płac zejdzie ${money(wage)}/rok`
-    : isExtension
-      ? `Płaca ${money(price)}/rok do końca gry`
-      : `${price === 0 ? "Bez odstępnego" : `Odstępne ${money(price)}`}. Płaca ${money(wage)}/rok`;
-  const haggleDetail = isSale
-    ? "Losowo: wyższa kwota transferu albo oferta przepada"
-    : isFreeAgent
-      ? "Losowo: niższa płaca albo wybiera inny klub"
-      : isExtension
-        ? "Losowo: niższa płaca albo odchodzi od razu"
-        : "Losowo: niższa kwota transferu, niższa płaca albo oferta przepada";
+  // Cash never blocks a sale, which brings money, or an extension, a wage.
+  const reach = isSale || isExtension ? "outright" : feeReach(price, cash);
+  const takeDetail =
+    reach !== "outright"
+      ? `Brakuje ${money(price - cash)}`
+      : isSale
+        ? `Wpływ ${money(price)}. Z płac zejdzie ${money(wage)}/rok`
+        : isExtension
+          ? `Płaca ${money(price)}/rok do końca gry`
+          : `${price === 0 ? "Bez odstępnego" : `Odstępne ${money(price)}`}. Płaca ${money(wage)}/rok`;
   const stallDetail = isSale
     ? `+${CZAS_DODATKOWY} s, ale kwota spada · ${stalls} z ${MAX_PRZECIAGNIEC}`
     : isExtension
@@ -61,7 +70,7 @@ export const ActionBar = ({
         type="button"
         className="dd-action-primary"
         data-dd-action="bierz"
-        disabled={!canTake}
+        disabled={reach !== "outright"}
         onClick={onTake}
       >
         {takeLabel}
@@ -73,9 +82,10 @@ export const ActionBar = ({
           className="dd-action-secondary"
           data-dd-action="targ"
           onClick={onHaggle}
+          disabled={reach === "none"}
         >
           Targuj się
-          <small>{haggleDetail}</small>
+          <small>{haggleDetail(offerType, reach)}</small>
         </button>
         {timerEnabled && (
           <button

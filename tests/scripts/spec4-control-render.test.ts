@@ -20,8 +20,6 @@ const shareRow = (dimension: "club" | "policy", key: string) => ({
   dimension,
   externalCards: 10,
   share: 0.5,
-  atPriceCapShareOfExternal: 0.1,
-  atPriceCapShareOfPaidCards: 0.2,
 });
 
 const pressureRow = () => ({

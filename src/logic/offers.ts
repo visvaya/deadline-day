@@ -14,13 +14,13 @@ import {
   EXTENSION_MIN_TENURE,
   EXTENSION_WAGE_ASK_MAX,
   EXTENSION_WAGE_ASK_MIN,
+  HAGGLE_FEE_DISCOUNT,
   HAGGLE_MARKET_SHIFT,
   KARA_CENA,
   KARA_PLACA,
   SALE_PRICE_DEVIATION_MAX,
   SALE_PRICE_DEVIATION_MIN,
   KARA_SPRZEDAZ,
-  PURCHASE_PRICE_CAP,
 } from "../data/balance";
 import { zaokr } from "./format";
 import { createPlayer, marketValue } from "./player";
@@ -51,6 +51,14 @@ export const eligibleForExtension = (kadra: readonly Player[], sezon: number): P
 export const extensionWage = (offer: Offer, stalls: number): number =>
   zaokr(offer.cena * (1 + KARA_PLACA * stalls), 2);
 
+/** The fee after a won fee haggle: the lowest a signing can ever cost. */
+export const haggledFee = (price: number): number => zaokr(price * (1 - HAGGLE_FEE_DISCOUNT), 2);
+
+/** Whether the club can pay a signing's fee: outright, only after a won fee
+ * haggle, or not at all. */
+export const feeReach = (price: number, cash: number): "outright" | "haggle" | "none" =>
+  price <= cash ? "outright" : haggledFee(price) <= cash ? "haggle" : "none";
+
 /**
  * The three card types that bring a player in from outside the club. Shared
  * by the generator, the reducer, the simulator and the UI so "is this a
@@ -76,10 +84,6 @@ export type CardTable = {
   positions: readonly PositionRating[];
   /** PANIC only ever draws as the window's last card. */
   lastCard: boolean;
-  /** Caps a KUPNO or PANIC price at kasa * PURCHASE_PRICE_CAP, so a successful
-   * haggle (HAGGLE_FEE_DISCOUNT off) always closes the deal - only applied
-   * when kasa > 0, since a negative cap would be meaningless. */
-  kasa: number;
   /** Decides PRZEDLUZENIE eligibility. In season 1 nobody qualifies (the
    * starting squad needs a season to pass first). */
   sezon: number;
@@ -104,9 +108,6 @@ const drawOfferType = (rng: Rng, lastCard: boolean): OfferType => {
   return r < 0.85 ? "PRZEDLUZENIE" : "WOLNY";
 };
 
-const cappedPrice = (cena: number, kasa: number): number =>
-  kasa > 0 ? Math.min(cena, zaokr(kasa * PURCHASE_PRICE_CAP, 2)) : cena;
-
 const purchaseCard = (rng: Rng, table: CardTable, source: Source): Terms => {
   const poz = pickMarketPosition(rng, table.rynek, table.positions, "kupno");
   const z = createPlayer(
@@ -116,14 +117,11 @@ const purchaseCard = (rng: Rng, table: CardTable, source: Source): Terms => {
     undefined,
     source.clubOvr
   );
-  const cena = cappedPrice(
-    zaokr(
-      marketValue(z.ovr, z.wiek, z.poz) *
-        rand(rng, 0.9, 1.5) *
-        RYNEK_OPIS[table.rynek[poz]].mnoznikCeny,
-      2
-    ),
-    table.kasa
+  const cena = zaokr(
+    marketValue(z.ovr, z.wiek, z.poz) *
+      rand(rng, 0.9, 1.5) *
+      RYNEK_OPIS[table.rynek[poz]].mnoznikCeny,
+    2
   );
   return { typ: "KUPNO", zawodnik: z, cena, buyer: null };
 };
@@ -138,10 +136,7 @@ const panicCard = (rng: Rng, table: CardTable, source: Source): Terms => {
     undefined,
     source.clubOvr
   );
-  const cena = cappedPrice(
-    zaokr(marketValue(z.ovr, z.wiek, z.poz) * rand(rng, 2.2, 3.0), 2),
-    table.kasa
-  );
+  const cena = zaokr(marketValue(z.ovr, z.wiek, z.poz) * rand(rng, 2.2, 3.0), 2);
   return { typ: "PANIC", zawodnik: z, cena, buyer: null };
 };
 
@@ -294,11 +289,12 @@ export const selectDisplayableOffer = (
 /**
  * The card the window actually shows.
  *
- * A signing whose own player would immediately rank last at his position is
- * useless: taking him would sign and release him in one move. Rather than
- * render it with the buttons disabled, the generator throws the whole card
- * away and draws a fresh one - type, position, player, price, source club and
- * reports all rolled again.
+ * A signing is useless when its own player would immediately rank last at his
+ * position (taking him would sign and release him in one move) or when the
+ * club cannot pay for him even after a won fee haggle. Rather than render it
+ * with the buttons disabled, the generator throws the whole card away and
+ * draws a fresh one - type, position, player, price, source club and reports
+ * all rolled again. The price itself never follows the cash.
  *
  * Rerolling only the player would be worse than doing nothing: a full
  * position would be handed a run of ever-better candidates until one cleared
@@ -310,8 +306,8 @@ export const selectDisplayableOffer = (
  * squad be empty. It reads the current squad, so it cannot name a player who
  * has already gone.
  *
- * The filter reads only what bySquadPriority reads. Never sufit, the staff
- * outlook, marketEdge, the price or the analyst report.
+ * The filter reads only what bySquadPriority reads, the fee and the cash.
+ * Never sufit, the staff outlook, marketEdge or the analyst report.
  */
 export const rollOffer = (
   rng: Rng,
@@ -331,7 +327,6 @@ export const rollOffer = (
     // Rated once per card: every attempt at it faces the same squad.
     positions: ratePositions(kadra, formation, context.inEurope),
     lastCard,
-    kasa,
     sezon,
   };
   const draw = (forcedType?: OfferType): Offer => rollOfferCandidate(rng, table, forcedType);
@@ -340,7 +335,8 @@ export const rollOffer = (
     draw,
     (offer) =>
       isExternalSigningType(offer.typ) &&
-      acquisitionCapacityOutcome(kadra, offer.zawodnik, formation).kind === "rejectsIncoming"
+      (acquisitionCapacityOutcome(kadra, offer.zawodnik, formation).kind === "rejectsIncoming" ||
+        feeReach(offer.cena, kasa) === "none")
   );
 };
 
