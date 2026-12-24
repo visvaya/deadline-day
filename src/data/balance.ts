@@ -541,13 +541,6 @@ export const FOREIGN_TIER_TERMS: Readonly<
 };
 
 /**
- * Cap on a KUPNO/PANIC card's rolled price, so a successful HAGGLE_FEE_
- * DISCOUNT haggle always closes the deal for a player with kasa > 0.
- * 1 / (1 - HAGGLE_FEE_DISCOUNT).
- */
-export const PURCHASE_PRICE_CAP = 1 / (1 - HAGGLE_FEE_DISCOUNT);
-
-/**
  * PRZEDLUZENIE: a contract-expiry card for the player's own squad, drawn as a 5th offer type.
  */
 // Eligibility: eligibleForExtension in logic/offers.ts.

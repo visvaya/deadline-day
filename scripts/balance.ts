@@ -391,7 +391,6 @@ const main = (): void => {
           String(d.externalAffordable),
           String(d.externalStrengthening),
           String(d.externalAffordableStrengthening),
-          String(d.atPriceCapCards),
           String(d.windows),
           String(d.windowsUnderPressure),
           String(d.salesAccepted),

@@ -77,7 +77,7 @@ const section = (
 const renderFirstWindowSection = (rows: readonly FirstWindowRow[]): string =>
   section(
     "1. Bramka pierwszego okna (punkt przed spekiem 5)",
-    `Progi: udział okien z użyteczną i tanią ofertą KUPNO >= ${pl(FIRST_WINDOW_SHARE_GATE)}; mediana użytecznych i tanich ofert w przedziale [${FIRST_WINDOW_MEDIAN_GATE[0]}, ${FIRST_WINDOW_MEDIAN_GATE[1]}]. Kolumna z targowaniem jest górną granicą osiągalności (targowanie może się nie udać); karty na cenowym limicie kosztują zaokr(kasa x PURCHASE_PRICE_CAP, 2) > kasa i są osiągalne wyłącznie przez targowanie.`,
+    `Progi: udział okien z użyteczną i tanią ofertą KUPNO >= ${pl(FIRST_WINDOW_SHARE_GATE)}; mediana użytecznych i tanich ofert w przedziale [${FIRST_WINDOW_MEDIAN_GATE[0]}, ${FIRST_WINDOW_MEDIAN_GATE[1]}]. Kolumna z targowaniem jest górną granicą osiągalności (targowanie może się nie udać).`,
     [
       "clubId",
       "okna",
@@ -112,16 +112,12 @@ const SHARE_HEADERS: readonly string[] = [
   "klucz",
   "karty zewnętrzne",
   "udział użytecznych i tanich",
-  "na limicie / zewnętrzne",
-  "na limicie / płatne",
 ];
 
 const shareTableRow = (row: ShareRow): readonly string[] => [
   row.key,
   String(row.externalCards),
   pct(row.share),
-  pct(row.atPriceCapShareOfExternal),
-  pct(row.atPriceCapShareOfPaidCards),
 ];
 
 const renderAffordableShareSection = (rows: readonly ShareRow[]): string => {

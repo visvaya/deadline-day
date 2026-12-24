@@ -39,10 +39,9 @@ export const autoAdvance = (state: GameState, options?: MeasurementOptions): Gam
 const GOLDEN_V1_ENGINE_VERSION = "reducer-v1";
 
 /**
- * The shape of the thirteen frozen `.replay.json` files: recorded before the
- * club model existed, so the club they carry is a difficulty label
- * (`poziom`), not a `clubId`. Never written by new code - see
- * docs/decisions/golden-master.md.
+ * The shape of the thirteen `.replay.json` files: the format from before the
+ * club model, so the club they carry is a difficulty label (`poziom`), not a
+ * `clubId`. Game code never writes it - see docs/decisions/golden-master.md.
  */
 export type GoldenReplayV1 = {
   readonly seed: number;

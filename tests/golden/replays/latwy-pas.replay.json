@@ -1,14 +1,8 @@
 {
-  "seed": 268435476,
+  "seed": 268435466,
   "poziom": "latwy",
   "akcje": [
     "START:latwy",
-    "PAS",
-    "PAS",
-    "PAS",
-    "PAS",
-    "PAS",
-    "PAS",
     "PAS",
     "PAS",
     "PAS",

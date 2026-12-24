@@ -96,6 +96,7 @@ export const applyStartCareer = (base: GameState, clubId: string, seed: number):
     // than waiting for someone to open a drawer.
     staffMemory: rememberSquad({}, kd, firstStep.sezon),
     karta: null,
+    shownPlayerIds: [],
     czas: CZAS_BAZOWY,
     maxCzas: CZAS_BAZOWY,
     przeciagniecia: 0,

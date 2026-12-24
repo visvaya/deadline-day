@@ -22,7 +22,7 @@
  * test.ts fails whenever the golden traces change without it, which is the
  * same signal - traces are the engine's own fingerprint.
  */
-export const ENGINE_REVISION = "2026-09-22.2";
+export const ENGINE_REVISION = "2026-12-24.1";
 
 /**
  * The vocabulary a recorded replay was written in used to live here as

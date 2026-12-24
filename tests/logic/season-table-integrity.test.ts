@@ -144,7 +144,10 @@ test("relegation and Europe separate by squad ovr, at the half-way point as well
   const halfRelegated: number[] = [];
   const halfEuropean: number[] = [];
 
-  for (let seed = 0x900; seed < 0x900 + 24; seed += 1) {
+  // The two means sit a few tenths of a rating point apart. A sample of two
+  // dozen seasons held the half-way ordering only about six times in ten,
+  // so it takes hundreds of seasons to read it.
+  for (let seed = 0x900; seed < 0x900 + 960; seed += 1) {
     const snap = playFirstSeason(seed);
     const dropFrom = snap.koniec.length - RELEGATED_COUNT + 1;
 

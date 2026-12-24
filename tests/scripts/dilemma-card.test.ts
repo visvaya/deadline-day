@@ -2,8 +2,7 @@ import { expect, test } from "vitest";
 
 import type { Offer } from "../../src/data/types";
 import { FORMACJE } from "../../src/data/positions";
-import { PURCHASE_PRICE_CAP, SQUAD_BENCH_BUFFER } from "../../src/data/balance";
-import { zaokr } from "../../src/logic/format";
+import { SQUAD_BENCH_BUFFER } from "../../src/data/balance";
 import { acquisitionCapacityOutcome } from "../../src/logic/squad";
 import { makeTestPlayer } from "../logic/fixtures";
 import { classifyExternalCard } from "../../scripts/dilemma-card";
@@ -31,20 +30,6 @@ test("a player below the whole position strengthens nothing", () => {
   const squad = holders([...Array.from({ length: slot.xi }, () => 80), 70]);
   const result = classifyExternalCard({ kasa: 5, squad, formation }, buy(55, 1));
   expect(result).toMatchObject({ entersXi: false, improvesBench: false, strengthens: false });
-});
-
-test("a card can sit at the price-cap amount only when cash is positive", () => {
-  const squad = holders([60]);
-  const capped = zaokr(2 * PURCHASE_PRICE_CAP, 2);
-  expect(classifyExternalCard({ kasa: 2, squad, formation }, buy(70, capped))).toMatchObject({
-    atPriceCap: true,
-    affordable: false,
-    affordableWithHaggle: true,
-  });
-  expect(classifyExternalCard({ kasa: 0, squad, formation }, buy(70, 0.5))).toMatchObject({
-    atPriceCap: false,
-    affordable: false,
-  });
 });
 
 test("an evicting signing is judged on the squad after the eviction", () => {

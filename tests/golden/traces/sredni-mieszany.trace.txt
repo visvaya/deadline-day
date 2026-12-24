@@ -7,56 +7,56 @@ seed=268435458 clubId=gornik-zabrze club=Górnik budget=1.18 formation=4-4-2 ten
     4 SPRZEDAZ     PP  ovr=65 wiek=24 ceiling=65 cena=0.58 -> TARG:UTARG_KWOTA cena=0.70 kasa=1.23 season=1 payrollBefore=2.15 payrollAfter=2.05 signedPlayerId=brak signedAnnualWage=brak signedBaseAnnualWage=brak buyer=radomiak-radom
 == S1 R1 pkt=24 bz=24 bs=20
 == S1 ZIMA ruchy=2
-    5 SPRZEDAZ     BR  ovr=62 wiek=18 ceiling=73 cena=0.51 -> PAS:OK cena=0.51 kasa=1.23 season=1 payrollBefore=2.05 payrollAfter=2.05 signedPlayerId=brak signedAnnualWage=brak signedBaseAnnualWage=brak buyer=odra-opole
-    6 KUPNO        BR  ovr=61 wiek=20 ceiling=71 cena=0.48 -> BIERZ:OK cena=0.48 kasa=0.75 season=1 payrollBefore=2.05 payrollAfter=2.12 signedPlayerId=nqhsled signedAnnualWage=0.08 signedBaseAnnualWage=0.08
-== S1 KONIEC miejsce=5 pkt=53 bilans=3.70 place=2.12 puchar=nie europa=LK kampania=LM/league kasaEuro=4.00 kasa=1.86 sila=65.81 emeryci=0 bz=50 bs=39 superpuchar=brak rngDraws=1723
-== S2 PROGNOZA miejsce=4 europa=0.54 przychod=2.64 place=2.42 bilans=-0.58
+    5 KUPNO        BR  ovr=58 wiek=17 ceiling=60 cena=0.39 -> PAS:OK cena=0.39 kasa=1.23 season=1 payrollBefore=2.05 payrollAfter=2.05 signedPlayerId=brak signedAnnualWage=brak signedBaseAnnualWage=brak
+    6 WOLNY        N   ovr=73 wiek=31 ceiling=73 cena=0.00 -> BIERZ:OK cena=0.00 kasa=1.23 season=1 payrollBefore=2.05 payrollAfter=2.45 signedPlayerId=e65wkug signedAnnualWage=0.40 signedBaseAnnualWage=0.21
+== S1 KONIEC miejsce=8 pkt=49 bilans=3.31 place=2.45 puchar=nie europa=brak kampania=LM/league kasaEuro=4.00 kasa=2.22 sila=66.88 emeryci=0 bz=51 bs=41 superpuchar=brak rngDraws=1723
+== S2 PROGNOZA miejsce=4 europa=0.00 przychod=2.64 place=2.61 bilans=-0.77
 == S2 LATO ruchy=4
-    7 SPRZEDAZ     PP  ovr=63 wiek=18 ceiling=68 cena=0.62 -> TARG:UTARG_KWOTA cena=0.74 kasa=2.60 season=2 payrollBefore=2.42 payrollAfter=2.37 signedPlayerId=brak signedAnnualWage=brak signedBaseAnnualWage=brak buyer=stal-mielec
-    8 KUPNO        N   ovr=66 wiek=28 ceiling=67 cena=0.47 -> PAS:OK cena=0.47 kasa=2.60 season=2 payrollBefore=2.37 payrollAfter=2.37 signedPlayerId=brak signedAnnualWage=brak signedBaseAnnualWage=brak
-    9 PRZEDLUZENIE BR  ovr=66 wiek=19 ceiling=73 cena=0.18 -> BIERZ:OK cena=0.18 kasa=2.60 season=2 payrollBefore=2.37 payrollAfter=2.43 signedPlayerId=brak signedAnnualWage=brak signedBaseAnnualWage=brak
-   10 WOLNY        ŚP  ovr=76 wiek=32 ceiling=76 cena=0.00 -> TARG:UTARG_PLACA cena=0.00 kasa=2.60 season=2 payrollBefore=2.43 payrollAfter=2.87 signedPlayerId=bnpn7c8 signedAnnualWage=0.44 signedBaseAnnualWage=0.27
-== S2 R1 pkt=23 bz=19 bs=17
+    7 SPRZEDAZ     ŚP  ovr=64 wiek=32 ceiling=64 cena=0.28 -> TARG:UTARG_KWOTA cena=0.34 kasa=2.56 season=2 payrollBefore=2.61 payrollAfter=2.51 signedPlayerId=brak signedAnnualWage=brak signedBaseAnnualWage=brak buyer=slask-wroclaw
+    8 PRZEDLUZENIE ŚO  ovr=72 wiek=26 ceiling=73 cena=0.29 -> PAS:OK cena=0.29 kasa=2.56 season=2 payrollBefore=2.51 payrollAfter=2.51 signedPlayerId=brak signedAnnualWage=brak signedBaseAnnualWage=brak
+    9 SPRZEDAZ     ŚP  ovr=65 wiek=21 ceiling=70 cena=1.02 -> BIERZ:OK cena=1.02 kasa=3.58 season=2 payrollBefore=2.51 payrollAfter=2.41 signedPlayerId=brak signedAnnualWage=brak signedBaseAnnualWage=brak buyer=pogon-szczecin
+   10 PANIC        ŚP  ovr=60 wiek=17 ceiling=66 cena=1.11 -> TARG:PRZEPADL cena=1.11 kasa=3.58 season=2 payrollBefore=2.41 payrollAfter=2.41 signedPlayerId=brak signedAnnualWage=brak signedBaseAnnualWage=brak
+== S2 R1 pkt=26 bz=21 bs=21
 == S2 ZIMA ruchy=2
-   11 KUPNO        PO  ovr=57 wiek=18 ceiling=65 cena=0.22 -> PAS:OK cena=0.22 kasa=2.60 season=2 payrollBefore=2.87 payrollAfter=2.87 signedPlayerId=brak signedAnnualWage=brak signedBaseAnnualWage=brak
-   12 PRZEDLUZENIE LP  ovr=68 wiek=23 ceiling=71 cena=0.18 -> BIERZ:OK cena=0.18 kasa=2.60 season=2 payrollBefore=2.87 payrollAfter=2.91 signedPlayerId=brak signedAnnualWage=brak signedBaseAnnualWage=brak
-== S2 KONIEC miejsce=10 pkt=47 bilans=-0.89 place=2.91 puchar=nie europa=brak kampania=LK/qualifying kasaEuro=0.30 kasa=2.33 sila=68.28 emeryci=0 bz=36 bs=34 superpuchar=brak rngDraws=3249
-== S3 PROGNOZA miejsce=2 europa=0.00 przychod=2.64 place=3.02 bilans=-1.13
+   11 WOLNY        PP  ovr=70 wiek=33 ceiling=70 cena=0.00 -> PAS:OK cena=0.00 kasa=3.58 season=2 payrollBefore=2.41 payrollAfter=2.41 signedPlayerId=brak signedAnnualWage=brak signedBaseAnnualWage=brak
+   12 SPRZEDAZ     ŚP  ovr=65 wiek=32 ceiling=65 cena=0.22 -> BIERZ:OK cena=0.22 kasa=3.80 season=2 payrollBefore=2.41 payrollAfter=2.30 signedPlayerId=brak signedAnnualWage=brak signedBaseAnnualWage=brak buyer=odra-opole
+== S2 KONIEC miejsce=5 pkt=53 bilans=-0.48 place=2.30 puchar=nie europa=LK kampania=brak kasaEuro=0.00 kasa=3.66 sila=68.68 emeryci=1 bz=44 bs=37 superpuchar=brak rngDraws=3194
+== S3 PROGNOZA miejsce=2 europa=0.55 przychod=2.64 place=2.20 bilans=-0.31
 == S3 LATO ruchy=4
-   13 KUPNO        ŚO  ovr=57 wiek=19 ceiling=72 cena=0.28 -> TARG:PRZEPADL cena=0.28 kasa=2.33 season=3 payrollBefore=3.02 payrollAfter=3.02 signedPlayerId=brak signedAnnualWage=brak signedBaseAnnualWage=brak
-   14 SPRZEDAZ     ŚP  ovr=67 wiek=22 ceiling=70 cena=0.87 -> PAS:OK cena=0.87 kasa=2.33 season=3 payrollBefore=3.02 payrollAfter=3.02 signedPlayerId=brak signedAnnualWage=brak signedBaseAnnualWage=brak buyer=jagiellonia-bialystok
-   15 WOLNY        PP  ovr=73 wiek=34 ceiling=73 cena=0.00 -> PAS:OK cena=0.00 kasa=2.33 season=3 payrollBefore=3.02 payrollAfter=3.02 signedPlayerId=brak signedAnnualWage=brak signedBaseAnnualWage=brak
-   16 PANIC        ŚO  ovr=60 wiek=17 ceiling=67 cena=0.90 -> TARG:PRZEPADL cena=0.90 kasa=2.33 season=3 payrollBefore=3.02 payrollAfter=3.02 signedPlayerId=brak signedAnnualWage=brak signedBaseAnnualWage=brak
-== S3 R1 pkt=29 bz=29 bs=19
+   13 KUPNO        PP  ovr=63 wiek=21 ceiling=63 cena=0.46 -> TARG:UTARG_PLACA cena=0.46 kasa=3.20 season=3 payrollBefore=2.20 payrollAfter=2.27 signedPlayerId=bbt3z3k signedAnnualWage=0.08 signedBaseAnnualWage=0.09
+   14 SPRZEDAZ     BR  ovr=67 wiek=28 ceiling=71 cena=0.55 -> PAS:OK cena=0.55 kasa=3.20 season=3 payrollBefore=2.27 payrollAfter=2.27 signedPlayerId=brak signedAnnualWage=brak signedBaseAnnualWage=brak buyer=pogon-szczecin
+   15 WOLNY        PO  ovr=78 wiek=34 ceiling=78 cena=0.00 -> PAS:OK cena=0.00 kasa=3.20 season=3 payrollBefore=2.27 payrollAfter=2.27 signedPlayerId=brak signedAnnualWage=brak signedBaseAnnualWage=brak
+   16 WOLNY        LO  ovr=73 wiek=34 ceiling=73 cena=0.00 -> TARG:PRZEPADL cena=0.00 kasa=3.20 season=3 payrollBefore=2.27 payrollAfter=2.27 signedPlayerId=brak signedAnnualWage=brak signedBaseAnnualWage=brak
+== S3 R1 pkt=22 bz=17 bs=20
 == S3 ZIMA ruchy=2
-   17 KUPNO        LP  ovr=66 wiek=19 ceiling=80 cena=1.24 -> PAS:OK cena=1.24 kasa=2.33 season=3 payrollBefore=3.02 payrollAfter=3.02 signedPlayerId=brak signedAnnualWage=brak signedBaseAnnualWage=brak
-   18 PANIC        LP  ovr=77 wiek=26 ceiling=79 cena=2.91 -> PAS:OK cena=2.91 kasa=2.33 season=3 payrollBefore=3.02 payrollAfter=3.02 signedPlayerId=brak signedAnnualWage=brak signedBaseAnnualWage=brak
-== S3 KONIEC miejsce=1 pkt=63 bilans=-1.11 place=3.02 puchar=nie europa=LM kampania=brak kasaEuro=0.00 kasa=2.00 sila=69.73 emeryci=2 bz=58 bs=34 superpuchar=przegrany rngDraws=4854
-== S4 PROGNOZA miejsce=2 europa=3.32 przychod=2.64 place=3.05 bilans=-1.16
+   17 WOLNY        LP  ovr=75 wiek=32 ceiling=75 cena=0.00 -> PAS:OK cena=0.00 kasa=3.20 season=3 payrollBefore=2.27 payrollAfter=2.27 signedPlayerId=brak signedAnnualWage=brak signedBaseAnnualWage=brak
+   18 KUPNO        LP  ovr=60 wiek=18 ceiling=77 cena=0.45 -> PAS:OK cena=0.45 kasa=3.20 season=3 payrollBefore=2.27 payrollAfter=2.27 signedPlayerId=brak signedAnnualWage=brak signedBaseAnnualWage=brak
+== S3 KONIEC miejsce=3 pkt=57 bilans=-0.11 place=2.27 puchar=nie europa=LE kampania=LK/qualifying kasaEuro=0.30 kasa=3.17 sila=69.01 emeryci=1 bz=50 bs=36 superpuchar=brak rngDraws=4776
+== S4 PROGNOZA miejsce=2 europa=1.16 przychod=2.64 place=2.35 bilans=-0.46
 == S4 LATO ruchy=4
-   19 SPRZEDAZ     PO  ovr=65 wiek=30 ceiling=66 cena=0.34 -> TARG:UTARG_KWOTA cena=0.41 kasa=2.41 season=4 payrollBefore=3.05 payrollAfter=2.97 signedPlayerId=brak signedAnnualWage=brak signedBaseAnnualWage=brak buyer=wisla-krakow
-   20 SPRZEDAZ     LO  ovr=75 wiek=25 ceiling=78 cena=2.50 -> PAS:OK cena=2.50 kasa=2.41 season=4 payrollBefore=2.97 payrollAfter=2.97 signedPlayerId=brak signedAnnualWage=brak signedBaseAnnualWage=brak buyer=psv
-   21 PRZEDLUZENIE LO  ovr=75 wiek=25 ceiling=78 cena=0.31 -> PAS:OK cena=0.31 kasa=2.41 season=4 payrollBefore=2.97 payrollAfter=2.97 signedPlayerId=brak signedAnnualWage=brak signedBaseAnnualWage=brak
-   22 WOLNY        ŚO  ovr=73 wiek=33 ceiling=73 cena=0.00 -> TARG:PRZEPADL cena=0.00 kasa=2.41 season=4 payrollBefore=2.97 payrollAfter=2.97 signedPlayerId=brak signedAnnualWage=brak signedBaseAnnualWage=brak
-== S4 R1 pkt=24 bz=25 bs=19
+   19 PRZEDLUZENIE N   ovr=69 wiek=28 ceiling=72 cena=0.21 -> TARG:PRZEPADL cena=0.21 kasa=3.17 season=4 payrollBefore=2.35 payrollAfter=2.20 signedPlayerId=brak signedAnnualWage=brak signedBaseAnnualWage=brak
+   20 SPRZEDAZ     PO  ovr=63 wiek=30 ceiling=66 cena=0.17 -> PAS:OK cena=0.17 kasa=3.17 season=4 payrollBefore=2.20 payrollAfter=2.20 signedPlayerId=brak signedAnnualWage=brak signedBaseAnnualWage=brak buyer=chrobry-glogow
+   21 KUPNO        LO  ovr=59 wiek=18 ceiling=72 cena=0.31 -> PAS:OK cena=0.31 kasa=3.17 season=4 payrollBefore=2.20 payrollAfter=2.20 signedPlayerId=brak signedAnnualWage=brak signedBaseAnnualWage=brak
+   22 PANIC        PO  ovr=75 wiek=28 ceiling=75 cena=2.93 -> TARG:PRZEPADL cena=2.93 kasa=3.17 season=4 payrollBefore=2.20 payrollAfter=2.20 signedPlayerId=brak signedAnnualWage=brak signedBaseAnnualWage=brak
+== S4 R1 pkt=31 bz=26 bs=21
 == S4 ZIMA ruchy=2
-   23 SPRZEDAZ     BR  ovr=67 wiek=23 ceiling=71 cena=1.24 -> PAS:OK cena=1.24 kasa=2.41 season=4 payrollBefore=2.97 payrollAfter=2.97 signedPlayerId=brak signedAnnualWage=brak signedBaseAnnualWage=brak buyer=widzew-lodz
-   24 PANIC        ŚP  ovr=56 wiek=18 ceiling=81 cena=0.54 -> PAS:OK cena=0.54 kasa=2.41 season=4 payrollBefore=2.97 payrollAfter=2.97 signedPlayerId=brak signedAnnualWage=brak signedBaseAnnualWage=brak
-== S4 KONIEC miejsce=12 pkt=44 bilans=0.91 place=2.97 puchar=nie europa=brak kampania=LM/qualifying>LE/league kasaEuro=2.20 kasa=2.68 sila=68.50 emeryci=0 bz=47 bs=40 superpuchar=brak rngDraws=6454
-== S5 PROGNOZA miejsce=5 europa=0.00 przychod=2.64 place=2.70 bilans=-0.88
+   23 WOLNY        LP  ovr=76 wiek=32 ceiling=76 cena=0.00 -> PAS:OK cena=0.00 kasa=3.17 season=4 payrollBefore=2.20 payrollAfter=2.20 signedPlayerId=brak signedAnnualWage=brak signedBaseAnnualWage=brak
+   24 KUPNO        LP  ovr=77 wiek=27 ceiling=79 cena=1.31 -> PAS:OK cena=1.31 kasa=3.17 season=4 payrollBefore=2.20 payrollAfter=2.20 signedPlayerId=brak signedAnnualWage=brak signedBaseAnnualWage=brak
+== S4 KONIEC miejsce=4 pkt=59 bilans=1.14 place=2.20 puchar=nie europa=LK kampania=LE/knockout kasaEuro=1.50 kasa=3.51 sila=69.47 emeryci=1 bz=56 bs=42 superpuchar=brak rngDraws=6371
+== S5 PROGNOZA miejsce=2 europa=0.56 przychod=2.64 place=2.21 bilans=-0.33
 == S5 LATO ruchy=4
-   25 PRZEDLUZENIE BR  ovr=66 wiek=30 ceiling=71 cena=0.16 -> TARG:PRZEPADL cena=0.16 kasa=2.68 season=5 payrollBefore=2.70 payrollAfter=2.59 signedPlayerId=brak signedAnnualWage=brak signedBaseAnnualWage=brak
-   26 SPRZEDAZ     PP  ovr=54 wiek=20 ceiling=56 cena=0.20 -> PAS:OK cena=0.20 kasa=2.68 season=5 payrollBefore=2.59 payrollAfter=2.59 signedPlayerId=brak signedAnnualWage=brak signedBaseAnnualWage=brak buyer=rakow-czestochowa
-   27 WOLNY        ŚO  ovr=75 wiek=33 ceiling=75 cena=0.00 -> BIERZ:OK cena=0.00 kasa=2.68 season=5 payrollBefore=2.59 payrollAfter=3.06 signedPlayerId=m4dy0ty signedAnnualWage=0.48 signedBaseAnnualWage=0.25
-   28 SPRZEDAZ     PP  ovr=54 wiek=20 ceiling=56 cena=0.17 -> TARG:PRZEPADL cena=0.17 kasa=2.68 season=5 payrollBefore=3.06 payrollAfter=3.06 signedPlayerId=brak signedAnnualWage=brak signedBaseAnnualWage=brak buyer=chrobry-glogow
-== S5 R1 pkt=32 bz=27 bs=20
+   25 KUPNO        PO  ovr=59 wiek=19 ceiling=88 cena=0.36 -> TARG:UTARG_KWOTA cena=0.29 kasa=3.22 season=5 payrollBefore=2.21 payrollAfter=2.28 signedPlayerId=nzx5ch0 signedAnnualWage=0.06 signedBaseAnnualWage=0.06
+   26 KUPNO        ŚO  ovr=70 wiek=26 ceiling=72 cena=1.06 -> PAS:OK cena=1.06 kasa=3.22 season=5 payrollBefore=2.28 payrollAfter=2.28 signedPlayerId=brak signedAnnualWage=brak signedBaseAnnualWage=brak
+   27 WOLNY        PP  ovr=70 wiek=30 ceiling=70 cena=0.00 -> BIERZ:OK cena=0.00 kasa=3.22 season=5 payrollBefore=2.28 payrollAfter=2.59 signedPlayerId=onycmc5 signedAnnualWage=0.31 signedBaseAnnualWage=0.16
+   28 PANIC        PO  ovr=75 wiek=28 ceiling=75 cena=3.28 -> TARG:PRZEPADL cena=3.28 kasa=3.22 season=5 payrollBefore=2.59 payrollAfter=2.59 signedPlayerId=brak signedAnnualWage=brak signedBaseAnnualWage=brak
+== S5 R1 pkt=23 bz=28 bs=34
 == S5 ZIMA ruchy=2
-   29 SPRZEDAZ     ŚO  ovr=72 wiek=29 ceiling=73 cena=1.39 -> PAS:OK cena=1.39 kasa=2.68 season=5 payrollBefore=3.06 payrollAfter=3.06 signedPlayerId=brak signedAnnualWage=brak signedBaseAnnualWage=brak buyer=legia-warszawa
-   30 KUPNO        LO  ovr=72 wiek=24 ceiling=75 cena=1.08 -> PAS:OK cena=1.08 kasa=2.68 season=5 payrollBefore=3.06 payrollAfter=3.06 signedPlayerId=brak signedAnnualWage=brak signedBaseAnnualWage=brak
-== S5 KONIEC miejsce=3 pkt=61 bilans=-1.20 place=3.06 puchar=nie europa=LE kampania=brak kasaEuro=0.00 kasa=2.32 sila=67.73 emeryci=4 bz=54 bs=42 superpuchar=brak rngDraws=7974
-== WERDYKT ocena=332 tytul=KLUB Z CZOŁÓWKI
-== EPILOG s6 miejsce=3 pkt=61 [SEZON_BEZ_HISTORII]
-== EPILOG s7 miejsce=3 pkt=60 [SEZON_BEZ_HISTORII]
-== EPILOG s8 miejsce=2 pkt=62 [SEZON_BEZ_HISTORII]
-== DRUGA_SZANSA ceiling=81
-== KONIEC dziedzictwo=541 kasa=3.03 tytul=ARCHITEKT nastepny=619.062662692655
+   29 WOLNY        LO  ovr=78 wiek=32 ceiling=78 cena=0.00 -> PAS:OK cena=0.00 kasa=3.22 season=5 payrollBefore=2.59 payrollAfter=2.59 signedPlayerId=brak signedAnnualWage=brak signedBaseAnnualWage=brak
+   30 KUPNO        BR  ovr=55 wiek=18 ceiling=68 cena=0.23 -> PAS:OK cena=0.23 kasa=3.22 season=5 payrollBefore=2.59 payrollAfter=2.59 signedPlayerId=brak signedAnnualWage=brak signedBaseAnnualWage=brak
+== S5 KONIEC miejsce=3 pkt=58 bilans=0.37 place=2.59 puchar=nie europa=LE kampania=LK/knockout kasaEuro=1.10 kasa=3.33 sila=71.05 emeryci=1 bz=52 bs=44 superpuchar=brak rngDraws=7956
+== WERDYKT ocena=339 tytul=KLUB Z CZOŁÓWKI
+== EPILOG s6 miejsce=2 pkt=56 [SEZON_BEZ_HISTORII]
+== EPILOG s7 miejsce=11 pkt=42 [PRZELOM]
+== EPILOG s8 miejsce=8 pkt=48 [PRZELOM]
+== DRUGA_SZANSA ceiling=79
+== KONIEC dziedzictwo=516 kasa=4.04 tytul=SOLIDNA ROBOTA nastepny=534.062662692655

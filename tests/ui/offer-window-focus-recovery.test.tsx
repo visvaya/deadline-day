@@ -149,14 +149,15 @@ describe("offer window: focus recovery across a same-window card change", () => 
   });
 
   test("falls back to the first enabled control when the take button itself is disabled on the new card", async () => {
-    // kasa below the new card's price - "bierz" is disabled on arrival, so
-    // the fallback must skip it and land on "targ" instead.
+    // kasa just below the new card's price - "bierz" is disabled on arrival
+    // and a lower fee would still close the deal, so the fallback must skip it
+    // and land on "targ".
     const { container, rerender } = await render(stateWith(card("a")));
     button(container, "bierz")!.focus();
 
     await act(async () => {
       simulateBrowserLostFocus();
-      await rerender(stateWith(card("b", { cena: 500 }), { decisionIndex: 1, kasa: 1 }));
+      await rerender(stateWith(card("b", { cena: 1.2 }), { decisionIndex: 1, kasa: 1 }));
     });
 
     expect(button(container, "bierz")!.disabled).toBe(true);

@@ -10,7 +10,7 @@ import { CZAS_BAZOWY, CZAS_DODATKOWY, MAX_PRZECIAGNIEC } from "../data/balance";
 import { clubById } from "../data/clubs";
 import type { GameAction, GameState } from "../data/types";
 import { applyStartCareer } from "./career-start";
-import { advanceStep, drawOffer } from "./cascade";
+import { advanceStep, dealCard } from "./cascade";
 import { decide } from "./decision";
 import { applyEpilogue } from "./epilogue-step";
 import type { IncomeMode, MeasurementOptions } from "./income-mode";
@@ -42,11 +42,11 @@ const startCareer = (base: GameState, action: Action<"START_CAREER">): GameState
 
 const openOffers = (base: GameState): GameState => {
   const rng = createRng(base.rngState);
-  const karta = drawOffer(rng, base);
+  const dealt = dealCard(rng, base);
   return finishRng(
     {
       ...base,
-      karta,
+      ...dealt,
       czas: CZAS_BAZOWY,
       maxCzas: CZAS_BAZOWY,
       przeciagniecia: 0,

@@ -16,7 +16,6 @@ import {
   MIN_BUDGET_SHARE,
   MIN_INITIAL_BUDGET,
   LEAGUE_PRIZE_RATE,
-  PURCHASE_PRICE_CAP,
   VERDICT_KASA,
   leaguePositionPrize,
 } from "../src/data/balance";
@@ -46,7 +45,6 @@ import {
   pairRngCounts,
   parseSeasonDump,
   playability,
-  priceCapReach,
   verdictKasaShift,
   type SeasonRow,
 } from "./finance-activation-report-core";
@@ -416,16 +414,14 @@ const main = (argv: readonly string[]): number => {
     });
   }
 
-  // Two measurements with no threshold, computed analytically from the
-  // parameter family and the budgets rather than from a dump. The first asks
-  // how far up the ready-made band a club can reach; the second asks how much
-  // of that reach is `capPurchasePrice` flattering the answer.
+  // A measurement with no threshold, computed analytically from the parameter
+  // family and the budgets rather than from a dump: how far up the ready-made
+  // band a club can reach.
   const readyFee = (ovr: number): number =>
     marketValue(ovr, READY_BAND.midAge, REACH_POSITION) *
     KUPNO_MEDIAN_PRICE_DEVIATION *
     REFERENCE_MARKET_MULTIPLIER;
   const reach = bandReach(budgets, readyFee, (ovr) => baseWage(ovr));
-  const priceCap = priceCapReach(budgets, readyFee, PURCHASE_PRICE_CAP);
 
   const playable = playability(budgets, medianFirstYearCost ?? Number.POSITIVE_INFINITY);
   if (medianFirstYearCost !== null) {
@@ -505,7 +501,6 @@ const main = (argv: readonly string[]): number => {
       budgets,
       playability: playable,
       reach,
-      priceCap,
       freeAgents,
       legacy,
       rng: rngPairing,
@@ -539,7 +534,6 @@ const renderReport = (summary: {
     budgets: { clubShortName: string; budget: number }[];
     playability: ReturnType<typeof playability>;
     reach: ReturnType<typeof bandReach>;
-    priceCap: ReturnType<typeof priceCapReach>;
     freeAgents: ReturnType<typeof freeAgentRatios> | null;
     legacy: ReturnType<typeof legacyUnit>[] | null;
     rng: ReturnType<typeof pairRngCounts> | null;
@@ -675,30 +669,6 @@ const renderReport = (summary: {
   lines.push(
     `Klubów nieosiągających **żadnego** OVR z pasma: **${noReach}** z ${summary.metrics.reach.length}.`
   );
-  lines.push("");
-
-  lines.push("## Ile z tego maskuje `capPurchasePrice`");
-  lines.push("");
-  lines.push(
-    "Limit tnie cenę karty `KUPNO`/`PANIC` do `kasa × PURCHASE_PRICE_CAP`, więc klub bez pieniędzy widzi"
-  );
-  lines.push(
-    "mocnego zawodnika za grosze — wyświetlana cena przestaje znaczyć „ile on jest wart”, a zaczyna znaczyć"
-  );
-  lines.push(
-    "„ile masz”. **Spek 5 §6 ten mechanizm usuwa**, więc ten raport go nie naprawia ani nie przypina jako"
-  );
-  lines.push(
-    "poprawnego. Liczba niżej jest bazą: gdy limit zniknie, ten sam pomiar pokaże, jak duży klif się odsłania."
-  );
-  lines.push("");
-  lines.push("| klub | budżet | ilu OVR z pasma limit tnie | najgłębsze cięcie |");
-  lines.push("| --- | ---: | ---: | ---: |");
-  for (const row of summary.metrics.priceCap) {
-    lines.push(
-      `| ${row.clubShortName} | ${pl(row.budget)} | ${row.cutCount} / ${READY_BAND.maxOvr - READY_BAND.minOvr + 1} | ${pl(row.deepestCutShare * 100, 1)}% |`
-    );
-  }
   lines.push("");
 
   if (summary.metrics.verdictShift) {

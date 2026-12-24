@@ -8,7 +8,11 @@ import { reportPeriod } from "../../logic/report-period";
 import { squadReportContextOvr } from "../../logic/squad-reports";
 import { acquisitionCapacityOutcome, formationOf } from "../../logic/squad";
 import { isExternalSigningType } from "../../logic/offers";
-import { budgetForecastMessage, stallMessage } from "../../logic/decision-messages";
+import {
+  budgetForecastMessage,
+  purchaseSwapMessage,
+  stallMessage,
+} from "../../logic/decision-messages";
 import { at, defined } from "../../logic/invariant";
 import { totalPayroll, baseWage, playerWage, signingWageMultiplier } from "../../logic/wages";
 import { ActionBar } from "../components/action-bar";
@@ -219,9 +223,6 @@ export const OfferWindowScreen = ({
     : isExtension
       ? extensionWage(karta, stalls)
       : buyPrice(karta, stalls);
-  // A PRZEDLUZENIE ask is never blocked by cash - it's a wage commitment,
-  // not a fee.
-  const canTake = isSale || isExtension || price <= kasa;
   // The same helper the reducer applies, so the card and the transfer cannot
   // disagree - including the WOLNY signing premium, which at a zero fee is the
   // whole price of the card.
@@ -377,6 +378,9 @@ export const OfferWindowScreen = ({
         totalOffers={windowStep.ruchy}
       />
       <main className="dd-wrap dd-offer-content">
+        <div role="status">
+          {karta.replacesPurchase && <p className="dd-note">{purchaseSwapMessage(karta.typ)}</p>}
+        </div>
         <OfferCard
           offer={karta}
           squad={kadra}
@@ -406,7 +410,7 @@ export const OfferWindowScreen = ({
         wage={wage}
         stalls={stalls}
         timerEnabled={timerWl}
-        canTake={canTake}
+        cash={kasa}
         onTake={handleTake}
         onHaggle={handleHaggle}
         onStall={handleStall}

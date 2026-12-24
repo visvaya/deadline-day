@@ -9,10 +9,12 @@ import type {
   PositionCode,
 } from "../../src/data/types";
 import type { LeagueMembership } from "../../src/data/types";
+import { OFFER_TYPE_WEIGHTS } from "../../src/data/market-reaction";
 import { FORMACJE } from "../../src/data/positions";
 import { domesticCandidates, FOREIGN_CANDIDATES } from "../../src/logic/buyers";
 import { startingMembership } from "../../src/logic/league-membership";
-import { rollOfferCandidate } from "../../src/logic/offers";
+import { rollOfferCandidate, type CardTable } from "../../src/logic/offers";
+import { ratePositions } from "../../src/logic/position-quality";
 import { createRng } from "../../src/logic/rng";
 
 /**
@@ -85,6 +87,19 @@ const buildContext = (membership: LeagueMembership): OfferReportContext => ({
   currentClubOvr: 65,
   membership,
   staffMemory: {},
+  inEurope: false,
+  shownPlayerIds: [],
+});
+
+const cardTable = (membership: LeagueMembership): CardTable => ({
+  kadra: FIXED_SQUAD,
+  rynek: quietMarket,
+  formation: FORMACJE["4-3-3"],
+  context: buildContext(membership),
+  positions: ratePositions(FIXED_SQUAD, FORMACJE["4-3-3"], false),
+  weights: OFFER_TYPE_WEIGHTS.regular,
+  // Late enough for the whole squad to be up for an extension.
+  sezon: 3,
 });
 
 /** Forces the generator's card type without disturbing the draw order: the
@@ -94,18 +109,7 @@ export const forcedCard = (
   seed: number,
   typ: OfferType,
   membership: LeagueMembership = startingMembership()
-): Offer =>
-  rollOfferCandidate(
-    createRng(seed),
-    FIXED_SQUAD,
-    quietMarket,
-    FORMACJE["4-3-3"],
-    buildContext(membership),
-    false,
-    0,
-    1,
-    typ
-  );
+): Offer => rollOfferCandidate(createRng(seed), cardTable(membership), typ);
 
 export const forcedSale = (
   seed: number,
@@ -115,17 +119,7 @@ export const forcedSale = (
 export const drawsForForcedSale = (seed: number): number => {
   const rng = createRng(seed);
   const before = rng.draws();
-  rollOfferCandidate(
-    rng,
-    FIXED_SQUAD,
-    quietMarket,
-    FORMACJE["4-3-3"],
-    buildContext(startingMembership()),
-    false,
-    0,
-    1,
-    "SPRZEDAZ"
-  );
+  rollOfferCandidate(rng, cardTable(startingMembership()), "SPRZEDAZ");
   return rng.draws() - before;
 };
 

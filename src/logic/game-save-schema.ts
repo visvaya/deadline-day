@@ -44,15 +44,17 @@ import { validateManagerIdentity } from "./manager-identity";
  * 15: Offer carries buyer: SaleBuyer | null, checked by isActiveCard - a
  * SPRZEDAZ card must name a buyer, every other card must not (buyer-capacity
  * plan, Task 7).
+ * 17: GameState carries shownPlayerIds and Offer may carry replacesPurchase
+ * (spec 5).
  */
 export type StoredGameSave = {
-  schemaVersion: 16;
+  schemaVersion: 17;
   engineVersion: string;
   savedAt: number;
   state: GameState;
 };
 
-export const CURRENT_SCHEMA_VERSION = 16;
+export const CURRENT_SCHEMA_VERSION = 17;
 
 /**
  * Phases worth resuming. "start"/"wybor" have no career yet.
@@ -302,6 +304,7 @@ const isActiveCard = (v: unknown, membership: LeagueMembership, ownClubId: strin
   if (!v || typeof v !== "object") return false;
   const card = v as Record<string, unknown>;
   if (!("buyer" in card)) return false;
+  if (!["undefined", "boolean"].includes(typeof card["replacesPurchase"])) return false;
   return card["typ"] === "SPRZEDAZ"
     ? isSaleBuyer(card["buyer"], membership, ownClubId)
     : card["buyer"] === null;
@@ -355,6 +358,7 @@ const isCurrentGameStateShape = (value: unknown): value is GameState => {
     "akcje",
     "cardActions",
     "trace",
+    "shownPlayerIds",
   ];
   const booleanFields = ["timerWl", "pytamRestart", "relegated"];
 

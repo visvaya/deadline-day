@@ -24,7 +24,8 @@ import { testClub, testManager } from "../logic/fixtures";
  * Task 6B: schema 13 (club/manager/careerBaseline, no `poziom`/`klub`), bumped
  * to schema 14 by the buyer-capacity plan's Task 1 (LeagueClub.clubId), and to
  * schema 15 by Task 7 (Offer.buyer, checked by isActiveCard), and to schema 16
- * when Offer.tekst was dropped and passed-on offers began to carry their fee.
+ * when Offer.tekst was dropped and passed-on offers began to carry their fee,
+ * and to schema 17 for the shown players and the card's swap mark.
  * Also carries
  * the non-destructive `inspectGameSave` contract. Uses the real reducer
  * (START_GAME -> START_CAREER) rather than a hand-built fixture, so a
@@ -60,7 +61,7 @@ const storeRaw = (value: unknown): void =>
 
 const storeCurrent = (state: unknown, overrides: Record<string, unknown> = {}): void =>
   storeRaw({
-    schemaVersion: 16,
+    schemaVersion: 17,
     engineVersion: ENGINE_REVISION,
     savedAt: Date.now(),
     state,
@@ -72,7 +73,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("game-save schema 16", () => {
+describe("game-save schema 17", () => {
   test("round-trips an in-progress career", () => {
     const state = reachOpenOffer(0x3000_0001);
     expect(isResumable(state)).toBe(true);
@@ -82,7 +83,7 @@ describe("game-save schema 16", () => {
     const restored = readGameSave();
 
     expect(restored?.state).toEqual(state);
-    expect(restored?.schemaVersion).toBe(16);
+    expect(restored?.schemaVersion).toBe(17);
     expect(restored?.engineVersion).toBe(ENGINE_REVISION);
     expect(restored?.savedAt).toBeGreaterThanOrEqual(before);
   });
@@ -194,14 +195,14 @@ describe("game-save: schemas 7-12 are refused, not migrated", () => {
   });
 });
 
-describe("game-save schema 16: guard rejections", () => {
+describe("game-save schema 17: guard rejections", () => {
   test("rejects malformed JSON", () => {
     localStorage.setItem(GAME_SAVE_STORAGE_KEY, "not-json");
     expect(readGameSave()).toBeNull();
   });
 
   test("rejects a save missing savedAt", () => {
-    storeRaw({ schemaVersion: 16, engineVersion: ENGINE_REVISION, state: reachOpenOffer(1) });
+    storeRaw({ schemaVersion: 17, engineVersion: ENGINE_REVISION, state: reachOpenOffer(1) });
     expect(readGameSave()).toBeNull();
   });
 
@@ -373,6 +374,18 @@ describe("game-save schema 16: guard rejections", () => {
     expect(readGameSave()?.state).toEqual(state);
   });
 
+  test("rejects a card whose purchase-swap mark is not a flag", () => {
+    const state = reachOpenOffer(1);
+    storeCurrent({ ...state, karta: { ...state.karta!, replacesPurchase: "yes" } });
+    expect(readGameSave()).toBeNull();
+  });
+
+  test("rejects a save without the window's list of shown players", () => {
+    const state = reachOpenOffer(1);
+    storeCurrent({ ...state, shownPlayerIds: undefined });
+    expect(readGameSave()).toBeNull();
+  });
+
   test("rejects a broken staff memory map the same way schema 12 did", () => {
     const state = reachOpenOffer(1);
     storeCurrent({ ...state, staffMemory: { p1: { season: "3", outlook: "unknown" } } });
@@ -421,7 +434,7 @@ describe("game-save schema 16: guard rejections", () => {
   });
 });
 
-describe("game-save schema 16: the active card names a buyer exactly for SPRZEDAZ", () => {
+describe("game-save schema 17: the active card names a buyer exactly for SPRZEDAZ", () => {
   const domesticBuyer = { clubId: "legia-warszawa", name: "Legia", origin: "domestic" as const };
 
   test("rejects an active SPRZEDAZ card with no buyer", () => {

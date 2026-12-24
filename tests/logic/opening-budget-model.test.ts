@@ -3,7 +3,7 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { AGE_PROFILES, MIN_INITIAL_BUDGET, PURCHASE_PRICE_CAP } from "../../src/data/balance";
+import { AGE_PROFILES, MIN_INITIAL_BUDGET } from "../../src/data/balance";
 import { CLUBS, ratingForClubId } from "../../src/data/clubs";
 import { FORMACJE } from "../../src/data/positions";
 import { scaledRecurringRevenue } from "../../src/logic/finance";
@@ -116,31 +116,12 @@ describe("representativeUsefulPurchaseCost", () => {
   });
 });
 
-describe("the price multiplier is the card's median, not the cash cap", () => {
+describe("the price multiplier is the card's median", () => {
   it("is the midpoint of the uniform KUPNO draw", () => {
     // offers.ts draws rand(rng, 0.9, 1.5); uniform, so median = midpoint.
     expect(KUPNO_MEDIAN_PRICE_MULTIPLIER).toBeCloseTo((0.9 + 1.5) / 2, 12);
     // The neutral market's own multiplier (`spokoj`) leaves the fee alone.
     expect(NEUTRAL_MARKET_PRICE_MULTIPLIER).toBe(1);
-  });
-
-  it("differs from PURCHASE_PRICE_CAP, so the substitution cannot pass unnoticed", () => {
-    // PURCHASE_PRICE_CAP is a function of the cash the club already holds, so
-    // using it here would size the budget from the budget - and spec 5 removes
-    // the cap outright. The two numbers are close enough that swapping them
-    // would look like a rounding choice rather than a change of definition.
-    expect(PURCHASE_PRICE_CAP).not.toBe(KUPNO_MEDIAN_PRICE_MULTIPLIER);
-    expect(PURCHASE_PRICE_CAP).toBeGreaterThan(KUPNO_MEDIAN_PRICE_MULTIPLIER);
-
-    // Rebuild one pinned slot with the cap in place of the card's median. The
-    // fee moves while the wage stays fixed; scaling the combined cost would
-    // incorrectly scale the wage as well and would not prove the claim.
-    const ovr = 71;
-    const age = AGE_PROFILES.BR.peakStart;
-    const withCardMedian =
-      marketValue(ovr, age, "BR") * KUPNO_MEDIAN_PRICE_MULTIPLIER + baseWage(ovr);
-    const withCashCap = marketValue(ovr, age, "BR") * PURCHASE_PRICE_CAP + baseWage(ovr);
-    expect(withCashCap).toBeGreaterThan(withCardMedian);
   });
 
   it("reads no RNG", () => {

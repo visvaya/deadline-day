@@ -186,6 +186,8 @@ export type Offer = {
   sourceClub: string | null;
   /** Non-null exactly for SPRZEDAZ. */
   buyer: SaleBuyer | null;
+  /** Dealt in place of a purchase the club cannot pay for. */
+  replacesPurchase?: boolean;
 };
 
 export type ScheduleStep =
@@ -470,6 +472,8 @@ export type GameState = {
   ruchy: number;
   rynek: Market;
   karta: Offer | null;
+  /** Our players already on a card in this window; emptied when one opens. */
+  shownPlayerIds: string[];
   czas: number;
   maxCzas: number;
   przeciagniecia: number;
@@ -751,6 +755,11 @@ export type OfferReportContext = {
   /** The club's report memory, so an offer for one of our own players reads
    * the SAME verdict the squad drawer shows him. */
   staffMemory: Record<string, StaffMemo>;
+  /** A European campaign raises the cover a position needs. */
+  inEurope: boolean;
+  /** Our players already on a card in this window: not picked again while
+   * others remain. */
+  shownPlayerIds: readonly string[];
 };
 
 export type AnalystBundleDefinition = {

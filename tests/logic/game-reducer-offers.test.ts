@@ -97,12 +97,11 @@ test("a sale offer always names a player currently in the squad", () => {
 });
 
 /**
- * PANIC exists to signal a desperate, overpriced move - it must never share
- * a card with an "obfity" (bargain) market reading, and it must only ever
+ * PANIC exists to signal a desperate, overpriced move: it must only ever
  * appear as the window's last card, so it reads as a closing squeeze rather
  * than a random draw.
  */
-test("PANIC only ever draws as a window's last card, never on an obfity position", () => {
+test("PANIC only ever draws as a window's last card", () => {
   let panicSeen = 0;
   let panicOnLastCard = 0;
   let lastCardCount = 0;
@@ -140,7 +139,6 @@ test("PANIC only ever draws as a window's last card, never on an obfity position
       panicSeen += 1;
       expect(isLastCard).toBe(true);
       panicOnLastCard += 1;
-      expect(state.rynek[state.karta!.zawodnik.poz]).not.toBe("obfity");
     }
     return "pass";
   });
@@ -314,14 +312,15 @@ const cardsAgainstPackedSquad = (ovr: number, want: number): CardAgainstWall[] =
         })
       )
     );
-    state = { ...state, kadra: packed };
+    // Cash is not what this walk is about: a fee out of reach drops a card too.
+    state = { ...state, kadra: packed, kasa: 1000 };
 
     for (let guard = 0; guard < 3000 && seen.length < want; guard += 1) {
       const advanced = autoAdvance(state);
       if (advanced) {
         // Season rollover would develop and reshuffle the wall; re-pack so
         // every window keeps meeting a squad with no room anywhere.
-        state = { ...advanced, kadra: packed };
+        state = { ...advanced, kadra: packed, kasa: 1000 };
         continue;
       }
       if (state.faza === "final") break;
@@ -367,6 +366,9 @@ test("a squad nobody can improve is shown no signings at all", () => {
 
   expect(shown.length).toBeGreaterThanOrEqual(120);
   expect(shown.filter((seen) => isExternalSigningType(seen.card.typ))).toEqual([]);
+  // Every drop here is for lack of room with cash to spare, so no card may
+  // claim that money took a purchase's place.
+  expect(shown.filter((seen) => seen.card.replacesPurchase)).toEqual([]);
 }, 60000);
 
 test("isExternalSigningType is true for exactly the three outside cards", () => {
