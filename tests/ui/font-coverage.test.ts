@@ -96,7 +96,7 @@ const printedText = (file: string): string => {
         (text, { start, end }) => text.slice(0, start) + text.slice(end),
         source
       )
-    : source.replace(/\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->/g, "");
+    : source.replace(/\/\*[\s\S]*?\*\//g, "");
   return code.replace(/\\u([0-9a-f]{4})/gi, (_, hex: string) =>
     String.fromCharCode(Number.parseInt(hex, 16))
   );
