@@ -17,6 +17,7 @@ import type {
   PositionCode,
 } from "../../data/types";
 import { ord, pl, pluralFormPl, YEAR_FORMS, money } from "../../logic/format";
+import { PURCHASE_SWAP_MESSAGE } from "../../logic/decision-messages";
 import { xiInOrder, substitutes } from "../../logic/squad";
 import { positionDepth, positionQuality } from "./position-summary";
 import {
@@ -28,6 +29,7 @@ import {
 } from "./player-tile-utils";
 import { Tile } from "./tile";
 import { PlayerReports } from "./player-reports";
+import { InfoPopover } from "./info-popover";
 
 const OFFER_DETAILS: Record<
   Offer["typ"],
@@ -112,11 +114,7 @@ const OfferClubLine = ({ offer, currentClubName }: { offer: Offer; currentClubNa
   );
 };
 
-/**
- * The rating, its change and the age, in the card's right-hand column. The
- * word comes first in the markup, so it is read as "ocena 68"; the stylesheet
- * puts the number above it.
- */
+/** The rating under its label, the change beside the label, then the age. */
 const OfferScore = ({
   player,
   change,
@@ -506,7 +504,18 @@ export const OfferCard = ({
     <article className={`dd-offer-card ${details.className}`} aria-labelledby="offer-player-name">
       <div className="dd-offer-sender">
         {senderVisual && <SenderClubMark visual={senderVisual} />}
-        <span className="dd-st">{sender}</span>
+        <span className="dd-st">
+          {sender}
+          {offer.replacesPurchase && (
+            /* Keyed by the offer, so an open panel does not carry over to the next card. */
+            <InfoPopover
+              key={offer.zawodnik.id}
+              text={PURCHASE_SWAP_MESSAGE}
+              label="Dlaczego ta oferta"
+              action="zamiana-objasnienie"
+            />
+          )}
+        </span>
         {timer && (
           <span className="dd-offer-clock">
             <strong>{timer.current}</strong>

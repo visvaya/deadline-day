@@ -1059,6 +1059,7 @@ button.dd-player-tile:hover {
 }
 
 .dd-offer-sender {
+  position: relative;
   display: flex;
   min-height: 48px;
   padding: 9px 13px;
@@ -1100,6 +1101,18 @@ button.dd-player-tile:hover {
 
 .dd-st {
   flex: 1 1 auto;
+}
+
+/* The strip is at the top of a card that clips what leaves it, so the panel
+   opens downwards here. */
+.dd-offer-sender .dd-info-popover-panel {
+  top: calc(100% + 6px);
+  bottom: auto;
+}
+
+/* Closed, it waits a little higher, so it appears to drop from the mark. */
+.dd-offer-sender .dd-info-popover-panel:not([data-open="true"]) {
+  transform: translateY(-3px);
 }
 
 .dd-offer-clock {
@@ -1147,7 +1160,8 @@ button.dd-player-tile:hover {
   /* 4px wider than the shirt, so the text stands as far from it as the shirt
      stands from the card's edge. */
   grid-template-columns: 44px minmax(0, 1fr) auto;
-  align-items: center;
+  /* From the top, so the word over the rating stands on the line of the offer's kind. */
+  align-items: start;
   column-gap: 10px;
 }
 
@@ -1197,6 +1211,7 @@ button.dd-player-tile:hover {
 
 .dd-player-kit {
   display: block;
+  align-self: center;
   width: 40px;
   height: 40px;
 }
@@ -1260,6 +1275,8 @@ button.dd-player-tile:hover {
 }
 
 .dd-offer-score {
+  /* Puts the middle of the small word on the middle of the offer's kind. */
+  padding-top: 2px;
   text-align: right;
   line-height: 1.15;
 }
@@ -1268,7 +1285,7 @@ button.dd-player-tile:hover {
   margin: 0;
 }
 
-/* The number is flush right. Its change sits beside the word under it: next to
+/* The number is flush right. Its change sits beside the word over it: next to
    the number, a two-digit change would run past the card's edge. */
 .dd-offer-rating {
   display: grid;
@@ -1277,24 +1294,24 @@ button.dd-player-tile:hover {
 }
 
 .dd-offer-rating > strong {
-  grid-area: 1 / 1 / 2 / -1;
+  grid-area: 2 / 1 / 3 / -1;
   color: var(--text-primary);
   font-size: 30px;
   font-weight: 800;
   letter-spacing: -0.02em;
-  /* The big digits carry more side space than the small lines under them,
+  /* The big digits carry more side space than the small lines around them,
      which otherwise stick out past the number. */
   margin-right: -0.04em;
 }
 
 .dd-offer-rating > .dd-offer-rating-label {
-  grid-area: 2 / 1;
+  grid-area: 1 / 1;
   color: var(--text-label);
   font-size: 10.5px;
 }
 
 .dd-offer-rating > .dd-season-change {
-  grid-area: 2 / 2;
+  grid-area: 1 / 2;
   margin-left: var(--rating-outer-gap);
 }
 
@@ -4199,6 +4216,11 @@ button.dd-player-tile:hover {
 }
 
 .dd-info-popover-trigger {
+  /* `vertical-align: middle` puts the circle's centre at half the x-height,
+     which reads low. Like a crest in a line, it sits between the lowercase
+     and the capitals. */
+  position: relative;
+  top: -0.75px;
   display: inline-flex;
   align-items: center;
   justify-content: center;

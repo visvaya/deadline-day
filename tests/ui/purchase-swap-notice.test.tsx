@@ -22,8 +22,8 @@ const openOffer = (): GameState => {
   return gameReducer(state, { type: "OPEN_OFFERS" });
 };
 
-/** The text of the offer window's notice, for a card of the given type. */
-const notice = (typ: OfferType, replacesPurchase: boolean): string => {
+/** What the "?" beside the sender's sentence explains, or null without one. */
+const help = (typ: OfferType, replacesPurchase: boolean): string | null => {
   const state = openOffer();
   const markup = renderToStaticMarkup(
     createElement(OfferWindowScreen, {
@@ -34,18 +34,21 @@ const notice = (typ: OfferType, replacesPurchase: boolean): string => {
     })
   );
   const page = new DOMParser().parseFromString(markup, "text/html");
-  return page.querySelector("main > [role='status']")!.textContent;
+  const trigger = page.querySelector(
+    '.dd-offer-sender [data-dd-action="zamiana-objasnienie"][aria-label="Dlaczego ta oferta"]'
+  );
+  if (!trigger) return null;
+  return page.getElementById(trigger.getAttribute("aria-describedby")!)!.textContent;
 };
 
-describe("the notice on a card that took a purchase's place", () => {
-  test("says which purchase was out of reach, and on a sale why a bid arrives", () => {
-    expect(notice("SPRZEDAZ", true)).toBe(
-      "Trafił się zakup, na który cię nie stać. Kluby pytają o twoich zawodników."
-    );
-    expect(notice("PRZEDLUZENIE", true)).toBe("Trafił się zakup, na który cię nie stać.");
+describe("a card that took a purchase's place", () => {
+  test("explains itself behind a question mark in the sender strip", () => {
+    for (const typ of ["SPRZEDAZ", "PRZEDLUZENIE", "WOLNY"] as const) {
+      expect(help(typ, true)).toBe("Nie stać cię na zakup, więc zamiast niego ta oferta.");
+    }
   });
 
-  test("is an empty live region on any other card", () => {
-    expect(notice("SPRZEDAZ", false)).toBe("");
+  test("leaves every other card without the mark", () => {
+    expect(help("SPRZEDAZ", false)).toBeNull();
   });
 });
