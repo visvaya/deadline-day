@@ -145,6 +145,61 @@ test("prints every symbol in a font stack that ends in the game's own drawing", 
   expect(await symbolsOnScreen(page)).toEqual(DRAWN_HERE);
 });
 
+/**
+ * The stroke width of each sample, as a share of its type size: at every inked pixel the shortest way
+ * across the ink in four directions, and of those the middle one.
+ */
+const strokesOf = (page: Page, samples: readonly (readonly [string, number])[]) =>
+  page.evaluate(async (wanted) => {
+    const [side, size] = [600, 400];
+    const widths: number[] = [];
+    for (const [glyph, weight] of wanted) {
+      const font = `${weight} ${size}px "Figtree", "Deadline Symbols"`;
+      await document.fonts.load(font, glyph);
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = side;
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("Cannot draw a glyph");
+      context.font = font;
+      context.fillText(glyph, 80, 450);
+      const alpha = context.getImageData(0, 0, side, side).data;
+      const inked = (x: number, y: number) =>
+        x >= 0 && y >= 0 && x < side && y < side && (alpha[(y * side + x) * 4 + 3] ?? 0) > 127;
+      const run = (x: number, y: number, dx: number, dy: number) => {
+        let length = 1;
+        for (const sign of [1, -1]) {
+          for (let step = 1; inked(x + sign * step * dx, y + sign * step * dy); step++) length++;
+        }
+        return length * Math.hypot(dx, dy);
+      };
+      const across: number[] = [];
+      for (let y = 0; y < side; y += 2) {
+        for (let x = 0; x < side; x += 2) {
+          if (!inked(x, y)) continue;
+          across.push(
+            Math.min(run(x, y, 1, 0), run(x, y, 0, 1), run(x, y, 1, 1), run(x, y, 1, -1))
+          );
+        }
+      }
+      across.sort((a, b) => a - b);
+      widths.push((across[Math.floor(across.length / 2)] ?? 0) / size);
+    }
+    return widths;
+  }, samples);
+
+test("draws ≈ and ✓ as thick as what they stand with", async ({ page }) => {
+  await openGame(page);
+  // "≈" is set at 5/6 of the age's type size, and a squad tile sets the age at weight 600.
+  const [wave = 0, digit = 0, tick = 0, cross = 0] = await strokesOf(page, [
+    ["≈", 700],
+    ["2", 600],
+    ["✓", 700],
+    ["✕", 700],
+  ]);
+  expect(Math.abs((wave * 5) / 6 / digit - 1), `≈ ${wave} against ${digit}`).toBeLessThan(0.12);
+  expect(Math.abs(tick / cross - 1), `✓ ${tick} against ✕ ${cross}`).toBeLessThan(0.12);
+});
+
 type Ink = { left: number; right: number; bottom: number; width: number; height: number };
 
 /**

@@ -94,8 +94,8 @@ def hollow_star(pen):
 
 
 def wave(pen, middle):
-    """One stroke of the approximate-equality sign, 90 thick."""
-    left, width, half = 27, 660, 45
+    """One stroke of the approximate-equality sign."""
+    left, width, half = 27, 660, 66
 
     def x(share):
         return round(left + width * share)
@@ -115,9 +115,10 @@ def almost_equal(pen):
 
 
 # code point: (advance width, outline). Apart from the arrow and the two age triangles, the sizes follow
-# what the game showed when these characters came from system fonts. Most stand in bold text, where a
-# browser thickens such a borrowed glyph, so their strokes are heavier than a regular face would have.
-# The stars stand in a bold row and in a regular one, so their size is between the two.
+# what the game showed when these characters came from system fonts. The strokes are as thick as what a
+# symbol stands with: "≈" as the age digits of a squad tile (weight 600, the symbol set at 5/6 of
+# their size), the check as the cross beside it in a notification. The stars stand in a bold row and in
+# a regular one, so their size is between the two.
 GLYPHS = {
     0x2195: (sum(ARROW_BEARINGS) + ARROW_WIDTH, arrow()),
     0x2248: (687 + AGE_MARK_RIGHT_BEARING, almost_equal),
@@ -138,7 +139,7 @@ GLYPHS = {
     0x2713: (
         1000,
         polygon(
-            (205, 345), (313, 405), (428, 185), (852, 745), (902, 708), (445, 40), (362, 40)
+            (205, 345), (313, 405), (428, 185), (852, 745), (952, 670), (475, 40), (362, 40)
         ),
     ),
     0x2715: (

@@ -688,7 +688,7 @@ button.dd-player-tile:hover {
   display: inline-flex;
   align-items: baseline;
   font-size: 8.5px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.01em;
 }
 
@@ -719,7 +719,9 @@ button.dd-player-tile:hover {
 .dd-player-age {
   color: var(--text-faint);
   font-size: 9px;
-  font-weight: 400;
+  /* As heavy to the eye as the change on the other side of the rating, which
+     is set at 700 and in smaller type. */
+  font-weight: 600;
   letter-spacing: 0;
 }
 
@@ -3835,6 +3837,8 @@ button.dd-player-tile:hover {
   justify-self: end;
   align-items: baseline;
   gap: var(--rating-inner-gap);
+  /* As on a squad tile. */
+  font-weight: 600;
 }
 
 /* Same tone scale as the squad tile: one colour, one meaning, everywhere. */

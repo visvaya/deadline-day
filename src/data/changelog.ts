@@ -31,6 +31,7 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
       "Zamiast kropki przy ocenie stoi strzałka: „↕0” to brak zmiany, „↕?” to brak danych.",
       "Znaki przy wieku (▲, ≈, ▼) pasują wielkością do cyfr.",
       "Strzałki, trójkąty i gwiazdki wyglądają tak samo na każdym telefonie.",
+      "Po obu stronach oceny znaki są podobnej grubości.",
     ],
   },
   {

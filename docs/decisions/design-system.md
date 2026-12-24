@@ -14,7 +14,7 @@ Nigdy `fonts.googleapis.com` ani inny zewnętrzny host — zakaz pobierania font
 
 **Znaki spoza Figtree rysuje gra** (decyzja właściciela z 2026-12-24: symbole wyglądają tak samo na każdym urządzeniu). `↕ ▲ ▼ ≈ ▴ ▾ ✓ ✕ ★ ☆` nie ma w plikach Figtree, więc każdy telefon brał je z własnego fontu, w innym kształcie i rozmiarze. Ich obrysy są w `scripts/build-symbols-font.py`, a wynik w `src/ui/fonts/symbols.woff2` (rodzina „Deadline Symbols” w tym samym stosie co Figtree). Nowy znak w tekście gry, którego nie ma w żadnym z tych plików, nie przejdzie testu `tests/ui/font-coverage.test.ts`: dopisz go do skryptu i wygeneruj font.
 
-Grubości: **400** tekst, **700** etykiety i wyróżnienia w zdaniu, **800** nazwiska, liczby i tytuły. Nic pośredniego.
+Grubości: **400** tekst, **700** etykiety i wyróżnienia w zdaniu, **800** nazwiska, liczby i tytuły. Nic pośredniego. Wyjątek przy ocenie (decyzja właściciela z 2026-12-24): wiek na kafelku i w raporcie pozycji ma **600**, a zmiana oceny **700**, żeby obie strony oceny ważyły dla oka tyle samo.
 
 Wszystkie cyfry, które stoją w kolumnie albo się zmieniają, dostają `font-variant-numeric: tabular-nums`. Bez tego licznik sekund i kwoty skaczą.
 
@@ -175,6 +175,8 @@ W szufladzie przewija się **dokładnie jeden pojemnik**: treść. Lista raport�
 **Glif wieku w wierszu zostaje wygaszony i nie wolno go nazwać „potencjałem".** Liczy się wyłącznie z wieku i pozycji; kolorowanie go łamałoby regułę „jeden kolor = jedno znaczenie", bo zielone `▼` czytałoby się jak dobra wiadomość o zawodniku po szczycie. Kolor niesie liczbowa zmiana oceny, bo ona jest zmierzoną różnicą, a nie etykietą.
 
 ## Znaki przy ocenie
+
+Kreska `≈` jest tak gruba jak cyfry wieku obok, a `✓` jak `✕` obok (obrysy w `scripts/build-symbols-font.py`).
 
 Obok oceny stoi zmiana: `+3`, `−2`, `↕0` (bez zmian) albo `↕?` (brak danych) – decyzja właściciela z 2026-12-24. Kropka, która stała przed `0` i `?`, zniknęła.
 
