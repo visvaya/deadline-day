@@ -126,7 +126,7 @@ export const SIZE_EXCEPTIONS: Readonly<Record<string, Partial<Record<SizeRule, n
   "src/ui/screens/season-end-screen.tsx": { "max-lines-per-function": 245, complexity: 28 },
   "src/ui/screens/final-screen.tsx": { "max-lines-per-function": 214, complexity: 23 },
   "src/ui/components/offer-card.tsx": { "max-lines-per-function": 196, complexity: 38 },
-  "src/logic/offers.ts": { "max-lines-per-function": 176, complexity: 31, "max-params": 9 },
+  "src/logic/offers.ts": { "max-params": 8 },
   "src/logic/epilogue.ts": { "max-lines-per-function": 165 },
   "src/ui/components/info-popover.tsx": { "max-lines-per-function": 162 },
   "src/ui/screens/market-screen.tsx": { "max-lines-per-function": 160 },

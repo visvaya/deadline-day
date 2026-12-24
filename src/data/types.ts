@@ -751,6 +751,8 @@ export type OfferReportContext = {
   /** The club's report memory, so an offer for one of our own players reads
    * the SAME verdict the squad drawer shows him. */
   staffMemory: Record<string, StaffMemo>;
+  /** A European campaign raises the cover a position needs. */
+  inEurope: boolean;
 };
 
 export type AnalystBundleDefinition = {

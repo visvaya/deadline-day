@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 
 import { FORMACJE } from "../../src/data/positions";
 import type { Player, PositionCode } from "../../src/data/types";
-import { positionQuality } from "../../src/logic/position-quality";
+import { positionQuality, ratePositions, weakestPosition } from "../../src/logic/position-quality";
 
 /**
  * Cover wanted scales with the formation's slot count for the position
@@ -88,5 +88,50 @@ describe("positionQuality rates the starters by all the slots the formation requ
     const weakOthers = others.map((player) => ({ ...player, ovr: 50 }));
     const squad = [...weakOthers, at("ŚO", 94, "a"), at("ŚO", 94, "b")];
     expect(positionQuality(squad, formation, "ŚO", false)).toBe("słaba");
+  });
+});
+
+describe("weakestPosition", () => {
+  const formation = FORMACJE["4-3-3"];
+  /** Every position covered by one reserve, so every label starts equal. */
+  const covered = squadFor(
+    "4-3-3",
+    formation.pozycje.map((slot) => at(slot.kod, 68, `res-${slot.kod}`))
+  );
+  const weakest = (squad: readonly Player[]) =>
+    weakestPosition(ratePositions(squad, formation, false));
+  const older = (squad: readonly Player[], poz: PositionCode, wiek: number) =>
+    squad.map((player) => (player.poz === poz ? { ...player, wiek } : player));
+  const withoutReserve = (squad: readonly Player[], poz: PositionCode) =>
+    squad.filter((player) => player.id !== `res-${poz}`);
+
+  test("the worst label wins, however young the starters on it are", () => {
+    const squad = older(withoutReserve(covered, "N"), "BR", 34);
+    expect(weakest(squad)).toBe("N");
+  });
+
+  test("among equal labels the older starters come first", () => {
+    const squad = older(withoutReserve(withoutReserve(covered, "LO"), "N"), "N", 31);
+    expect(weakest(squad)).toBe("N");
+  });
+
+  test("then a position without a reserve comes before one with cover", () => {
+    // Two equally poor starters, both rated "słaba": LO has a reserve far
+    // below him, N nobody at all.
+    const squad = withoutReserve(withoutReserve(covered, "LO"), "N")
+      .map((player) =>
+        player.poz === "LO" || player.poz === "N" ? { ...player, ovr: 40 } : player
+      )
+      .concat(at("LO", 20, "res-LO"));
+    const ratings = ratePositions(squad, formation, false);
+    expect(ratings.filter((r) => r.quality === "słaba").map((r) => r.position)).toEqual([
+      "LO",
+      "N",
+    ]);
+    expect(weakest(squad)).toBe("N");
+  });
+
+  test("a full tie falls to the formation's own order", () => {
+    expect(weakest(covered)).toBe(formation.pozycje[0]?.kod);
   });
 });

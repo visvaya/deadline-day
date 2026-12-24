@@ -25,6 +25,7 @@ import {
 import { zaokr } from "./format";
 import { createPlayer, marketValue } from "./player";
 import { pickMarketPosition } from "./market";
+import { ratePositions, weakestPosition, type PositionRating } from "./position-quality";
 import { pick, rand, type Rng } from "./rng";
 import { playerWage } from "./wages";
 import { createStaffAssessment } from "./staff-assessment";
@@ -51,22 +52,6 @@ export const extensionWage = (offer: Offer, stalls: number): number =>
   zaokr(offer.cena * (1 + KARA_PLACA * stalls), 2);
 
 /**
- * Mirrors prototype's losujKarte :140-192, restructured for a fifth window
- * position: PANIC only ever draws as
- * the window's last card, so it never contradicts a "market obfity" signal
- * shown moments earlier on a KUPNO card. Thresholds differ by lastCard but
- * the single rng.next() draw and per-branch draw order are unchanged.
- *
- * `kasa` caps a KUPNO/PANIC card's price at kasa * PURCHASE_PRICE_CAP, so a
- * successful haggle (HAGGLE_FEE_DISCOUNT off) always closes the deal - only
- * applied when kasa > 0, since a negative cap would be meaningless.
- *
- * `sezon` decides PRZEDLUZENIE eligibility. In season 1 nobody qualifies
- * (the starting squad needs a season to pass first) - a PRZEDLUZENIE roll
- * with no eligible candidate falls through to KUPNO instead, a substitution
- * rule rather than a separate distribution.
- */
-/**
  * The three card types that bring a player in from outside the club. Shared
  * by the generator, the reducer, the simulator and the UI so "is this a
  * signing?" is answered in exactly one place - the same lesson `formation`
@@ -82,187 +67,201 @@ export const isExternalSigningType = (type: OfferType): boolean =>
  */
 export const MAX_DISPLAYABLE_OFFER_ATTEMPTS = 12;
 
-/**
- * Exported so tests can force a specific card type without standing up the
- * full retry loop in `rollOffer` - `forcedType` already exists for the
- * bounded fallback below, and forcing it directly from a test is the same
- * capability, not a new one.
- */
-export const rollOfferCandidate = (
-  rng: Rng,
-  kadra: readonly Player[],
-  rynek: Market,
-  formation: Formation,
-  context: OfferReportContext,
-  lastCard: boolean,
-  kasa: number,
-  sezon: number,
-  forcedType?: OfferType
-): Offer => {
+/** What every attempt at one card is drawn against. */
+export type CardTable = {
+  kadra: readonly Player[];
+  rynek: Market;
+  formation: Formation;
+  context: OfferReportContext;
+  positions: readonly PositionRating[];
+  /** PANIC only ever draws as the window's last card. */
+  lastCard: boolean;
+  /** Caps a KUPNO or PANIC price at kasa * PURCHASE_PRICE_CAP, so a successful
+   * haggle (HAGGLE_FEE_DISCOUNT off) always closes the deal - only applied
+   * when kasa > 0, since a negative cap would be meaningless. */
+  kasa: number;
+  /** Decides PRZEDLUZENIE eligibility. In season 1 nobody qualifies (the
+   * starting squad needs a season to pass first). */
+  sezon: number;
+};
+
+/** The card before its reports and source club are written on it. */
+type Terms = Pick<Offer, "typ" | "zawodnik" | "cena" | "buyer">;
+
+/** An outside club a player comes from, drawn before he exists. */
+type Source = ReturnType<typeof pickSourceClub>;
+
+const drawOfferType = (rng: Rng, lastCard: boolean): OfferType => {
   const r = rng.next();
-  let typ: OfferType = lastCard
-    ? r < 0.3
-      ? "KUPNO"
-      : r < 0.51
-        ? "SPRZEDAZ"
-        : r < 0.6375
-          ? "PRZEDLUZENIE"
-          : r < 0.75
-            ? "WOLNY"
-            : "PANIC"
-    : r < 0.4
-      ? "KUPNO"
-      : r < 0.68
-        ? "SPRZEDAZ"
-        : r < 0.85
-          ? "PRZEDLUZENIE"
-          : "WOLNY";
-
-  // Only the bounded fallback sets this. The draw above still happens, so a
-  // forced card consumes the same rng as any other; everything below - the
-  // position, the player, the price, the source club and both reports - goes
-  // down the ordinary branch for that type.
-  if (forcedType) typ = forcedType;
-
-  const eligibleExtensions = typ === "PRZEDLUZENIE" ? eligibleForExtension(kadra, sezon) : [];
-  if (typ === "PRZEDLUZENIE" && eligibleExtensions.length === 0) typ = "KUPNO";
-
-  // Drawn here, before the player exists, because the club decides how good
-  // he is. Only for the three cards that name an outside club; PRZEDLUZENIE
-  // and SPRZEDAZ are our own players and take their context from our club.
-  const isOwnPlayer = typ === "SPRZEDAZ" || typ === "PRZEDLUZENIE";
-  const sourceCtx = isOwnPlayer
-    ? null
-    : pickSourceClub(rng, context.membership, context.userClubId);
-
-  const capPurchasePrice = (cena: number): number =>
-    kasa > 0 ? Math.min(cena, zaokr(kasa * PURCHASE_PRICE_CAP, 2)) : cena;
-
-  let karta: Omit<Offer, "staffAssessment" | "analystReport" | "sourceClub" | "buyer">;
-  let buyer: SaleBuyer | null = null;
-
-  if (typ === "PRZEDLUZENIE") {
-    const poz = pickMarketPosition(rng, rynek, formation, "sprzedaz");
-    const onPoz = eligibleExtensions.filter((z) => z.poz === poz);
-    const z = onPoz.length ? pick(rng, onPoz) : pick(rng, eligibleExtensions);
-    const zadanie = zaokr(
-      playerWage(z) * rand(rng, EXTENSION_WAGE_ASK_MIN, EXTENSION_WAGE_ASK_MAX),
-      2
-    );
-    karta = {
-      typ: "PRZEDLUZENIE",
-      zawodnik: z,
-      cena: zadanie,
-    };
-  } else if (typ === "KUPNO") {
-    const poz = pickMarketPosition(rng, rynek, formation, "kupno");
-    const z = createPlayer(
-      rng,
-      rng.next() < 0.52 ? "mlody" : "gotowy",
-      poz,
-      undefined,
-      sourceCtx?.clubOvr
-    );
-    const cena = capPurchasePrice(
-      zaokr(
-        marketValue(z.ovr, z.wiek, z.poz) *
-          rand(rng, 0.9, 1.5) *
-          RYNEK_OPIS[rynek[poz]].mnoznikCeny,
-        2
-      )
-    );
-    karta = {
-      typ: "KUPNO",
-      zawodnik: z,
-      cena,
-    };
-  } else if (typ === "SPRZEDAZ") {
-    const poz = pickMarketPosition(rng, rynek, formation, "sprzedaz");
-    const naPoz = kadra.filter((z) => z.poz === poz);
-    const z = naPoz.length ? pick(rng, naPoz) : pick(rng, kadra);
-    // Replaces rand(1.0, 1.6): one deviation per card, drawn before any buyer
-    // is known. The buyer's name now explains the rest of the price.
-    const deviation = rand(rng, SALE_PRICE_DEVIATION_MIN, SALE_PRICE_DEVIATION_MAX);
-    const baseFee =
-      marketValue(z.ovr, z.wiek, z.poz) * RYNEK_OPIS[rynek[z.poz]].mnoznikCeny * deviation;
-    const pool = qualifiedPool(
-      priceCandidates(baseFee, [
-        ...domesticCandidates(context.membership, context.userClubId),
-        ...FOREIGN_CANDIDATES,
-      ])
-    );
-    // Replaces pick(buyers(...)): still one draw, now among those who can pay.
-    const chosen = pick(rng, pool);
-    buyer = { clubId: chosen.clubId, name: chosen.name, origin: chosen.origin };
-    karta = {
-      typ: "SPRZEDAZ",
-      zawodnik: z,
-      cena: chosen.price,
-    };
-  } else if (typ === "WOLNY") {
-    const poz = pickMarketPosition(rng, rynek, formation, "kupno");
-    const z = createPlayer(rng, "weteran", poz, undefined, sourceCtx?.clubOvr);
-    karta = {
-      typ: "WOLNY",
-      zawodnik: z,
-      cena: 0,
-    };
-  } else {
-    const poz = pickMarketPosition(rng, rynek, formation, "kupno", ["obfity"]);
-    const z = createPlayer(
-      rng,
-      rng.next() < 0.5 ? "gotowy" : "mlody",
-      poz,
-      undefined,
-      sourceCtx?.clubOvr
-    );
-    const cena = capPurchasePrice(
-      zaokr(marketValue(z.ovr, z.wiek, z.poz) * rand(rng, 2.2, 3.0), 2)
-    );
-    karta = {
-      typ: "PANIC",
-      zawodnik: z,
-      cena,
-    };
+  if (lastCard) {
+    if (r < 0.3) return "KUPNO";
+    if (r < 0.51) return "SPRZEDAZ";
+    if (r < 0.6375) return "PRZEDLUZENIE";
+    return r < 0.75 ? "WOLNY" : "PANIC";
   }
+  if (r < 0.4) return "KUPNO";
+  if (r < 0.68) return "SPRZEDAZ";
+  return r < 0.85 ? "PRZEDLUZENIE" : "WOLNY";
+};
 
-  // Generate reports for the offer
-  const source = isOwnPlayer ? "coach" : "scout";
+const cappedPrice = (cena: number, kasa: number): number =>
+  kasa > 0 ? Math.min(cena, zaokr(kasa * PURCHASE_PRICE_CAP, 2)) : cena;
+
+const purchaseCard = (rng: Rng, table: CardTable, source: Source): Terms => {
+  const poz = pickMarketPosition(rng, table.rynek, table.formation, "kupno");
+  const z = createPlayer(
+    rng,
+    rng.next() < 0.52 ? "mlody" : "gotowy",
+    poz,
+    undefined,
+    source.clubOvr
+  );
+  const cena = cappedPrice(
+    zaokr(
+      marketValue(z.ovr, z.wiek, z.poz) *
+        rand(rng, 0.9, 1.5) *
+        RYNEK_OPIS[table.rynek[poz]].mnoznikCeny,
+      2
+    ),
+    table.kasa
+  );
+  return { typ: "KUPNO", zawodnik: z, cena, buyer: null };
+};
+
+const panicCard = (rng: Rng, table: CardTable, source: Source): Terms => {
+  // The club's need decides, on a glutted market too.
+  const poz = weakestPosition(table.positions);
+  const z = createPlayer(
+    rng,
+    rng.next() < 0.5 ? "gotowy" : "mlody",
+    poz,
+    undefined,
+    source.clubOvr
+  );
+  const cena = cappedPrice(
+    zaokr(marketValue(z.ovr, z.wiek, z.poz) * rand(rng, 2.2, 3.0), 2),
+    table.kasa
+  );
+  return { typ: "PANIC", zawodnik: z, cena, buyer: null };
+};
+
+const freeAgentCard = (rng: Rng, table: CardTable, source: Source): Terms => {
+  const poz = pickMarketPosition(rng, table.rynek, table.formation, "kupno");
+  const z = createPlayer(rng, "weteran", poz, undefined, source.clubOvr);
+  return { typ: "WOLNY", zawodnik: z, cena: 0, buyer: null };
+};
+
+const saleCard = (rng: Rng, table: CardTable): Terms => {
+  const { kadra, rynek, formation, context } = table;
+  const poz = pickMarketPosition(rng, rynek, formation, "sprzedaz");
+  const naPoz = kadra.filter((z) => z.poz === poz);
+  const z = naPoz.length ? pick(rng, naPoz) : pick(rng, kadra);
+  // Replaces rand(1.0, 1.6): one deviation per card, drawn before any buyer
+  // is known. The buyer's name now explains the rest of the price.
+  const deviation = rand(rng, SALE_PRICE_DEVIATION_MIN, SALE_PRICE_DEVIATION_MAX);
+  const baseFee =
+    marketValue(z.ovr, z.wiek, z.poz) * RYNEK_OPIS[rynek[z.poz]].mnoznikCeny * deviation;
+  const pool = qualifiedPool(
+    priceCandidates(baseFee, [
+      ...domesticCandidates(context.membership, context.userClubId),
+      ...FOREIGN_CANDIDATES,
+    ])
+  );
+  // Replaces pick(buyers(...)): still one draw, now among those who can pay.
+  const chosen = pick(rng, pool);
+  const buyer: SaleBuyer = { clubId: chosen.clubId, name: chosen.name, origin: chosen.origin };
+  return { typ: "SPRZEDAZ", zawodnik: z, cena: chosen.price, buyer };
+};
+
+const extensionCard = (rng: Rng, table: CardTable, eligible: readonly Player[]): Terms => {
+  const poz = pickMarketPosition(rng, table.rynek, table.formation, "sprzedaz");
+  const onPoz = eligible.filter((z) => z.poz === poz);
+  const z = onPoz.length ? pick(rng, onPoz) : pick(rng, eligible);
+  const zadanie = zaokr(
+    playerWage(z) * rand(rng, EXTENSION_WAGE_ASK_MIN, EXTENSION_WAGE_ASK_MAX),
+    2
+  );
+  return { typ: "PRZEDLUZENIE", zawodnik: z, cena: zadanie, buyer: null };
+};
+
+/** A card for a player from outside the club, with the club he comes from.
+ * The club is drawn before the player exists, because it decides how good he
+ * is. */
+const externalOffer = (rng: Rng, table: CardTable, typ: "KUPNO" | "PANIC" | "WOLNY"): Offer => {
+  const source = pickSourceClub(rng, table.context.membership, table.context.userClubId);
+  const build = typ === "KUPNO" ? purchaseCard : typ === "PANIC" ? panicCard : freeAgentCard;
+  const card = build(rng, table, source);
+  // The name and the tier come from the same draw by construction, so the card
+  // and the analyst report's "Poziom klubu" line can never name different
+  // places.
+  return withReports(table, card, "scout", source.clubName, source.contextTier);
+};
+
+/** A card about one of our own players: no source club, read against our own
+ * squad instead. */
+const ownOffer = (table: CardTable, card: Terms): Offer =>
+  withReports(table, card, "coach", null, analystContextTier(table.context.currentClubOvr));
+
+const withReports = (
+  table: CardTable,
+  card: Terms,
+  source: "scout" | "coach",
+  sourceClub: string | null,
+  contextTier: Source["contextTier"]
+): Offer => {
+  const { context } = table;
   // One memo, whichever screen asks. offers.ts reads our own players as the
   // coach on a SPRZEDAZ or PRZEDLUZENIE card, so the card and the squad
   // drawer have to be handed the same entry or the same player gets two
   // different opinions in one season.
   const staffAssessment = createStaffAssessment(
-    karta.zawodnik,
+    card.zawodnik,
     context.period,
     source,
-    context.staffMemory[karta.zawodnik.id] ?? null
+    context.staffMemory[card.zawodnik.id] ?? null
   );
-
-  // The name and the tier come from the same draw by construction, so the card
-  // and the analyst report's "Poziom klubu" line can never name different
-  // places. Our own players (SPRZEDAZ, PRZEDLUZENIE) have no source club and
-  // are read against our own squad instead.
-  const contextTierValue = sourceCtx
-    ? sourceCtx.contextTier
-    : analystContextTier(context.currentClubOvr);
-  const sourceClub = sourceCtx ? sourceCtx.clubName : null;
-
   // Our own players get their real playing time; players elsewhere do not,
   // because we do not pick their teams. Without this the same player would
   // read one set of minutes on a SPRZEDAZ card and another in the squad
   // drawer, in the same window.
-  const playingTime = isOwnPlayer
-    ? squadPlayingTime(kadra, formation).get(karta.zawodnik.id)
-    : undefined;
+  const playingTime =
+    source === "coach"
+      ? squadPlayingTime(table.kadra, table.formation).get(card.zawodnik.id)
+      : undefined;
   const analystReport = createAnalystReport(
-    karta.zawodnik,
+    card.zawodnik,
     context.period,
-    contextTierValue,
+    contextTier,
     playingTime
   );
+  return { ...card, staffAssessment, analystReport, sourceClub };
+};
 
-  return { ...karta, staffAssessment, analystReport, sourceClub, buyer };
+/**
+ * One card, not yet judged. A PRZEDLUZENIE roll with no eligible candidate
+ * falls through to KUPNO, a substitution rule rather than a separate
+ * distribution.
+ *
+ * Exported so tests can force a specific card type without standing up the
+ * full retry loop in `rollOffer` - `forcedType` already exists for the
+ * bounded fallback below, and forcing it directly from a test is the same
+ * capability, not a new one.
+ */
+export const rollOfferCandidate = (rng: Rng, table: CardTable, forcedType?: OfferType): Offer => {
+  // Only the bounded fallback sets forcedType. The draw still happens, so a
+  // forced card consumes the same rng as any other; everything after it goes
+  // down the ordinary branch for that type.
+  const rolled = drawOfferType(rng, table.lastCard);
+  const typ = forcedType ?? rolled;
+
+  if (typ === "PRZEDLUZENIE") {
+    const eligible = eligibleForExtension(table.kadra, table.sezon);
+    return eligible.length
+      ? ownOffer(table, extensionCard(rng, table, eligible))
+      : externalOffer(rng, table, "KUPNO");
+  }
+  if (typ === "SPRZEDAZ") return ownOffer(table, saleCard(rng, table));
+  return externalOffer(rng, table, typ);
 };
 
 /**
@@ -315,8 +314,18 @@ export const rollOffer = (
   kasa: number,
   sezon: number
 ): Offer => {
-  const draw = (forcedType?: OfferType): Offer =>
-    rollOfferCandidate(rng, kadra, rynek, formation, context, lastCard, kasa, sezon, forcedType);
+  const table: CardTable = {
+    kadra,
+    rynek,
+    formation,
+    context,
+    // Rated once per card: every attempt at it faces the same squad.
+    positions: ratePositions(kadra, formation, context.inEurope),
+    lastCard,
+    kasa,
+    sezon,
+  };
+  const draw = (forcedType?: OfferType): Offer => rollOfferCandidate(rng, table, forcedType);
 
   return selectDisplayableOffer(
     draw,

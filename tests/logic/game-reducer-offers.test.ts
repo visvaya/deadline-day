@@ -97,12 +97,11 @@ test("a sale offer always names a player currently in the squad", () => {
 });
 
 /**
- * PANIC exists to signal a desperate, overpriced move - it must never share
- * a card with an "obfity" (bargain) market reading, and it must only ever
+ * PANIC exists to signal a desperate, overpriced move: it must only ever
  * appear as the window's last card, so it reads as a closing squeeze rather
  * than a random draw.
  */
-test("PANIC only ever draws as a window's last card, never on an obfity position", () => {
+test("PANIC only ever draws as a window's last card", () => {
   let panicSeen = 0;
   let panicOnLastCard = 0;
   let lastCardCount = 0;
@@ -140,7 +139,6 @@ test("PANIC only ever draws as a window's last card, never on an obfity position
       panicSeen += 1;
       expect(isLastCard).toBe(true);
       panicOnLastCard += 1;
-      expect(state.rynek[state.karta!.zawodnik.poz]).not.toBe("obfity");
     }
     return "pass";
   });

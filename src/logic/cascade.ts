@@ -30,6 +30,7 @@ export const drawOffer = (rng: Rng, state: GameState): Offer => {
     currentClubOvr: baseSquadStrength(state.kadra, null, formacja),
     membership: state.membership,
     staffMemory: state.staffMemory,
+    inEurope: state.europeanCup !== null,
   };
   return rollOffer(
     rng,
