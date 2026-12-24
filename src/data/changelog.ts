@@ -29,7 +29,7 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
     date: "2026-12-24",
     notes: [
       "Na karcie oferty słowo „ocena” stoi nad liczbą.",
-      "Wiadomość o zakupie, na który cię nie stać, jest teraz w karcie oferty i mówi prościej.",
+      "Czemu zamiast zakupu przyszła inna oferta, wyjaśnia znak „?” na karcie.",
     ],
   },
   {

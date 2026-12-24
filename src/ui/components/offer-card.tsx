@@ -29,6 +29,7 @@ import {
 } from "./player-tile-utils";
 import { Tile } from "./tile";
 import { PlayerReports } from "./player-reports";
+import { InfoPopover } from "./info-popover";
 
 const OFFER_DETAILS: Record<
   Offer["typ"],
@@ -505,10 +506,15 @@ export const OfferCard = ({
         {senderVisual && <SenderClubMark visual={senderVisual} />}
         <span className="dd-st">
           {sender}
-          {/* Always in the page, so a screen reader hears it when such a card arrives. */}
-          <span className="dd-offer-swap" role="status">
-            {offer.replacesPurchase && <span key={offer.zawodnik.id}>{PURCHASE_SWAP_MESSAGE}</span>}
-          </span>
+          {offer.replacesPurchase && (
+            /* Keyed by the offer, so an open panel does not carry over to the next card. */
+            <InfoPopover
+              key={offer.zawodnik.id}
+              text={PURCHASE_SWAP_MESSAGE}
+              label="Dlaczego ta oferta"
+              action="zamiana-objasnienie"
+            />
+          )}
         </span>
         {timer && (
           <span className="dd-offer-clock">

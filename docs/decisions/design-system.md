@@ -118,7 +118,7 @@ Nazwa klubu i rozgrywki europejskie stoją nad HUD-em jako **słowa**, więc lim
 Jedna gramatyka dla wszystkich czterech typów, w tej kolejności:
 
 ```text
-pasek nadawcy: herb klubu (i flaga przy obcym kupcu) + zdanie (i ewentualnie drugie) + zegar
+pasek nadawcy: herb klubu (i flaga przy obcym kupcu) + zdanie (i ewentualnie „?”) + zegar
 ─────────────────────────────────────────
 [koszulka]  typ · pozycja (skrótem: POM, ŚO, ŚN)    „ocena” · zmiana
             nazwisko                                 ocena (duża liczba)
@@ -129,7 +129,7 @@ ocena sztabu (Staff Assessment) — zawsze obecna, semantyka zależna od wieku
 raport analityka (Analyst Report) — dwie metryki
 ```
 
-**Karta, która zastąpiła zakup** (na który klubu nie stać), ma w pasku nadawcy drugie, mniejsze zdanie: „Nie stać cię na zakup, więc zamiast niego ta oferta.” Zdanie należy do karty, nie stoi nad nią (decyzja właściciela z 2026-12-24).
+**Karta, która zastąpiła zakup** (na który klubu nie stać), ma przy zdaniu nadawcy znak „?”. Pod nim: „Nie stać cię na zakup, więc zamiast niego ta oferta.” Zdanie nie stoi nad kartą ani nie powiększa paska (decyzja właściciela z 2026-12-24). Panel otwiera się w dół, bo karta ucina to, co wychodzi poza nią.
 
 **Góra karty ma trzy kolumny** (decyzja właściciela z 2026-12-24): koszulka, kto to jest, dwie liczby do oceny. Ocena jest duża i w kolorze swojego pasma. Nad nią słowo „ocena”, w jednej linii z typem oferty, pod nią wiek ze strzałką (decyzja właściciela z 2026-12-24). Zmiana oceny własnego zawodnika stoi przy słowie „ocena”, a nie przy liczbie, bo dwucyfrowa zmiana wychodziłaby tam poza krawędź karty. Przy 340 px i węziej nazwisko ma 23 px. Linia pod nazwiskiem to klub z herbem, a u wolnego agenta „ostatnio X” (etykieta typu mówi już, że nie ma klubu). Na kartach własnych zawodników nazwy naszego klubu się nie powtarza: sprzedaż nie ma tej linii, przedłużenie pokazuje sam staż.
 

@@ -1059,6 +1059,7 @@ button.dd-player-tile:hover {
 }
 
 .dd-offer-sender {
+  position: relative;
   display: flex;
   min-height: 48px;
   padding: 9px 13px;
@@ -1102,13 +1103,11 @@ button.dd-player-tile:hover {
   flex: 1 1 auto;
 }
 
-.dd-offer-swap {
-  display: block;
-  font-size: 11.5px;
-}
-
-.dd-offer-swap:not(:empty) {
-  margin-top: 3px;
+/* The strip is at the top of a card that clips what leaves it, so the panel
+   opens downwards here. */
+.dd-offer-sender .dd-info-popover-panel {
+  top: calc(100% + 6px);
+  bottom: auto;
 }
 
 .dd-offer-clock {
