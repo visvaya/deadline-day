@@ -73,3 +73,35 @@ describe("PANIC", () => {
     expect(new Set(panics.map((offer) => offer.zawodnik.poz))).toEqual(new Set(["N"]));
   });
 });
+
+describe("position weights", () => {
+  // LS is słaba (a poor starter, no reserve), PS średnia (a reserve far below
+  // the starter), every other position dobra.
+  const squad = without(evenSquad(), "LS").map((player) =>
+    player.poz === "LS" || player.id === "res-PS" ? { ...player, ovr: 55 } : player
+  );
+  const cards = deals(6000, { squad });
+  const perPosition = (types: readonly Offer["typ"][]) => {
+    const drawn = cards.filter((offer) => types.includes(offer.typ));
+    return (poz: PositionCode) => drawn.filter((offer) => offer.zawodnik.poz === poz).length;
+  };
+
+  test("buying cards come for the positions in poor shape", () => {
+    const count = perPosition(["KUPNO", "WOLNY"]);
+
+    // 1.5 : 1 : 0.5 on a quiet market, so three and two times a good one.
+    expect(count("LS") / count("N")).toBeGreaterThan(2.4);
+    expect(count("LS") / count("N")).toBeLessThan(3.6);
+    expect(count("PS") / count("N")).toBeGreaterThan(1.6);
+    expect(count("PS") / count("N")).toBeLessThan(2.4);
+  });
+
+  test("sales and extensions come for the positions in good shape", () => {
+    const count = perPosition(["SPRZEDAZ", "PRZEDLUZENIE"]);
+
+    expect(count("LS") / count("N")).toBeGreaterThan(0.2);
+    expect(count("LS") / count("N")).toBeLessThan(0.48);
+    expect(count("PS") / count("N")).toBeGreaterThan(0.5);
+    expect(count("PS") / count("N")).toBeLessThan(0.85);
+  });
+});

@@ -108,7 +108,7 @@ const cappedPrice = (cena: number, kasa: number): number =>
   kasa > 0 ? Math.min(cena, zaokr(kasa * PURCHASE_PRICE_CAP, 2)) : cena;
 
 const purchaseCard = (rng: Rng, table: CardTable, source: Source): Terms => {
-  const poz = pickMarketPosition(rng, table.rynek, table.formation, "kupno");
+  const poz = pickMarketPosition(rng, table.rynek, table.positions, "kupno");
   const z = createPlayer(
     rng,
     rng.next() < 0.52 ? "mlody" : "gotowy",
@@ -146,14 +146,14 @@ const panicCard = (rng: Rng, table: CardTable, source: Source): Terms => {
 };
 
 const freeAgentCard = (rng: Rng, table: CardTable, source: Source): Terms => {
-  const poz = pickMarketPosition(rng, table.rynek, table.formation, "kupno");
+  const poz = pickMarketPosition(rng, table.rynek, table.positions, "kupno");
   const z = createPlayer(rng, "weteran", poz, undefined, source.clubOvr);
   return { typ: "WOLNY", zawodnik: z, cena: 0, buyer: null };
 };
 
 const saleCard = (rng: Rng, table: CardTable): Terms => {
-  const { kadra, rynek, formation, context } = table;
-  const poz = pickMarketPosition(rng, rynek, formation, "sprzedaz");
+  const { kadra, rynek, positions, context } = table;
+  const poz = pickMarketPosition(rng, rynek, positions, "sprzedaz");
   const naPoz = kadra.filter((z) => z.poz === poz);
   const z = naPoz.length ? pick(rng, naPoz) : pick(rng, kadra);
   // Replaces rand(1.0, 1.6): one deviation per card, drawn before any buyer
@@ -174,7 +174,7 @@ const saleCard = (rng: Rng, table: CardTable): Terms => {
 };
 
 const extensionCard = (rng: Rng, table: CardTable, eligible: readonly Player[]): Terms => {
-  const poz = pickMarketPosition(rng, table.rynek, table.formation, "sprzedaz");
+  const poz = pickMarketPosition(rng, table.rynek, table.positions, "sprzedaz");
   const onPoz = eligible.filter((z) => z.poz === poz);
   const z = onPoz.length ? pick(rng, onPoz) : pick(rng, eligible);
   const zadanie = zaokr(
