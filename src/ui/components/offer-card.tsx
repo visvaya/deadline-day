@@ -17,6 +17,7 @@ import type {
   PositionCode,
 } from "../../data/types";
 import { ord, pl, pluralFormPl, YEAR_FORMS, money } from "../../logic/format";
+import { PURCHASE_SWAP_MESSAGE } from "../../logic/decision-messages";
 import { xiInOrder, substitutes } from "../../logic/squad";
 import { positionDepth, positionQuality } from "./position-summary";
 import {
@@ -112,11 +113,7 @@ const OfferClubLine = ({ offer, currentClubName }: { offer: Offer; currentClubNa
   );
 };
 
-/**
- * The rating, its change and the age, in the card's right-hand column. The
- * word comes first in the markup, so it is read as "ocena 68"; the stylesheet
- * puts the number above it.
- */
+/** The rating under its label, the change beside the label, then the age. */
 const OfferScore = ({
   player,
   change,
@@ -506,7 +503,13 @@ export const OfferCard = ({
     <article className={`dd-offer-card ${details.className}`} aria-labelledby="offer-player-name">
       <div className="dd-offer-sender">
         {senderVisual && <SenderClubMark visual={senderVisual} />}
-        <span className="dd-st">{sender}</span>
+        <span className="dd-st">
+          {sender}
+          {/* Always in the page, so a screen reader hears it when such a card arrives. */}
+          <span className="dd-offer-swap" role="status">
+            {offer.replacesPurchase && PURCHASE_SWAP_MESSAGE}
+          </span>
+        </span>
         {timer && (
           <span className="dd-offer-clock">
             <strong>{timer.current}</strong>

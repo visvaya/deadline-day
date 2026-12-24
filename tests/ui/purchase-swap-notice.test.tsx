@@ -34,15 +34,14 @@ const notice = (typ: OfferType, replacesPurchase: boolean): string => {
     })
   );
   const page = new DOMParser().parseFromString(markup, "text/html");
-  return page.querySelector("main > [role='status']")!.textContent;
+  return page.querySelector(".dd-offer-card .dd-offer-sender [role='status']")!.textContent;
 };
 
 describe("the notice on a card that took a purchase's place", () => {
-  test("says which purchase was out of reach, and on a sale why a bid arrives", () => {
-    expect(notice("SPRZEDAZ", true)).toBe(
-      "Trafił się zakup, na który cię nie stać. Kluby pytają o twoich zawodników."
-    );
-    expect(notice("PRZEDLUZENIE", true)).toBe("Trafił się zakup, na który cię nie stać.");
+  test("stands in the card and says why this card came instead", () => {
+    for (const typ of ["SPRZEDAZ", "PRZEDLUZENIE", "WOLNY"] as const) {
+      expect(notice(typ, true)).toBe("Nie stać cię na zakup, więc zamiast niego ta oferta.");
+    }
   });
 
   test("is an empty live region on any other card", () => {

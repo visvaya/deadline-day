@@ -1,4 +1,4 @@
-import type { OfferType, Player, PositionCode } from "../data/types";
+import type { Player, PositionCode } from "../data/types";
 import { money, pluralPl, YEAR_FORMS, zaokr, znak } from "./format";
 
 /**
@@ -138,7 +138,4 @@ export const stallMessage = (
 // --- The card itself ---------------------------------------------------------
 
 /** On a card dealt in place of a purchase the club cannot pay for. */
-export const purchaseSwapMessage = (type: OfferType): string =>
-  type === "SPRZEDAZ"
-    ? "Trafił się zakup, na który cię nie stać. Kluby pytają o twoich zawodników."
-    : "Trafił się zakup, na który cię nie stać.";
+export const PURCHASE_SWAP_MESSAGE = "Nie stać cię na zakup, więc zamiast niego ta oferta.";

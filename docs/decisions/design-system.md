@@ -118,10 +118,10 @@ Nazwa klubu i rozgrywki europejskie stoją nad HUD-em jako **słowa**, więc lim
 Jedna gramatyka dla wszystkich czterech typów, w tej kolejności:
 
 ```text
-pasek nadawcy: herb klubu (i flaga przy obcym kupcu) + zdanie + zegar
+pasek nadawcy: herb klubu (i flaga przy obcym kupcu) + zdanie (i ewentualnie drugie) + zegar
 ─────────────────────────────────────────
-[koszulka]  typ · pozycja (skrótem: POM, ŚO, ŚN)    ocena (duża liczba)
-            nazwisko                                 „ocena” · zmiana
+[koszulka]  typ · pozycja (skrótem: POM, ŚO, ŚN)    „ocena” · zmiana
+            nazwisko                                 ocena (duża liczba)
             klub zawodnika                           wiek
 blok kwot
 kadra na tej pozycji  →  Rozwiń
@@ -129,7 +129,9 @@ ocena sztabu (Staff Assessment) — zawsze obecna, semantyka zależna od wieku
 raport analityka (Analyst Report) — dwie metryki
 ```
 
-**Góra karty ma trzy kolumny** (decyzja właściciela z 2026-12-24): koszulka, kto to jest, dwie liczby do oceny. Ocena jest duża i w kolorze swojego pasma, pod nią słowo „ocena” i wiek ze strzałką. Zmiana oceny własnego zawodnika stoi przy słowie „ocena”, a nie przy liczbie, bo dwucyfrowa zmiana wychodziłaby tam poza krawędź karty. Przy 340 px i węziej nazwisko ma 23 px. Linia pod nazwiskiem to klub z herbem, a u wolnego agenta „ostatnio X” (etykieta typu mówi już, że nie ma klubu). Na kartach własnych zawodników nazwy naszego klubu się nie powtarza: sprzedaż nie ma tej linii, przedłużenie pokazuje sam staż.
+**Karta, która zastąpiła zakup** (na który klubu nie stać), ma w pasku nadawcy drugie, mniejsze zdanie: „Nie stać cię na zakup, więc zamiast niego ta oferta.” Zdanie należy do karty, nie stoi nad nią (decyzja właściciela z 2026-12-24).
+
+**Góra karty ma trzy kolumny** (decyzja właściciela z 2026-12-24): koszulka, kto to jest, dwie liczby do oceny. Ocena jest duża i w kolorze swojego pasma. Nad nią słowo „ocena”, w jednej linii z typem oferty, pod nią wiek ze strzałką (decyzja właściciela z 2026-12-24). Zmiana oceny własnego zawodnika stoi przy słowie „ocena”, a nie przy liczbie, bo dwucyfrowa zmiana wychodziłaby tam poza krawędź karty. Przy 340 px i węziej nazwisko ma 23 px. Linia pod nazwiskiem to klub z herbem, a u wolnego agenta „ostatnio X” (etykieta typu mówi już, że nie ma klubu). Na kartach własnych zawodników nazwy naszego klubu się nie powtarza: sprzedaż nie ma tej linii, przedłużenie pokazuje sam staż.
 
 **Blok „Kadra" na karcie oferty** (stan z 2026-08-20; **wyprzedza mockup z 18 sierpnia**). Cały blok jest jednym przyciskiem otwierającym szufladę — kafelki są tym, w co gracz celuje najpierw, a wcześniej nie robiły nic. Jest to legalne, bo nieinteraktywny `Tile` renderuje się jako phrasing content (`<span>` ze `<span>`ami, bez `<div>` i `<ul>`), a `role="group"` nie jest interaktywne, więc nie powstaje `nested-interactive`.
 
