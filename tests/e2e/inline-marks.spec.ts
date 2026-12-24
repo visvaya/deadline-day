@@ -101,6 +101,33 @@ test("keeps every mark in a line of text level with it", async ({ page }) => {
   expect((await misaligned(page)).off).toEqual([]);
 });
 
+/** The baseline of the first line of an element, in CSS pixels. */
+const baselineOf = (line: Locator) =>
+  line.evaluate((element) => {
+    const probe = document.createElement("span");
+    probe.style.cssText = "display:inline-block;width:0;height:0";
+    element.prepend(probe);
+    const { bottom } = probe.getBoundingClientRect();
+    probe.remove();
+    return bottom;
+  });
+
+test("lines up the two columns at the top of the offer card", async ({ page }) => {
+  await openGame(page);
+  await openOffer(page);
+  // The name is set smaller on the narrowest phones.
+  for (const width of [360, 320]) {
+    await page.setViewportSize({ width, height: 800 });
+    const [name, rating, club, age] = await Promise.all(
+      [".dd-offer-name", ".dd-offer-rating > strong", ".dd-offer-club", ".dd-offer-age"].map(
+        (line) => baselineOf(page.locator(line))
+      )
+    );
+    expect(Math.abs((rating ?? 0) - (name ?? 0)), `rating and name at ${width}`).toBeLessThan(0.5);
+    expect(Math.abs((age ?? 0) - (club ?? 0)), `age and club at ${width}`).toBeLessThan(1);
+  }
+});
+
 /** Whether a symbol is on the screen, and where one is printed without the game's symbols font. */
 const symbolsOnScreen = (page: Page) =>
   page.evaluate(() => {

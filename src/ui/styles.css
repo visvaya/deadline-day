@@ -281,8 +281,8 @@ body {
 
 .dd-club-crest {
   display: block;
-  width: 18px;
-  height: 20px;
+  width: 26px;
+  height: 29px;
   flex: 0 0 auto;
 }
 
@@ -1214,6 +1214,8 @@ button.dd-player-tile:hover {
 
   .dd-offer-name {
     font-size: 23px;
+    /* Keeps its baseline where the larger size has it, level with the rating. */
+    padding-top: 3.7px;
   }
 }
 
@@ -1310,6 +1312,9 @@ button.dd-player-tile:hover {
   /* The big digits carry more side space than the small lines around them,
      which otherwise stick out past the number. */
   margin-right: -0.04em;
+  /* Down onto the baseline of the player's name, in the column beside it. */
+  position: relative;
+  top: 1.67px;
 }
 
 .dd-offer-rating > .dd-offer-rating-label {
@@ -1336,19 +1341,22 @@ button.dd-player-tile:hover {
 }
 
 .dd-offer-score .dd-offer-age {
-  margin-top: 5px;
+  margin-top: 3px;
   color: var(--text-secondary);
   font-size: 13px;
   white-space: nowrap;
 }
 
 .dd-offer-age strong {
-  color: var(--text-primary);
-  font-weight: 800;
+  font-weight: 600;
+}
+
+.dd-offer-age .dd-age-trend {
+  margin-right: 2px;
 }
 
 .dd-offer-club {
-  margin: 4px 0 0;
+  margin: 1px 0 0;
   color: var(--text-label);
   font-size: 12.5px;
 }
