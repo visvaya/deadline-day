@@ -75,7 +75,6 @@ export const MarketScreen = ({
           expectedPlace: state.seasonForecastExpectedPlace,
           europeanIncome: state.seasonForecastEuropeanIncome,
         }}
-        membership={state.membership}
         currentOffer={0}
         totalOffers={k.ruchy}
       />

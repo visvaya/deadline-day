@@ -5,12 +5,9 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test } from "vitest";
 
-import { startingMembership } from "../../src/logic/league-membership";
-import { clubById } from "../../src/data/clubs";
 import type { LeagueStanding, Player } from "../../src/data/types";
 import { Hud } from "../../src/ui/components/hud";
 import { LeagueTable } from "../../src/ui/components/league-table";
-import { ScreenHeader } from "../../src/ui/components/screen-header";
 import { SectionHeading } from "../../src/ui/components/section-heading";
 import { StickyActionBar } from "../../src/ui/components/sticky-action-bar";
 import { SummaryList } from "../../src/ui/components/summary-list";
@@ -60,45 +57,19 @@ describe("screen primitives", () => {
     expect(section.querySelector(".dd-note")?.textContent).toBe("Stan po sezonie.");
   });
 
-  /** The season-end screen still renders after the club has gone down, and
-   * there is no league season left to forecast income from. The guard sits in
-   * ScreenHeader, which is what knows the membership; the HUD only has to
-   * render the absence. */
-  test("HUD shows no forecast when there is none to show", () => {
-    const relegatedHud = parse(
+  test("HUD shows a dash and says why when there is no forecast", () => {
+    const hud = parse(
       renderToStaticMarkup(
-        createElement(Hud, { squad, cash: 2.5, clubId: "piast-gliwice", forecast: null })
+        createElement(Hud, {
+          squad,
+          cash: 2.5,
+          clubId: "piast-gliwice",
+          forecast: { absent: "Nie ma prognozy." },
+        })
       )
     );
-    expect(relegatedHud.querySelectorAll("dd")[2]?.textContent).toBe("–");
-  });
-
-  test("ScreenHeader withholds the forecast from a relegated club", () => {
-    const membership = startingMembership();
-    const piast = membership.clubs.find((c) => c.shortName === "Piast")!;
-    piast.tier = "pool";
-    piast.swaps = 1;
-    const club = clubById("piast-gliwice");
-    const props = {
-      prawa: "Sezon 5",
-      club,
-      cup: null,
-      squad,
-      cash: 2.5,
-      forecast: { expectedPlace: 8, europeanIncome: 0 },
-    };
-
-    const relegated = parse(
-      renderToStaticMarkup(createElement(ScreenHeader, { ...props, membership }))
-    );
-    expect(relegated.querySelectorAll(".dd-hud dd")[2]?.textContent).toBe("–");
-
-    const inLeague = parse(
-      renderToStaticMarkup(
-        createElement(ScreenHeader, { ...props, membership: startingMembership() })
-      )
-    );
-    expect(inLeague.querySelectorAll(".dd-hud dd")[2]?.textContent).not.toBe("–");
+    expect(hud.querySelectorAll("dd")[2]?.textContent).toBe("–");
+    expect(hud.querySelector('[role="note"]')?.textContent).toBe("Nie ma prognozy.");
   });
 
   test("HUD renders three context numbers unless an offer counter is provided", () => {
@@ -114,6 +85,7 @@ describe("screen primitives", () => {
       )
     );
     expect(contextHud.querySelectorAll("dd")).toHaveLength(3);
+    expect(contextHud.querySelectorAll("dd")[2]?.textContent).not.toBe("–");
     expect(contextHud.textContent).not.toContain("oferta");
 
     const offerHud = parse(

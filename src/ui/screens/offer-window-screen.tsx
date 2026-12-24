@@ -369,7 +369,6 @@ export const OfferWindowScreen = ({
           expectedPlace: state.seasonForecastExpectedPlace,
           europeanIncome: state.seasonForecastEuropeanIncome,
         }}
-        membership={state.membership}
         currentOffer={currentOffer}
         totalOffers={windowStep.ruchy}
       />

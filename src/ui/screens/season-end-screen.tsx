@@ -12,7 +12,11 @@ import { marketValue } from "../../logic/player";
 import { formationOf } from "../../logic/squad";
 import { averageWage, totalPayroll } from "../../logic/wages";
 import { at } from "../../logic/invariant";
-import { EUROPEAN_CUP_NAMES, EUROPEAN_STAGE_LABELS } from "../european-cup-names";
+import {
+  EUROPEAN_CUP_NAMES,
+  EUROPEAN_STAGE_LABELS,
+  europeanCupGenitive,
+} from "../european-cup-names";
 import { LeagueTable } from "../components/league-table";
 import { MarketAnomaliesSection } from "../components/market-anomalies-section";
 import { RestartDialog } from "../components/restart-dialog";
@@ -127,6 +131,12 @@ const RosterChanges = ({
  * year's cup at season end, so the header cannot read it from there. */
 const cupEntered = (legs: readonly EuropeanRun[]) => legs[0]?.cup ?? null;
 
+/** Why the header shows no forecast once a season is over. */
+const noForecastReason = (lastControlledSeason: boolean) =>
+  lastControlledSeason
+    ? "Kadencja dobiegła końca, więc nie ma już prognozy."
+    : "Sezon się skończył. Nową prognozę zobaczysz na początku następnego.";
+
 export const SeasonEndScreen = ({
   state,
   dispatch,
@@ -159,7 +169,8 @@ export const SeasonEndScreen = ({
     if (!clubs.length) return [];
     return [
       {
-        label: EUROPEAN_CUP_NAMES[cup],
+        // Next season's places, and every campaign starts in qualifying.
+        label: `Kwalifikacje ${europeanCupGenitive(cup)}`,
         value: clubs.join(", "),
         tone: clubs.includes(club.shortName) ? ("positive" as const) : undefined,
       },
@@ -171,11 +182,7 @@ export const SeasonEndScreen = ({
   return (
     <>
       <ScreenHeader
-        forecast={{
-          expectedPlace: state.seasonForecastExpectedPlace,
-          europeanIncome: state.seasonForecastEuropeanIncome,
-        }}
-        membership={state.membership}
+        forecast={{ absent: noForecastReason(lastControlledSeason) }}
         prawa={`Sezon ${result.sezon} zakończony${lastControlledSeason ? " · ostatni w twojej kadencji" : ""}`}
         club={club}
         cup={cupEntered(result.europeanRun)}

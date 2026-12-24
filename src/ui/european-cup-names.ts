@@ -8,6 +8,11 @@ export const EUROPEAN_CUP_NAMES: Record<EuropeanCup, string> = {
   LK: "Liga Konferencji",
 };
 
+/** "Kwalifikacje" takes the genitive: "Liga Mistrzów" -> "Ligi Mistrzów".
+ * Only the first word inflects; the rest of each name is already genitive. */
+export const europeanCupGenitive = (cup: EuropeanCup): string =>
+  EUROPEAN_CUP_NAMES[cup].replace(/^Liga/, "Ligi");
+
 /** Competition logos shipped under `public/competitions/`. The text name
  * always sits beside them, so the logo is decorative (`alt=""`). */
 export const EUROPEAN_CUP_LOGOS: Record<EuropeanCup, string> = {

@@ -37,10 +37,9 @@ export const Hud = ({
   squad: readonly Player[];
   cash: number;
   clubId: string;
-  /** Null once the club is out of the top flight: there is no league season
-   * left to forecast, and the season-end screen still renders behind that -
-   * the only place it can happen, because the tenure ends there. */
-  forecast: SeasonForecast | null;
+  /** `absent` says why there is no number to show: the season is over, so any
+   * forecast would describe the next one. */
+  forecast: SeasonForecast | { absent: string };
   currentOffer?: number | undefined;
   totalOffers?: number | undefined;
 }) => {
@@ -54,7 +53,7 @@ export const Hud = ({
   // four labels. What the number is stays on the number, in FORECAST_NOTE,
   // and both halves are spelled out on the market and season-end screens.
   const forecast =
-    frozen === null
+    "absent" in frozen
       ? null
       : annualForecastBreakdown({ clubId, squad, forecast: frozen }).transferBudgetChange;
   // A <dl> cannot itself carry role="region" - it is outside the set of
@@ -80,22 +79,22 @@ export const Hud = ({
           <dt>
             <span className="dd-hud-label">prognoza</span>
             <InfoPopover
-              text={FORECAST_NOTE}
-              label="Co oznacza prognoza budżetu"
+              text={"absent" in frozen ? frozen.absent : FORECAST_NOTE}
+              label={
+                "absent" in frozen ? "Dlaczego nie ma prognozy" : "Co oznacza prognoza budżetu"
+              }
               action="forecast-help"
               align="right"
             />
           </dt>
-          <dd className={forecast !== null && forecast < 0 ? "is-negative" : "is-positive"}>
-            {forecast === null ? (
-              "–"
-            ) : (
-              <>
-                {znak(forecast)}
-                {pl(forecast)}
-              </>
-            )}
-          </dd>
+          {forecast === null ? (
+            <dd>–</dd>
+          ) : (
+            <dd className={forecast < 0 ? "is-negative" : "is-positive"}>
+              {znak(forecast)}
+              {pl(forecast)}
+            </dd>
+          )}
         </div>
         {currentOffer !== undefined && totalOffers !== undefined && (
           <div>
