@@ -30,7 +30,6 @@ const averageOvr = (players: readonly { ovr: number }[]): string =>
     : "–";
 
 /** Mirrors prototype's faza==="przeglad" branch :777-850. */
-
 export const MarketScreen = ({
   state,
   dispatch,

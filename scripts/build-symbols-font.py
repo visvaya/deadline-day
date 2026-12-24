@@ -53,7 +53,7 @@ AGE_CARET_MIDDLE = round(AGE_CARET_HEIGHT * math.tan(CARET_ARM))
 AGE_MARK_RIGHT_BEARING = -30
 AGE_CARET_ADVANCE = 2 * AGE_CARET_MIDDLE + AGE_MARK_RIGHT_BEARING
 
-# The "\u2248" stroke: the minus sign at the weight of a squad tile's age (600), at 5/6 of its size.
+# The "≈" stroke: the minus sign at the weight of a squad tile's age (600), at 5/6 of its size.
 WAVE_STROKE = 113
 
 
@@ -158,7 +158,7 @@ def almost_equal(pen):
 
 # code point: (advance width, outline). Apart from the change mark and the two age carets, the sizes
 # follow what the game showed when these characters came from system fonts. The strokes are as thick as
-# what a symbol stands with: "\u2248" as the age digits of a squad tile, the check as the cross beside it
+# what a symbol stands with: "≈" as the minus sign at the weight of a squad tile's age, the check as the cross beside it
 # in a notification. The stars stand in a bold row and in a regular one, so their size is between the two.
 GLYPHS = {
     0x2195: (sum(PAIR_BEARINGS) + 2 * pair_half_width(), caret_pair),

@@ -29,7 +29,7 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
     date: "2026-12-24",
     notes: [
       "Znaki przy wieku i zmianie oceny są lżejsze: trójkąty zastąpiły otwarte daszki, a „≈” jest cieńsze.",
-      "Wiek i te znaki mają wszędzie ten sam wyblakły szary.",
+      "W kadrze i na karcie oferty wiek i te znaki mają ten sam wyblakły szary.",
     ],
   },
   {

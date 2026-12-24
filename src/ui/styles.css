@@ -3833,7 +3833,6 @@ button.dd-player-tile:hover {
 
 .dd-player-row-role,
 .dd-player-row-age {
-  color: var(--text-meta);
   font-size: 10.5px;
 }
 
@@ -3843,6 +3842,7 @@ button.dd-player-tile:hover {
    long surname than under a short one. */
 .dd-player-row-role {
   justify-self: start;
+  color: var(--text-meta);
 }
 
 .dd-player-row-age {
