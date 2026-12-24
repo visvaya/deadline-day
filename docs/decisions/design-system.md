@@ -174,7 +174,7 @@ W szufladzie przewija się **dokładnie jeden pojemnik**: treść. Lista raport�
 
 **Koszulka jest płaska**, bez cieniowania, z małym numerem i czarnymi wykończeniami na jasnych strojach bez drugiego koloru. Strój bez klubu jest jasnoszary (decyzje właściciela z 2026-12-24).
 
-**Znak w linii tekstu** (herb przy nazwie klubu pod nazwiskiem, znak pucharu w nagłówku) ma 12 px i jest wyśrodkowany na wysokości wielkich liter.
+**Znak w linii tekstu** (herb przy nazwie klubu pod nazwiskiem, znak pucharu w nagłówku) ma 12 px, a jego środek leży między środkiem wielkich i małych liter: wyśrodkowany na samych wielkich czytał się na iPhonie za wysoko (uwaga właściciela z 2026-12-24).
 
 **Herby są prawdziwymi plikami** z `public/crests/<clubId>.svg|png` (wszystkie 60 klubów trzech populacji: Ekstraklasa, pula pierwszej ligi i kluby zagraniczne). Renderują się przez `<img>` w `ClubHeading`, w `ClubBadge` ekranu wyboru klubu i w pasku nadawcy karty oferty (`dd-offer-sender`), gdy karta dotyczy znanego klubu. Monogram zniknął z ekranów razem z prowizorycznym `PROVISIONAL_CLUB_ACCENT`; nie ma już rysowanego herbu ani dwóch liter w środku. Pasek nadawcy oferty agenta z nieujawnionego klubu i wolnego agenta nie ma herbu. **Własnego herbu się nie powtarza** (decyzja właściciela z 2026-12-24): jest w nagłówku, więc nie ma go ani w pasku przedłużenia, ani w linii pod nazwiskiem.
 
