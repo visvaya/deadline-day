@@ -89,11 +89,10 @@ const offerClubLine = (offer: Offer, fallback: string): { lead: string; club: st
 /**
  * The line under the player's name. For someone else's player: the club he
  * comes from and its crest. For our own the header already names the club, so
- * only an extension has something left to say: the tenure.
+ * what is left to say is the tenure.
  */
 const OfferClubLine = ({ offer, currentClubName }: { offer: Offer; currentClubName: string }) => {
-  if (offer.typ === "SPRZEDAZ") return null;
-  if (offer.typ === "PRZEDLUZENIE") {
+  if (offer.typ === "SPRZEDAZ" || offer.typ === "PRZEDLUZENIE") {
     const since = offer.zawodnik.wKlubieOd;
     return (
       <p className="dd-offer-club">
@@ -143,7 +142,7 @@ const OfferScore = ({
       <p className="dd-offer-age">
         <span className="dd-age-trend" aria-label={trend.label}>
           {trend.glyph}
-        </span>{" "}
+        </span>
         <strong>{player.wiek}</strong> {pluralFormPl(player.wiek, YEAR_FORMS)}
       </p>
     </div>

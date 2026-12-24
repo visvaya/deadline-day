@@ -492,7 +492,7 @@ describe("shared redesign components", () => {
 
     // Read out as: the rating, its change, then the glyph against the age it is
     // computed from.
-    expect(card.querySelector(".dd-offer-score")?.textContent).toBe("ocena68+3≈ 25 lat");
+    expect(card.querySelector(".dd-offer-score")?.textContent).toBe("ocena68+3≈25 lat");
   });
 
   test("the card opens with the shirt, who he is, then his rating and age", () => {
@@ -506,10 +506,6 @@ describe("shared redesign components", () => {
       "dd-offer-score",
     ]);
     expect(identity!.querySelector(".dd-offer-who")?.textContent).toContain("Górnik Zabrze");
-  });
-
-  test("our own player's card does not repeat the club named in the header", () => {
-    expect(renderOfferCard("SPRZEDAZ").querySelector(".dd-offer-club")).toBeNull();
   });
 
   test("a sale card marks which player in the squad tiles the offer is about", () => {

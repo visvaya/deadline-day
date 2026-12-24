@@ -191,6 +191,19 @@ describe("offer card crests, flags and shirt", () => {
     }
   });
 
+  test("our own player's line states the tenure, on a sale as on an extension", () => {
+    for (const type of ["SPRZEDAZ", "PRZEDLUZENIE"] as const) {
+      for (const [since, line] of [
+        [0, "w klubie od początku"],
+        [3, "w klubie od 3. sezonu"],
+      ] as const) {
+        const offer = offerOf(type, null);
+        const card = renderCard({ ...offer, zawodnik: { ...offer.zawodnik, wKlubieOd: since } });
+        expect(card.querySelector(".dd-offer-club")?.textContent, type).toBe(line);
+      }
+    }
+  });
+
   test("the club line carries the crest of the club it names, and only a known one", () => {
     const crest = (type: Offer["typ"], club: string | null) =>
       renderCard(offerOf(type, club)).querySelector(".dd-offer-club img")?.getAttribute("src");
