@@ -366,6 +366,9 @@ test("a squad nobody can improve is shown no signings at all", () => {
 
   expect(shown.length).toBeGreaterThanOrEqual(120);
   expect(shown.filter((seen) => isExternalSigningType(seen.card.typ))).toEqual([]);
+  // Every drop here is for lack of room with cash to spare, so no card may
+  // claim that money took a purchase's place.
+  expect(shown.filter((seen) => seen.card.replacesPurchase)).toEqual([]);
 }, 60000);
 
 test("isExternalSigningType is true for exactly the three outside cards", () => {

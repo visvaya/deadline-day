@@ -140,5 +140,5 @@ export const stallMessage = (
 /** On a card dealt in place of a purchase the club cannot pay for. */
 export const purchaseSwapMessage = (type: OfferType): string =>
   type === "SPRZEDAZ"
-    ? "Nie stać Cię na zakupy. Kluby pytają o Twoich zawodników."
-    : "Nie stać Cię na zakupy.";
+    ? "Trafił się zakup, na który Cię nie stać. Kluby pytają o Twoich zawodników."
+    : "Trafił się zakup, na który Cię nie stać.";

@@ -24,7 +24,8 @@ import { testClub, testManager } from "../logic/fixtures";
  * Task 6B: schema 13 (club/manager/careerBaseline, no `poziom`/`klub`), bumped
  * to schema 14 by the buyer-capacity plan's Task 1 (LeagueClub.clubId), and to
  * schema 15 by Task 7 (Offer.buyer, checked by isActiveCard), and to schema 16
- * when Offer.tekst was dropped and passed-on offers began to carry their fee.
+ * when Offer.tekst was dropped and passed-on offers began to carry their fee,
+ * and to schema 17 for the shown players and the card's swap mark.
  * Also carries
  * the non-destructive `inspectGameSave` contract. Uses the real reducer
  * (START_GAME -> START_CAREER) rather than a hand-built fixture, so a
@@ -72,7 +73,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("game-save schema 16", () => {
+describe("game-save schema 17", () => {
   test("round-trips an in-progress career", () => {
     const state = reachOpenOffer(0x3000_0001);
     expect(isResumable(state)).toBe(true);
@@ -433,7 +434,7 @@ describe("game-save schema 17: guard rejections", () => {
   });
 });
 
-describe("game-save schema 16: the active card names a buyer exactly for SPRZEDAZ", () => {
+describe("game-save schema 17: the active card names a buyer exactly for SPRZEDAZ", () => {
   const domesticBuyer = { clubId: "legia-warszawa", name: "Legia", origin: "domestic" as const };
 
   test("rejects an active SPRZEDAZ card with no buyer", () => {

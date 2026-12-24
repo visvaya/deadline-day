@@ -38,11 +38,11 @@ const notice = (typ: OfferType, replacesPurchase: boolean): string => {
 };
 
 describe("the notice on a card that took a purchase's place", () => {
-  test("says the club cannot pay, and on a sale why a bid arrives", () => {
+  test("says which purchase was out of reach, and on a sale why a bid arrives", () => {
     expect(notice("SPRZEDAZ", true)).toBe(
-      "Nie stać Cię na zakupy. Kluby pytają o Twoich zawodników."
+      "Trafił się zakup, na który Cię nie stać. Kluby pytają o Twoich zawodników."
     );
-    expect(notice("PRZEDLUZENIE", true)).toBe("Nie stać Cię na zakupy.");
+    expect(notice("PRZEDLUZENIE", true)).toBe("Trafił się zakup, na który Cię nie stać.");
   });
 
   test("is an empty live region on any other card", () => {
