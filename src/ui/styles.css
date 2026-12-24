@@ -279,15 +279,15 @@ body {
   object-fit: contain;
 }
 
-/* A mark inside a line of text, centred on the capitals rather than on the
-   x-height that `vertical-align: middle` would use. */
+/* A mark inside a line of text, centred between the capitals and the
+   x-height: centred on the capitals alone it read high on an iPhone. */
 .dd-cup-i,
 .dd-club-mark {
   width: auto;
   height: 12px;
   margin-right: 4px;
   object-fit: contain;
-  vertical-align: -0.08em;
+  vertical-align: -0.19em;
 }
 
 .dd-h {
@@ -1144,7 +1144,9 @@ button.dd-player-tile:hover {
 /* Shirt, who he is, then the two numbers that judge him. */
 .dd-offer-identity {
   display: grid;
-  grid-template-columns: 40px minmax(0, 1fr) auto;
+  /* 4px wider than the shirt, so the text stands as far from it as the shirt
+     stands from the card's edge. */
+  grid-template-columns: 44px minmax(0, 1fr) auto;
   align-items: center;
   column-gap: 10px;
 }
@@ -1184,6 +1186,7 @@ button.dd-player-tile:hover {
    rating; a smaller size and tighter columns keep a long surname on one line. */
 @media (max-width: 340px) {
   .dd-offer-identity {
+    grid-template-columns: 40px minmax(0, 1fr) auto;
     column-gap: 8px;
   }
 
@@ -1279,6 +1282,9 @@ button.dd-player-tile:hover {
   font-size: 30px;
   font-weight: 800;
   letter-spacing: -0.02em;
+  /* The big digits carry more side space than the small lines under them,
+     which otherwise stick out past the number. */
+  margin-right: -0.04em;
 }
 
 .dd-offer-rating > .dd-offer-rating-label {

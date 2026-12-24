@@ -475,6 +475,26 @@ describe("redesigned gameplay screens", () => {
     expect(screen.textContent).toContain("8 sezonach");
   });
 
+  /** A club's handicap is fractional, so its thresholds are too, while points
+   * are whole: the gap is the whole points still needed. */
+  test("legacy screen counts the points missing to the next title in whole points", () => {
+    const state: GameState = {
+      ...baseState(),
+      faza: "final",
+      finalne: {
+        dziedzictwo: 484,
+        kasa: 1,
+        tytul: "ZAPOMNIANY",
+        nastepny: 534.06266,
+      },
+    };
+    const screen = renderScreen(
+      createElement(FinalScreen, { state, dispatch, onOpenArchive: () => {} })
+    );
+
+    expect(screen.textContent).toContain("do kolejnego tytułu zabrakło 51 pkt");
+  });
+
   /** Section 12 asks for the age AT PURCHASE next to the fee. The screen used
    * to print the player's current age, so a twenty-year-old signing read as a
    * twenty-seven-year-old by the time his ceiling was revealed. */

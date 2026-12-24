@@ -63,10 +63,24 @@ const pickChoice = (container: HTMLElement, turn: number): Choice => {
   return "pas";
 };
 
+/**
+ * Polish numbers take a comma, so a dot between digits in one text node is a
+ * number that reached the screen unformatted.
+ */
+const dottedNumbers = (container: HTMLElement): string[] => {
+  const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
+  const found: string[] = [];
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const text = node.textContent ?? "";
+    if (/\d\.\d/.test(text)) found.push(text);
+  }
+  return found;
+};
+
 const playDomRecording = async (
   container: HTMLElement,
   clubId: string
-): Promise<{ tokens: string[]; dziedzictwo: string; tytul: string }> => {
+): Promise<{ tokens: string[]; dziedzictwo: string; tytul: string; dotted: string[] }> => {
   // Step 1/2: manager. A randomised identity is always valid, and nothing
   // under comparison reads it back.
   await click(container, "losuj");
@@ -76,9 +90,11 @@ const playDomRecording = async (
   await click(container, "zacznij-kariere");
 
   const tokens: string[] = [];
+  const dotted = new Set<string>();
   let turn = 0;
 
   for (let guard = 0; guard < 5000; guard += 1) {
+    for (const text of dottedNumbers(container)) dotted.add(text);
     if (container.querySelector('[data-dd-action="znowu"]')) break;
     // Checked before the card controls: the confirmation sits over the offer,
     // so "pas" is still in the DOM underneath it. Clicking through means
@@ -108,6 +124,7 @@ const playDomRecording = async (
 
   return {
     tokens,
+    dotted: [...dotted],
     dziedzictwo: container.querySelector(".dd-legacy-points")?.textContent ?? "",
     tytul: container.querySelector(".dd-legacy-score h3")?.textContent ?? "",
   };
@@ -158,6 +175,7 @@ describe.each<{ clubId: string; seed: number; expectBuy: boolean }>([
         replay: [clubId, ...dom.tokens],
       });
 
+      expect(dom.dotted).toEqual([]);
       expect(headless.state.finalne).toBeTruthy();
       expect(dom.dziedzictwo).toBe(String(headless.state.finalne!.dziedzictwo));
       expect(dom.tytul).toBe(headless.state.finalne!.tytul);

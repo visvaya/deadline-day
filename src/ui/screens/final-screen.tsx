@@ -13,6 +13,11 @@ import { TopBar } from "../components/top-bar";
  * dropped from 5 to 3 on 2026-08-13 and these headings still said "6-10". */
 const EPILOGUE_FIRST = SEZONY_GRY + 1;
 
+/** A handicapped threshold is fractional and points are whole. */
+const PointsToNextTitle = ({ points, next }: { points: number; next: number }) => (
+  <span> · do kolejnego tytułu zabrakło {Math.ceil(next - points)} pkt</span>
+);
+
 export const FinalScreen = ({
   state,
   dispatch,
@@ -73,10 +78,7 @@ export const FinalScreen = ({
               {pluralFormPl(finalne.dziedzictwo, POINT_FORMS)}
             </strong>
             {finalne.nastepny && (
-              <span>
-                {" "}
-                · do kolejnego tytułu zabrakło {finalne.nastepny - finalne.dziedzictwo} pkt
-              </span>
+              <PointsToNextTitle points={finalne.dziedzictwo} next={finalne.nastepny} />
             )}
           </p>
         </section>
