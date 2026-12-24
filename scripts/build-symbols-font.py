@@ -26,23 +26,35 @@ DESCENT = 250
 # A fixed date (seconds since 1904), so the same outlines give the same bytes.
 BUILT_AT = 3_870_000_000
 
-# The double arrow beside a rating with no change to show. It is as tall as the digits of Figtree
-# (712). On its left it has the side bearing of Figtree's "+" (85). On its right it has more: it is only
-# followed by "0" or "?", whose own side space is small (22 and 19), while "+" is followed by a tabular
-# digit with more of it (65 for "3"). So the arrow is spaced like "+3".
-ARROW_HEIGHT = 712
-ARROW_WIDTH = round(0.68 * ARROW_HEIGHT)
-ARROW_HEAD = round(0.37 * ARROW_HEIGHT)
-ARROW_STEM = round(0.18 * ARROW_HEIGHT)
-ARROW_BEARINGS = (85, 85 + 65 - 20)
+# The age marks and the change mark are one shape: an open caret, a stroke with a sharp corner whose
+# arms stand this far off the vertical.
+CARET_ARM = math.radians(25)
+# Of Figtree's "0": its top, and how far its round foot reaches under the baseline.
+DIGIT_TOP, DIGIT_FOOT = 712, -12
 
-# The age triangles are 0.76 of the age digits' height when set at 5/6 of the age's type size
-# (src/ui/styles.css, .dd-age-trend), and 1.1 of their own height wide. No left side bearing. The gap to
-# the age is the row's own 1 px and the side space of the age's first digit; the marks take a little of
-# it back, so that it is about 1.3 px on a tile.
+# The change mark beside a rating with nothing to show: a caret up above a caret down, together exactly
+# as tall as a digit. The stroke is the minus sign at the weight of the change (700). On its left it has
+# the side bearing of Figtree's "+" (85). On its right it has more: it is only followed by "0" or "?",
+# whose own side space is small (22 and 19), while "+" is followed by a tabular digit with more of it
+# (65 for "3"). So the pair is spaced like "+3".
+PAIR_GAP = 100
+PAIR_CARET_HEIGHT = (DIGIT_TOP - DIGIT_FOOT - PAIR_GAP) // 2
+PAIR_STROKE = 109
+PAIR_BEARINGS = (85, 85 + 65 - 20)
+
+# The age carets are set at 5/6 of the age's type size (src/ui/styles.css, .dd-age-trend). Their stroke
+# is the same minus sign, between what the two rows of a squad tile ask for (123 and 109). The ink ends
+# a little inside the advance on the left and reaches a little past it on the right, so that the mark is
+# about 1.3 px from the age on a tile.
+AGE_CARET_TIP = (584, 65)  # of the caret up and of the caret down
+AGE_CARET_HEIGHT = 519
+AGE_CARET_STROKE = 116
+AGE_CARET_MIDDLE = round(AGE_CARET_HEIGHT * math.tan(CARET_ARM))
 AGE_MARK_RIGHT_BEARING = -30
-TRIANGLE_HEIGHT = round(0.76 * ARROW_HEIGHT * 6 / 5)
-TRIANGLE_WIDTH = round(1.1 * TRIANGLE_HEIGHT)
+AGE_CARET_ADVANCE = 2 * AGE_CARET_MIDDLE + AGE_MARK_RIGHT_BEARING
+
+# The "≈" stroke: the minus sign at the weight of a squad tile's age (600), at 5/6 of its size.
+WAVE_STROKE = 113
 
 
 def polygon(*points):
@@ -57,23 +69,47 @@ def polygon(*points):
     return draw
 
 
-def arrow():
-    left, right = ARROW_BEARINGS[0], ARROW_BEARINGS[0] + ARROW_WIDTH
-    middle = (left + right) // 2
-    stem_left = middle - ARROW_STEM // 2
-    stem_right = stem_left + ARROW_STEM
-    lower, upper = ARROW_HEAD, ARROW_HEIGHT - ARROW_HEAD
+def caret_points(middle, tip, height, stroke, direction):
+    """The filled outline of a stroked caret: miter corner at the tip, ends cut square to the arms.
+
+    "height" is measured from the outer tip to the ends of the stroke's centre line; "direction" is
+    1 for a caret pointing up and -1 for one pointing down.
+    """
+    half = stroke / 2
+    apex = height - half / math.sin(CARET_ARM)  # above the ends of the centre line
+    spread = apex * math.tan(CARET_ARM)
+    across, along = half * math.cos(CARET_ARM), half * math.sin(CARET_ARM)
+    end = tip - direction * height
+    right = (
+        (spread + across, along),
+        (spread - across, -along),
+    )
+    points = [
+        (middle, tip),
+        *((middle + x, end + direction * y) for x, y in right),
+        (middle, end + direction * (apex - half / math.sin(CARET_ARM))),
+        *((middle - x, end + direction * y) for x, y in reversed(right)),
+    ]
+    points = [(round(x), round(y)) for x, y in points]
+    return points if direction > 0 else points[::-1]
+
+
+def pair_half_width():
+    """From the middle of the change mark to the edge of its ink."""
+    xs = [x for x, _ in caret_points(0, DIGIT_TOP, PAIR_CARET_HEIGHT, PAIR_STROKE, 1)]
+    return max(xs)
+
+
+def caret_pair(pen):
+    middle = PAIR_BEARINGS[0] + pair_half_width()
+    for tip, direction in ((DIGIT_TOP, 1), (DIGIT_FOOT, -1)):
+        polygon(*caret_points(middle, tip, PAIR_CARET_HEIGHT, PAIR_STROKE, direction))(pen)
+
+
+def age_caret(direction):
+    tip = AGE_CARET_TIP[0 if direction > 0 else 1]
     return polygon(
-        (middle, ARROW_HEIGHT),
-        (right, upper),
-        (stem_right, upper),
-        (stem_right, lower),
-        (right, lower),
-        (middle, 0),
-        (left, lower),
-        (stem_left, lower),
-        (stem_left, upper),
-        (left, upper),
+        *caret_points(AGE_CARET_MIDDLE, tip, AGE_CARET_HEIGHT, AGE_CARET_STROKE, direction)
     )
 
 
@@ -94,19 +130,25 @@ def hollow_star(pen):
 
 
 def wave(pen, middle):
-    """One stroke of the approximate-equality sign."""
-    left, width, half = 27, 660, 66
-
-    def x(share):
-        return round(left + width * share)
-
-    pen.moveTo((x(0), middle - 45 + half))
-    pen.qCurveTo((x(0.22), middle + 150 + half), (x(0.5), middle + half))
-    pen.qCurveTo((x(0.78), middle - 150 + half), (x(1), middle + 45 + half))
-    pen.lineTo((x(1), middle + 45 - half))
-    pen.qCurveTo((x(0.78), middle - 150 - half), (x(0.5), middle - half))
-    pen.qCurveTo((x(0.22), middle + 150 - half), (x(0), middle - 45 - half))
-    pen.closePath()
+    """One stroke of the approximate-equality sign: two curves, outlined at half a stroke each side."""
+    curves = (
+        ((27, middle - 45), (172, middle + 150), (357, middle)),
+        ((357, middle), (542, middle - 150), (687, middle + 45)),
+    )
+    upper, lower = [], []
+    for index, (start, control, end) in enumerate(curves):
+        # The second curve starts where the first one ends.
+        for step in range(index, 13):
+            t = step / 12
+            x, y = (
+                (1 - t) ** 2 * a + 2 * t * (1 - t) * b + t**2 * c
+                for a, b, c in zip(start, control, end)
+            )
+            dx, dy = ((1 - t) * (b - a) + t * (c - b) for a, b, c in zip(start, control, end))
+            scale = WAVE_STROKE / 2 / math.hypot(dx, dy)
+            upper.append((round(x - dy * scale), round(y + dx * scale)))
+            lower.append((round(x + dy * scale), round(y - dx * scale)))
+    polygon(*upper, *reversed(lower))(pen)
 
 
 def almost_equal(pen):
@@ -114,24 +156,15 @@ def almost_equal(pen):
     wave(pen, 214)
 
 
-# code point: (advance width, outline). Apart from the arrow and the two age triangles, the sizes follow
-# what the game showed when these characters came from system fonts. The strokes are as thick as what a
-# symbol stands with: "≈" as the age digits of a squad tile (weight 600, the symbol set at 5/6 of
-# their size), the check as the cross beside it in a notification. The stars stand in a bold row and in
-# a regular one, so their size is between the two.
+# code point: (advance width, outline). Apart from the change mark and the two age carets, the sizes
+# follow what the game showed when these characters came from system fonts. The strokes are as thick as
+# what a symbol stands with: "≈" as the minus sign at the weight of a squad tile's age, the check as the cross beside it
+# in a notification. The stars stand in a bold row and in a regular one, so their size is between the two.
 GLYPHS = {
-    0x2195: (sum(ARROW_BEARINGS) + ARROW_WIDTH, arrow()),
+    0x2195: (sum(PAIR_BEARINGS) + 2 * pair_half_width(), caret_pair),
     0x2248: (687 + AGE_MARK_RIGHT_BEARING, almost_equal),
-    0x25B2: (
-        TRIANGLE_WIDTH + AGE_MARK_RIGHT_BEARING,
-        polygon((0, 0), (TRIANGLE_WIDTH // 2, TRIANGLE_HEIGHT), (TRIANGLE_WIDTH, 0)),
-    ),
-    0x25BC: (
-        TRIANGLE_WIDTH + AGE_MARK_RIGHT_BEARING,
-        polygon(
-            (0, TRIANGLE_HEIGHT), (TRIANGLE_WIDTH, TRIANGLE_HEIGHT), (TRIANGLE_WIDTH // 2, 0)
-        ),
-    ),
+    0x25B2: (AGE_CARET_ADVANCE, age_caret(1)),
+    0x25BC: (AGE_CARET_ADVANCE, age_caret(-1)),
     0x25B4: (488, polygon((38, 116), (244, 469), (450, 116))),
     0x25BE: (488, polygon((38, 436), (450, 436), (244, 83))),
     0x2605: (1000, polygon(*star_points(1))),

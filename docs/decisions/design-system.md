@@ -75,7 +75,7 @@ Promienie: **6 px** drobne elementy, **7–8 px** kafelki i pigułki, **9 px** p
 
 **Zero cieni** poza jednym: pasek akcji rzuca cień do góry (`0 -5px 14px rgba(15,20,24,.05)`), bo musi być widać, że treść pod nim się przewija.
 
-**Zero ikon w interfejsie.** Jedyne znaki graficzne w warstwie sterowania to trójkąty wieku i ptaszek potwierdzenia — oba są znakami z fontu gry (patrz „Krój pisma”). Ta reguła dotyczy **ikonografii interfejsu** i zostaje: strzałka, koło zębate czy kosz na śmieci jako plik nie wchodzą, bo estetyka narzędzia transferowego stoi na typografii, a nie na obrazkach.
+**Zero ikon w interfejsie.** Jedyne znaki graficzne w warstwie sterowania to daszki wieku i ptaszek potwierdzenia — oba są znakami z fontu gry (patrz „Krój pisma”). Ta reguła dotyczy **ikonografii interfejsu** i zostaje: strzałka, koło zębate czy kosz na śmieci jako plik nie wchodzą, bo estetyka narzędzia transferowego stoi na typografii, a nie na obrazkach.
 
 **Zakaz plików graficznych zniesiony 2026-09-03**, a **prawdziwe herby, loga rozgrywek i flagi weszły 2026-12-23** (decyzja właściciela produktu). Właściciel świadomie przyjął ryzyko znaków towarowych: gra pokazuje prawdziwe herby klubów z `public/crests/`, loga rozgrywek z `public/competitions/` i flagi krajów z `public/flags/`. Herby nie są już rysowanym monogramem ani SVG wklejanym w markup – herby i loga idą przez `<img>` z pustym `alt=""` (nazwa tekstowa stoi obok), a flaga przy zagranicznym kupcu ma `alt` z polską nazwą kraju (patrz „Herby i koszulki").
 
@@ -176,13 +176,16 @@ W szufladzie przewija się **dokładnie jeden pojemnik**: treść. Lista raport�
 
 ## Znaki przy ocenie
 
-Kreska `≈` jest tak gruba jak cyfry wieku obok, a `✓` jak `✕` obok (obrysy w `scripts/build-symbols-font.py`).
+The strokes of `≈` are as thick as the minus sign at the weight of the age beside it (600), and `✓` is as thick as the `✕` beside it (outlines in `scripts/build-symbols-font.py`).
 
 Obok oceny stoi zmiana: `+3`, `−2`, `↕0` (bez zmian) albo `↕?` (brak danych) – decyzja właściciela z 2026-12-24. Kropka, która stała przed `0` i `?`, zniknęła.
 
-- **Strzałka `↕`** ma wysokość cyfry obok, stoi na linii bazowej i ma takie same odstępy jak plus w `+3`. Wynika to z obrysu w foncie (jego wysokości i światła po bokach), nie z reguł CSS.
+- **One shape for the age marks and the change mark** (decision of 2026-12-24): an open caret with arms 25 degrees off the vertical. The age marks `▲` and `▼` are single carets; `↕` is a caret up above a caret down with no shaft. The characters in the text stay the same, only their outlines in the symbols font changed.
+- **`↕`** is exactly as tall as the digit “0” beside it, including the overshoot under the baseline, and is spaced like the plus in `+3`. This comes from the outline (its height and side bearings), not from CSS.
 - **Dolny wiersz kafelka** (zmiennik) ma odstęp między oceną a zmianą równy 1,5 px zamiast 2 px: jego liczba jest mniejsza, a po obu jej stronach ma zostać mniej więcej tyle samo miejsca.
-- **Znaki przy wieku** (`▲ ▼ ≈ ·`) są pismem wielkości 5/6 wieku, przy każdym wieku w grze: na kafelku (oba wiersze), w raporcie pozycji i na karcie oferty. Trójkąty mają 0,76 wysokości cyfr wieku i szerokość około 1,1 swojej wysokości. Na kafelku stoją około 1,3 px od wieku; przed wiekiem zaczynającym się od „1” odstęp jest większy o około 0,8 px, bo to światło samej cyfry.
+- **Marks beside an age** (`▲ ▼ ≈ ·`) are set at 5/6 of the age's type size beside every age in the game: the squad tile (both rows), the position report and the offer card. A caret is about 0.64 of the height of the age digits and 0.85 of its own height wide. On a tile it stands about 1.3 px from the age; before an age starting with “1” the gap is about 0.8 px larger, which is the side space of that digit.
+- **One stroke per glyph.** A glyph has one outline, so its stroke scales with its type size: on larger text (offer card age, legend) it is thicker in pixels than on a tile.
+- **One faded grey** (`--text-faint`): every age mark, the `↕` mark and every age text on squad tiles, position report rows and the offer card header, and the signs quoted in the legend under the squad (the legend's words keep their colour). `+N` and `−N` keep their green and red. This grey is below 3:1 on white (2.37:1 on the darkest surface). That is accepted for these signs and ages by an explicit decision of 2026-12-24.
 
 Pilnuje tego `tests/e2e/inline-marks.spec.ts`, który mierzy piksele w Chromium i WebKit.
 

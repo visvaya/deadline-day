@@ -12,6 +12,7 @@ import { FORECAST_NOTE } from "../components/hud";
 import { ScreenHeader } from "../components/screen-header";
 import { SquadDrawer } from "../components/squad-drawer";
 import { SquadGrid } from "../components/squad-grid";
+import { SquadLegend } from "../components/squad-legend";
 import { MarketAnomaliesSection } from "../components/market-anomalies-section";
 import { RestartDialog } from "../components/restart-dialog";
 import { SectionHeading } from "../components/section-heading";
@@ -91,16 +92,7 @@ export const MarketScreen = ({
           changePeriod={changePeriod}
           onOpenPosition={setReportsFor}
         />
-        <p className="dd-note dd-formation-note">
-          Duża liczba to podstawowy, mniejsza pod spodem to zmiennik. Znak przed wiekiem mówi
-          wyłącznie o wieku: ▲ wzrastający potencjał, ≈ szczytowa forma, ▼ osłabienie. Moment
-          szczytu zależy od pozycji gracza.
-          {changePeriod === "unknown"
-            ? " Obok oceny pojawi się jej zmiana wobec poprzedniego sezonu. Na razie stoi tam ↕?, bo pierwszy sezon się jeszcze nie skończył."
-            : changePeriod === "fresh"
-              ? " Obok oceny stoi jej zmiana wobec poprzedniego sezonu (↕0: bez zmian, ↕?: brak danych). Kolor pokazujemy tylko tutaj, raz na sezon."
-              : " Obok oceny stoi jej zmiana wobec poprzedniego sezonu (↕0: bez zmian, ↕?: brak danych). Widziałeś ją już na początku sezonu, więc nie ma tu koloru."}
-        </p>
+        <SquadLegend changePeriod={changePeriod} />
 
         <MarketAnomaliesSection
           rynek={rynek}

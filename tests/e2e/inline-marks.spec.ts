@@ -172,6 +172,48 @@ test("prints every symbol in a font stack that ends in the game's own drawing", 
   expect(await symbolsOnScreen(page)).toEqual(DRAWN_HERE);
 });
 
+/** Every mark and age text on the screen that is not the faded grey, and how many were looked at. */
+const notFaded = (page: Page) =>
+  page.evaluate(() => {
+    const probe = document.createElement("span");
+    probe.style.color = "var(--text-faint)";
+    document.querySelector(".dd-root")?.append(probe);
+    const faded = getComputedStyle(probe).color;
+    probe.remove();
+    const shown = [
+      ...document.querySelectorAll(
+        ".dd-age-trend, .dd-player-age, .dd-player-row-age, .dd-offer-age, .dd-offer-age strong, " +
+          ".dd-season-change-marker, .dd-formation-note .dd-mark"
+      ),
+    ].filter((element) => element.getClientRects().length > 0);
+    return {
+      seen: shown.length > 0,
+      other: shown
+        .filter((element) => getComputedStyle(element).color !== faded)
+        .map((element) => `${element.className || element.tagName}: ${element.textContent}`),
+    };
+  });
+
+const ALL_FADED = { seen: true, other: [] };
+
+test("prints every age, age mark and change mark in one faded grey", async ({ page }) => {
+  await openGame(page);
+  await act(page, "losuj").click();
+  await page.locator('[data-timer-choice="off"]').click();
+  await act(page, "dalej").click();
+  await page.locator('[data-dd-action="klub:lech-poznan"]').click();
+  await act(page, "zacznij-kariere").click();
+  // The squad tiles and the legend under them, which marks each of its signs.
+  await expect(page.locator(".dd-formation-note .dd-mark")).toHaveText(["▲", "≈", "▼", "↕"]);
+  expect(await notFaded(page)).toEqual(ALL_FADED);
+  await act(page, "oferty").click();
+  expect(await notFaded(page)).toEqual(ALL_FADED);
+  await page.locator(".dd-offer-squad-trigger").click();
+  await page.locator("button.dd-player-tile").first().click();
+  await expect(page.locator(".dd-player-row-age").first()).toBeVisible();
+  expect(await notFaded(page)).toEqual(ALL_FADED);
+});
+
 /**
  * The stroke width of each sample, as a share of its type size: at every inked pixel the shortest way
  * across the ink in four directions, and of those the middle one.
@@ -216,14 +258,15 @@ const strokesOf = (page: Page, samples: readonly (readonly [string, number])[]) 
 
 test("draws ≈ and ✓ as thick as what they stand with", async ({ page }) => {
   await openGame(page);
-  // "≈" is set at 5/6 of the age's type size, and a squad tile sets the age at weight 600.
-  const [wave = 0, digit = 0, tick = 0, cross = 0] = await strokesOf(page, [
+  // "≈" is set at 5/6 of the age's type size, and a squad tile sets the age at weight 600: its
+  // strokes are as thick as that weight's minus sign, the thinnest line of the text beside it.
+  const [wave = 0, minus = 0, tick = 0, cross = 0] = await strokesOf(page, [
     ["≈", 700],
-    ["2", 600],
+    ["−", 600],
     ["✓", 700],
     ["✕", 700],
   ]);
-  expect(Math.abs((wave * 5) / 6 / digit - 1), `≈ ${wave} against ${digit}`).toBeLessThan(0.12);
+  expect(Math.abs((wave * 5) / 6 / minus - 1), `≈ ${wave} against ${minus}`).toBeLessThan(0.06);
   expect(Math.abs(tick / cross - 1), `✓ ${tick} against ✕ ${cross}`).toBeLessThan(0.12);
 });
 
@@ -357,6 +400,8 @@ test.describe("the marks of a squad tile's rating", () => {
         const arrow = await signOf(analyst, rating);
         near(arrow.sign.height, arrow.next.height, `${row} ↕${value} height`);
         near(arrow.sign.bottom, arrow.next.bottom, `${row} ↕${value} baseline`);
+        // Two narrow carets, one above the other.
+        expect(arrow.sign.width / arrow.sign.height).toBeLessThan(0.5);
         near(arrow.before, plus.before, `${row} ↕${value} gap after the number`);
         near(arrow.after, plus.after, `${row} ↕${value} gap after the sign`);
       }
@@ -410,7 +455,7 @@ test.describe("the marks of a squad tile's rating", () => {
     }
   });
 
-  test("sizes the age triangles to the age digits", async ({ page, context }) => {
+  test("sizes the age carets to the age digits", async ({ page, context }) => {
     const analyst = await context.newPage();
     const ratings = page
       .locator("button.dd-player-tile:not(.is-highlighted) .dd-player-rating")
@@ -418,16 +463,16 @@ test.describe("the marks of a squad tile's rating", () => {
     const count = await ratings.count();
     expect(count).toBeGreaterThan(0);
     for (let index = 0; index < count; index++) {
-      const [triangle, digit] = await inkOf(analyst, ratings.nth(index));
-      if (!triangle || !digit) throw new Error("A rating shows its triangle and the age");
-      expect(triangle.height / digit.height).toBeGreaterThan(0.7);
-      expect(triangle.height / digit.height).toBeLessThan(0.82);
-      expect(triangle.width / triangle.height).toBeGreaterThan(1);
-      expect(triangle.width / triangle.height).toBeLessThan(1.2);
+      const [caret, digit] = await inkOf(analyst, ratings.nth(index));
+      if (!caret || !digit) throw new Error("A rating shows its caret and the age");
+      expect(caret.height / digit.height).toBeGreaterThan(0.58);
+      expect(caret.height / digit.height).toBeLessThan(0.7);
+      expect(caret.width / caret.height).toBeGreaterThan(0.75);
+      expect(caret.width / caret.height).toBeLessThan(0.95);
       // About 1.3 px. The age's first digit brings side space of its own: a "1" has up to about
       // 0.8 px more of it than the others.
-      expect(digit.left - triangle.right).toBeGreaterThan(0.9);
-      expect(digit.left - triangle.right).toBeLessThan(2.25);
+      expect(digit.left - caret.right).toBeGreaterThan(0.9);
+      expect(digit.left - caret.right).toBeLessThan(2.25);
     }
   });
 });
