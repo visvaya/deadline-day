@@ -24,6 +24,7 @@ export const initialState = (): GameState => ({
   // Never read before START_CAREER overwrites it with rollMarket(rng).
   rynek: {} as Market,
   karta: null,
+  shownPlayerIds: [],
   czas: CZAS_BAZOWY,
   maxCzas: CZAS_BAZOWY,
   przeciagniecia: 0,

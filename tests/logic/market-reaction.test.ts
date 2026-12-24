@@ -4,8 +4,10 @@ import { FORMACJE } from "../../src/data/positions";
 import type { Market, Offer, Player, PositionCode } from "../../src/data/types";
 import { startingMembership } from "../../src/logic/league-membership";
 import { rollOffer } from "../../src/logic/offers";
+import { reportPeriod } from "../../src/logic/report-period";
 import { createRng } from "../../src/logic/rng";
 import { makeTestPlayer, quietMarket } from "./fixtures";
+import { driveGame } from "./offer-walk";
 
 /**
  * The market reacts to the squad (spec 5): who it goes after, how often, and
@@ -35,6 +37,7 @@ type Deal = {
   lastCard?: boolean;
   cash?: number;
   season?: number;
+  shown?: readonly string[];
 };
 
 const deal = (seed: number, options: Deal = {}): Offer => {
@@ -51,6 +54,7 @@ const deal = (seed: number, options: Deal = {}): Offer => {
       membership: startingMembership(),
       staffMemory: {},
       inEurope: false,
+      shownPlayerIds: options.shown ?? [],
     },
     options.lastCard ?? false,
     options.cash ?? 1000,
@@ -103,5 +107,49 @@ describe("position weights", () => {
     expect(count("LS") / count("N")).toBeLessThan(0.48);
     expect(count("PS") / count("N")).toBeGreaterThan(0.5);
     expect(count("PS") / count("N")).toBeLessThan(0.85);
+  });
+});
+
+describe("one player once per window", () => {
+  const own = (offer: Offer): boolean => offer.typ === "SPRZEDAZ" || offer.typ === "PRZEDLUZENIE";
+  const ownPlayers = (cards: readonly Offer[]): Set<string> =>
+    new Set(cards.filter(own).map((offer) => offer.zawodnik.id));
+
+  test("no player of ours is on two cards of one window, a later window may bring him back", () => {
+    let cards = 0;
+    let broughtBack = 0;
+    for (let seed = 1; seed <= 40; seed += 1) {
+      const windows = new Map<string, string[]>();
+      driveGame(seed, (state) => {
+        const card = state.karta!;
+        if (own(card)) {
+          const { season, window } = reportPeriod(state);
+          const key = `${season}-${window}`;
+          windows.set(key, [...(windows.get(key) ?? []), card.zawodnik.id]);
+        }
+        return "pass";
+      });
+      const seen = [...windows.values()];
+      for (const ids of seen) expect(new Set(ids).size, `seed ${seed}`).toBe(ids.length);
+      cards += seen.flat().length;
+      broughtBack += seen.flat().length - new Set(seen.flat()).size;
+    }
+
+    expect(cards).toBeGreaterThan(300);
+    expect(broughtBack).toBeGreaterThan(0);
+  });
+
+  test("the only player not shown yet is the one the card names", () => {
+    const shown = evenSquad()
+      .map((player) => player.id)
+      .filter((id) => id !== "xi3");
+
+    expect(ownPlayers(deals(200, { shown }))).toEqual(new Set(["xi3"]));
+  });
+
+  test("once every candidate was shown a repeat is allowed", () => {
+    const shown = evenSquad().map((player) => player.id);
+
+    expect(ownPlayers(deals(200, { shown })).size).toBeGreaterThan(5);
   });
 });

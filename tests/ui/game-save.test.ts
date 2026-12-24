@@ -373,6 +373,12 @@ describe("game-save schema 16: guard rejections", () => {
     expect(readGameSave()?.state).toEqual(state);
   });
 
+  test("rejects a save without the window's list of shown players", () => {
+    const state = reachOpenOffer(1);
+    storeCurrent({ ...state, shownPlayerIds: undefined });
+    expect(readGameSave()).toBeNull();
+  });
+
   test("rejects a broken staff memory map the same way schema 12 did", () => {
     const state = reachOpenOffer(1);
     storeCurrent({ ...state, staffMemory: { p1: { season: "3", outlook: "unknown" } } });

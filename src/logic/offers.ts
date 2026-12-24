@@ -151,11 +151,19 @@ const freeAgentCard = (rng: Rng, table: CardTable, source: Source): Terms => {
   return { typ: "WOLNY", zawodnik: z, cena: 0, buyer: null };
 };
 
+/** The candidates not yet on a card in this window. Once all of them were, a
+ * repeat is better than no card. */
+const notYetShown = (players: readonly Player[], shown: readonly string[]): readonly Player[] => {
+  const fresh = players.filter((player) => !shown.includes(player.id));
+  return fresh.length ? fresh : players;
+};
+
 const saleCard = (rng: Rng, table: CardTable): Terms => {
   const { kadra, rynek, positions, context } = table;
   const poz = pickMarketPosition(rng, rynek, positions, "sprzedaz");
-  const naPoz = kadra.filter((z) => z.poz === poz);
-  const z = naPoz.length ? pick(rng, naPoz) : pick(rng, kadra);
+  const candidates = notYetShown(kadra, context.shownPlayerIds);
+  const naPoz = candidates.filter((z) => z.poz === poz);
+  const z = naPoz.length ? pick(rng, naPoz) : pick(rng, candidates);
   // Replaces rand(1.0, 1.6): one deviation per card, drawn before any buyer
   // is known. The buyer's name now explains the rest of the price.
   const deviation = rand(rng, SALE_PRICE_DEVIATION_MIN, SALE_PRICE_DEVIATION_MAX);
@@ -175,8 +183,9 @@ const saleCard = (rng: Rng, table: CardTable): Terms => {
 
 const extensionCard = (rng: Rng, table: CardTable, eligible: readonly Player[]): Terms => {
   const poz = pickMarketPosition(rng, table.rynek, table.positions, "sprzedaz");
-  const onPoz = eligible.filter((z) => z.poz === poz);
-  const z = onPoz.length ? pick(rng, onPoz) : pick(rng, eligible);
+  const candidates = notYetShown(eligible, table.context.shownPlayerIds);
+  const onPoz = candidates.filter((z) => z.poz === poz);
+  const z = onPoz.length ? pick(rng, onPoz) : pick(rng, candidates);
   const zadanie = zaokr(
     playerWage(z) * rand(rng, EXTENSION_WAGE_ASK_MIN, EXTENSION_WAGE_ASK_MAX),
     2

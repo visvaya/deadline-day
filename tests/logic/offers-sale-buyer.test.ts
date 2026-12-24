@@ -87,6 +87,7 @@ const buildContext = (membership: LeagueMembership): OfferReportContext => ({
   membership,
   staffMemory: {},
   inEurope: false,
+  shownPlayerIds: [],
 });
 
 const cardTable = (membership: LeagueMembership): CardTable => ({

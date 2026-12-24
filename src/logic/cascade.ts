@@ -22,7 +22,7 @@ import { playRound } from "./season-round";
 import { baseSquadStrength, formationOf } from "./squad";
 
 /** The next offer card, rolled against the state as it stands. */
-export const drawOffer = (rng: Rng, state: GameState): Offer => {
+const drawOffer = (rng: Rng, state: GameState): Offer => {
   const formacja = formationOf(state);
   const context: OfferReportContext = {
     period: reportPeriod(state),
@@ -31,6 +31,7 @@ export const drawOffer = (rng: Rng, state: GameState): Offer => {
     membership: state.membership,
     staffMemory: state.staffMemory,
     inEurope: state.europeanCup !== null,
+    shownPlayerIds: state.shownPlayerIds,
   };
   return rollOffer(
     rng,
@@ -42,6 +43,19 @@ export const drawOffer = (rng: Rng, state: GameState): Offer => {
     state.kasa,
     currentSeason(state)
   );
+};
+
+/** The next card, and the window's memory of our own player on it. */
+export const dealCard = (
+  rng: Rng,
+  state: GameState
+): Pick<GameState, "karta" | "shownPlayerIds"> => {
+  const karta = drawOffer(rng, state);
+  const own = karta.typ === "SPRZEDAZ" || karta.typ === "PRZEDLUZENIE";
+  return {
+    karta,
+    shownPlayerIds: own ? [...state.shownPlayerIds, karta.zawodnik.id] : state.shownPlayerIds,
+  };
 };
 
 /** Mirrors the prototype's policzWerdykt :482-490. */
@@ -81,6 +95,7 @@ export const advanceStep = (rng: Rng, state: GameState, incomeMode: IncomeMode):
     // market instead of stale data from the window that just ended.
     state.ruchy = k.ruchy;
     state.karta = null;
+    state.shownPlayerIds = [];
     state.log = [];
     state.faza = "przeglad";
     return state;
@@ -101,6 +116,5 @@ export const nextCard = (rng: Rng, state: GameState, incomeMode: IncomeMode): Ga
   state.maxCzas = CZAS_BAZOWY;
   state.przeciagniecia = 0;
   if (zostalo <= 0) return advanceStep(rng, state, incomeMode);
-  state.karta = drawOffer(rng, state);
-  return state;
+  return Object.assign(state, dealCard(rng, state));
 };

@@ -355,6 +355,7 @@ const isCurrentGameStateShape = (value: unknown): value is GameState => {
     "akcje",
     "cardActions",
     "trace",
+    "shownPlayerIds",
   ];
   const booleanFields = ["timerWl", "pytamRestart", "relegated"];
 

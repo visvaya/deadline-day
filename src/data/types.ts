@@ -470,6 +470,8 @@ export type GameState = {
   ruchy: number;
   rynek: Market;
   karta: Offer | null;
+  /** Our players already on a card in this window; emptied when one opens. */
+  shownPlayerIds: string[];
   czas: number;
   maxCzas: number;
   przeciagniecia: number;
@@ -753,6 +755,9 @@ export type OfferReportContext = {
   staffMemory: Record<string, StaffMemo>;
   /** A European campaign raises the cover a position needs. */
   inEurope: boolean;
+  /** Our players already on a card in this window: not picked again while
+   * others remain. */
+  shownPlayerIds: readonly string[];
 };
 
 export type AnalystBundleDefinition = {
