@@ -238,7 +238,7 @@ This means:
 
 - **Golden traces may change derived values** – the LK stage, `money`, `kasa`, squad value and legacy. The cup resolver itself does not move the cursor relative to the base version. Later state-dependent branches of the reducer still need to be checked directly.
 - **`pnpm balance:compare` pairs results by difficulty, policy and seed, but does not prove that the RNG streams agree.** A common seed remains a pair even when the runs diverged inside the simulation. A smaller `n` means a missing row for a seed in one of the files, for example because of an exception, not a detected cursor divergence.
-- **Policies may split the runs.** `offers.ts` cuts the price of a KUPNO (purchase) / PANIC card to `kasa × PURCHASE_PRICE_CAP`, so different cash may change the price, the policy decision and later RNG consumption. The share of such runs needs separate telemetry or a ledger, which the current comparison report does not contain.
+- **Policies may split the runs.** `offers.ts` drops a KUPNO (purchase) / PANIC card the club cannot pay for even after a discount and draws another offer, so different cash may change the card, the policy decision and later RNG consumption. The share of such runs needs separate telemetry or a ledger, which the current comparison report does not contain.
 
 A change to `pQualifyBase` for the LM or LE could change the length of the cascade and the number of draws. So the first experiment, if the data justifies a change, should concern only the LK parameters. This does not decide that variant B has the right values.
 
