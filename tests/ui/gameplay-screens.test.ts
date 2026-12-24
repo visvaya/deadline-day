@@ -6,7 +6,13 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test, vi } from "vitest";
 
 import { clubById } from "../../src/data/clubs";
-import type { GameAction, GameState, LeagueStanding, Market } from "../../src/data/types";
+import type {
+  EuropeanCup,
+  GameAction,
+  GameState,
+  LeagueStanding,
+  Market,
+} from "../../src/data/types";
 import { assignEuropeanSpots } from "../../src/logic/european-cups";
 import { FORMACJE } from "../../src/data/positions";
 import { initialState } from "../../src/logic/game-state";
@@ -179,6 +185,47 @@ describe("redesigned gameplay screens", () => {
       })
     );
     expect(end.querySelector(".dd-cup-badge--spadek")).not.toBeNull();
+  });
+
+  test("the finished season's header names the cup played in it, not next year's", () => {
+    const europeanSpots = assignEuropeanSpots(table, club.shortName);
+    const headerAfter = (played: EuropeanCup[], qualified: EuropeanCup | null) => {
+      const state: GameState = {
+        ...baseState(),
+        faza: "koniecSezonu",
+        krok: 2,
+        tabela: table,
+        europeanCup: qualified,
+        wynikSezonu: {
+          sezon: 1,
+          pkt: 53,
+          miejsce: 5,
+          puchar: false,
+          mistrz: false,
+          bilans: 0.2,
+          place: 2.8,
+          przychodZLigi: 3,
+          spadek: false,
+          emeryci: [],
+          debiutanci: [],
+          odeszli: [],
+          europeanCup: qualified,
+          europeanRun: played.map((cup) => ({ cup, stage: "qualifying", money: 0 })),
+          europeanSpots,
+          polishCupWinner: club.shortName,
+          europeanIncome: 0,
+          polishCupIncome: 0,
+          superCup: null,
+          superCupIncome: 0,
+        },
+      };
+      const screen = renderScreen(createElement(SeasonEndScreen, { state, dispatch }));
+      return screen.querySelector(".dd-club-heading p")?.textContent;
+    };
+
+    expect(headerAfter([], "LK")).toBe("Sezon 1 zakończony");
+    // A campaign that dropped a tier keeps the name it was entered under.
+    expect(headerAfter(["LE", "LK"], null)).toBe("Sezon 1 zakończony · Liga Europy");
   });
 
   test("a season ended by relegation promises no next season", () => {

@@ -5,7 +5,7 @@ import {
   SEZONY_GRY,
   leaguePositionPrize,
 } from "../../data/balance";
-import type { GameState, GameAction, Player } from "../../data/types";
+import type { EuropeanRun, GameState, GameAction, Player } from "../../data/types";
 import { pluralPl, YEAR_FORMS, znak, zaokr, money } from "../../logic/format";
 import { scaledRecurringRevenue, transferBudgetChange } from "../../logic/finance";
 import { marketValue } from "../../logic/player";
@@ -123,6 +123,10 @@ const RosterChanges = ({
   );
 };
 
+/** The cup a finished season was entered in. The state already holds next
+ * year's cup at season end, so the header cannot read it from there. */
+const cupEntered = (legs: readonly EuropeanRun[]) => legs[0]?.cup ?? null;
+
 export const SeasonEndScreen = ({
   state,
   dispatch,
@@ -131,7 +135,7 @@ export const SeasonEndScreen = ({
   dispatch: Dispatch<GameAction>;
 }) => {
   const result = state.wynikSezonu;
-  const { club, kadra, kasa, europeanCup, tabela, log, rynek } = state;
+  const { club, kadra, kasa, tabela, log, rynek } = state;
   if (!result || !club || !tabela) return null;
   const clubId = club.clubId;
   const squadValue = kadra.reduce(
@@ -174,7 +178,7 @@ export const SeasonEndScreen = ({
         membership={state.membership}
         prawa={`Sezon ${result.sezon} zakończony${lastControlledSeason ? " · ostatni w twojej kadencji" : ""}`}
         club={club}
-        cup={europeanCup}
+        cup={cupEntered(result.europeanRun)}
         squad={kadra}
         cash={kasa}
       />
