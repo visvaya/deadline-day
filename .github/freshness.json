@@ -22,9 +22,29 @@
       "where": "Expires in public/.well-known/security.txt (RFC 9116); publish a new date at most a year ahead before it passes"
     },
     {
-      "name": "fonttools and brotli of the symbols font",
-      "mechanism": "manual",
-      "where": "the pins in the header of scripts/build-symbols-font.py; they run only when a symbol is redrawn, so bump them then, to releases at least minimumReleaseAgeDays old"
+      "name": "Python packages of the symbol font script and its tools",
+      "mechanism": "dependabot",
+      "where": ".github/dependabot.yml, uv, /"
+    },
+    {
+      "name": "Python line",
+      "mechanism": "job",
+      "check": {
+        "file": ".python-version",
+        "pattern": "^([0-9]+[.][0-9]+)",
+        "eol": "python"
+      },
+      "howToBump": "set .python-version and requires-python in pyproject.toml to the new line, uv lock, pnpm check:python"
+    },
+    {
+      "name": "uv",
+      "mechanism": "job",
+      "check": {
+        "file": ".github/workflows/ci.yml",
+        "pattern": "version: \"([0-9.]+)\" # uv",
+        "github": "astral-sh/uv"
+      },
+      "howToBump": "set version and checksum (the digest of the x86_64-unknown-linux-gnu.tar.gz release asset) of every setup-uv step; a test keeps them equal"
     },
     {
       "name": "Node patch release",

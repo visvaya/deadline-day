@@ -6,7 +6,7 @@
  * name each violation) and deletes exactly what it planted.
  *
  * Usage: pnpm gate-canaries (needs a clean tree, gitleaks, actionlint,
- * shellcheck, and pipx or uvx for zizmor; .github/workflows/gate-canaries.yml)
+ * shellcheck, uv, and pipx or uvx for zizmor; .github/workflows/gate-canaries.yml)
  * A canary that passes means a blind gate: fix the gate, never the canary.
  * Runs under plain node, not tsx: tsx kills a script that answers a signal late, which would
  * leave the planted files behind.
@@ -17,7 +17,7 @@
  *   run takes a minute or more; the coverage canary runs that command for the thresholds.
  * - `pnpm check:version`: compares committed trees, so a canary would have to commit;
  *   tests/scripts/version-scripts.test.ts and release-version.test.ts cover its rules.
- * - `pnpm audit` and dependency review: depend on published advisories, not on files here.
+ * - `pnpm audit`, pip-audit and dependency review: depend on published advisories, not on files here.
  * - CodeQL, Scorecard, CodeRabbit: run by their services, not by a command of this repository.
  * - deployment dry run, served release, monitor, rollback, freshness: need the host, credentials or
  *   the network; freshness rules are tested in the shared script's source repository.
@@ -191,6 +191,11 @@ const cloneOf = (name: string): string =>
     (_, line) => `  const ${name}${line} = input * ${line} + input;\n`
   ).join("")}  return ${name}39;\n};\n`;
 
+const pythonClone = `def clone(value: int) -> int:\n${Array.from(
+  { length: 40 },
+  (_, line) => `    part${line} = value * ${line} + value\n`
+).join("")}    return part39\n`;
+
 /** Enough uncovered code to take every metric under its threshold. */
 const uncovered = Array.from(
   { length: 1500 },
@@ -200,7 +205,40 @@ const uncovered = Array.from(
 
 const bulk = (): string => randomBytes(200 * 1024).toString("base64");
 
+/** `pnpm check:python` stops at its first failing step, so each step has its own run. */
+const pythonGate = (step: string, file: string, content: string, ...expect: Expected[]): Gate => ({
+  name: `Python ${step}`,
+  command: "pnpm check:python",
+  canaries: [{ file, content, expect }],
+});
+
+const pythonGates: readonly Gate[] = [
+  pythonGate("lint", `scripts/${ID}-lint.py`, "import os\n", [`scripts/${ID}-lint.py`], ["F401"]),
+  pythonGate("format", `scripts/${ID}-format.py`, "x  =   1\n", [`scripts/${ID}-format.py`]),
+  pythonGate("types", `scripts/${ID}-types.py`, 'VALUE: int = "x"\n', [
+    `scripts/${ID}-types.py`,
+    "Incompatible types",
+  ]),
+  pythonGate("dead code", `scripts/${ID}-dead.py`, "def unused_canary() -> None:\n    pass\n", [
+    `scripts/${ID}-dead.py`,
+    "unused_canary",
+  ]),
+  pythonGate(
+    "tests",
+    `tests/${ID}.test.py`,
+    "def test_canary() -> None:\n    assert not __name__\n",
+    ["FAILED", `tests/${ID}.test.py`]
+  ),
+  pythonGate(
+    "coverage floor",
+    `scripts/${ID}-coverage.py`,
+    `def pick(value: int) -> int:\n${"    value += 1\n".repeat(50)}    return value\n\n\nprint(pick)\n`,
+    ["Required test coverage", "not reached"]
+  ),
+];
+
 const fileGates: readonly Gate[] = [
+  ...pythonGates,
   {
     name: "format",
     command: "pnpm format:check",
@@ -270,9 +308,12 @@ const fileGates: readonly Gate[] = [
   {
     name: "duplication",
     command: "pnpm quality:duplicates",
-    canaries: TOP_DIRS.flatMap((dir) =>
-      ["a", "b"].map((copy) => canary(`${dir}/${ID}-clone-${copy}.ts`, cloneOf(`${dir}Clone`)))
-    ),
+    canaries: [
+      ...TOP_DIRS.flatMap((dir) =>
+        ["a", "b"].map((copy) => canary(`${dir}/${ID}-clone-${copy}.ts`, cloneOf(`${dir}Clone`)))
+      ),
+      ...["a", "b"].map((copy) => canary(`scripts/${ID}-clone-${copy}.py`, pythonClone)),
+    ],
   },
   {
     name: "dead code (knip)",

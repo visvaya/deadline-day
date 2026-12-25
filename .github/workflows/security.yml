@@ -85,3 +85,23 @@ jobs:
       - name: Audit production dependencies
         if: ${{ !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
         run: pnpm audit --prod
+      # The Python tools of the repository (pyproject.toml): the exact locked versions with their
+      # hashes, not a fresh resolve.
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        if: ${{ !cancelled() }}
+        with:
+          version: "0.14.0" # uv
+          checksum: 5ef099434875a9c9178db4c6d058b829f9b0619aaf9258ee38dec848acc216b9
+          require-checksums: "true"
+      - name: Audit production Python dependencies
+        if: ${{ !cancelled() }}
+        run: |
+          uv export --locked --no-dev --no-emit-project --format requirements-txt -o "$RUNNER_TEMP/prod.txt"
+          uv run --locked pip-audit --strict --require-hashes --disable-pip -r "$RUNNER_TEMP/prod.txt"
+      # Development tools never reach the game, so a finding here does not block.
+      - name: Audit all Python dependencies (report only)
+        if: ${{ !cancelled() }}
+        run: |
+          uv export --locked --no-emit-project --format requirements-txt -o "$RUNNER_TEMP/all.txt"
+          uv run --locked pip-audit --strict --require-hashes --disable-pip -r "$RUNNER_TEMP/all.txt"
+        continue-on-error: true

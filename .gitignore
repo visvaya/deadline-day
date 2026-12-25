@@ -62,3 +62,11 @@ scripts/data/spec4-control-2026-09-25/active-signings.csv.gz
 # Mutation testing (pnpm mutation)
 .stryker-tmp/
 reports/
+
+# Python (uv, pytest, ruff, mypy)
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
