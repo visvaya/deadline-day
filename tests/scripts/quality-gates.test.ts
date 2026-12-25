@@ -160,9 +160,16 @@ describe("quality gates only tighten", () => {
     expect(project).toMatch(/^strict = true$/m);
     expect(project).toContain('select = ["E", "F", "W", "I", "B", "UP", "SIM", "S"]');
     expect(project).toMatch(/^exclude-newer = "7 days"$/m);
-    const dependencies = [...project.matchAll(/"([a-z][a-z-]*)([<>=~!][^"]*)"/g)];
-    expect(dependencies.length).toBeGreaterThan(0);
-    for (const [, name, spec] of dependencies) expect(spec, name).toMatch(/^==[0-9.]+$/);
+    // Every entry of both arrays, so that one without a version cannot slip past a pattern.
+    for (const key of ["dependencies", "dev"]) {
+      const body = new RegExp(`^${key} = \\[([\\s\\S]*?)\\]$`, "m").exec(project)?.[1] ?? "";
+      const entries = body
+        .split(",")
+        .map((entry) => entry.trim())
+        .filter(Boolean);
+      expect(entries.length, key).toBeGreaterThan(0);
+      for (const entry of entries) expect(entry, key).toMatch(/^"[A-Za-z0-9._-]+==[0-9.]+"$/);
+    }
 
     const scripts = (JSON.parse(read("package.json")) as { scripts: Record<string, string> })
       .scripts;

@@ -21,7 +21,9 @@ dev = [
 
 [tool.uv]
 package = false
-required-version = ">=0.14.0"
+# A floor that must not exceed the uv bundled with Dependabot (0.13.x; dependabot-core#13199), or its
+# updates fail. CI pins its own, newer uv in the workflows.
+required-version = ">=0.13.0"
 # Release-age protection, as minimumReleaseAge in pnpm-workspace.yaml.
 exclude-newer = "7 days"
 

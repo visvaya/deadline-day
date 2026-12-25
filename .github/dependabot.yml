@@ -91,9 +91,13 @@ updates:
       prefix: build
       prefix-development: build
       include: scope
+    # What draws the font is apart from the tools: a byte change in the font holds only its own group.
     groups:
-      python:
+      font:
+        patterns: ["brotli", "fonttools"]
+      python-tools:
         patterns: ["*"]
+        exclude-patterns: ["brotli", "fonttools"]
 
   - package-ecosystem: github-actions
     directory: /
