@@ -12,7 +12,8 @@ import { ChangelogSection } from "../../src/ui/components/changelog-section";
 
 const HISTORY = readFileSync("src/data/changelog.json", "utf8");
 const LOADING_TEXT = "Wczytuję starsze wersje…";
-const FAILED_TEXT = "Nie udało się wczytać starszych wersji.";
+const FAILED_TEXT =
+  "Nie udało się wczytać starszych wersji. Jeśli to się powtarza, odśwież stronę.";
 
 const served = (): Promise<Response> => Promise.resolve(new Response(HISTORY));
 
@@ -26,11 +27,12 @@ afterEach(() => {
     mounted = undefined;
   }
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 /** The section on its own, with the history file answered by `respond`. */
-const mount = async (respond: () => Promise<Response>) => {
-  const request = vi.fn((_url: string) => respond());
+const mount = async (respond: (signal?: AbortSignal | null) => Promise<Response>) => {
+  const request = vi.fn((_url: string, init?: RequestInit) => respond(init?.signal));
   vi.stubGlobal("fetch", request);
   const container = document.createElement("div");
   document.body.appendChild(container);
@@ -57,7 +59,8 @@ describe("the change history is loaded when it is opened", () => {
 
     await section.click();
     expect(section.request).toHaveBeenCalledExactlyOnceWith(
-      expect.stringContaining("changelog.json")
+      expect.stringContaining("changelog.json"),
+      expect.anything()
     );
     expect(section.rows()).toBeGreaterThan(1);
     expect(section.status()).toBe("");
@@ -91,6 +94,26 @@ describe("the change history is loaded when it is opened", () => {
     await act(async () => answer(new Response(HISTORY)));
     expect(section.status()).toBe("");
     expect(section.rows()).toBeGreaterThan(1);
+    expect(document.activeElement).toBe(section.toggle);
+  });
+
+  test("a request with no answer is given up after ten seconds, and the retry appears", async () => {
+    const deadline = new AbortController();
+    const timeout = vi.spyOn(AbortSignal, "timeout").mockReturnValue(deadline.signal);
+    // As fetch does: it settles only when the signal it was given aborts.
+    const section = await mount(
+      (signal) =>
+        new Promise<Response>((_resolve, reject) => {
+          signal?.addEventListener("abort", () => reject(new Error("aborted")));
+        })
+    );
+
+    await section.click();
+    expect(section.status()).toBe(LOADING_TEXT);
+    await act(async () => deadline.abort());
+    expect(timeout).toHaveBeenCalledExactlyOnceWith(10_000);
+    expect(section.status()).toBe(FAILED_TEXT);
+    expect(section.toggle.textContent).toBe("Spróbuj ponownie");
     expect(document.activeElement).toBe(section.toggle);
   });
 
