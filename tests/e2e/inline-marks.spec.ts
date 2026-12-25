@@ -1,5 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
+import { act, openGame, openOffer, openPlayerReport } from "./open-offer";
+
 /**
  * Small marks standing in a line of text (the "?" of a tooltip, a crest, a cup
  * logo) sit level with it: their middle lies between the middle of the capitals
@@ -52,32 +54,6 @@ const misaligned = async (page: Page) => {
   };
 };
 
-const act = (page: Page, action: string) =>
-  page.locator(`[data-dd-action="${action}"]:not([disabled])`);
-
-/** The start screen of a career that always deals the same offers. */
-const openGame = async (page: Page) => {
-  await page.addInitScript(() => {
-    crypto.getRandomValues = <T extends ArrayBufferView | null>(array: T): T => {
-      if (array instanceof Uint32Array) array.fill(11);
-      return array;
-    };
-  });
-  await page.goto("/");
-};
-
-/** From the start screen to the first offer card, without the clock. */
-const openOffer = async (page: Page) => {
-  await act(page, "losuj").click();
-  await page.locator('[data-timer-choice="off"]').click();
-  await act(page, "dalej").click();
-  await page.locator('[data-dd-action="klub:lech-poznan"]').click();
-  await act(page, "zacznij-kariere").click();
-  await act(page, "oferty").click();
-  await expect(page.locator(".dd-offer-card")).toBeVisible();
-  await page.evaluate(() => document.fonts.ready);
-};
-
 test("keeps every mark in a line of text level with it", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await openGame(page);
@@ -90,10 +66,7 @@ test("keeps every mark in a line of text level with it", async ({ page }) => {
   });
 
   // The squad drawer's reports have their own "?" marks, in other type sizes.
-  await page.locator(".dd-offer-squad-trigger").click();
-  await page.locator("button.dd-player-tile").first().click();
-  await page.locator(".dd-player-trigger").first().click();
-  await expect(page.locator(".dd-player-report:not([hidden])")).toHaveCount(1);
+  await openPlayerReport(page);
   // Without a "?" on the screen the measurement below would pass on nothing.
   await expect(
     page.locator(".dd-player-report:not([hidden]) .dd-info-popover-trigger").first()

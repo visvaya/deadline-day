@@ -106,9 +106,8 @@ describe("StaffConfidenceHelp", () => {
   });
 
   test("one tap opens it, the next closes it", () => {
-    // A tap emits pointerdown, then focus, then click. Opening on any of those
-    // and toggling on click spent the whole tap opening and closing again, and
-    // the popover needed a second tap to stay - which is what a phone showed.
+    // A tap emits pointerdown, then focus, then click. Focus opens it, so a click that only
+    // toggled would close it again within the same tap.
     const { trigger, help } = parts(render({ assessment: assessment(), currentOvr: 64 }));
 
     act(() => {
@@ -124,6 +123,24 @@ describe("StaffConfidenceHelp", () => {
       trigger.dispatchEvent(pointer("pointerdown", "touch"));
       trigger.click();
     });
+    expect(help.dataset["open"]).toBe("false");
+  });
+
+  test("a tap beside the mark, handed to the button only as a click, opens and closes it", () => {
+    // Where the finger lands just off the mark, pointerdown goes to the text next to it and the
+    // browser still gives the click to the button. Safari also gives a tapped button no focus.
+    const { trigger, help } = parts(render({ assessment: assessment(), currentOvr: 64 }));
+    const tapBeside = () => {
+      act(() => {
+        document.body.dispatchEvent(pointer("pointerdown", "touch"));
+      });
+      act(() => trigger.click());
+    };
+
+    tapBeside();
+    expect(help.dataset["open"]).toBe("true");
+
+    tapBeside();
     expect(help.dataset["open"]).toBe("false");
   });
 
@@ -160,6 +177,7 @@ describe("StaffConfidenceHelp", () => {
     const { trigger, help } = parts(render({ assessment: assessment(), currentOvr: 64 }));
     act(() => {
       trigger.dispatchEvent(pointer("pointerdown", "touch"));
+      trigger.click();
     });
     expect(help.dataset["open"]).toBe("true");
 

@@ -4284,6 +4284,13 @@ button.dd-player-tile:hover {
   line-height: 1;
 }
 
+/* The mark is 13 px; a finger gets 25 px around it (WCAG 2.2 AA 2.5.8 asks for 24). */
+.dd-info-popover-trigger::after {
+  position: absolute;
+  inset: -7px;
+  content: "";
+}
+
 .dd-info-popover-trigger:focus-visible {
   outline: 2px solid var(--border-control);
   outline-offset: 1px;
