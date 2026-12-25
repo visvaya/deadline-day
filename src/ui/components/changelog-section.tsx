@@ -1,24 +1,61 @@
 import { useState } from "react";
 
-import { CHANGELOG, DEVELOPMENT_NOTICE, TECHNICAL_CHANGES_NOTE } from "../../data/changelog";
-import { groupChangelog, groupDateLabel, groupVersionLabel } from "../../logic/changelog-groups";
+import changelogUrl from "../../data/changelog.json?url&no-inline";
+import { DEVELOPMENT_NOTICE, TECHNICAL_CHANGES_NOTE } from "../../data/changelog";
+import {
+  groupChangelog,
+  groupDateLabel,
+  groupVersionLabel,
+  parseChangelog,
+  type ChangelogGroup,
+} from "../../logic/changelog-groups";
 import { SectionHeading } from "./section-heading";
 
-/** The changelog as the player reads it: runs of technical-only versions as one row. */
-const CHANGELOG_GROUPS = groupChangelog(CHANGELOG, TECHNICAL_CHANGES_NOTE);
+const { newest, olderCount } = CHANGELOG_HEAD;
+
+/** The whole changelog as the player reads it: runs of technical-only versions as one row. */
+const fetchGroups = async (): Promise<readonly ChangelogGroup[]> => {
+  const response = await fetch(changelogUrl);
+  if (!response.ok) throw new Error(`the change history: HTTP ${response.status}`);
+  return groupChangelog(parseChangelog(await response.json()), TECHNICAL_CHANGES_NOTE);
+};
 
 /**
  * "Historia zmian" on the start screen: collapsed to the newest row until the
  * player expands it; the state is not kept (docs/decisions/design-system.md).
+ * The older rows are fetched then; a failed fetch stays inside this section,
+ * and the same button tries again, so the focus does not move.
  */
 export const ChangelogSection = () => {
   const [expanded, setExpanded] = useState(false);
+  const [history, setHistory] = useState<"idle" | "loading" | "failed" | readonly ChangelogGroup[]>(
+    "idle"
+  );
+  const failed = expanded && history === "failed";
+
+  const load = async () => {
+    setHistory("loading");
+    setHistory(await fetchGroups().catch(() => "failed" as const));
+  };
+  const toggle = () => {
+    if (expanded && !failed) {
+      setExpanded(false);
+      return;
+    }
+    setExpanded(true);
+    if (history === "idle" || history === "failed") void load();
+  };
+
+  let status = "";
+  if (expanded && history === "loading") status = "Wczytuję starsze wersje…";
+  if (failed) status = "Nie udało się wczytać starszych wersji.";
+
   return (
     <section aria-labelledby="changelog-heading">
       <SectionHeading id="changelog-heading" title="Historia zmian" />
       <p className="dd-note">{DEVELOPMENT_NOTICE}</p>
       <ul className="dd-changelog">
-        {(expanded ? CHANGELOG_GROUPS : CHANGELOG_GROUPS.slice(0, 1)).map((group) => (
+        {(expanded && typeof history === "object" ? history : [newest]).map((group) => (
           <li key={group.newest}>
             <div className="dd-changelog-heading">
               <strong>{groupVersionLabel(group)}</strong>
@@ -32,18 +69,26 @@ export const ChangelogSection = () => {
           </li>
         ))}
       </ul>
-      {CHANGELOG_GROUPS.length > 1 && (
+      {/* Always in the page, so a screen reader hears the text that appears in it. */}
+      <p className="dd-note" aria-live="polite">
+        {status}
+      </p>
+      {olderCount > 0 && (
         <button
           type="button"
           className="dd-changelog-toggle"
           data-dd-action="historia-zmian"
-          aria-expanded={expanded}
-          onClick={() => setExpanded((open) => !open)}
+          aria-expanded={expanded && !failed}
+          onClick={toggle}
         >
-          {expanded
-            ? "Zwiń starsze wersje"
-            : `Pokaż starsze wersje (${CHANGELOG_GROUPS.length - 1})`}{" "}
-          <span aria-hidden="true">{expanded ? "▴" : "▾"}</span>
+          {failed ? (
+            "Spróbuj ponownie"
+          ) : (
+            <>
+              {expanded ? "Zwiń starsze wersje" : `Pokaż starsze wersje (${olderCount})`}{" "}
+              <span aria-hidden="true">{expanded ? "▴" : "▾"}</span>
+            </>
+          )}
         </button>
       )}
     </section>

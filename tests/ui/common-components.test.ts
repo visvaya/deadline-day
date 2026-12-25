@@ -9,8 +9,12 @@ import { createRoot, type Root } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
-import { CHANGELOG, CURRENT_VERSION, TECHNICAL_CHANGES_NOTE } from "../../src/data/changelog";
-import { groupChangelog, groupVersionLabel } from "../../src/logic/changelog-groups";
+import { CURRENT_VERSION, TECHNICAL_CHANGES_NOTE } from "../../src/data/changelog";
+import {
+  groupChangelog,
+  groupVersionLabel,
+  parseChangelog,
+} from "../../src/logic/changelog-groups";
 import type { Offer, Player } from "../../src/data/types";
 import { FORMACJE } from "../../src/data/positions";
 import { ACTION_BAR_COMPACT_QUERY } from "../../src/ui/action-bar-query";
@@ -200,6 +204,12 @@ afterEach(async () => {
 
 describe("shared redesign components", () => {
   test("changelog shows only the newest version until it is expanded", async () => {
+    const file = readFileSync("src/data/changelog.json", "utf8");
+    const changelog = parseChangelog(JSON.parse(file));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(file))
+    );
     const container = await mountApp();
 
     const entries = () => container.querySelectorAll(".dd-changelog > li").length;
@@ -232,10 +242,10 @@ describe("shared redesign components", () => {
       (heading) => heading.textContent
     );
     expect(headings).toEqual(
-      groupChangelog(CHANGELOG, TECHNICAL_CHANGES_NOTE).map((group) => groupVersionLabel(group))
+      groupChangelog(changelog, TECHNICAL_CHANGES_NOTE).map((group) => groupVersionLabel(group))
     );
     // A run of technical-only versions is one row, not one per version.
-    expect(headings.length).toBeLessThan(CHANGELOG.length);
+    expect(headings.length).toBeLessThan(changelog.length);
     expect(headings.slice(headings.indexOf("v0.34"))).toEqual([
       "v0.34",
       "v0.33",

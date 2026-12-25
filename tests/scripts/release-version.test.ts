@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 
 import { describe, expect, test } from "vitest";
-import { CHANGELOG, CURRENT_VERSION } from "../../src/data/changelog";
+import { CURRENT_VERSION } from "../../src/data/changelog";
+import { parseChangelog } from "../../src/logic/changelog-groups";
 import {
   bumpOfTitle,
   needsWrittenNotes,
@@ -13,6 +14,8 @@ import {
   toReleaseVersion,
   versionProblems,
 } from "../../scripts/release-version";
+
+const CHANGELOG = parseChangelog(JSON.parse(readFileSync("src/data/changelog.json", "utf8")));
 
 const packageVersion = (): string =>
   (JSON.parse(readFileSync("package.json", "utf8")) as { version: string }).version;

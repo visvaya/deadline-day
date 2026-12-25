@@ -5,6 +5,8 @@ import react from "@vitejs/plugin-react";
 import { configDefaults, defineConfig } from "vitest/config";
 
 import { allPathHeaders } from "./scripts/static-headers.ts";
+import { TECHNICAL_CHANGES_NOTE } from "./src/data/changelog.ts";
+import { groupChangelog, parseChangelog } from "./src/logic/changelog-groups.ts";
 
 const TEST_FILES = "tests/**/*.test.{ts,tsx}";
 
@@ -26,8 +28,18 @@ const ISOLATED_TEST_FILES = globSync(TEST_FILES)
     (file) => file.startsWith("tests/ui/") || NEEDS_OWN_WORKER.test(readFileSync(file, "utf8"))
   );
 
+// The start screen shows the newest row of the change history and how many are older; only those two
+// go into the code. The page fetches the whole file when the player asks for the older rows.
+const [newestRow, ...olderRows] = groupChangelog(
+  parseChangelog(JSON.parse(readFileSync("src/data/changelog.json", "utf8"))),
+  TECHNICAL_CHANGES_NOTE
+);
+
 export default defineConfig({
   plugins: [react()],
+  define: {
+    CHANGELOG_HEAD: JSON.stringify({ newest: newestRow, olderCount: olderRows.length }),
+  },
   // The production headers (public/_headers), so the browser tests, which run against `pnpm preview`,
   // fail when the content security policy blocks something the game needs.
   preview: { headers: allPathHeaders(readFileSync("public/_headers", "utf8")) },
