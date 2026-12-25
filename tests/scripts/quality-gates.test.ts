@@ -148,8 +148,46 @@ describe("quality gates only tighten", () => {
       ];
       for (const [, value] of days) expect(Number(value), ecosystem).toBeGreaterThanOrEqual(7);
       // Exact versions stay exact: Dependabot raises the pin instead of widening it into a range.
-      if (ecosystem === "npm") expect(entry).toMatch(/versioning-strategy: increase/);
+      if (ecosystem === "npm" || ecosystem === "uv")
+        expect(entry).toMatch(/versioning-strategy: increase/);
     }
+  });
+
+  test("the Python gate stays strict and runs in verify", () => {
+    const project = read("pyproject.toml");
+    const floor = Number(/^fail_under = ([0-9.]+)$/m.exec(project)?.[1]);
+    expect(floor).toBeGreaterThanOrEqual(98.44);
+    expect(project).toMatch(/^strict = true$/m);
+    expect(project).toContain('select = ["E", "F", "W", "I", "B", "UP", "SIM", "S"]');
+    expect(project).toMatch(/^exclude-newer = "7 days"$/m);
+    // Every entry of both arrays, so that one without a version cannot slip past a pattern.
+    for (const key of ["dependencies", "dev"]) {
+      const body = new RegExp(`^${key} = \\[([\\s\\S]*?)\\]$`, "m").exec(project)?.[1] ?? "";
+      const entries = body
+        .split(",")
+        .map((entry) => entry.trim())
+        .filter(Boolean);
+      expect(entries.length, key).toBeGreaterThan(0);
+      for (const entry of entries) expect(entry, key).toMatch(/^"[A-Za-z0-9._-]+==[0-9.]+"$/);
+    }
+
+    const scripts = (JSON.parse(read("package.json")) as { scripts: Record<string, string> })
+      .scripts;
+    expect(scripts["verify"]).toContain("pnpm check:python");
+    for (const step of ["ruff check", "ruff format --check", "mypy", "vulture", "pytest --cov"]) {
+      expect(scripts["check:python"]).toContain(`uv run --locked ${step}`);
+    }
+  });
+
+  test("every workflow installs the same uv", () => {
+    const pins = ["ci", "security", "gate-canaries"].map((name) =>
+      /version: "([0-9.]+)" # uv\n +checksum: ([0-9a-f]{64})\n/
+        .exec(read(`.github/workflows/${name}.yml`))
+        ?.slice(1)
+        .join(" ")
+    );
+    expect(pins[0]).toBeDefined();
+    expect(new Set(pins).size).toBe(1);
   });
 
   test("the game and deploy/ refuse the same Node versions", () => {

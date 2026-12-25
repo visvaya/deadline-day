@@ -1,0 +1,73 @@
+# Python tooling of the repository. The game is TypeScript; the only Python is the script that draws the
+# symbol font (scripts/build-symbols-font.py). `pnpm check:python` runs the gate.
+
+[project]
+name = "deadline-day-tools"
+version = "0.0.0"
+description = "Python tooling of Deadline Day: draws the symbol font"
+requires-python = ">=3.15"
+# What draws the font; exact pins, because another version may write other bytes.
+dependencies = ["brotli==1.2.1", "fonttools==4.69.1"]
+
+[dependency-groups]
+dev = [
+  "mypy==2.5.0",
+  "pip-audit==2.10.1",
+  "pytest==9.2.0",
+  "pytest-cov==7.1.0",
+  "ruff==0.17.8",
+  "vulture==2.16",
+]
+
+[tool.uv]
+package = false
+# A floor that must not exceed the uv bundled with Dependabot (0.13.x; dependabot-core#13199), or its
+# updates fail. CI pins its own, newer uv in the workflows.
+required-version = ">=0.13.0"
+# Release-age protection, as minimumReleaseAge in pnpm-workspace.yaml.
+exclude-newer = "7 days"
+
+[tool.ruff]
+line-length = 100
+# Markdown belongs to markdownlint-cli2.
+extend-exclude = ["*.md"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"] # pytest asserts
+
+[tool.mypy]
+strict = true
+# fontTools annotates only part of its API.
+untyped_calls_exclude = ["fontTools"]
+files = ["scripts", "tests"]
+
+# fontTools ships no py.typed marker and no stubs exist; read the annotations it does have.
+[[tool.mypy.overrides]]
+module = ["fontTools.*"]
+follow_untyped_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# File names are kebab-case like the rest of the repository, so the usual test_*.py does not apply.
+python_files = ["*.test.py"]
+addopts = ["--import-mode=importlib", "--strict-markers", "--strict-config"]
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+source = ["scripts"]
+branch = true
+
+[tool.coverage.report]
+# A ratchet: 98.44 % measured on 2026-12-25 (the missed line runs only as a program).
+precision = 2
+fail_under = 98.44
+show_missing = true
+
+[tool.vulture]
+paths = ["scripts", "tests"]
+# Settings of a fontTools object: assigned here and read by the library.
+ignore_names = ["flavor", "recalcTimestamp"]
+min_confidence = 60

@@ -76,6 +76,29 @@ updates:
       deploy:
         patterns: ["*"]
 
+  # The Python tools of the symbol font script (pyproject.toml, uv.lock). Another fonttools or brotli
+  # may draw other bytes: then the test fails, and the pull request needs the redrawn font.
+  - package-ecosystem: uv
+    directory: /
+    versioning-strategy: increase
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: Europe/Warsaw
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: build
+      prefix-development: build
+      include: scope
+    # What draws the font is apart from the tools: a byte change in the font holds only its own group.
+    groups:
+      font:
+        patterns: ["brotli", "fonttools"]
+      python-tools:
+        patterns: ["*"]
+        exclude-patterns: ["brotli", "fonttools"]
+
   - package-ecosystem: github-actions
     directory: /
     schedule:

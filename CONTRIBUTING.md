@@ -17,7 +17,9 @@ Node.js 26 and pnpm 12 (pinned in `packageManager`); see the README for details.
 (the tests of the CI scripts run them; CI runners ship both). `pnpm verify` also needs
 [lychee](https://github.com/lycheeverse/lychee) on the `PATH` to check the links in the documentation: take the
 version pinned in `.github/scripts/install-scanners.sh` from its releases, or on Windows run
-`winget install --id lycheeverse.lychee`.
+`winget install --id lycheeverse.lychee`. The one Python script (the symbol font) has its own gate inside
+`pnpm verify`, which needs [uv](https://docs.astral.sh/uv/getting-started/installation/) 0.13 or newer; uv
+fetches Python and the locked packages itself. `pnpm check:python` runs that part alone.
 
 ```sh
 pnpm install     # dependencies and git hooks
