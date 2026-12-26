@@ -593,6 +593,6 @@ describe("option A and budget policy sections", () => {
   test("says the budget variants leave the money scale alone", () => {
     // They change the starting-budget rule only, so unlike the fixed-cost
     // variants they do not invalidate D or the ladder.
-    expect(renderReport(smallResult())).toMatch(/touches revenue or `D`/);
+    expect(renderReport(smallResult())).toMatch(/None of these variants touches revenue or `D`/);
   });
 });

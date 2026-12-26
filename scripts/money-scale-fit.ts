@@ -556,7 +556,7 @@ export const runMoneyScaleFit = async (options: MoneyScaleOptions): Promise<Mone
     "**Settled 2026-09-09** by a decision of the product owner: " +
       "the wage criteria of §4 are replaced by option A with slope 12.00. The tool still reports " +
       "feasibility alone and does not pick a row – the option A table above is the evidence " +
-      "against which that decision was made.",
+      "on which that decision was based.",
     "**Settled 2026-09-09** (the same document): budget playability is fixed by " +
       "an absolute floor of 0.75 million game EUR, as an explicit exception to `MAX_BUDGET_SHARE`. " +
       "The fixed-cost variant is rejected – it is the only one that derives `D` anew and shifts " +
@@ -768,7 +768,7 @@ export const renderReport = (result: MoneyScaleResult): string => {
     "The level is set here by **condition A** – it hits the sum of the fit population exactly,",
     "at every slope. So the sum cannot be the only criterion: all the rows",
     "below meet it perfectly and differ only in the **individual wage**. This is the table",
-    "against which the accompanying condition has to be chosen.",
+    "to use when choosing the accompanying condition.",
     "",
     "`D` is **derived anew** in every row, because the scale follows the fitted wage bill.",
     "For the same reason **the cost of the median card and playability are also counted per row**:",
@@ -830,8 +830,8 @@ export const renderReport = (result: MoneyScaleResult): string => {
     "1. **The “3× too flat” diagnosis mixed units.** Legia's target of 16.74 million € in that table",
     "   is `71.96 million PLN / 4.30`, that is **real** euro; the column “in the game today” was in **old",
     "   game euro**. A common unit error does not, however, explain the growing multiple (Legia 2.9×,",
-    "   Puszcza 1.8×, Stal 1.1×), so it does not by itself refute the direction of that diagnosis.",
-    "2. **The diagnosis is older than today's squad generator.** It was made with `sila`,",
+    "   Puszcza 1.8×, Stal 1.1×), so the direction of that diagnosis is not itself refuted by this.",
+    "2. **The diagnosis is older than today's squad generator.** It was made with `sila` (the old club strength rating),",
     "   and `formationTargetOvr` today squeezes the designed squads into a narrow OVR band. It is the same",
     "   compression that stands behind the infeasibility of the criteria: a steeper curve would pull apart",
     "   clubs with similar ratings and different revenues even more, not less.",
@@ -856,7 +856,7 @@ export const renderReport = (result: MoneyScaleResult): string => {
     "Candidate derived from the identity: `surplus = recurring − fittedPayroll +",
     "pool × (19 − forecastPlace) / 171`, `D = median(surplus) / KOSZTY_STALE`.",
     "",
-    `Manifest pool: **${mln(LEAGUE_MERIT_POOL_PLN)} million PLN**. \`KOSZTY_STALE\` = **${num(KOSZTY_STALE)}** – an input, not a knob.`,
+    `Manifest pool: **${mln(LEAGUE_MERIT_POOL_PLN)} million PLN**. \`KOSZTY_STALE\` (fixed costs) = **${num(KOSZTY_STALE)}** – an input, not a knob.`,
     "",
     `| quantity | candidate |`,
     `| --- | ---: |`,
@@ -919,7 +919,7 @@ export const renderReport = (result: MoneyScaleResult): string => {
     `**median first-year cost: ${num(result.cohort.medianFirstYearCost, 3)}** – computed as the median of the sums`,
     `\`fee + annualWage\` per player, not as the sum of two medians (that one is ${num(result.cohort.sumOfMedians, 3)}).`,
     "",
-    "The cohort comes from **signed `KUPNO` cards**, not from the full set of offers. A card",
+    "The cohort comes from **signed `KUPNO` (purchase) cards**, not from the full set of offers. A card",
     "rejected by the policy or by the roster limit leaves no row, so the distribution",
     "is conditioned on two filters. The results are **conditional** in that sense.",
     "",
@@ -1118,7 +1118,7 @@ export const renderReport = (result: MoneyScaleResult): string => {
     "| component | run | raw median | × historical constant | product |",
     "| --- | --- | ---: | ---: | ---: |",
     `| \`kasa\` (cash) | finance-control | ${legacy.invariants.cash.measurement.pooledMedian} | 5 | ${legacy.invariants.cash.product} |`,
-    `| \`wartoscKadryMoj\` (value of the signed squad) | active | ${legacy.invariants.squadValue.measurement.pooledMedian} | 2 | ${legacy.invariants.squadValue.product} |`,
+    `| \`wartoscKadryMoj\` (value of the squad players signed by the user) | active | ${legacy.invariants.squadValue.measurement.pooledMedian} | 2 | ${legacy.invariants.squadValue.product} |`,
     "",
     "The squad value product is **twice the raw median**, not `2 × 1.99`. 1.99 is",
     "a presentational rounding; rebuilding the product from it would give 3.98 and would change",

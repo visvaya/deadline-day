@@ -402,7 +402,7 @@ export const renderSummary = (
     `| \`kasa\` | active | ${num(summary.activeKasaMedian)} | ${num(
       summary.activeKasaMedian === null ? null : summary.activeKasaMedian * LEGACY_KASA
     )} |`,
-    `| \`wartoscKadryMoj\` (value of the signed squad) | control | ${num(summary.controlWartoscKadryMojMedian)} | ${num(
+    `| \`wartoscKadryMoj\` (value of the squad players signed by the user) | control | ${num(summary.controlWartoscKadryMojMedian)} | ${num(
       summary.controlWartoscKadryMojMedian === null
         ? null
         : summary.controlWartoscKadryMojMedian * LEGACY_WARTOSC_KADRY
@@ -415,6 +415,8 @@ export const renderSummary = (
     "",
     "## Medians per club",
     "",
+    "Difficulty values: `latwy` = easy, `sredni` = medium, `trudny` = hard.",
+    "",
     "| club | difficulty | `kasa` control | `kasa` active | `wartoscKadryMoj` control | `wartoscKadryMoj` active |",
     "| --- | --- | ---: | ---: | ---: | ---: |",
     ...summary.perClub.map(
@@ -426,8 +428,8 @@ export const renderSummary = (
     "",
     "## Fees and wages of signed players, per offer type",
     "",
-    "From raw observations, not from a quotient of sums. The `KUPNO` median covers the whole cross-section",
-    "of age, position and OVR – it **is not** the equivalent of a specific free veteran and must",
+    "From raw observations, not from a quotient of sums. The `KUPNO` (purchase) median covers the whole cross-section",
+    "of age, position and OVR – it **is not** the equivalent of a specific free-agent veteran (`WOLNY`, free agent) and must",
     "not be used as a reference for fitting the overpayment. Such a reference, with a fixed",
     "OVR, age and position, is determined only by the next stage.",
     "",

@@ -64,7 +64,7 @@ today's constants `LEGACY_KASA = 5` and `LEGACY_WARTOSC_KADRY = 2`.
 | --- | --- | ---: | ---: |
 | `kasa` (cash) | control | 3.31 | 16.55 |
 | `kasa` | active | 2.49 | 12.45 |
-| `wartoscKadryMoj` (value of the signed squad) | control | 0.00 | 0.00 |
+| `wartoscKadryMoj` (value of the squad players signed by the user) | control | 0.00 | 0.00 |
 | `wartoscKadryMoj` | active | 1.99 | 3.99 |
 
 The zero in the control row is not missing data: the control run plays only
@@ -73,6 +73,8 @@ The control `kasa` row is what this run exists for – it shows how much a club 
 at the end when it has earned neither from a cup nor from a sale.
 
 ## Medians per club
+
+Difficulty values: `latwy` = easy, `sredni` = medium, `trudny` = hard.
 
 | club | difficulty | `kasa` control | `kasa` active | `wartoscKadryMoj` control | `wartoscKadryMoj` active |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -97,8 +99,8 @@ at the end when it has earned neither from a cup nor from a sale.
 
 ## Fees and wages of signed players, per offer type
 
-From raw observations, not from a quotient of sums. The `KUPNO` median covers the whole cross-section
-of age, position and OVR – it **is not** the equivalent of a specific free veteran and must
+From raw observations, not from a quotient of sums. The `KUPNO` (purchase) median covers the whole cross-section
+of age, position and OVR – it **is not** the equivalent of a specific free-agent veteran (`WOLNY`, free agent) and must
 not be used as a reference for fitting the overpayment. Such a reference, with a fixed
 OVR, age and position, is determined only by the next stage.
 
