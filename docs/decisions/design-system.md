@@ -16,7 +16,7 @@ Never `fonts.googleapis.com` or any other external host – the ban on fetching 
 
 Weights: **400** for text, **700** for labels and emphasis within a sentence (also the surname in a squad drawer row), **800** for surnames on cards, numbers and titles. Nothing in between. An exception next to the rating (the owner's decision of 2026-12-24): the age on a tile and in the position report is **600**, and the rating change is **700**, so that both sides of the rating weigh the same to the eye. Likewise the age on the offer card is **600**, in the colour of its line (the owner's decision of 2026-12-24).
 
-Metric names in the analyst report are **500** (the owner's decision of 2026-08-19, see the review below). The code also uses weights outside these rules, and the owner has not yet decided on them, so they are not a rule to follow: **500** on the position lines of the offer card, the metric results and the metadata rows of the analyst report and on the `?` mark, and **600** on „wygasa” [expiring] in a squad drawer row and on the update button of the start screen.
+Metric names in the analyst report are **500** (the owner's decision of 2026-08-19, see the review below). Further exceptions (the owner's decision of 2026-12-26): **500** on the position lines of the offer card, the metric results and the metadata rows of the analyst report and on the `?` mark, and **600** on „wygasa” [expiring] in a squad drawer row and on the update button of the start screen.
 
 All digits that stand in a column or change get `font-variant-numeric: tabular-nums`. Without it the seconds counter and the amounts jump.
 
@@ -24,7 +24,7 @@ All digits that stand in a column or change get `font-variant-numeric: tabular-n
 
 ## Palette
 
-Three background layers and four meanings. **One colour = one meaning.** If a colour would have to say two things, a separate indicator is missing.
+Three background layers and four meanings. **One colour = one meaning.** If a colour would have to say two things, a separate indicator is missing. The one exception is green (the owner's decision of 2026-12-26): besides „favourable” it also marks selection, the focus outline, the highlighted position, the player's own row in the table and the edge bars of the offered player.
 
 ### Surfaces
 
