@@ -1,5 +1,4 @@
 import {
-  useCallback,
   useEffect,
   useId,
   useLayoutEffect,
@@ -152,8 +151,10 @@ const useDismissal = (
     return () => document.removeEventListener("pointerdown", onPress, true);
   }, [open, setOpen, root]);
 
-  return () => {
-    setOpen(!tapCloses.current);
+  // `detail` is 0 for a click that no press made: the keyboard, or an assistive technology. It
+  // only opens, so that what an earlier press elsewhere recorded is never read by it.
+  return (event: { detail: number }) => {
+    setOpen(event.detail === 0 || !tapCloses.current);
     tapCloses.current = false;
   };
 };
@@ -198,7 +199,7 @@ export const InfoPopover = ({
   const trigger = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLSpanElement>(null);
 
-  const close = useCallback(() => setOpen(false), []);
+  const close = () => setOpen(false);
   const onClick = useDismissal(open, setOpen, root);
 
   // Placement runs before paint, and only while open - a closed panel is

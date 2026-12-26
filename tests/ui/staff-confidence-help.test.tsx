@@ -63,6 +63,9 @@ const pointer = (type: string, pointerType: string): Event => {
   return event;
 };
 
+/** The click that ends a press; `element.click()` is one that no press made. */
+const pressClick = (): Event => new MouseEvent("click", { bubbles: true, detail: 1 });
+
 describe("StaffConfidenceHelp", () => {
   test("the trigger and its description are wired together", () => {
     const { trigger, help } = parts(render({ assessment: assessment(), currentOvr: 64 }));
@@ -99,7 +102,7 @@ describe("StaffConfidenceHelp", () => {
     act(() => {
       trigger.dispatchEvent(pointer("pointerover", "mouse"));
       trigger.dispatchEvent(pointer("pointerdown", "mouse"));
-      trigger.click();
+      trigger.dispatchEvent(pressClick());
     });
 
     expect(help.dataset["open"]).toBe("true");
@@ -113,7 +116,7 @@ describe("StaffConfidenceHelp", () => {
     act(() => {
       trigger.dispatchEvent(pointer("pointerdown", "touch"));
       trigger.focus();
-      trigger.click();
+      trigger.dispatchEvent(pressClick());
     });
     expect(help.dataset["open"]).toBe("true");
     expect(trigger.getAttribute("aria-expanded")).toBe("true");
@@ -121,7 +124,7 @@ describe("StaffConfidenceHelp", () => {
     // Second tap: the button already holds focus, so no focus event re-opens it.
     act(() => {
       trigger.dispatchEvent(pointer("pointerdown", "touch"));
-      trigger.click();
+      trigger.dispatchEvent(pressClick());
     });
     expect(help.dataset["open"]).toBe("false");
   });
@@ -134,7 +137,9 @@ describe("StaffConfidenceHelp", () => {
       act(() => {
         document.body.dispatchEvent(pointer("pointerdown", "touch"));
       });
-      act(() => trigger.click());
+      act(() => {
+        trigger.dispatchEvent(pressClick());
+      });
     };
 
     tapBeside();
@@ -142,6 +147,24 @@ describe("StaffConfidenceHelp", () => {
 
     tapBeside();
     expect(help.dataset["open"]).toBe("false");
+  });
+
+  test("a touch elsewhere leaves nothing behind for a later click without a pointer", () => {
+    // Enter on the focused mark, or an assistive technology: a click that no press preceded.
+    const { trigger, help } = parts(render({ assessment: assessment(), currentOvr: 64 }));
+    act(() => {
+      trigger.dispatchEvent(pointer("pointerdown", "touch"));
+      trigger.dispatchEvent(pressClick());
+    });
+    expect(help.dataset["open"]).toBe("true");
+    act(() => {
+      document.body.dispatchEvent(pointer("pointerdown", "touch"));
+    });
+
+    act(() => trigger.focus());
+    act(() => trigger.click());
+
+    expect(help.dataset["open"]).toBe("true");
   });
 
   test("keyboard focus opens it and blur closes it", () => {
@@ -177,7 +200,7 @@ describe("StaffConfidenceHelp", () => {
     const { trigger, help } = parts(render({ assessment: assessment(), currentOvr: 64 }));
     act(() => {
       trigger.dispatchEvent(pointer("pointerdown", "touch"));
-      trigger.click();
+      trigger.dispatchEvent(pressClick());
     });
     expect(help.dataset["open"]).toBe("true");
 
