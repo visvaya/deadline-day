@@ -25,7 +25,7 @@ mirrored as semver in `package.json` (`0.35.0`) and in git tags (`v0.35.0`,
 test keeps them equal. Every pull request that changes the game moves it by the
 step its title names (`pnpm version:bump`, checked in CI), and each verified
 deployment of a new version creates its git tag and a GitHub release with the
-notes of that changelog entry.
+notes of its entry in `src/data/changelog.json`.
 
 ## Stack
 
