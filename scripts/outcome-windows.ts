@@ -40,8 +40,8 @@ const KNOWN_FLAGS = ["--md"];
 /** Frozen decision 5: |z| > 2 is described as an outlier, |z| <= 2 is not. */
 const OUTLIER_Z = 2;
 
-const pl = (value: number, digits: number): string => value.toFixed(digits).replace(".", ",");
-const percent = (fraction: number): string => `${pl(fraction * 100, 2)}%`;
+const fixed = (value: number, digits: number): string => value.toFixed(digits);
+const percent = (fraction: number): string => `${fixed(fraction * 100, 2)}%`;
 
 type Window = { label: string; seasons: readonly string[] };
 
@@ -51,11 +51,11 @@ const RETIRED_WINDOW: readonly string[] = ALL_SEASONS.filter(
 
 const windowsToCompare = (): Window[] => [
   {
-    label: `dziewięć sezonów (okno kalibracji, bez ${PANDEMIC_SEASON})`,
+    label: `nine seasons (calibration window, without ${PANDEMIC_SEASON})`,
     seasons: CALIBRATION_WINDOW,
   },
-  { label: "dziesięć sezonów (wszystkie dane)", seasons: ALL_SEASONS },
-  { label: "osiem sezonów (okno do 2026-08-28)", seasons: RETIRED_WINDOW },
+  { label: "ten seasons (all data)", seasons: ALL_SEASONS },
+  { label: "eight seasons (window until 2026-08-28)", seasons: RETIRED_WINDOW },
 ];
 
 const windowTable = (
@@ -64,16 +64,16 @@ const windowTable = (
 ): string =>
   renderTable(
     [
-      "okno",
-      "sezony",
-      "mecze",
-      "gole/mecz",
-      "gole gosp.",
-      "gole gości",
-      "wygrane gosp.",
-      "remisy",
-      "wygrane gości",
-      "przewaga gosp. (pkt/mecz)",
+      "window",
+      "seasons",
+      "matches",
+      "goals/match",
+      "home goals",
+      "away goals",
+      "home wins",
+      "draws",
+      "away wins",
+      "home advantage (pts/match)",
     ],
     windows.map(({ window, reference }) => {
       const summary = summarizeMatchOutcomeReference(reference);
@@ -81,13 +81,13 @@ const windowTable = (
         window.label,
         String(summary.seasons),
         String(summary.matches),
-        pl(summary.pooled.goalsPerMatch, 4),
-        pl(summary.pooled.homeGoalsPerMatch, 4),
-        pl(summary.pooled.awayGoalsPerMatch, 4),
+        fixed(summary.pooled.goalsPerMatch, 4),
+        fixed(summary.pooled.homeGoalsPerMatch, 4),
+        fixed(summary.pooled.awayGoalsPerMatch, 4),
         percent(summary.pooled.homeWinRate),
         percent(summary.pooled.drawRate),
         percent(summary.pooled.awayWinRate),
-        pl(summary.pooled.homePointAdvantage, 4),
+        fixed(summary.pooled.homePointAdvantage, 4),
       ];
     }),
     format
@@ -115,13 +115,13 @@ const seasonTable = (
 ): string =>
   renderTable(
     [
-      "sezon",
-      "mecze",
-      "gole/mecz",
-      "wygrane gosp.",
-      "remisy",
-      "wygrane gości",
-      "przewaga gosp. (pkt/mecz)",
+      "season",
+      "matches",
+      "goals/match",
+      "home wins",
+      "draws",
+      "away wins",
+      "home advantage (pts/match)",
       "0:0",
       "1:0",
       "0:1",
@@ -130,11 +130,11 @@ const seasonTable = (
     reference.map((season) => [
       season.season,
       String(season.matches),
-      pl(season.goals / season.matches, 3),
+      fixed(season.goals / season.matches, 3),
       percent(season.homeWins / season.matches),
       percent(season.draws / season.matches),
       percent(season.awayWins / season.matches),
-      pl((3 * (season.homeWins - season.awayWins)) / season.matches, 3),
+      fixed((3 * (season.homeWins - season.awayWins)) / season.matches, 3),
       String(season.scorelines.zeroZero),
       String(season.scorelines.oneZero),
       String(season.scorelines.zeroOne),
@@ -153,12 +153,12 @@ const pandemicDiagnostics = (reference: readonly MatchOutcomeSeasonReference[]):
   const average = mean(others);
   const spread = sampleStandardDeviation(others);
   const z = (homeAdvantage(pandemic) - average) / spread;
-  const verdict = Math.abs(z) > OUTLIER_Z ? "odstaje" : "nie odstaje";
+  const verdict = Math.abs(z) > OUTLIER_Z ? "is an outlier" : "is not an outlier";
   return [
-    `- przewaga gospodarza w ${PANDEMIC_SEASON}: **${pl(homeAdvantage(pandemic), 4)}** pkt/mecz`,
-    `- średnia pozostałych dziewięciu sezonów: **${pl(average, 4)}** pkt/mecz`,
-    `- odchylenie standardowe między tymi sezonami: **${pl(spread, 4)}**`,
-    `- **z = ${pl(z, 2)}**, przy progu |z| > ${OUTLIER_Z} sezon **${verdict}**`,
+    `- home advantage in ${PANDEMIC_SEASON}: **${fixed(homeAdvantage(pandemic), 4)}** pts/match`,
+    `- mean of the other nine seasons: **${fixed(average, 4)}** pts/match`,
+    `- standard deviation between those seasons: **${fixed(spread, 4)}**`,
+    `- **z = ${fixed(z, 2)}**; at the threshold |z| > ${OUTLIER_Z} the season **${verdict}**`,
   ].join("\n");
 };
 
@@ -173,7 +173,7 @@ const calibrationDrift = (): string => {
   return rows
     .map(([name, current, implied]) => {
       const relative = Math.abs(implied - current) / current;
-      return `- \`${name}\`: w \`balance.ts\` ${current}, implikowana ${implied} — różnica względna ${relative.toExponential(2)}`;
+      return `- \`${name}\`: in \`balance.ts\` ${current}, implied ${implied}; relative difference ${relative.toExponential(2)}`;
     })
     .join("\n");
 };
@@ -187,39 +187,39 @@ const renderReport = (format: TableFormat): string => {
   const everySeason = matchOutcomeReferenceFrom(rows, ALL_SEASONS);
 
   return [
-    `# Okna kalibracji i diagnostyka sezonów — ${new Date().toISOString().slice(0, 10)}`,
+    `# Calibration windows and season diagnostics – ${new Date().toISOString().slice(0, 10)}`,
     "",
-    "Odtworzenie: `pnpm audit:outcome-windows --md <plik>`. Wszystkie liczby są policzone z `scripts/data/ekstraklasa-results.csv` (2944 mecze, dziesięć sezonów), nie przepisane.",
+    "Reproduction: `pnpm audit:outcome-windows --md <file>`. All numbers are computed from `scripts/data/ekstraklasa-results.csv` (2944 matches, ten seasons), not copied.",
     "",
-    "## 1. Trzy okna",
+    "## 1. Three windows",
     "",
     windowTable(windows, format),
     "",
-    "Stałe implikowane przez każde okno, tą samą arytmetyką co `calibratedLambdaFit`:",
+    "Constants implied by each window, with the same arithmetic as `calibratedLambdaFit`:",
     "",
     "```",
     constantsBlock(windows).trimEnd(),
     "```",
     "",
-    "**Okno kalibracji stoi na dziewięciu sezonach od 2026-08-28.** Ten raport mówi, co dałyby pozostałe dwa; sama komenda niczego nie zmienia, a każda zmiana okna należy do właściciela produktu i pociąga za sobą przeliczenie obu lambd.",
+    "**The calibration window has stood on nine seasons since 2026-08-28.** This report says what the other two would give; the command itself changes nothing, and every change of window belongs to the product owner and entails recomputing both lambdas.",
     "",
-    "## 2. Dziesięć sezonów osobno",
+    "## 2. Ten seasons one by one",
     "",
     seasonTable(everySeason, format),
     "",
-    `## 3. Czy ${PANDEMIC_SEASON} odstaje?`,
+    `## 3. Is ${PANDEMIC_SEASON} an outlier?`,
     "",
     pandemicDiagnostics(everySeason),
     "",
-    "Zasada raportowania, wiążąca dla przyszłego badania zależności wyników: **wynik główny liczy się zawsze na wszystkich dziesięciu sezonach**, a dziewięć sezonów bez pandemicznego jest **opisaną z góry analizą wrażliwości**, nigdy wynikiem głównym. Oba raportuje się razem, niezależnie od tego, który wypadnie korzystniej. Ta liczba jest przesłanką do dyskusji o reżimie pandemicznym, nie automatycznym wykluczeniem — i nie jest podstawą do dopasowania jakiegokolwiek modelu zależności wyników.",
+    "Reporting rule, binding for a future study of result dependence: **the main result is always computed on all ten seasons**, and the nine seasons without the pandemic one are a **sensitivity analysis described in advance**, never the main result. Both are reported together, whichever turns out more favourable. This number is a premise for discussing the pandemic regime, not an automatic exclusion, and it is not a basis for fitting any model of result dependence.",
     "",
-    "## 4. Czy stałe nadążają za oknem?",
+    "## 4. Do the constants keep up with the window?",
     "",
     calibrationDrift(),
     "",
-    "Okno kalibracji zostało **poszerzone do dziewięciu sezonów 2026-08-28**, a stałe w `balance.ts` przepisane na wartości, które ono implikuje. Ta sekcja jest odtąd testem punktu stałego: dopasowanie do tego samego okna musi zwracać te same stałe. Różnica rzędu 1e-15 to resztka podwójnej precyzji z przejścia dopasowanie → wklejenie stałej → ponowne dopasowanie, czyli ostatnie dwa bity liczby. Cokolwiek większego znaczy, że stała i okno się rozjechały.",
+    "The calibration window was **widened to nine seasons on 2026-08-28**, and the constants in `balance.ts` were rewritten to the values it implies. From then on this section is a fixed-point test: fitting to the same window must return the same constants. A difference of the order of 1e-15 is a double-precision residue from the round trip fit → paste the constant → fit again, that is the last two bits of the number. Anything larger means that the constant and the window have drifted apart.",
     "",
-    "Agregaty **wycofanego** okna ośmiu sezonów (2408 meczów, 6425 goli, 3622 gole gospodarzy, 2803 gole gości) zostały wcześniej przypięte testem i po naprawie parsera wyszły identyczne — dlatego wiadomo, że usterka nigdy nie dotknęła danych, do których stałe były wtedy dopasowane. Poszerzenie okna było więc decyzją, a nie naprawą.",
+    "The aggregates of the **retired** eight-season window (2408 matches, 6425 goals, 3622 home goals, 2803 away goals) had earlier been pinned by a test and came out identical after the parser fix, so it is known that the defect never touched the data to which the constants were then fitted. Widening the window was therefore a decision, not a fix.",
   ].join("\n");
 };
 
@@ -229,7 +229,7 @@ const main = (): void => {
   process.stdout.write(`${renderReport("ascii")}\n`);
   if (cli.md) {
     writeFileSync(cli.md, `${renderReport("markdown")}\n`, "utf8");
-    process.stdout.write(`\nZapisano raport: ${cli.md}\n`);
+    process.stdout.write(`\nReport written: ${cli.md}\n`);
   }
 };
 

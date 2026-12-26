@@ -115,13 +115,12 @@ const qualifiesOutcomeVariant = (
 };
 
 /**
- * Prints the fitted constants verbatim, without toFixed and without a Polish
- * decimal comma: this is input for source code, not for prose, and a rounded
+ * Prints the fitted constants verbatim, without toFixed: this is input for source code, not for prose, and a rounded
  * factor is not the number to paste into balance.ts.
  */
 export const renderLambdaFitSection = (fit: CalibratedLambdaFit): string =>
   [
-    "#### Kandydat lambd stron, wartości do wklejenia w src/data/balance.ts",
+    "#### Candidate side lambdas, values to paste into src/data/balance.ts",
     "",
     "```",
     `  MATCH_BASE_GOALS = ${fit.impliedConstants.baseGoals}`,
@@ -155,20 +154,20 @@ const renderOutcomeExperiment = (
     .sort((a, b) => a.distance - b.distance)[0];
   const absoluteTable = renderTable(
     [
-      "wariant",
-      "gole/mecz",
-      "gole dom",
-      "gole wyjazd",
-      "remisy",
-      "wygrane dom",
-      "wygrane wyjazd",
-      "przewaga pkt dom",
-      "dystans z²",
-      "przechodzi",
+      "variant",
+      "goals/match",
+      "home goals",
+      "away goals",
+      "draws",
+      "home wins",
+      "away wins",
+      "home points advantage",
+      "z² distance",
+      "passes",
     ],
     [
       [
-        "obecne",
+        "current",
         estimateCell(experiment.current.goalsPerMatch, "number", 3),
         estimateCell(experiment.current.homeGoalsPerMatch, "number", 3),
         estimateCell(experiment.current.awayGoalsPerMatch, "number", 3),
@@ -177,7 +176,7 @@ const renderOutcomeExperiment = (
         estimateCell(experiment.current.awayWinRate, "percentage"),
         estimateCell(experiment.current.homePointAdvantage, "number", 3),
         number(primaryDistance(experiment.current, realGoals, realDraws, realHomeAdvantage), 2),
-        "punkt odniesienia",
+        "reference point",
       ],
       ...evaluated.map((variant) => [
         variant.label,
@@ -189,7 +188,7 @@ const renderOutcomeExperiment = (
         estimateCell(variant.absolute.awayWinRate, "percentage"),
         estimateCell(variant.absolute.homePointAdvantage, "number", 3),
         number(variant.distance, 2),
-        variant.qualifies ? "tak" : "nie",
+        variant.qualifies ? "yes" : "no",
       ]),
       [
         "Ekstraklasa",
@@ -200,25 +199,25 @@ const renderOutcomeExperiment = (
         estimateCell(realHomeWins, "percentage"),
         estimateCell(realAwayWins, "percentage"),
         estimateCell(realHomeAdvantage, "number", 3),
-        "0,00",
-        "—",
+        "0.00",
+        "–",
       ],
     ],
     "markdown"
   );
   const costTable = renderTable(
     [
-      "sparowana różnica vs obecne",
-      "Δ gole/mecz",
-      "Δ gole dom",
-      "Δ gole wyjazd",
-      "Δ remisy",
-      "Δ przewaga dom",
-      "Δ rozpiętość",
+      "paired difference vs current",
+      "Δ goals/match",
+      "Δ home goals",
+      "Δ away goals",
+      "Δ draws",
+      "Δ home advantage",
+      "Δ spread",
       "Δ Spearman",
-      "Δ #1 mistrzem",
+      "Δ #1 champion",
       "Δ top 4",
-      "Δ dolna połowa w top 4",
+      "Δ lower half in top 4",
     ],
     evaluated.map((variant) => [
       variant.label,
@@ -240,11 +239,11 @@ const renderOutcomeExperiment = (
     ["1:0", reference.seasonMeanPoisson.oneZero],
     ["0:1", reference.seasonMeanPoisson.zeroOne],
     ["1:1", reference.seasonMeanPoisson.oneOne],
-    ["remisy razem", reference.seasonMeanPoisson.draws],
-    ["remisy 2:2+", reference.seasonMeanPoisson.highDraws],
+    ["all draws", reference.seasonMeanPoisson.draws],
+    ["draws 2:2+", reference.seasonMeanPoisson.highDraws],
   ] as const;
   const poissonTable = renderTable(
-    ["wynik", "obserwowane", "niezależny Poisson", "z"],
+    ["result", "observed", "independent Poisson", "z"],
     poissonRows.map(([label, comparison]) => [
       label,
       comparison.observed.toString(),
@@ -254,29 +253,29 @@ const renderOutcomeExperiment = (
     "markdown"
   );
   return [
-    "### Eksperyment rozkładu wyniku meczu",
+    "### Match result distribution experiment",
     "",
-    `Benchmark mechanizmu wyniku obejmuje ${reference.seasons} pełnych sezonów i ${reference.matches} meczów (2015/16–2019/20 oraz 2021/22–2024/25). Jest większy od pięciosezonowego benchmarku tabeli i pomija wyłącznie sezon pandemiczny 2020/21 — z powodu spoza modelu, nie z powodu braków w danych.`,
+    `The result mechanism benchmark covers ${reference.seasons} full seasons and ${reference.matches} matches (2015/16–2019/20 and 2021/22–2024/25). It is larger than the five-season table benchmark and skips only the pandemic season 2020/21, for a reason outside the model, not because of gaps in the data.`,
     "",
-    "#### Agregatowy test diagnostyczny zależności",
+    "#### Aggregate diagnostic test of dependence",
     "",
     poissonTable,
     "",
-    "Oczekiwania policzono osobno dla każdego sezonu z jednej pary średnich goli gospodarzy i gości. Żadna komórka ani łączna nadwyżka remisów nie osiąga |z| = 2, więc ten prosty test nie daje dodatniego sygnału za nowym parametrem. Nie jest jednak testem warunkowej niezależności: nie kontroluje różnych sił par drużyn, a mieszanka heterogenicznych Poissonów sama zmienia częstość remisów i niskich wyników. Rozstrzygnięcie wymaga surowych par klubów, dopasowanego modelu attack/defence/home i estymacji ρ lub kowariancji względem niego.",
+    "Expectations were computed separately for each season from one pair of average home and away goals. No cell and no total excess of draws reaches |z| = 2, so this simple test gives no positive signal for a new parameter. It is not, however, a test of conditional independence: it does not control the different strengths of team pairs, and a mixture of heterogeneous Poissons by itself changes the frequency of draws and low results. Settling it requires raw club pairs, a fitted attack/defence/home model and an estimate of ρ or of the covariance relative to it.",
     "",
-    "Kryterium `tak`: brak wzrostu goli przy 95% sparowanym marginesie, wzrost remisów i przewagi gospodarza większy zarówno od 2 sparowanych SE, jak i 1/4 SE danych rzeczywistych, oraz mniejszy błąd każdej z trzech metryk wobec ośmiosezonowego benchmarku Ekstraklasy. Próg materialności względem danych rzeczywistych nie pozwala ogromnemu n symulacji uznać mikroskopijnego efektu za użyteczny. `Dystans z²` sumuje trzy kwadraty odchyleń standaryzowanych; niżej jest lepiej, ale metryki kosztu nie wchodzą do tego rankingu.",
+    "The `yes` criterion: no increase in goals at a 95% paired margin, an increase in draws and home advantage larger than both 2 paired SE and 1/4 SE of the real data, and a smaller error on each of the three metrics against the eight-season Ekstraklasa benchmark. The materiality threshold relative to real data does not let the huge n of the simulation count a microscopic effect as useful. `z² distance` sums three squared standardised deviations; lower is better, but the cost metrics do not enter this ranking.",
     "",
     absoluteTable,
     "",
     best
-      ? `Najniższy dystans wśród wariantów przechodzących: **${best.label}** (${number(best.distance, 2)}). To kandydat pomiarowy, nie automatyczna decyzja o wdrożeniu.`
-      : "Żaden wariant nie spełnił wszystkich warunków wejściowych.",
+      ? `Lowest distance among the passing variants: **${best.label}** (${number(best.distance, 2)}). It is a measurement candidate, not an automatic decision to deploy.`
+      : "No variant met all the entry conditions.",
     "",
-    "#### Pełna cena na pozostałych metrykach",
+    "#### Full cost on the other metrics",
     "",
     costTable,
     "",
-    "Dixon–Coles zachowuje marginalne rozkłady Poissona; wspólny składnik Poissona odejmuje κ od obu składników niezależnych i dodaje ten sam los do obu wyników. Oba mechanizmy zachowują oczekiwane gole konstrukcyjnie, a tabela wyżej sprawdza to empirycznie.",
+    "Dixon–Coles keeps the marginal Poisson distributions; the shared Poisson component subtracts κ from both independent components and adds the same draw to both results. Both mechanisms keep the expected goals by construction, and the table above checks this empirically.",
     "",
     renderLambdaFitSection(calibratedLambdaFit()),
   ].join("\n");
@@ -333,10 +332,10 @@ export const renderMatchEngineAudit = (audit: MatchEngineAudit): string => {
     real.tableQuartiles.sd,
   ] as const;
   const pointTable = renderTable(
-    ["próba", "mistrz", "P75", "mediana", "P25", "ostatni", "rozpiętość", "SD tabeli"],
+    ["sample", "champion", "P75", "median", "P25", "last", "spread", "table SD"],
     [
-      pointRows("Statyczny snapshot", audit.snapshot),
-      pointRows("Po jednym cyklu awansów i spadków", audit.postPromotion),
+      pointRows("Static snapshot", audit.snapshot),
+      pointRows("After one cycle of promotions and relegations", audit.postPromotion),
       realPointRow,
     ].map(([label, ...values]) => [label, ...values.map((value) => estimateCell(value))]),
     "markdown"
@@ -344,16 +343,16 @@ export const renderMatchEngineAudit = (audit: MatchEngineAudit): string => {
 
   const strengthTable = renderTable(
     [
-      "próba",
-      "Spearman siła↔miejsce",
-      "najsilniejszy mistrzem",
-      "trafność top 4",
-      "dolna połowa ocen w top 4",
-      "RMSE pkt od oczekiwanych",
+      "sample",
+      "Spearman strength↔place",
+      "strongest wins the title",
+      "top 4 accuracy",
+      "lower half of ratings in top 4",
+      "points RMSE from expected",
     ],
     [
-      ["Statyczny snapshot", audit.snapshot],
-      ["Po jednym cyklu awansów i spadków", audit.postPromotion],
+      ["Static snapshot", audit.snapshot],
+      ["After one cycle of promotions and relegations", audit.postPromotion],
     ].map(([label, cohort]) => {
       const value = cohort as CohortAudit;
       return [
@@ -370,17 +369,17 @@ export const renderMatchEngineAudit = (audit: MatchEngineAudit): string => {
 
   const matchTable = renderTable(
     [
-      "próba",
-      "gole/mecz",
-      "remisy",
-      "wygrane dom",
-      "wygrane wyjazd",
-      "pkt dom/mecz",
-      "pkt wyjazd/mecz",
+      "sample",
+      "goals/match",
+      "draws",
+      "home wins",
+      "away wins",
+      "home points/match",
+      "away points/match",
     ],
     [
       [
-        "Statyczny snapshot",
+        "Static snapshot",
         audit.snapshot.goalsPerMatch,
         audit.snapshot.drawRate,
         audit.snapshot.homeWinRate,
@@ -389,7 +388,7 @@ export const renderMatchEngineAudit = (audit: MatchEngineAudit): string => {
         audit.snapshot.awayPointsPerMatch,
       ],
       [
-        "Po jednym cyklu",
+        "After one cycle",
         audit.postPromotion.goalsPerMatch,
         audit.postPromotion.drawRate,
         audit.postPromotion.homeWinRate,
@@ -410,7 +409,7 @@ export const renderMatchEngineAudit = (audit: MatchEngineAudit): string => {
         // Derived, never typed: this row moved from eight seasons to nine on
         // 2026-08-28 and a hardcoded count would have gone on describing the
         // window it used to be.
-        `Ekstraklasa — ${outcomeReference.seasons} sezonów wyników`,
+        `Ekstraklasa – ${outcomeReference.seasons} seasons of results`,
         outcomeReference.goalsPerMatch,
         outcomeReference.drawRate,
         outcomeReference.homeWinRate,
@@ -431,23 +430,17 @@ export const renderMatchEngineAudit = (audit: MatchEngineAudit): string => {
   );
 
   const movementTable = renderTable(
-    [
-      "próba",
-      "średni ruch bezwzgl.",
-      "P90 ruchu bezwzgl.",
-      "utrzymanie top 4",
-      "utrzymanie bottom 3",
-    ],
+    ["sample", "mean absolute move", "P90 absolute move", "top 4 retention", "bottom 3 retention"],
     [
       [
-        "Statyczny snapshot",
+        "Static snapshot",
         audit.snapshot.meanAbsoluteHalfMove,
         audit.snapshot.p90AbsoluteHalfMove,
         audit.snapshot.topFourHalfRetention,
         audit.snapshot.bottomThreeHalfRetention,
       ],
       [
-        "Po jednym cyklu",
+        "After one cycle",
         audit.postPromotion.meanAbsoluteHalfMove,
         audit.postPromotion.p90AbsoluteHalfMove,
         audit.postPromotion.topFourHalfRetention,
@@ -472,14 +465,14 @@ export const renderMatchEngineAudit = (audit: MatchEngineAudit): string => {
 
   const clubTable = renderTable(
     [
-      "klub",
+      "club",
       "OVR",
       "n",
-      "pkt średnia ± SE",
-      "SD pkt ± SE(SD)",
-      "mistrz",
+      "mean points ± SE",
+      "points SD ± SE(SD)",
+      "champion",
       "top 4",
-      `spadek (bottom ${RELEGATED_COUNT})`,
+      `relegation (bottom ${RELEGATED_COUNT})`,
     ],
     audit.snapshot.clubs.map((club) => [
       club.club,
@@ -496,12 +489,12 @@ export const renderMatchEngineAudit = (audit: MatchEngineAudit): string => {
 
   const batchTable = renderTable(
     [
-      "partia ziaren",
+      "seed batch",
       "seed root",
       "n",
-      "rozpiętość snapshot",
-      "rozpiętość po awansach",
-      "najsilniejszy mistrzem",
+      "snapshot spread",
+      "spread after promotions",
+      "strongest wins the title",
     ],
     audit.batches.map((batch) => [
       String(batch.index),
@@ -517,19 +510,19 @@ export const renderMatchEngineAudit = (audit: MatchEngineAudit): string => {
   const decomposition = audit.decomposition;
   const decompositionTable = renderTable(
     [
-      "wariant sparowany",
-      "rozpiętość",
-      "zmiana sparowana",
-      "rozpiętość tabeli oczekiwanej",
-      "#1 rankingu mistrzem",
-      "trafność top 4",
-      "dolna połowa ocen w top 4",
+      "paired variant",
+      "spread",
+      "paired change",
+      "expected table spread",
+      "ranked #1 wins the title",
+      "top 4 accuracy",
+      "lower half of ratings in top 4",
     ],
     [
       [
-        "równe oceny (k=0)",
+        "equal ratings (k=0)",
         estimateCell(decomposition.neutralSpread),
-        "punkt odniesienia",
+        "reference point",
         number(decomposition.analyticalNeutralSpread),
         estimateCell(decomposition.ratingVariants.neutral.strongestTitleRate, "percentage"),
         estimateCell(decomposition.ratingVariants.neutral.topFourAccuracy, "percentage"),
@@ -545,7 +538,7 @@ export const renderMatchEngineAudit = (audit: MatchEngineAudit): string => {
         estimateCell(decomposition.ratingVariants.current.lowerHalfInTopFour, "percentage"),
       ],
       [
-        "szersze oceny (k=1,5)",
+        "wider ratings (k=1.5)",
         estimateCell(decomposition.widerSpread),
         estimateCell(decomposition.widerMinusCurrent),
         number(decomposition.analyticalWiderSpread),
@@ -559,14 +552,14 @@ export const renderMatchEngineAudit = (audit: MatchEngineAudit): string => {
 
   const ratingDeltaTable = renderTable(
     [
-      "porównanie sparowane",
-      "Δ #1 rankingu mistrzem (p.p.)",
-      "Δ trafność top 4 (p.p.)",
-      "Δ dolna połowa w top 4 (p.p.)",
+      "paired comparison",
+      "Δ ranked #1 wins the title (p.p.)",
+      "Δ top 4 accuracy (p.p.)",
+      "Δ lower half in top 4 (p.p.)",
     ],
     [
-      ["snapshot minus równe", decomposition.ratingDeltas.currentMinusNeutral],
-      ["k=1,5 minus snapshot", decomposition.ratingDeltas.widerMinusCurrent],
+      ["snapshot minus equal", decomposition.ratingDeltas.currentMinusNeutral],
+      ["k=1.5 minus snapshot", decomposition.ratingDeltas.widerMinusCurrent],
     ].map(([label, raw]) => {
       const value = raw as (typeof decomposition.ratingDeltas)["currentMinusNeutral"];
       return [
@@ -580,7 +573,7 @@ export const renderMatchEngineAudit = (audit: MatchEngineAudit): string => {
   );
 
   const leverRows = [
-    ["obecne", decomposition.levers.current],
+    ["current", decomposition.levers.current],
     [
       `base goals -10% (${number(MATCH_BASE_GOALS)} → ${number(MATCH_BASE_GOALS * 0.9)})`,
       decomposition.levers.lowerBaseGoals,
@@ -589,17 +582,17 @@ export const renderMatchEngineAudit = (audit: MatchEngineAudit): string => {
       `home advantage +10% (${number(MATCH_HOME_ADVANTAGE)} → ${number(MATCH_HOME_ADVANTAGE * 1.1)})`,
       decomposition.levers.higherHomeAdvantage,
     ],
-    ["obie zmiany", decomposition.levers.combined],
+    ["both changes", decomposition.levers.combined],
   ] as const;
   const leverTable = renderTable(
     [
-      "wariant sparowany",
-      "gole/mecz",
-      "remisy",
-      "wygrane dom",
-      "wygrane wyjazd",
-      "przewaga pkt dom",
-      "rozpiętość",
+      "paired variant",
+      "goals/match",
+      "draws",
+      "home wins",
+      "away wins",
+      "home points advantage",
+      "spread",
     ],
     [
       ...leverRows.map(([label, value]) => [
@@ -626,18 +619,18 @@ export const renderMatchEngineAudit = (audit: MatchEngineAudit): string => {
 
   const leverDeltaTable = renderTable(
     [
-      "porównanie sparowane vs obecne",
-      "Δ gole/mecz",
-      "Δ remisy (p.p.)",
-      "Δ wygrane dom (p.p.)",
-      "Δ wygrane wyjazd (p.p.)",
-      "Δ przewaga pkt dom",
-      "Δ rozpiętość",
+      "paired comparison vs current",
+      "Δ goals/match",
+      "Δ draws (p.p.)",
+      "Δ home wins (p.p.)",
+      "Δ away wins (p.p.)",
+      "Δ home points advantage",
+      "Δ spread",
     ],
     [
       ["base goals -10%", decomposition.leverDeltas.lowerBaseGoals],
       ["home advantage +10%", decomposition.leverDeltas.higherHomeAdvantage],
-      ["obie zmiany", decomposition.leverDeltas.combined],
+      ["both changes", decomposition.leverDeltas.combined],
     ].map(([label, raw]) => {
       const value = raw as (typeof decomposition.leverDeltas)["lowerBaseGoals"];
       return [
@@ -666,73 +659,73 @@ export const renderMatchEngineAudit = (audit: MatchEngineAudit): string => {
     : null;
 
   return [
-    "# Audyt silnika meczowego i tabeli",
+    "# Audit of the match engine and the table",
     "",
-    `- n = ${audit.options.runs} sezonów na raportowany scenariusz, podzielonych na ${audit.options.batches} niezależnie wyprowadzone partie ziaren`,
-    `- seed bazowy: 0x${audit.options.seed.toString(16)}`,
-    `- statyczny snapshot: ${audit.snapshot.matchCount.toLocaleString("pl-PL")} meczów`,
-    `- po jednym cyklu awansów i spadków: ${audit.postPromotion.matchCount.toLocaleString("pl-PL")} meczów`,
-    "- zapis `średnia ± SE (n=…)`; procenty są udziałami, nie punktami procentowymi",
+    `- n = ${audit.options.runs} seasons per reported scenario, split into ${audit.options.batches} independently derived seed batches`,
+    `- base seed: 0x${audit.options.seed.toString(16)}`,
+    `- static snapshot: ${audit.snapshot.matchCount} matches`,
+    `- after one cycle of promotions and relegations: ${audit.postPromotion.matchCount} matches`,
+    "- notation `mean ± SE (n=…)`; percentages are shares, not percentage points",
     "",
-    "## 1. Rozpiętość punktowa",
+    "## 1. Points spread",
     "",
     pointTable,
     "",
-    "## 2. Zgodność siły z miejscem",
+    "## 2. Agreement of strength with place",
     "",
     strengthTable,
     "",
-    "### Statyczny snapshot — wynik każdego klubu",
+    "### Static snapshot: result of each club",
     "",
     clubTable,
     "",
-    "## 3. Rozkład bramek i przewaga gospodarza",
+    "## 3. Goal distribution and home advantage",
     "",
     matchTable,
     "",
-    "## 4. Anomalie piramidy",
+    "## 4. Pyramid anomalies",
     "",
-    `- beniaminek mistrzem: ${estimateCell(audit.promotedChampion, "percentage")} sezonów; na pojedynczy klub-awans: ${estimateCell(audit.promotedClubTitleRate, "percentage")} (${audit.options.runs * RELEGATED_COUNT} ekspozycji klubowych, SE klastrowane po sezonie)`,
-    `- poprzedni mistrz spada: ${estimateCell(audit.previousChampionRelegated, "percentage")}`,
-    `- rzeczywistość 2021/22–2025/26: beniaminek mistrzem ${estimateCell(real.promotedChampion, "percentage")}; na pojedynczy klub-awans ${estimateCell(real.promotedClubTitleRate, "percentage")} (${real.promotedClubExposures} ekspozycji); poprzedni mistrz spada ${estimateCell(real.previousChampionRelegated, "percentage")}`,
-    `- przy zerze zdarzeń plug-in SE degeneruje do zera; górne granice 95% Wilsona: beniaminek mistrzem ${percentage(realPromotedChampionUpper)}, pojedynczy klub-awans ${percentage(realPromotedClubUpper)}, poprzedni mistrz spada ${percentage(realPreviousChampionRelegatedUpper)}`,
+    `- promoted club champion: ${estimateCell(audit.promotedChampion, "percentage")} of seasons; per single club promotion: ${estimateCell(audit.promotedClubTitleRate, "percentage")} (${audit.options.runs * RELEGATED_COUNT} club exposures, SE clustered by season)`,
+    `- previous champion relegated: ${estimateCell(audit.previousChampionRelegated, "percentage")}`,
+    `- reality 2021/22–2025/26: promoted club champion ${estimateCell(real.promotedChampion, "percentage")}; per single club promotion ${estimateCell(real.promotedClubTitleRate, "percentage")} (${real.promotedClubExposures} exposures); previous champion relegated ${estimateCell(real.previousChampionRelegated, "percentage")}`,
+    `- with zero events the plug-in SE degenerates to zero; 95% Wilson upper bounds: promoted club champion ${percentage(realPromotedChampionUpper)}, single club promotion ${percentage(realPromotedClubUpper)}, previous champion relegated ${percentage(realPreviousChampionRelegatedUpper)}`,
     "",
-    "## 5. Źródło ściśnięcia — scenariusze sparowane",
+    "## 5. Source of the compression: paired scenarios",
     "",
     decompositionTable,
     "",
-    "### Sparowana cena zmiany sygnału ocen",
+    "### Paired cost of changing the rating signal",
     "",
     ratingDeltaTable,
     "",
-    "Warianty korzystają z produkcyjnych `expectedGoals` i `poisson`. Każda strona każdego meczu ma osobny, wspólny dla wariantów strumień RNG; różnice są zatem sparowane bez kopiowania wzoru lambda.",
+    "The variants use the production `expectedGoals` and `poisson`. Each side of each match has its own RNG stream shared by the variants; the differences are therefore paired without copying the lambda formula.",
     "",
-    "### Czułość bez zmiany stałych",
+    "### Sensitivity without changing constants",
     "",
     leverTable,
     "",
-    "### Sparowane różnice wobec obecnych stałych",
+    "### Paired differences against the current constants",
     "",
     leverDeltaTable,
     "",
-    "Wiersze `-10%` i `+10%` są kontrfaktycznym pomiarem elastyczności. Komenda nie zmienia wartości w `balance.ts`.",
+    "The `-10%` and `+10%` rows are a counterfactual measurement of elasticity. The command does not change values in `balance.ts`.",
     ...(outcomeExperimentSection ? ["", outcomeExperimentSection] : []),
     "",
-    "## 6. Tabela po 17 kolejkach a tabela końcowa",
+    "## 6. Table after 17 rounds against the final table",
     "",
     movementTable,
     "",
-    "## 7. Stabilność między partiami ziaren",
+    "## 7. Stability between seed batches",
     "",
     batchTable,
     "",
-    "## 8. Granice interpretacji",
+    "## 8. Limits of interpretation",
     "",
-    "- Snapshot i liga po rotacji są oddzielnymi kohortami; raport nigdy ich nie łączy.",
-    "- Przy mnożnikowej lambdzie poszerzenie odchyleń ocen `x → x^k` jest równoważne zmianie efektywnej czułości ilorazu ocen. Bez zewnętrznej kalibracji skali ocen nie da się jednoznacznie przypisać efektu wyłącznie danym albo wyłącznie lambdzie.",
-    "- Zmiana czułości tabeli wpływa na miejsca, przychód ligowy, ryzyko spadku, punkty dziedzictwa i werdykt kadencji; przed jej przyjęciem trzeba ponownie uruchomić `pnpm balance` i sprawdzić handicapy oraz progi dziedzictwa.",
+    "- The snapshot and the league after rotation are separate cohorts; the report never merges them.",
+    "- With a multiplicative lambda, widening the rating deviations `x → x^k` is equivalent to changing the effective sensitivity of the rating ratio. Without an external calibration of the rating scale the effect cannot be assigned unambiguously to the data alone or to the lambda alone.",
+    "- Changing the table sensitivity affects places, league revenue, relegation risk, legacy points and the tenure verdict; before adopting it, `pnpm balance` must be run again and the handicaps and legacy thresholds checked.",
     "",
-    "## Źródła danych rzeczywistych",
+    "## Real data sources",
     "",
     sourceLinks,
   ].join("\n");

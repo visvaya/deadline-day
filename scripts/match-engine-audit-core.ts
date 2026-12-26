@@ -599,7 +599,7 @@ export const calibratedLambdaFit = (
  * result.
  *
  * Once the fitted constants are pasted into balance.ts this variant is a fixed
- * point: both factors read 1,000 and every paired delta reads zero. That is
+ * point: both factors read 1.000 and every paired delta reads zero. That is
  * the healthy state, not a broken row - a non-zero line here means the shipped
  * constants and the window have drifted apart. tests/scripts pins the same
  * property directly and fails louder; this row is where a reader of the report
@@ -610,10 +610,10 @@ export const calibratedLambdaFit = (
  */
 const calibratedWindowConfig = (): NamedOutcomeConfig => {
   const fit = calibratedLambdaFit();
-  const factor = (value: number): string => value.toFixed(3).replace(".", ",");
+  const factor = (value: number): string => value.toFixed(3);
   return {
     id: "calibrated-window-lambdas",
-    label: `λ stron do okna kalibracji: base ×${factor(fit.baseGoalsFactor)}; home ×${factor(fit.homeAdvantageFactor)}`,
+    label: `side lambdas to the calibration window: base ×${factor(fit.baseGoalsFactor)}; home ×${factor(fit.homeAdvantageFactor)}`,
     exponent: 1,
     baseGoalsFactor: fit.baseGoalsFactor,
     homeAdvantageFactor: fit.homeAdvantageFactor,
@@ -629,13 +629,13 @@ const OUTCOME_EXPERIMENT_CONFIGS: readonly NamedOutcomeConfig[] = [
   // that prints four decimals - the draws gate's admissible window is 0.036
   // wide, so a rounded rho answers a question about a different rho.
   ...[
-    { rho: RHO_ESTIMATE, name: "estymata" },
-    { rho: RHO_ENVELOPE_LOWER, name: "dolny koniec obwiedni" },
-    { rho: RHO_ENVELOPE_UPPER, name: "górny koniec obwiedni" },
-    { rho: 0, name: "kontrola sparowania" },
+    { rho: RHO_ESTIMATE, name: "estimate" },
+    { rho: RHO_ENVELOPE_LOWER, name: "envelope lower end" },
+    { rho: RHO_ENVELOPE_UPPER, name: "envelope upper end" },
+    { rho: 0, name: "pairing control" },
   ].map(({ rho, name }) => ({
     id: `rho-study-${name.replace(/\s+/g, "-")}`,
-    label: `badanie ρ: ${name} (ρ=${rho.toFixed(6)})`,
+    label: `ρ study: ${name} (ρ=${rho.toFixed(6)})`,
     exponent: 1,
     outcomeModel: { kind: "dixon-coles" as const, rho },
   })),
@@ -647,13 +647,13 @@ const OUTCOME_EXPERIMENT_CONFIGS: readonly NamedOutcomeConfig[] = [
   })),
   ...[0.05, 0.1, 0.15].map((covariance) => ({
     id: `shared-poisson-${covariance.toFixed(2)}`,
-    label: `wspólny Poisson κ=${covariance.toFixed(2)}`,
+    label: `shared Poisson κ=${covariance.toFixed(2)}`,
     exponent: 1,
     outcomeModel: { kind: "shared-poisson" as const, covariance },
   })),
   ...[0.75, 0.5, 0.25].map((homeAdvantageShare) => ({
     id: `split-home-${homeAdvantageShare.toFixed(2)}`,
-    label: `home ×1,10; udział ataku ${Math.round(homeAdvantageShare * 100)}%`,
+    label: `home ×1.10; attack share ${Math.round(homeAdvantageShare * 100)}%`,
     exponent: 1,
     homeAdvantageFactor: 1.1,
     homeAdvantageShare,
@@ -661,7 +661,7 @@ const OUTCOME_EXPERIMENT_CONFIGS: readonly NamedOutcomeConfig[] = [
   ...[-0.08, -0.12].flatMap((rho) =>
     [0.5, 0.25].map((homeAdvantageShare) => ({
       id: `split-home-${homeAdvantageShare.toFixed(2)}-dixon-coles-${Math.abs(rho).toFixed(2)}`,
-      label: `home ×1,10; atak ${Math.round(homeAdvantageShare * 100)}%; DC ρ=${rho.toFixed(2)}`,
+      label: `home ×1.10; attack ${Math.round(homeAdvantageShare * 100)}%; DC ρ=${rho.toFixed(2)}`,
       exponent: 1,
       homeAdvantageFactor: 1.1,
       homeAdvantageShare,
@@ -671,7 +671,7 @@ const OUTCOME_EXPERIMENT_CONFIGS: readonly NamedOutcomeConfig[] = [
   ...[0.1, 0.15].flatMap((covariance) =>
     [0.5, 0.25].map((homeAdvantageShare) => ({
       id: `split-home-${homeAdvantageShare.toFixed(2)}-shared-${covariance.toFixed(2)}`,
-      label: `home ×1,10; atak ${Math.round(homeAdvantageShare * 100)}%; wspólny κ=${covariance.toFixed(2)}`,
+      label: `home ×1.10; attack ${Math.round(homeAdvantageShare * 100)}%; shared κ=${covariance.toFixed(2)}`,
       exponent: 1,
       homeAdvantageFactor: 1.1,
       homeAdvantageShare,
@@ -680,7 +680,7 @@ const OUTCOME_EXPERIMENT_CONFIGS: readonly NamedOutcomeConfig[] = [
   ),
   {
     id: "scaled-levers-dixon-coles-0.12",
-    label: "base ×0,90; home ×1,10; DC ρ=-0,12",
+    label: "base ×0.90; home ×1.10; DC ρ=-0.12",
     exponent: 1,
     baseGoalsFactor: 0.9,
     homeAdvantageFactor: 1.1,
@@ -688,7 +688,7 @@ const OUTCOME_EXPERIMENT_CONFIGS: readonly NamedOutcomeConfig[] = [
   },
   {
     id: "scaled-levers-shared-0.15",
-    label: "base ×0,90; home ×1,10; wspólny κ=0,15",
+    label: "base ×0.90; home ×1.10; shared κ=0.15",
     exponent: 1,
     baseGoalsFactor: 0.9,
     homeAdvantageFactor: 1.1,

@@ -30,11 +30,11 @@ const main = (): void => {
   const startedAt = performance.now();
   const audit = runMatchEngineAudit(cli);
   const durationSeconds = (performance.now() - startedAt) / 1_000;
-  const report = `${renderMatchEngineAudit(audit)}\n\nCzas obliczeń: ${durationSeconds.toFixed(1)} s\n`;
+  const report = `${renderMatchEngineAudit(audit)}\n\nComputation time: ${durationSeconds.toFixed(1)} s\n`;
   console.log(report);
   if (cli.md) {
     writeFileSync(cli.md, report, "utf8");
-    console.log(`Raport markdown zapisany do ${cli.md}`);
+    console.log(`Markdown report written to ${cli.md}`);
   }
 };
 

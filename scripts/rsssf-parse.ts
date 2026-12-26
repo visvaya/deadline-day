@@ -73,15 +73,15 @@ const main = (): void => {
     total += parsed.matches.length;
     const rounds = Math.max(...parsed.matches.map((match) => match.round));
     process.stdout.write(
-      `${source.season}: ${parsed.matches.length} meczów, ${parsed.table.length} klubów, ` +
-        `${rounds} kolejek, po ${at(parsed.table, 0, "first table row").played} występów\n`
+      `${source.season}: ${parsed.matches.length} matches, ${parsed.table.length} clubs, ` +
+        `${rounds} rounds, ${at(parsed.table, 0, "first table row").played} appearances each\n`
     );
   }
 
   writeFileSync(cli.out, `${rows.join("\n")}\n`, "utf8");
   process.stdout.write(
-    `\nRazem ${total} meczów w ${EKSTRAKLASA_SOURCES.length} sezonach ` +
-      `(strony pobrane ${EKSTRAKLASA_RETRIEVED}).\nZapisano: ${cli.out}\n`
+    `\nTotal ${total} matches in ${EKSTRAKLASA_SOURCES.length} seasons ` +
+      `(pages downloaded ${EKSTRAKLASA_RETRIEVED}).\nWritten: ${cli.out}\n`
   );
 };
 
