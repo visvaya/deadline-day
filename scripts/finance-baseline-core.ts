@@ -365,57 +365,57 @@ export const renderSummary = (
   }
 ): string => {
   const lines: string[] = [
-    "# Baseline finansowy przed zmianą ekonomii",
+    "# Finance baseline before the economy change",
     "",
-    "Pomiar starej ekonomii, zachowany po to, żeby po zmianie było z czym porównać.",
-    "Nic tu nie jest przeliczane ponownie — liczby pochodzą wyłącznie z zapisanych dumpów.",
+    "A measurement of the old economy, kept so that there is something to compare with after the change.",
+    "Nothing here is recalculated – the numbers come solely from the saved dumps.",
     "",
-    "## Co zostało uruchomione",
+    "## What was run",
     "",
-    `- commit kodu: \`${meta.commit}\``,
+    `- code commit: \`${meta.commit}\``,
     `- \`ENGINE_REVISION\`: \`${meta.engineRevision}\``,
-    `- wersja schematu dumpu: \`${meta.dumpSchemaVersion}\``,
-    `- ziarno bazowe: \`${meta.seedBase}\`, \`--runs ${meta.runs}\``,
-    `- kluby (${meta.clubs.length}): ${meta.clubs.join(", ")}`,
-    `- przebieg kontrolny (\`--finance-control\`): ${meta.controlPolicies.join(", ")}`,
-    `- przebieg aktywny (${meta.activePolicies.length} polityk): ${meta.activePolicies.join(", ")}`,
+    `- dump schema version: \`${meta.dumpSchemaVersion}\``,
+    `- base seed: \`${meta.seedBase}\`, \`--runs ${meta.runs}\``,
+    `- clubs (${meta.clubs.length}): ${meta.clubs.join(", ")}`,
+    `- control run (\`--finance-control\`): ${meta.controlPolicies.join(", ")}`,
+    `- active run (${meta.activePolicies.length} policies): ${meta.activePolicies.join(", ")}`,
     "",
-    "## Zachowane artefakty",
+    "## Kept artefacts",
     "",
-    "| plik | bajtów | sha256 |",
+    "| file | bytes | sha256 |",
     "| --- | ---: | --- |",
     ...meta.artefacts.map((a) => `| \`${a.path}\` | ${a.bytes} | \`${a.sha256}\` |`),
     "",
-    `Karier: kontrolnych ${summary.controlRows}, aktywnych ${summary.activeRows}.`,
-    `Obserwacji podpisań: ${summary.signingRows}.`,
+    `Careers: control ${summary.controlRows}, active ${summary.activeRows}.`,
+    `Signing observations: ${summary.signingRows}.`,
     "",
-    "## Dwa niezmienniki punktacji",
+    "## Two scoring invariants",
     "",
-    "Jednostka obu to **mln EUR**. Iloczyn to wkład składnika do dziedzictwa przy",
-    `dzisiejszych stałych \`LEGACY_KASA = ${LEGACY_KASA}\` i \`LEGACY_WARTOSC_KADRY = ${LEGACY_WARTOSC_KADRY}\`.`,
+    "The unit of both is **EUR million**. The product is the component's contribution to the legacy at",
+    `today's constants \`LEGACY_KASA = ${LEGACY_KASA}\` and \`LEGACY_WARTOSC_KADRY = ${LEGACY_WARTOSC_KADRY}\`.`,
     "",
-    "| wielkość | przebieg | mediana | × stała |",
+    "| quantity | run | median | × constant |",
     "| --- | --- | ---: | ---: |",
-    `| \`kasa\` | kontrolny | ${num(summary.controlKasaMedian)} | ${num(
+    `| \`kasa\` (cash) | control | ${num(summary.controlKasaMedian)} | ${num(
       summary.controlKasaMedian === null ? null : summary.controlKasaMedian * LEGACY_KASA
     )} |`,
-    `| \`kasa\` | aktywny | ${num(summary.activeKasaMedian)} | ${num(
+    `| \`kasa\` | active | ${num(summary.activeKasaMedian)} | ${num(
       summary.activeKasaMedian === null ? null : summary.activeKasaMedian * LEGACY_KASA
     )} |`,
-    `| \`wartoscKadryMoj\` | kontrolny | ${num(summary.controlWartoscKadryMojMedian)} | ${num(
+    `| \`wartoscKadryMoj\` (value of the signed squad) | control | ${num(summary.controlWartoscKadryMojMedian)} | ${num(
       summary.controlWartoscKadryMojMedian === null
         ? null
         : summary.controlWartoscKadryMojMedian * LEGACY_WARTOSC_KADRY
     )} |`,
-    `| \`wartoscKadryMoj\` | aktywny | ${num(summary.activeWartoscKadryMojMedian)} | ${num(
+    `| \`wartoscKadryMoj\` | active | ${num(summary.activeWartoscKadryMojMedian)} | ${num(
       summary.activeWartoscKadryMojMedian === null
         ? null
         : summary.activeWartoscKadryMojMedian * LEGACY_WARTOSC_KADRY
     )} |`,
     "",
-    "## Mediany per klub",
+    "## Medians per club",
     "",
-    "| klub | poziom | `kasa` kontr. | `kasa` akt. | `wartoscKadryMoj` kontr. | `wartoscKadryMoj` akt. |",
+    "| club | difficulty | `kasa` control | `kasa` active | `wartoscKadryMoj` control | `wartoscKadryMoj` active |",
     "| --- | --- | ---: | ---: | ---: | ---: |",
     ...summary.perClub.map(
       (c) =>
@@ -424,14 +424,14 @@ export const renderSummary = (
         )} | ${num(c.activeWartoscKadryMoj)} |`
     ),
     "",
-    "## Ceny i płace podpisanych, per typ oferty",
+    "## Fees and wages of signed players, per offer type",
     "",
-    "Z surowych obserwacji, nie z ilorazu sum. Mediana `KUPNO` obejmuje cały przekrój",
-    "wieku, pozycji i OVR — **nie jest** odpowiednikiem konkretnego wolnego weterana i nie",
-    "wolno jej użyć jako referencji do dopasowania nadpłaty. Taką referencję o ustalonym",
-    "OVR, wieku i pozycji wyznacza dopiero następny etap.",
+    "From raw observations, not from a quotient of sums. The `KUPNO` median covers the whole cross-section",
+    "of age, position and OVR – it **is not** the equivalent of a specific free veteran and must",
+    "not be used as a reference for fitting the overpayment. Such a reference, with a fixed",
+    "OVR, age and position, is determined only by the next stage.",
     "",
-    "| typ | n | cena | płaca | płaca bazowa | wiek | OVR |",
+    "| type | n | fee | wage | base wage | age | OVR |",
     "| --- | ---: | ---: | ---: | ---: | ---: | ---: |",
     ...summary.byOfferType.map(
       (t) =>
