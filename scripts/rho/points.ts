@@ -27,7 +27,7 @@ const BLOCK_REPLICATIONS = 2000;
 const TARGET = "scripts/rho/measured-points.ts";
 
 const main = (): void => {
-  const done = stderrStep("dopasowanie, profil i bootstrap blokowy");
+  const done = stderrStep("fit, profile and block bootstrap");
   const window = buildWindow(ALL_SEASONS);
   const fit = fitProfile(window.matches, { starts: 5 });
   if (fit.startSpread > 1e-6) {
@@ -74,10 +74,10 @@ export const ROUNDED = {
   process.stderr.write(
     [
       `  ρ̂                 ${fit.rho}`,
-      `  profil 99%        [${profile.lower}; ${profile.upper}]`,
-      `  blokowy 99%       [${blockInterval.lower}; ${blockInterval.upper}]`,
-      `  obwiednia         [${envelope.lower}; ${envelope.upper}]`,
-      `  zapisano ${TARGET}`,
+      `  profile 99%       [${profile.lower}; ${profile.upper}]`,
+      `  block 99%         [${blockInterval.lower}; ${blockInterval.upper}]`,
+      `  envelope          [${envelope.lower}; ${envelope.upper}]`,
+      `  written ${TARGET}`,
       "",
     ].join("\n")
   );

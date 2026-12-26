@@ -103,7 +103,7 @@ const runArm = (
   const testStatistics: number[] = [];
   const coverageStatistics: number[] = [];
   let failures = 0;
-  const progress = stderrProgress(`ramię ρ = ${rho.toFixed(2)}`);
+  const progress = stderrProgress(`arm ρ = ${rho.toFixed(2)}`);
   for (let replicate = 0; replicate < datasets; replicate += 1) {
     const league = redrawFrom(baseSeed + replicate, truth, window.matches);
     try {
@@ -166,7 +166,7 @@ const measureBlockCoverage = (
   let covered = 0;
   let failures = 0;
   let unestimable = 0;
-  const progress = stderrProgress(`pokrycie blokowe ρ = ${rho.toFixed(2)}`);
+  const progress = stderrProgress(`block coverage ρ = ${rho.toFixed(2)}`);
   for (let replicate = 0; replicate < datasets; replicate += 1) {
     const league = redrawFrom(baseSeed + replicate, truth, window.matches);
     try {
@@ -211,20 +211,20 @@ const buildReport = (
   const calibrated = quantile(nullRatios, 0.99);
   const lines: string[] = [];
 
-  lines.push("### Rozkład statystyki testowej pod hipotezą zerową", "");
+  lines.push("### Distribution of the test statistic under the null hypothesis", "");
   lines.push(
     renderTable(
-      ["wielkość", "wartość"],
+      ["quantity", "value"],
       [
-        ["zbiorów danych", String(nullRatios.length)],
-        ["średnia LRT", num(mean(nullRatios), 3)],
-        ["mediana", num(quantile(nullRatios, 0.5), 3)],
-        ["kwantyl 90%", num(quantile(nullRatios, 0.9), 3)],
-        ["kwantyl 95%", num(quantile(nullRatios, 0.95), 3)],
-        ["**kwantyl 99% (skalibrowany próg)**", `**${num(calibrated, 3)}**`],
-        ["χ²(1) przy 99% (próg asymptotyczny)", num(ASYMPTOTIC_99, 3)],
+        ["datasets", String(nullRatios.length)],
+        ["mean LRT", num(mean(nullRatios), 3)],
+        ["median", num(quantile(nullRatios, 0.5), 3)],
+        ["90% quantile", num(quantile(nullRatios, 0.9), 3)],
+        ["95% quantile", num(quantile(nullRatios, 0.95), 3)],
+        ["**99% quantile (calibrated threshold)**", `**${num(calibrated, 3)}**`],
+        ["χ²(1) at 99% (asymptotic threshold)", num(ASYMPTOTIC_99, 3)],
         [
-          "**błąd I rodzaju przy progu asymptotycznym**",
+          "**type I error at the asymptotic threshold**",
           `**${num(rate(nullRatios, ASYMPTOTIC_99), 2)}%**`,
         ],
       ],
@@ -233,10 +233,10 @@ const buildReport = (
     ""
   );
 
-  lines.push("### Obciążenie i rozrzut estymaty", "");
+  lines.push("### Bias and spread of the estimate", "");
   lines.push(
     renderTable(
-      ["ρ prawdziwe", "n", "odrzucone", "średnia ρ̂", "obciążenie", "SD ρ̂", "SE średniej"],
+      ["true ρ", "n", "rejected", "mean ρ̂", "bias", "SD ρ̂", "SE of the mean"],
       arms.map((arm) => [
         num(arm.rho, 2),
         String(arm.estimates.length),
@@ -249,14 +249,14 @@ const buildReport = (
       format
     ),
     "",
-    "**SD ρ̂ jest błędem standardowym, jaki estymata będzie miała na jednym zbiorze danych** — czyli na prawdziwych danych. Czytać razem z szerokością okna, jakie dopuszcza bramka remisów z 2.3: ma ono 0,036 szerokości.",
+    "**SD ρ̂ is the standard error the estimate will have on one dataset**, that is on the real data. Read it together with the width of the window that the draws gate of 2.3 admits: it is 0.036 wide.",
     ""
   );
 
-  lines.push("### Moc i pokrycie", "");
+  lines.push("### Power and coverage", "");
   lines.push(
     renderTable(
-      ["ρ prawdziwe", "moc (próg asympt.)", "moc (próg skalibr.)", "pokrycie przedziału 99%"],
+      ["true ρ", "power (asympt. threshold)", "power (calibr. threshold)", "99% interval coverage"],
       arms.map((arm) => [
         num(arm.rho, 2),
         `${num(rate(arm.testStatistics, ASYMPTOTIC_99), 1)}%`,
@@ -266,9 +266,9 @@ const buildReport = (
       format
     ),
     "",
-    "**To są dwie różne statystyki i tak muszą być liczone.** Moc bierze dewiancję wobec `ρ = 0`, czyli tę, na której stoi test; pokrycie bierze dewiancję prawdziwego ρ wobec optimum. Policzenie obu z jednej tablicy sprawia, że moc wychodzi jako `100% − pokrycie` i potrafi wyjść niżej niż błąd I rodzaju — ten raport przewrócił się na tym raz, w wersji z 31 sierpnia.",
+    "**These are two different statistics and have to be computed as such.** Power takes the deviance against `ρ = 0`, that is the one the test stands on; coverage takes the deviance of the true ρ against the optimum. Computing both from one array makes power come out as `100% − coverage`, and it can come out below the type I error: this report tripped over that once, in the version of 31 August.",
     "",
-    "Wiersz `ρ = 0` w kolumnach mocy jest z definicji **błędem I rodzaju**, nie mocą.",
+    "The `ρ = 0` row in the power columns is by definition the **type I error**, not power.",
     ""
   );
   return lines.join("\n");
@@ -279,19 +279,19 @@ const main = (): void => {
   if (cli.has("--help")) {
     console.log(
       [
-        "pnpm audit:rho-power [--datasets N] [--null-datasets N] [--seed N] [--md <plik>]",
+        "pnpm audit:rho-power [--datasets N] [--null-datasets N] [--seed N] [--md <file>]",
         "                     [--block-datasets N] [--block-resamples N]",
         "",
-        `  --datasets         zbiorów na każde niezerowe ρ (domyślnie ${DEFAULT_DATASETS})`,
-        `  --null-datasets    zbiorów pod H0 (domyślnie ${DEFAULT_NULL_DATASETS})`,
-        `  --seed             baza ziarna (domyślnie ${BASE_POWER_SEED})`,
-        "  --block-datasets   pokrycie przedziału BLOKOWEGO: ile zbiorów (domyślnie 0, wyłączone)",
-        `  --block-rhos       które ρ mierzyć, po przecinku (domyślnie wszystkie: ${RHO_POINTS.join(",")})`,
-        `  --block-resamples  ile losowań blokowych na zbiór (domyślnie ${DEFAULT_BLOCK_RESAMPLES})`,
-        "  --md               zapis raportu w markdownie zamiast wypisania na konsolę",
+        `  --datasets         datasets per non-zero ρ (default ${DEFAULT_DATASETS})`,
+        `  --null-datasets    datasets under H0 (default ${DEFAULT_NULL_DATASETS})`,
+        `  --seed             seed base (default ${BASE_POWER_SEED})`,
+        "  --block-datasets   coverage of the BLOCK interval: how many datasets (default 0, off)",
+        `  --block-rhos       which ρ to measure, comma-separated (default all: ${RHO_POINTS.join(",")})`,
+        `  --block-resamples  how many block resamples per dataset (default ${DEFAULT_BLOCK_RESAMPLES})`,
+        "  --md               write the report as markdown instead of printing to the console",
         "",
-        "Pokrycie blokowe kosztuje `--block-datasets × --block-resamples` pełnych",
-        "dopasowań: 100 × 200 to około pięciu godzin. Dlatego jest wyłączone domyślnie.",
+        "Block coverage costs `--block-datasets × --block-resamples` full",
+        "fits: 100 × 200 is about five hours. That is why it is off by default.",
       ].join("\n")
     );
     return;
@@ -354,16 +354,16 @@ const main = (): void => {
   let body = buildReport(arms, nullArm.testStatistics, format);
   if (blockCoverage.length > 0) {
     body += [
-      "### Pokrycie przedziału bootstrapu blokowego",
+      "### Coverage of the block bootstrap interval",
       "",
       renderTable(
-        ["ρ prawdziwe", "zbiorów", "pokrycie 99%", "odrzucone", "bez przedziału"],
+        ["true ρ", "datasets", "99% coverage", "rejected", "without an interval"],
         blockCoverage.map((row) => {
           const decided = row.datasets - row.failures - row.unestimable;
           return [
             row.rho.toFixed(2),
             String(row.datasets),
-            decided > 0 ? `${((row.covered / decided) * 100).toFixed(1)}%` : "—",
+            decided > 0 ? `${((row.covered / decided) * 100).toFixed(1)}%` : "–",
             String(row.failures),
             String(row.unestimable),
           ];
@@ -371,22 +371,22 @@ const main = (): void => {
         format
       ),
       "",
-      `Po ${blockResamples} losowaniach blokowych na zbiór. To przedział, który wraz z profilowym tworzy konserwatywną obwiednię z 2.2, a więc współdecyduje o werdykcie A wobec B — i buduje się go z dziesięciu bloków przy poziomie 99%, czyli tam, gdzie percentylowy przedział jest najmniej wiarygodny.`,
+      `After ${blockResamples} block resamples per dataset. This is the interval that, together with the profile one, forms the conservative envelope of 2.2 and so co-decides verdict A versus B; it is built from ten blocks at the 99% level, that is where a percentile interval is least reliable.`,
       "",
     ].join("\n");
   }
   const header = [
-    `# Moc estymatora ρ (${new Date().toISOString().slice(0, 10)})`,
+    `# Power of the ρ estimator (${new Date().toISOString().slice(0, 10)})`,
     "",
-    `Odtworzenie: \`pnpm audit:rho-power --datasets ${datasets} --null-datasets ${nullDatasets} --seed ${baseSeed}${blockDatasets > 0 ? ` --block-datasets ${blockDatasets} --block-resamples ${blockResamples}` : ""}\`.`,
+    `Reproduction: \`pnpm audit:rho-power --datasets ${datasets} --null-datasets ${nullDatasets} --seed ${baseSeed}${blockDatasets > 0 ? ` --block-datasets ${blockDatasets} --block-resamples ${blockResamples}` : ""}\`.`,
     "",
-    `Zbiory syntetyczne generowane na **prawdziwym układzie**: ${window.seasons.length} sezonów, ${window.matches.length} meczów z przypiętego CSV, siły klubów i efekty gospodarza z dopasowania ograniczonego przy ρ = 0. Losowe są wyłącznie bramki, i losuje je \`dixon-coles-simulate.ts\`, który nie dzieli kodu z funkcją wiarygodności. Czas obliczeń: ${(elapsed / 60).toFixed(1)} min.`,
+    `Synthetic datasets generated on the **real design**: ${window.seasons.length} seasons, ${window.matches.length} matches from the pinned CSV, club strengths and home effects from the constrained fit at ρ = 0. Only the goals are random, and they are drawn by \`dixon-coles-simulate.ts\`, which shares no code with the likelihood function. Computation time: ${(elapsed / 60).toFixed(1)} min.`,
     "",
   ].join("\n");
 
   if (target) {
     writeFileSync(target, `${header}${body}`, "utf8");
-    console.log(`Raport zapisany: ${target}`);
+    console.log(`Report written: ${target}`);
     return;
   }
   console.log(header + body);
