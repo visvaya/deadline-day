@@ -64,7 +64,7 @@ src/logic/   pure simulation functions with no React import; seeded RNG only
 src/ui/      React screens and components
 tests/       unit, golden master (tests/golden), DOM parity (tests/ui), e2e
 scripts/     balance simulator, audits, data parsers, git hooks
-docs/        technical notes (mostly in Polish)
+docs/        technical notes (partly in Polish)
 ```
 
 ## Documentation
@@ -72,7 +72,7 @@ docs/        technical notes (mostly in Polish)
 - [CONTRIBUTING.md](CONTRIBUTING.md) explains how to propose a change.
 - [SECURITY.md](SECURITY.md) explains how to report a vulnerability.
 - `docs/decisions/` holds technical notes behind the measurements, data
-  sources and conventions (mostly in Polish).
+  sources and conventions (partly in Polish).
 - [docs/decisions/club-image-sources.md](docs/decisions/club-image-sources.md)
   lists the club crests, competition logos and flags with their Wikipedia file
   pages and licence marks.

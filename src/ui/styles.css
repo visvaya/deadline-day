@@ -3370,8 +3370,8 @@ button.dd-player-tile:hover {
   /* The scroll target keeps 16px of breathing room above this panel
      (`PANEL_TOP_MARGIN` in club-select-scroll.ts) - the same value as this
      margin, so both read as the screen's one vertical rhythm. Nothing on the
-     setup screens is sticky at the top (design-system.md: "Nagłówek nie jest
-     przyklejony"), so there is no header to clear. */
+     setup screens is sticky at the top (design-system.md: "The header is not
+     sticky"), so there is no header to clear. */
   margin-top: 16px;
   padding: 13px;
   border: 1px solid var(--border-card);

@@ -1,381 +1,381 @@
-# System designu
+# Design system
 
-Reguły, do których sięga się przy pisaniu każdego komponentu UI. Powstały z mockupów zatwierdzonych 2026-08-09. Ten plik jest żywy — jeśli kod i ten dokument się rozjadą, rozjazd trzeba zgłosić, a nie po cichu rozstrzygnąć.
+Rules to consult when writing any UI component. They grew out of the mockups approved on 2026-08-09. This file is alive – if the code and this document diverge, the divergence has to be reported, not settled silently.
 
-**Mockupy** z sierpnia 2026 były drogowskazem dla wyglądu, nie zapisem stanu. Reguły niżej mówią, co zrobić w sytuacjach, których mockup nie pokazuje. **Gdy mockup i kod się rozjadą, rozstrzyga kod i ten dokument** (zmiana 2026-09-03): mockupy pochodzą z sierpnia i kod wyprzedził je w co najmniej dwóch miejscach — bloku „Kadra" na karcie oferty i nazwach metryk w raporcie analityka.
+The August 2026 **mockups** were a signpost for the look, not a record of the state. The rules below say what to do in situations a mockup does not show. **When a mockup and the code diverge, the code and this document decide** (change of 2026-09-03): the mockups date from August and the code has moved ahead of them in at least two places – the „Kadra” [squad] block on the offer card and the metric names in the analyst report.
 
-**Przeczytaj przed dotknięciem `src/ui`.** Nadrzędna jest reguła ukrytego sufitu: jego dokładna wartość nie trafia do UI przed ekranem końcowym, ani wprost, ani przez wskaźnik pochodny.
+**Read this before touching `src/ui`.** The overriding rule is the hidden ceiling: its exact value does not reach the UI before the final screen, neither directly nor through a derived indicator.
 
-## Krój pisma
+## Typeface
 
-**Figtree**, licencja OFL, dogrywany razem z grą jako plik `.woff2` w `src/`; licencja jedzie z grą jako `public/licenses/figtree-OFL.txt`. Dwa podzbiory: `latin` i `latin-ext` — ten drugi jest konieczny, bez niego nie ma ą ć ę ł ń ś ź ż. Razem ok. 40 KB.
+**Figtree**, OFL licence, shipped with the game as a `.woff2` file in `src/`; the licence travels with the game as `public/licenses/figtree-OFL.txt`. Two subsets: `latin` and `latin-ext` – the second is required, without it there is no ą ć ę ł ń ś ź ż. About 40 KB in total.
 
-Nigdy `fonts.googleapis.com` ani inny zewnętrzny host — zakaz pobierania fontów z sieci obowiązuje.
+Never `fonts.googleapis.com` or any other external host – the ban on fetching fonts from the network stands.
 
-**Znaki spoza Figtree rysuje gra** (decyzja właściciela z 2026-12-24: symbole wyglądają tak samo na każdym urządzeniu). `↕ ▲ ▼ ≈ ▴ ▾ ✓ ✕ ★ ☆` nie ma w plikach Figtree, więc każdy telefon brał je z własnego fontu, w innym kształcie i rozmiarze. Ich obrysy są w `scripts/symbols/outlines.py`, font buduje `scripts/build-symbols-font.py`, a wynik w `src/ui/fonts/symbols.woff2` (rodzina „Deadline Symbols” w tym samym stosie co Figtree). Nowy znak w tekście gry, którego nie ma w żadnym z tych plików, nie przejdzie testu `tests/ui/font-coverage.test.ts`: dopisz go do obrysów i wygeneruj font.
+**The game draws the characters Figtree lacks** (the owner's decision of 2026-12-24: symbols look the same on every device). `↕ ▲ ▼ ≈ ▴ ▾ ✓ ✕ ★ ☆` are not in the Figtree files, so every phone took them from its own font, in a different shape and size. Their outlines are in `scripts/symbols/outlines.py`, `scripts/build-symbols-font.py` builds the font, and the result is in `src/ui/fonts/symbols.woff2` (the „Deadline Symbols” family in the same stack as Figtree). A new character in the game's text that is in none of these files will not pass the `tests/ui/font-coverage.test.ts` test: add it to the outlines and generate the font.
 
-Grubości: **400** tekst, **700** etykiety i wyróżnienia w zdaniu, **800** nazwiska, liczby i tytuły. Nic pośredniego. Wyjątek przy ocenie (decyzja właściciela z 2026-12-24): wiek na kafelku i w raporcie pozycji ma **600**, a zmiana oceny **700**, żeby obie strony oceny ważyły dla oka tyle samo. Tak samo **600** ma wiek na karcie oferty, w kolorze swojej linii (decyzja właściciela z 2026-12-24).
+Weights: **400** for text, **700** for labels and emphasis within a sentence, **800** for surnames, numbers and titles. Nothing in between. An exception next to the rating (the owner's decision of 2026-12-24): the age on a tile and in the position report is **600**, and the rating change is **700**, so that both sides of the rating weigh the same to the eye. Likewise the age on the offer card is **600**, in the colour of its line (the owner's decision of 2026-12-24).
 
-Wszystkie cyfry, które stoją w kolumnie albo się zmieniają, dostają `font-variant-numeric: tabular-nums`. Bez tego licznik sekund i kwoty skaczą.
+All digits that stand in a column or change get `font-variant-numeric: tabular-nums`. Without it the seconds counter and the amounts jump.
 
-**Tracking zostaje przy zerze** w tekście czytanym. Ujemny tracking wolno stosować wyłącznie na dużych liczbach i nazwiskach (−0,02 do −0,04 em), gdzie faktycznie poprawia zbitkę. Rozstrzelenie (0,09–0,13 em) tylko w wersalikowych etykietach sekcji.
+**Tracking stays at zero** in running text. Negative tracking may be used only on large numbers and surnames (−0.02 to −0.04 em), where it really improves the word shape. Letter-spacing (0.09–0.13 em) only in uppercase section labels.
 
-## Paleta
+## Palette
 
-Trzy warstwy tła i cztery znaczenia. **Jeden kolor = jedno znaczenie.** Jeśli kolor musiałby powiedzieć dwie rzeczy, znaczy że brakuje osobnego wskaźnika.
+Three background layers and four meanings. **One colour = one meaning.** If a colour would have to say two things, a separate indicator is missing.
 
-### Powierzchnie
+### Surfaces
 
-| Rola | Wartość |
+| Role | Value |
 | --- | --- |
-| Tło ekranu | `#f2f4f6` |
-| Karta, panel, pasek akcji | `#ffffff` |
-| Tło wewnątrz karty (bloki kwot, paski nadawcy) | `#f7f9fa` |
-| Obramowanie karty | `#dfe3e8` |
-| Linia wewnątrz karty | `#eff1f4` |
+| Screen background | `#f2f4f6` |
+| Card, panel, action bar | `#ffffff` |
+| Background inside a card (amount blocks, sender strips) | `#f7f9fa` |
+| Card border | `#dfe3e8` |
+| Line inside a card | `#eff1f4` |
 
-### Tekst
+### Text
 
-| Rola | Wartość |
+| Role | Value |
 | --- | --- |
-| Główny | `#0f1418` |
-| Drugorzędny | `#4d5763`, `#5a6470` |
-| Przygaszony, etykiety | `#7d8792`, `#8b939d`, `#98a1ab` |
+| Primary | `#0f1418` |
+| Secondary | `#4d5763`, `#5a6470` |
+| Faded, labels | `#7d8792`, `#8b939d`, `#98a1ab` |
 
-### Znaczenia
+### Meanings
 
-| Znaczenie | Wartość | Gdzie |
+| Meaning | Value | Where |
 | --- | --- | --- |
-| Korzystne, przychód, akcja domykająca | `#0a7d45` | wpływy, ocena 71+, przycisk główny |
-| Kosztowne, ubytek, pilna presja | `#c0362b` | odstępne, ujemna prognoza, ocena ≤62, ostatnie 5 s zegara |
-| Uważaj | `#8a5d05` | ocena 63–70, ostrzeżenie o próbie |
+| Favourable, income, closing action | `#0a7d45` | takings, rating 71+, primary button |
+| Costly, loss, urgent pressure | `#c0362b` | transfer fee, negative forecast, rating ≤62, last 5 s of the clock |
+| Watch out | `#8a5d05` | rating 63–70, sample size warning |
 
-Zmiana oceny używa **przygaszonych wariantów**, żeby nie konkurowała z samą oceną: `#7fb99b` w górę, `#d69f98` w dół (u rezerwowych jeszcze bledsze `#8dc0a6` / `#dcaba5`). **Uwaga: sam wskaźnik jest otwartą decyzją** — pokazany przy zawodniku poniżej 24 lat zdradza sufit. Patrz sekcja „Reguły niosące mechanikę".
+The rating change uses **muted variants**, so that it does not compete with the rating itself: `#7fb99b` up, `#d69f98` down (even paler for reserves, `#8dc0a6` / `#dcaba5`).
 
-### Typy kart — poza semantyką wartości
+### Offer card types – outside value semantics
 
-Etykieta typu oferty nie jest oceną, więc nie wolno jej malować kolorami znaczeń. Podział idzie za kierunkiem ruchu zawodnika:
+The offer type label is not a rating, so it must not be painted with the meaning colours. The split follows the direction of the player's move:
 
-| Typ | Wartość |
+| Type | Value |
 | --- | --- |
-| Kupno (przychodzi) | `#2f5fa8` |
-| Sprzedaż (odchodzi) | `#7d4aa8` |
-| Przedłużenie (zostaje) | `#0f6b74` |
-| Wolny agent (bez klubu) | `#6b7280` |
+| Purchase (comes in) | `#2f5fa8` |
+| Sale (goes out) | `#7d4aa8` |
+| Extension (stays) | `#0f6b74` |
+| Free agent (no club) | `#6b7280` |
 
-Żaden z tych czterech nie występuje nigdzie indziej w interfejsie.
+None of these four appears anywhere else in the interface.
 
-### Rozgrywki europejskie
+### European competitions
 
-`LM` `#1e4b9c`, `LE` `#8a5d05`, `LK` `#0a7d45`, spadek `#c0362b`. To jedyne miejsce, gdzie kolor znaczy przynależność, a nie wartość — dlatego pojawia się wyłącznie jako mała plakietka w tabeli, nigdy w zdaniu.
+`LM` `#1e4b9c`, `LE` `#8a5d05`, `LK` `#0a7d45`, relegation `#c0362b`. This is the only place where a colour means membership and not value – which is why it appears only as a small badge in the table, never in a sentence.
 
-## Kształt
+## Shape
 
-Promienie: **6 px** drobne elementy, **7–8 px** kafelki i pigułki, **9 px** przyciski i bloki kwot, **10–12 px** karty. Nic większego.
+Radii: **6 px** for small elements, **7–8 px** for tiles and pills, **9 px** for buttons and amount blocks, **10–12 px** for cards. Nothing larger.
 
-**Zero cieni** poza jednym: pasek akcji rzuca cień do góry (`0 -5px 14px rgba(15,20,24,.05)`), bo musi być widać, że treść pod nim się przewija.
+**No shadows** except one: the action bar casts a shadow upwards (`0 -5px 14px rgba(15,20,24,.05)`), because it must be visible that content scrolls underneath it.
 
-**Zero ikon w interfejsie.** Jedyne znaki graficzne w warstwie sterowania to daszki wieku i ptaszek potwierdzenia — oba są znakami z fontu gry (patrz „Krój pisma”). Ta reguła dotyczy **ikonografii interfejsu** i zostaje: strzałka, koło zębate czy kosz na śmieci jako plik nie wchodzą, bo estetyka narzędzia transferowego stoi na typografii, a nie na obrazkach.
+**No icons in the interface.** The only graphic marks in the control layer are the age carets and the confirmation tick – both are characters of the game's font (see „Typeface”). This rule concerns **interface iconography** and it stays: an arrow, a cog or a bin as a file does not get in, because the aesthetic of a transfer tool rests on typography, not on pictures.
 
-**Zakaz plików graficznych zniesiony 2026-09-03**, a **prawdziwe herby, loga rozgrywek i flagi weszły 2026-12-23** (decyzja właściciela produktu). Właściciel świadomie przyjął ryzyko znaków towarowych: gra pokazuje prawdziwe herby klubów z `public/crests/`, loga rozgrywek z `public/competitions/` i flagi krajów z `public/flags/`. Herby nie są już rysowanym monogramem ani SVG wklejanym w markup – herby i loga idą przez `<img>` z pustym `alt=""` (nazwa tekstowa stoi obok), a flaga przy zagranicznym kupcu ma `alt` z polską nazwą kraju (patrz „Herby i koszulki").
+**The ban on image files was lifted on 2026-09-03**, and **real crests, competition logos and flags came in on 2026-12-23** (the product owner's decision). The owner knowingly accepted the trademark risk: the game shows real club crests from `public/crests/`, competition logos from `public/competitions/` and country flags from `public/flags/`. Crests are no longer a drawn monogram or an SVG pasted into the markup – crests and logos go through `<img>` with an empty `alt=""` (the text name stands next to them), and the flag beside a foreign buyer has an `alt` with the Polish name of the country (see „Crests and shirts”).
 
-Co to **nie** zmienia: **ikonografia interfejsu** zostaje przy foncie. Strzałka, koło zębate czy kosz na śmieci jako plik nadal nie wchodzą; pliki graficzne to wyłącznie herby klubów, flagi i logotypy rozgrywek.
+What this does **not** change: **interface iconography** stays with the font. An arrow, a cog or a bin as a file still does not get in; image files are only club crests, flags and competition logos.
 
-## Reguły niosące mechanikę
+## Rules that carry game mechanics
 
-Trzy rzeczy wyglądają na decyzje wizualne, a są mechaniką ukrycia sufitu. Nie wolno ich zmienić bez konfrontacji z regułą ukrytego sufitu:
+Three things look like visual decisions but are the mechanics of hiding the ceiling. They must not be changed without checking them against the hidden ceiling rule:
 
-1. **Strzałka potencjału liczy się wyłącznie z wieku i pozycji zawodnika** (progi `peakStart`/`peakEnd` z `AGE_PROFILES`, różne dla każdej pozycji): `▲` poniżej `peakStart`, `≈` w przedziale plateau, `▼` powyżej `peakEnd`. Nigdy z sufitu ani z żadnej wielkości z nim skorelowanej — inaczej po jednym sezonie widać, kto był trafiony, i cała loteria traci sens. Modyfikator formy sezonowej (Task 7 planu z 2026-08-12) też nie wchodzi do glifu — pokazywanie go zamieniłoby strzałkę we wskaźnik przewidujący.
-2. **Kolor oceny liczy się wyłącznie z OVR**: ≤62 czerwony, 63–70 bursztyn, 71+ zielony.
-3. **Percentyle w raporcie analityka to obserwacje bieżącej niedoszacowanej wartości** (OVR + `marketEdge`, plus osobne `metricDelta` dla każdej z dwóch metryk — obie oceniają jakość). `marketEdge` jest stałe, wyprowadzone z ID i profilu pozycji oraz niezależne od sufitu, OVR i wieku. Wyświetlana wartość `wartość · percentyl` to deterministycznie przeskalowana obserwacja przez displayScale — nie nowy pomiar, ta sama obserwacja przystępniej. **Jedynym dozwolonym sygnałem sufitu jest StaffOutlook dla zawodników poniżej szczytowego wieku**, który jawnie podaje zaszumiony poziom docelowy wraz z niezależnie losowaną pewnością; sam percentyl zostaje wewnątrz i nigdy nie trafia na kartę.
+1. **The potential arrow is computed only from the player's age and position** (the `peakStart`/`peakEnd` thresholds from `AGE_PROFILES`, different for each position): `▲` below `peakStart`, `≈` in the plateau range, `▼` above `peakEnd`. Never from the ceiling or from any quantity correlated with it – otherwise after one season it is visible who was a hit, and the whole lottery loses its point. The season form modifier does not enter the glyph either – showing it would turn the arrow into a predictive indicator.
+2. **The rating colour is computed only from OVR**: ≤62 red, 63–70 amber, 71+ green.
+3. **The percentiles in the analyst report are observations of the player's current value, which the market may misjudge** (OVR + `marketEdge`, plus a separate `metricDelta` for each of the two metrics – both assess quality). `marketEdge` is constant, derived from the ID and the position profile, and independent of the ceiling, OVR and age. The displayed `value · percentile` is a deterministically rescaled observation via displayScale – not a new measurement, the same observation in a more accessible form. **The only permitted ceiling signal is the StaffOutlook for players below peak age**, which openly states a noisy target level together with an independently drawn confidence; the underlying percentile itself stays internal and never reaches the card.
 
-Konsekwencja dla wykresu percentyli: dwa znaczniki na jednej osi 1–99, **bez punktu środkowego i bez wypełnienia między nimi**. Oba są jakościowymi obserwacjami tej samej domeny z osobnymi odchyleniami metryk — mogą się potwierdzać albo rozchodzić, ale nie są szacunkami sufitu.
+Consequence for the percentile chart: two markers on one 1–99 axis, **with no midpoint and no fill between them**. Both are quality observations of the same domain with separate metric deviations – they may confirm each other or diverge, but they are not estimates of the ceiling.
 
-**Jeden świadomy wyjątek: przyrost OVR wolno pokazywać.** Dla wieku poniżej `peakStart` (zależnego od pozycji) `develop()` liczy `ovr += (sufit − ovr) · los(0,26–0,42)`, więc przyrost koreluje z odległością do sufitu. Mimo to pokazujemy go wszystkim zawodnikom — decyzja właściciela produktu z 2026-08-09. Uzasadnienie: różnicę OVR między sezonami gracz i tak widzi na własne oczy, więc wskaźnik nie odsłania nowej wiedzy, tylko oszczędza liczenie w pamięci. Modyfikator formy sezonowej dokłada do tej samej, już widocznej liczby dodatkowy, niesufitowy składnik — to nie jest nowy wyciek, bo forma nie koreluje z sufitem w żaden sposób.
+**One deliberate exception: OVR growth may be shown.** For an age below `peakStart` (which depends on position) `develop()` computes `ovr += (sufit − ovr) · los(0,26–0,42)` (that is, a random share between 0.26 and 0.42 of the gap to the ceiling), so the growth correlates with the distance to the ceiling. We show it for all players nevertheless – the product owner's decision of 2026-08-09. Reason: the player sees the OVR difference between seasons with their own eyes anyway, so the indicator reveals no new knowledge, it only saves mental arithmetic. The season form modifier adds one more, non-ceiling component to this same, already visible number – this is not a new leak, because form does not correlate with the ceiling in any way.
 
-To jest **jedyne** dopuszczone odstępstwo. Wszystkie pozostałe wskaźniki pochodne sufitu (sortowanie po przyroście, nagłówek „urósł najbardziej", jakikolwiek ranking rozwoju) pozostają wyciekiem.
+This is the **only** permitted departure. All other indicators derived from the ceiling (sorting by growth, a „grew the most” heading, any development ranking) remain a leak.
 
-Rozwój liczy się **raz na sezon**, w kroku `koniecSezonu` — nie po rundzie. Wskaźnik pokazuje więc **zmianę od poprzedniego sezonu**, pojawia się w oknie letnim, a legenda musi to mówić wprost. „Zmiana od poprzedniej rundy" byłaby zawsze zerem.
+Development is computed **once per season**, in the `koniecSezonu` (end of season) step – not after a round. So the indicator shows the **change since the previous season**, it appears in the summer transfer window, and the legend has to say so outright. „Change since the previous round” would always be zero.
 
 ## HUD
 
-Cztery liczby, nigdy więcej (kryterium akceptacji 2). W oknie transferowym: **kasa · średnia płaca na rok · prognoza · licznik ofert**.
+Four numbers, never more (acceptance criterion 2). In the transfer window: **kasa · średnia płaca na rok · prognoza · licznik ofert** [cash · average wage per year · forecast · offer counter].
 
-Wartość kadry, mimo że liczy się do dziedzictwa, **nie wchodzi do HUD-u okna** — pod zegarem nie zmienia decyzji. Jej miejsce jest na ekranie końca sezonu.
+Squad value, although it counts towards the legacy, **does not enter the window's HUD** – under the clock it changes no decision. Its place is on the end-of-season screen.
 
-Nazwa klubu i rozgrywki europejskie stoją nad HUD-em jako **słowa**, więc limitu nie naruszają.
+The club name and the European competitions stand above the HUD as **words**, so they do not break the limit.
 
-## Układ
+## Layout
 
-- Szerokość odniesienia **360 px**, bez poziomego przewijania (kryterium akceptacji 8).
-- **Nagłówek nie jest przyklejony.** Pasek klubu i HUD przewijają się z treścią; przyklejony jest wyłącznie pasek akcji.
-- **Na mobile pasek akcji reaguje na przewijanie**: chowa się w dół, wraca w górę i **zawsze wraca na końcu listy**. Od szerokości 768 px pozostaje stale widoczny. Przy `prefers-reduced-motion: reduce` mechanizm jest wyłączony i pasek zostaje na stałe.
-- **Bezpieczny obszar iPhone'a** (2026-11-02): strona ma `viewport-fit=cover`, a `.dd-root` odsuwa treść od paska stanu i wcięcia ekranu. Dolny odstęp paska akcji i szuflady to wstawka dolna obcięta do 21 px, nigdy mniejsza od zwykłego odstępu: na iPhonie oba przyciski stoją 21 px nad krawędzią, w pionie i w poziomie. Pełna wstawka (34 px w pionie) dawała przyciski wyraźnie za wysoko. Pilnuje tego test w `tests/e2e/smoke.spec.ts` (Chromium symuluje wstawki).
-- Na desktopie nagłówek i pasek akcji są wyśrodkowanymi panelami o szerokości maksymalnie 470 px, z pełną obwódką i zaokrągleniem — nie rozlewają się na całą szerokość okna.
-- **Kadra to linie formacji** 1 · 4 · 3 · 3, kafelki równej szerokości, linie wyśrodkowane względem siebie. Zmiennicy pod podstawowym, każdy w osobnym wierszu, bez limitu liczby.
-- Wszystkie listy poziome (anomalie rynkowe) muszą dać się przewijać **przeciąganiem myszą**, nie tylko gestem — gracze desktopowi też będą.
+- Reference width **360 px**, no horizontal scrolling (acceptance criterion 8).
+- **The header is not sticky.** The club bar and the HUD scroll with the content; only the action bar is sticky.
+- **On mobile the action bar reacts to scrolling**: it hides on the way down, comes back on the way up and **always comes back at the end of the list**. From 768 px width it stays visible all the time. With `prefers-reduced-motion: reduce` the mechanism is off and the bar stays put.
+- **iPhone safe area** (2026-11-02): the page has `viewport-fit=cover`, and `.dd-root` keeps the content clear of the status bar and the screen notch. The bottom spacing of the action bar and the drawer is the bottom inset capped at 21 px, never less than the ordinary spacing: on an iPhone both buttons stand 21 px above the edge, in portrait and in landscape. The full inset (34 px in portrait) put the buttons clearly too high. A test in `tests/e2e/smoke.spec.ts` guards this (Chromium simulates the insets).
+- On desktop the header and the action bar are centred panels at most 470 px wide, with a full border and rounding – they do not stretch across the whole window width.
+- **The squad is formation lines** 1 · 4 · 3 · 3, tiles of equal width, lines centred relative to each other. Substitutes sit under the starter, each in a separate row, with no limit on their number.
+- All horizontal lists (market anomalies) must be scrollable by **dragging with the mouse**, not only by a gesture – there will be desktop players too.
 
-## Karta oferty
+## Offer card
 
-Jedna gramatyka dla wszystkich czterech typów, w tej kolejności:
+One grammar for all four types, in this order:
 
 ```text
-pasek nadawcy: herb klubu (i flaga przy obcym kupcu) + zdanie (i ewentualnie „?”) + zegar
+sender strip: club crest (and a flag for a foreign buyer) + sentence (and possibly „?”) + clock
 ─────────────────────────────────────────
-[koszulka]  typ · pozycja (skrótem: POM, ŚO, ŚN)    „ocena” · zmiana
-            nazwisko                                 ocena (duża liczba)
-            klub zawodnika                           wiek
-blok kwot
-kadra na tej pozycji  →  Rozwiń
-ocena sztabu (Staff Assessment) — zawsze obecna, semantyka zależna od wieku
-raport analityka (Analyst Report) — dwie metryki
+[shirt]  type · position (short code: POM, ŚO, ŚN)    „ocena” [rating] · change
+         surname                                      rating (large number)
+         player's club                                age
+amount block
+squad at this position  →  Rozwiń [Expand]
+staff assessment – always present, semantics depend on age
+analyst report – two metrics
 ```
 
-**Karta, która zastąpiła zakup** (na który klubu nie stać), ma przy zdaniu nadawcy znak „?”. Pod nim: „Nie stać cię na zakup, więc zamiast niego ta oferta.” Zdanie nie stoi nad kartą ani nie powiększa paska (decyzja właściciela z 2026-12-24). Panel otwiera się w dół, bo karta ucina to, co wychodzi poza nią.
+**A card that replaced a purchase** (one the club cannot afford) has a „?” mark next to the sender sentence. Behind it: „Nie stać cię na zakup, więc zamiast niego ta oferta.” [You cannot afford a purchase, so here is this offer instead.] The sentence does not stand above the card and does not enlarge the strip (the owner's decision of 2026-12-24). The panel opens downwards, because the card clips whatever goes outside it.
 
-**Góra karty ma trzy kolumny** (decyzja właściciela z 2026-12-24): koszulka, kto to jest, dwie liczby do oceny. Ocena jest duża i w kolorze swojego pasma. Nad nią słowo „ocena”, w jednej linii z typem oferty, pod nią wiek ze strzałką (decyzja właściciela z 2026-12-24). Zmiana oceny własnego zawodnika stoi przy słowie „ocena”, a nie przy liczbie, bo dwucyfrowa zmiana wychodziłaby tam poza krawędź karty. Przy 340 px i węziej nazwisko ma 23 px. Linia pod nazwiskiem to klub z herbem, a u wolnego agenta „ostatnio X” (etykieta typu mówi już, że nie ma klubu). Na kartach własnych zawodników nazwy naszego klubu się nie powtarza: sprzedaż i przedłużenie pokazują sam staż (sprzedaż od 2026-12-24). Duża liczba stoi na linii pisma nazwiska, a wiek na linii pisma linii pod nim, także przy 340 px i węziej (2026-12-24).
+**The top of the card has three columns** (the owner's decision of 2026-12-24): the shirt, who it is, and the two numbers for judging. The rating is large and in the colour of its band. Above it is the word „ocena” [rating], on one line with the offer type; below it the age with the arrow (the owner's decision of 2026-12-24). The rating change of one's own player stands next to the word „ocena”, not next to the number, because a two-digit change would stick out past the card edge there. At 340 px and narrower the surname is 23 px. The line under the surname is the club with its crest, and for a free agent „ostatnio X” [last at X] (the type label already says there is no club). On cards of one's own players the name of our club is not repeated: sale and extension show only the length of service (sale since 2026-12-24). The large number sits on the baseline of the surname, and the age on the baseline of the line below it, also at 340 px and narrower (2026-12-24).
 
-**Blok „Kadra" na karcie oferty** (stan z 2026-08-20; **wyprzedza mockup z 18 sierpnia**). Cały blok jest jednym przyciskiem otwierającym szufladę — kafelki są tym, w co gracz celuje najpierw, a wcześniej nie robiły nic. Jest to legalne, bo nieinteraktywny `Tile` renderuje się jako phrasing content (`<span>` ze `<span>`ami, bez `<div>` i `<ul>`), a `role="group"` nie jest interaktywne, więc nie powstaje `nested-interactive`.
+**The „Kadra” [squad] block on the offer card** (as of 2026-08-20; **ahead of the 18 August mockup**). The whole block is one button that opens the drawer – the tiles are what the player aims at first, and earlier they did nothing. This is legal because a non-interactive `Tile` renders as phrasing content (a `<span>` with `<span>`s, without `<div>` and `<ul>`), and `role="group"` is not interactive, so no `nested-interactive` arises.
 
-Blok niesie podgląd kafelków pozycji i dwa wiersze etykieta–wartość w tej samej gramatyce z kropkami co metadane raportu:
+The block carries a preview of the position's tiles and two label–value rows in the same dotted grammar as the report metadata:
 
-| wiersz | treść | uwagi |
+| row | content | notes |
 | --- | --- | --- |
-| `Głębia pozycji` | `1 podstawowy · 1 zmiennik` | **ukryty w UI**, zostawiony w kodzie — kafelki obok mówią to samo. Wraca po zdjęciu `hidden`, ale wymaga też reguły CSS: `display: flex` bije UA-owe `[hidden]` |
-| `Jakość pozycji` | `dobra` / `średnia` / `słaba` | ocena z widocznego OVR: średnia podstawowych po wszystkich miejscach formacji (gdy brakuje choć jednego, ta część oceny nie daje punktów, więc pozycja jest `słaba`) wobec średniej naszej XI plus zabezpieczenie za najlepszym z nich; Europa podnosi wymóg głębi, bo `squadRatings` waży wtedy ławkę mocniej |
-| `Status zawodnika po transferze` | `podstawowy` / `pierwszy zmiennik` / `uzupełnienie kadry` | gdzie oferowany zawodnik wskoczyłby **na swojej pozycji**. Przy ofercie sprzedaży i przedłużenia etykieta brzmi `Obecny status zawodnika` — to samo pytanie z drugiej strony |
+| `Głębia pozycji` [position depth] | `1 podstawowy · 1 zmiennik` [1 starter · 1 substitute] | **hidden in the UI**, left in the code – the tiles beside it say the same. It comes back after removing `hidden`, but also needs a CSS rule: `display: flex` beats the user agent's `[hidden]` |
+| `Jakość pozycji` [position quality] | `dobra` / `średnia` / `słaba` [good / average / weak] | a rating from visible OVR: the average of the starters over all the formation's slots (when even one is missing, this part of the rating gives no points, so the position is `słaba`) against the average of our XI, plus the cover behind the best of them; Europe raises the depth requirement, because `squadRatings` then weighs the bench more heavily |
+| `Status zawodnika po transferze` [player's status after the transfer] | `podstawowy` / `pierwszy zmiennik` / `uzupełnienie kadry` [starter / first substitute / squad filler] | where the offered player would slot in **at his position**. On a sale and extension offer the label reads `Obecny status zawodnika` [player's current status] – the same question from the other side |
 
-Sygnał otwarcia to **`cała kadra ›`**, nie `rozwiń`: nic nie rozwija się w miejscu, nad kartą wysuwa się szuflada z całą formacją. Szewron mówi „to prowadzi dalej", czyli prawdę.
+The signal for opening is **`cała kadra ›`** [full squad], not `rozwiń` [expand]: nothing expands in place, a drawer with the whole formation slides in over the card. The chevron says „this leads further”, which is true.
 
-Linie leżą obok kafelków, kiedy mają na to miejsce, i pod nimi, kiedy nie mają — decyduje `flex-basis` treści, nie breakpoint. Kafelek wyśrodkowuje się dopiero wtedy, gdy zostaje na swoim wierszu sam.
+The lines sit beside the tiles when they have room for it, and below them when they do not – the content's `flex-basis` decides, not a breakpoint. A tile is centred only when it is left alone on its own row.
 
-- **Ocena sztabu** pojawia się dla każdej oferty, z różną semantyką zależną od wieku zawodnika. Poniżej `peakStart` pozycji pokazuje **potencjał** (outlook: `limited`/`leagueLevel`/`leadingLeague`/`aboveLeague` + pewność `high`/`medium`/`low`, losowana niezależnie od percentyla, ale tym częściej wysoka, im bliżej `peakStart`). Przy `peakStart` lub wyżej pokazuje **obecny poziom** (outlook zależny od OVR, pewność zawsze wysoka). Etykieta zmienia się razem z semantyką („Potencjał według skauta" vs. „Obecny poziom według trenera"). To jedyny dozwolony sygnał o suficie dla zawodników poniżej szczytowego wieku; dla dorosłych zawodników okno nie odsłania sufitu, tylko bieżącą ocenę.
-- **Raport analityka** zawsze pojawia się jako osobna sekcja, zawiera dwie metryki jakościowe z wymiarem próby (`small`/`medium`/`large`). Obie linie pokazują `wartość · percentyl` — deterministycznie przeskalowaną obserwację bieżącej domeny (OVR + `marketEdge` i osobne `metricDelta` na metrykę). Nigdy sufitu.
-- Linijki analityka podają **wartość, nie samą pozycję w rozkładzie**.
-- Blok kwot: dwie duże liczby obok siebie, pasek udziału w kasie, etykieta rynku, trzy skutki transakcji z podpisami.
-- Przyciski tłumaczą, co się stanie, **prostym językiem zamiast procentów**. Każdy typ oferty ma własne teksty.
+- **The staff assessment** appears for every offer, with different semantics depending on the player's age. Below the position's `peakStart` it shows **potential** (outlook: `limited`/`leagueLevel`/`leadingLeague`/`aboveLeague` + confidence `high`/`medium`/`low`, drawn independently of the percentile, but high more often the closer to `peakStart`). At `peakStart` or above it shows the **current level** (outlook depends on OVR, confidence always high). The label changes together with the semantics („Potencjał według skauta” [potential according to the scout] vs. „Obecny poziom według trenera” [current level according to the coach]). This is the only permitted ceiling signal for players below peak age; for players at or past `peakStart` this section does not reveal the ceiling, only the current assessment.
+- **The analyst report** always appears as a separate section and contains two quality metrics with a sample size (`small`/`medium`/`large`). Both lines show `value · percentile` – a deterministically rescaled observation of the current domain (OVR + `marketEdge` and a separate `metricDelta` per metric). Never the ceiling.
+- The analyst lines give the **value, not just the position in the distribution**.
+- Amount block: two large numbers side by side, a bar for the share of cash, the market label, three consequences of the transaction with captions.
+- The buttons explain what will happen **in plain language instead of percentages**. Every offer type has its own texts.
 
-## Szuflada kadry
+## Squad drawer
 
-Jeden kontener, dwa tryby, jeden nagłówek. Wejście z karty oferty otwiera **siatkę formacji** z wyróżnioną pozycją oferty; kliknięcie kafelka przełącza szufladę w **listę zawodników tej pozycji**. Wejście z ekranu przeglądu kadry pomija pierwszy poziom — kafelek otwiera listę od razu. Raport rozwija się **w miejscu**, wewnątrz listy: lista i raport to jeden ekran, bo gracz ma porównywać zawodników między sobą, a nie wędrować w głąb.
+One container, two modes, one header. Entering from an offer card opens the **formation grid** with the offer's position highlighted; clicking a tile switches the drawer to a **list of the players at that position**. Entering from the squad review screen skips the first level – a tile opens the list straight away. The report expands **in place**, inside the list: list and report are one screen, because the player is meant to compare players with each other, not wander deeper.
 
-Układ pochodzi z produkcji i jest jeden: uchwyt → nagłówek (obszar przeciągania) → treść jako **jedyny** scroller → przycisk wyjścia. Nie powstaje osobny popup na mobile, dwukolumnowe okno na desktopie ani wyśrodkowany dialog dla którejkolwiek ścieżki wejścia.
+The layout comes from production and there is one: handle → header (drag area) → content as the **only** scroller → exit button. No separate popup on mobile, two-column window on desktop or centred dialog is created for either entry path.
 
-Cztery rzeczy, które wyglądają na drobiazgi, a nie są:
+Four things that look like trifles and are not:
 
-1. **Dwie kontrolki, dwie różne czynności.** Strzałka `‹` w nagłówku cofa o jeden poziom i **zostawia szufladę otwartą**; przycisk na całą szerokość na dole **wychodzi z szuflady** z dowolnej głębokości. Nie wolno ich połączyć: szuflada jest dodatkiem do oferty, graczowi tyka zegar, a sekwencja „najpierw wróć do kadry, potem do oferty" to dwa dotknięcia zamiast jednego. Strzałka jest ukryta wszędzie tam, gdzie nie ma poziomu, z którego można cofnąć.
-2. **Napis przycisku wyjścia zależy od wejścia:** `Wróć do oferty` z karty oferty, `Zamknij` z ekranu przeglądu kadry — tam nie ma żadnej oferty, do której można wrócić. Zmienia się napis, nie obecność: przycisk jest widoczny w obu trybach i **poza obszarem przewijania**, żeby nie odpływał przy długiej liście na niskim ekranie.
-3. **Nagłówek jest jeden i zostaje obszarem przeciągania.** Drugi nagłówek w obszarze treści renderuje się jako karta pływająca na własnym tle szuflady, z podwójnym zaokrągleniem i podwójnym tłem. Przeniesienie uchwytu do przewijanej treści zabiłoby gest zamykania dokładnie wtedy, gdy raport jest długi.
-4. **Przy każdym otwarciu wszystkie wiersze są zwinięte.** Szuflada nie pamięta, kogo rozwinięto poprzednio — ani po zamknięciu i ponownym otwarciu, ani po powrocie strzałką do siatki i wejściu z powrotem. Kafelek wyznacza pozycję, nigdy rozwinięcie. **Jeden wyjątek:** pozycja obsadzona przez dokładnie jednego zawodnika otwiera się z jego raportem już rozwiniętym — nie ma między kim wybierać, więc wybór jest całą interakcją, a wykonywanie go ręcznie to praca bez treści. Dwóch i więcej startuje zwiniętych.
+1. **Two controls, two different actions.** The `‹` arrow in the header goes back one level and **leaves the drawer open**; the full-width button at the bottom **leaves the drawer** from any depth. They must not be merged: the drawer is an addition to the offer, the player's clock is ticking, and the sequence „first go back to the squad, then to the offer” is two taps instead of one. The arrow is hidden wherever there is no level to go back from.
+2. **The exit button's caption depends on the entry:** `Wróć do oferty` [Back to the offer] from an offer card, `Zamknij` [Close] from the squad review screen – there is no offer to return to there. The caption changes, not the presence: the button is visible in both modes and **outside the scroll area**, so that it does not drift away with a long list on a short screen.
+3. **There is one header and it stays the drag area.** A second header in the content area renders as a card floating on the drawer's own background, with double rounding and a double background. Moving the handle into the scrolled content would kill the close gesture exactly when the report is long.
+4. **On every opening all rows are collapsed.** The drawer does not remember who was expanded before – neither after closing and reopening, nor after going back to the grid with the arrow and entering again. A tile picks the position, never the expansion. **One exception:** a position filled by exactly one player opens with his report already expanded – there is nobody to choose between, so the choice is the whole interaction, and making it by hand is work with no content. Two or more start collapsed.
 
-Rozwinięcie wiersza przewija listę tak, żeby raport był widoczny, zostawiając nad nim kilka pikseli oddechu — **mniej niż odstęp między kartami**, żeby zmieścił się w przerwie zamiast wciągać z powrotem dolną krawędź poprzedniej karty; wtedy wygląda to jak nietrafione przewinięcie, a nie jak margines. Raport wyższy od listy równa się do **swojej góry**, żeby czytanie zaczynało się od początku, a nie w środku metryki. Przewijanie jest natychmiastowe, nigdy animowane — dzieje się przy każdym rozwinięciu i animacja kłóciłaby się z `prefers-reduced-motion`.
+Expanding a row scrolls the list so that the report is visible, leaving a few pixels of breathing room above it – **less than the gap between cards**, so that it fits in the gap instead of pulling the bottom edge of the previous card back in; that would look like a missed scroll, not a margin. A report taller than the list aligns to **its own top**, so that reading starts at the beginning and not in the middle of a metric. Scrolling is instant, never animated – it happens on every expansion and an animation would clash with `prefers-reduced-motion`.
 
-W szufladzie przewija się **dokładnie jeden pojemnik**: treść. Lista raportów nie może być drugim — dwa zagnieżdżone dają dwa paski obok siebie i sprawiają, że to loteria, który z nich ruszy gest. Kod przewijający do rozwiniętego wiersza musi **znaleźć** faktyczny scroller, a nie zakładać, że jest nim lista.
+In the drawer **exactly one container** scrolls: the content. The report list must not be a second one – two nested ones give two bars side by side and make it a lottery which of them a gesture moves. The code that scrolls to the expanded row must **find** the actual scroller, not assume that it is the list.
 
-**Glif wieku w wierszu zostaje wygaszony i nie wolno go nazwać „potencjałem".** Liczy się wyłącznie z wieku i pozycji; kolorowanie go łamałoby regułę „jeden kolor = jedno znaczenie", bo zielone `▼` czytałoby się jak dobra wiadomość o zawodniku po szczycie. Kolor niesie liczbowa zmiana oceny, bo ona jest zmierzoną różnicą, a nie etykietą.
+**The age glyph in a row stays muted and must not be called „potential”.** It is computed only from age and position; colouring it would break the rule „one colour = one meaning”, because a green `▼` would read as good news about a player past his peak. The colour is carried by the numeric rating change, because that is a measured difference and not a label.
 
-## Znaki przy ocenie
+## Marks beside the rating
 
 The strokes of `≈` are as thick as the minus sign at the weight of the age beside it (600), and `✓` is as thick as the `✕` beside it (outlines in `scripts/symbols/outlines.py`).
 
-Obok oceny stoi zmiana: `+3`, `−2`, `↕0` (bez zmian) albo `↕?` (brak danych) – decyzja właściciela z 2026-12-24. Kropka, która stała przed `0` i `?`, zniknęła.
+Next to the rating stands the change: `+3`, `−2`, `↕0` (no change) or `↕?` (no data) – the owner's decision of 2026-12-24. The dot that used to stand before `0` and `?` is gone.
 
 - **One shape for the age marks and the change mark** (decision of 2026-12-24): an open caret with arms 25 degrees off the vertical. The age marks `▲` and `▼` are single carets; `↕` is a caret up above a caret down with no shaft. The characters in the text stay the same, only their outlines in the symbols font changed.
 - **`↕`** is exactly as tall as the digit “0” beside it, including the overshoot under the baseline, and is spaced like the plus in `+3`. This comes from the outline (its height and side bearings), not from CSS.
-- **Dolny wiersz kafelka** (zmiennik) ma odstęp między oceną a zmianą równy 1,5 px zamiast 2 px: jego liczba jest mniejsza, a po obu jej stronach ma zostać mniej więcej tyle samo miejsca.
+- **The bottom row of a tile** (substitute) has a gap between the rating and the change of 1.5 px instead of 2 px: its number is smaller, and there should be roughly the same room on both sides of it.
 - **Marks beside an age** (`▲ ▼ ≈ ·`) are set at 5/6 of the age's type size beside every age in the game: the squad tile (both rows), the position report and the offer card. A caret is about 0.64 of the height of the age digits and 0.85 of its own height wide. On a tile it stands about 1.3 px from the age; before an age starting with “1” the gap is about 0.8 px larger, which is the side space of that digit.
 - **One stroke per glyph.** A glyph has one outline, so its stroke scales with its type size: on larger text (offer card age, legend) it is thicker in pixels than on a tile.
 - **One faded grey** (`--text-faint`): every age mark, the `↕` mark and every age text on squad tiles, position report rows and the offer card header, and the signs quoted in the legend under the squad (the legend's words keep their colour). `+N` and `−N` keep their green and red. This grey is below 3:1 on white (2.37:1 on the darkest surface). That is accepted for these signs and ages by an explicit decision of 2026-12-24.
 
-Pilnuje tego `tests/e2e/inline-marks.spec.ts`, który mierzy piksele w Chromium i WebKit.
+`tests/e2e/inline-marks.spec.ts` guards this, measuring pixels in Chromium and WebKit.
 
-## Herby i koszulki
+## Crests and shirts
 
-**Koszulka jest płaska**, bez cieniowania, z małym numerem i czarnymi wykończeniami na jasnych strojach bez drugiego koloru. Strój bez klubu jest jasnoszary (decyzje właściciela z 2026-12-24).
+**The shirt is flat**, without shading, with a small number and black trim on light kits without a second colour. The kit of a player without a club is light grey (the owner's decisions of 2026-12-24).
 
-**Znak w linii tekstu** (herb przy nazwie klubu pod nazwiskiem, znak pucharu w nagłówku) ma 12 px, a jego środek leży między środkiem wielkich i małych liter: wyśrodkowany na samych wielkich czytał się na iPhonie za wysoko (uwaga właściciela z 2026-12-24).
+**A mark within a line of text** (the crest next to the club name under the surname, the cup mark in the header) is 12 px, and its centre lies between the centre of the capitals and of the lowercase letters: centred on the capitals alone it read as too high on an iPhone (the owner's remark of 2026-12-24).
 
-**Herby są prawdziwymi plikami** z `public/crests/<clubId>.svg|png` (wszystkie 60 klubów trzech populacji: Ekstraklasa, pula pierwszej ligi i kluby zagraniczne). Renderują się przez `<img>` w `ClubHeading` (w nagłówku 26 × 29 px, od 2026-12-24), w `ClubBadge` ekranu wyboru klubu i w pasku nadawcy karty oferty (`dd-offer-sender`), gdy karta dotyczy znanego klubu. Monogram zniknął z ekranów razem z prowizorycznym `PROVISIONAL_CLUB_ACCENT`; nie ma już rysowanego herbu ani dwóch liter w środku. Pasek nadawcy oferty agenta z nieujawnionego klubu i wolnego agenta nie ma herbu. **Własnego herbu się nie powtarza** (decyzja właściciela z 2026-12-24): jest w nagłówku, więc nie ma go ani w pasku przedłużenia, ani w linii pod nazwiskiem.
+**Crests are real files** from `public/crests/<clubId>.svg|png` (all 60 clubs of the three populations: Ekstraklasa, the first division pool and foreign clubs). They render through `<img>` in `ClubHeading` (26 × 29 px in the header, since 2026-12-24), in `ClubBadge` on the club selection screen and in the offer card's sender strip (`dd-offer-sender`), when the card concerns a known club. The monogram disappeared from the screens together with the provisional `PROVISIONAL_CLUB_ACCENT`; there is no drawn crest and no two letters inside any more. The sender strip of an agent's offer from an undisclosed club and of a free agent has no crest. **One's own crest is not repeated** (the owner's decision of 2026-12-24): it is in the header, so it is neither in the extension strip nor in the line under the surname.
 
-**Flagi stoją przy zagranicznym klubie** wszędzie tam, gdzie pokazuje się go jako kupującego: w pasku nadawcy karty sprzedaży obok herbu i nazwy. Flaga ma `alt` z polską nazwą kraju (np. „Niemcy”), bo zdanie obok nazywa klub, nie kraj; nazwa klubu zostaje tekstem zdania. **Loga rozgrywek** pokazują się tam, gdzie nazwana jest rozgrywka: w nagłówku klubu przy nazwie pucharu (`EUROPEAN_CUP_LOGOS`) oraz przy nazwie ligi nad tabelą. Są to same znaki bez napisu, wysokości tekstu obok (12–14 px), bo nazwa stoi w tekście. Plakietki pucharów w tabeli zostają tekstowe: ciemny znak na barwnej plakietce jest nieczytelny i podnosi wiersze. Tekst nazwy rozgrywki nigdy nie znika – obraz nigdy nie niesie informacji sam.
+**Flags stand next to a foreign club** everywhere it is shown as a buyer: in the sender strip of a sale card next to the crest and the name. The flag has an `alt` with the Polish name of the country (for example „Niemcy” [Germany]), because the sentence beside it names the club, not the country; the club name remains the text of the sentence. **Competition logos** appear where a competition is named: in the club header next to the cup name (`EUROPEAN_CUP_LOGOS`) and next to the league name above the table. They are bare marks without lettering, at the height of the text beside them (12–14 px), because the name stands in the text. The cup badges in the table stay textual: a dark mark on a coloured badge is unreadable and raises the rows. The text of the competition name never disappears – a picture never carries the information alone.
 
-**Koszulka (`PlayerKit` w `offer-card.tsx`)** bierze domowy zestaw klubu, w którym jest zawodnik: kolor tułowia, wzór, drugi kolor i kolor rękawów z `src/data/club-visuals.ts`. Klub oferty kupna/paniki pochodzi z `sourceClub`, a sprzedaży i przedłużenia z bieżącego klubu; nazwy rozwiązuje `clubIdForName`. Na koszulce jest **tylko numer**: nazwisko przy tym rozmiarze było nieczytelne, a stoi obok jako nagłówek karty (decyzja właściciela z 2026-12-24). Numer jest ozdobą, deterministycznie wyprowadzoną z widocznych na karcie danych (ocena, wiek, nazwisko) – nigdy z `id`, sufitu ani RNG.
+**The shirt (`PlayerKit` in `offer-card.tsx`)** takes the home kit of the club the player is at: body colour, pattern, second colour and sleeve colour from `src/data/club-visuals.ts`. The club of a purchase/panic offer comes from `sourceClub`, and of a sale and extension from the current club; names are resolved by `clubIdForName`. The shirt carries **only the number**: the surname was unreadable at this size, and it stands beside it as the card heading (the owner's decision of 2026-12-24). The number is decoration, deterministically derived from data visible on the card (rating, age, surname) – never from `id`, the ceiling or the RNG.
 
-**Kolory i czytelność.** Kolory koszulki są prawdziwe, bez przygaszania. Numer (oraz kołnierzyk i mankiety koszulki bez drugiego koloru) dostaje jasny albo ciemny atrament według relatywnej luminancji koloru tułowia (`accentOutlineTone` w `src/ui/contrast-tone.ts`): jasne barwy ciemny tekst, ciemne jasny. Obrys z `paint-order` trzyma napis czytelnym także na wzorze. **Wolny agent** ma szarą, gładką koszulkę i pasek bez herbu – nigdzie nie gra. Klub bez potwierdzonego zestawu (albo nieznany) dostaje neutralną koszulkę bez barw klubowych.
+**Colours and readability.** The shirt colours are real, not muted. The number (and the collar and cuffs of a shirt without a second colour) gets light or dark ink according to the relative luminance of the body colour (`accentOutlineTone` in `src/ui/contrast-tone.ts`): light colours get dark text, dark ones light text. An outline with `paint-order` keeps the lettering readable on a pattern too. **A free agent** has a plain grey shirt and a strip without a crest – he plays nowhere. A club without a confirmed kit (or an unknown one) gets a neutral shirt without club colours.
 
-Koszulka pojawia się **wyłącznie tam, gdzie mowa o konkretnym zawodniku**. W kadrze byłaby szumem.
+The shirt appears **only where a specific player is meant**. In the squad view it would be noise.
 
-### Barwy klubowe – model danych (2026-12-23)
+### Club colours – data model (2026-12-23)
 
-**Dane mieszkają w `src/data/club-visuals.ts`**, w jednej tabeli kluczowanej `clubId`, obejmującej wszystkie trzy populacje. Rekord runtime niesie tylko to, co czyta UI: `crest` (ścieżka pliku herbu), `homeKit` (kolor tułowia jako hex, opcjonalny wzór, drugi kolor i kolor rękawów) i `country` tylko dla klubów zagranicznych. Zestawy wyjazdowe, `sourceUrl`, `accessedOn` (`2026-12-23`) oraz `patternSource` mieszkają w `src/data/club-visual-sources.ts`, którego UI nie importuje; testy sprawdzają pochodzenie każdego wzoru i każdego zestawu wyjazdowego. Źródłem są infoboksy artykułów Wikipedii (najpierw angielska: ma wzory i rękawy, polska uzupełnia braki) oraz odczytane z nich obrazy `Kit_body`.
+**The data lives in `src/data/club-visuals.ts`**, in a single table keyed by `clubId`, covering all three populations. The runtime record carries only what the UI reads: `crest` (path of the crest file), `homeKit` (body colour as hex, optional pattern, second colour and sleeve colour) and `country` only for foreign clubs. Away kits, `sourceUrl`, `accessedOn` (`2026-12-23`) and `patternSource` live in `src/data/club-visual-sources.ts`, which the UI does not import; tests check the provenance of every pattern and every away kit. The sources are the infoboxes of Wikipedia articles (English first: it has patterns and sleeves, the Polish one fills the gaps) and the `Kit_body` images read from them.
 
-**Wzór to mały zamknięty zbiór:** `vertical-stripes`, `hoops`, `halves`, `center-stripe`, `chest-band`. Gładka koszulka nie ma wzoru (`plain` nie istnieje jako wartość). **Faktu, którego dokumentacja nie potwierdza, się nie zgaduje:** brak wzoru, brak drugiego koloru, brak rękawa czy brak całego zestawu oznacza pominięcie pola, nie wymyśloną wartość. Drugi kolor bez wzoru nie jest przechowywany, bo nie byłby narysowany. Brakujące zestawy wyjazdowe są po prostu pominięte. Zestawy wyjazdowe są na razie tylko danymi – żaden ekran ich nie rysuje.
+**The pattern is a small closed set:** `vertical-stripes`, `hoops`, `halves`, `center-stripe`, `chest-band`. A plain shirt has no pattern (`plain` does not exist as a value). **A fact the documentation does not confirm is not guessed:** a missing pattern, second colour, sleeve or whole kit means the field is omitted, not filled with an invented value. A second colour without a pattern is not stored, because it would not be drawn. Missing away kits are simply omitted. Away kits are data only for now – no screen draws them.
 
-**Barwy z jednego źródła, nie z plików lig.** `clubs.ts`, `first-division.ts` i `foreign-clubs.ts` zachowują swoje kształty; wspólna tabela `club-visuals.ts` jest jedynym miejscem, gdzie mieszkają herby, barwy i kraje. Test pilnuje dokładnie jednego rekordu na każdy klub każdej populacji i istnienia każdej ścieżki herbu na dysku.
+**Colours come from one source, not from the league files.** `clubs.ts`, `first-division.ts` and `foreign-clubs.ts` keep their shapes; the shared table `club-visuals.ts` is the only place where crests, colours and countries live. A test enforces exactly one record for every club of every population and the existence of every crest path on disk.
 
-**Tekst zawsze obok obrazu.** Herb i logo są dekoracją z `alt=""`, a nazwa klubu czy rozgrywki stoi w tekście obok; flaga ma `alt` z polską nazwą kraju, bo kraj nie pojawia się w zdaniu obok. Dzięki temu WCAG 1.4.1 („kolor nie jest jedynym nośnikiem") i dostępność obrazów nie opierają się na obrazku. Kolory klubu nie przechodzą na tekst poza koszulką: nazwa klubu i liczby ekranu wyboru zostają na palecie systemu.
+**Text always next to the picture.** A crest and a logo are decoration with `alt=""`, and the name of the club or competition stands in the text beside them; a flag has an `alt` with the Polish name of the country, because the country does not appear in the sentence beside it. Thanks to this, WCAG 1.4.1 („colour is not the only carrier”) and image accessibility do not rest on a picture. Club colours do not pass to text outside the shirt: the club name and the numbers of the selection screen stay on the system palette.
 
-## Język
+## Language
 
-- Kwoty w **mln €**, polski przecinek dziesiętny, twarda spacja przed jednostką (`1,25&nbsp;mln&nbsp;€`), żeby kwota nie łamała się na końcu wiersza.
-- **Półpauzy** (`–`), nie pauzy (`—`).
-- Liczebniki porządkowe z kropką: „sezon 5.", „Transfery sezonu 3.".
-- Zwroty do gracza **małą literą**: „twojego zawodnika", nie „Twojego". To gra, nie korespondencja.
-- Pozycje w kartach ofert **skrótem** (`POM`, `ŚO`), pełne nazwy tylko tam, gdzie jest miejsce.
-- Nazwy stanów rynku na karcie oferty: **okazja / regularny / zawyżona**, a w podsumowaniu **nadpodaż / niedobór**. Opis nie może obiecywać, że ktoś przyjdzie po zawodnika — niedobór **podnosi szansę**, nie gwarantuje.
-- **Karta sprzedaży czyta rynek od strony sprzedającego** (2026-10-08): **zaniżona / regularny / korzystna**, z kolorem odwróconym względem kart zakupu. Nadpodaż obniża kwotę sprzedaży (×0,78) i utrudnia targowanie, niedobór działa odwrotnie, więc zielona „okazja” nad obciętą ceną była nieprawdą. Pozostałe typy kart zostają przy brzmieniu kupującego, bo rynek działa na nie w tę samą stronę co na zakup (`marketLabel` w `src/ui/components/offer-card.tsx`).
+- Amounts in **mln €** [million euros], Polish decimal comma, non-breaking space before the unit (`1,25&nbsp;mln&nbsp;€`), so that an amount does not break at the end of a line.
+- **En dashes** (`–`), not em dashes.
+- Ordinal numbers with a full stop: „sezon 5.” [season 5], „Transfery sezonu 3.” [Transfers of season 3].
+- Address the player in **lower case**: „twojego zawodnika” [your player], not „Twojego”. It is a game, not correspondence.
+- Positions on offer cards as **short codes** (`POM`, `ŚO`), full names only where there is room.
+- Names of market states on the offer card: **okazja / regularny / zawyżona** [bargain / regular / inflated], and in the summary **nadpodaż / niedobór** [oversupply / shortage]. The description must not promise that someone will come for a player – a shortage **raises the chance**, it does not guarantee.
+- **A sale card reads the market from the seller's side** (2026-10-08): **zaniżona / regularny / korzystna** [underpriced / regular / favourable], with the colour reversed relative to purchase cards. Oversupply lowers the sale amount (×0.78) and makes haggling harder, a shortage works the other way, so a green „okazja” above a cut price was untrue. The other card types keep the buyer's wording, because the market acts on them in the same direction as on a purchase (`marketLabel` in `src/ui/components/offer-card.tsx`).
 
-## Popover objaśniający (`InfoPopover`, 2026-08-26)
+## Explanatory popover (`InfoPopover`, 2026-08-26)
 
-Wspólny, wielokrotnego użytku komponent `src/ui/components/info-popover.tsx`: małe `?`, które objaśnia regułę podaną obok. Używają go wiersz pewności w ocenie sztabu, każda kanoniczna nazwa metryki w raporcie analityka, prognoza w pasku liczb i zdanie nadawcy na karcie, która zastąpiła zakup. Metryka zachowuje angielską nazwę, ale tekst panelu jest po polsku i objaśnia definicję, jednostkę oraz kierunek wyniku. Każdy kolejny wiersz raportu podający regułę zamiast liczby ma używać tego samego komponentu; druga ręczna kopia rozjechałaby się dokładnie na tym, co najłatwiej zepsuć — obsłudze dotyku i powiązaniu dostępnościowym.
+A shared, reusable component `src/ui/components/info-popover.tsx`: a small `?` that explains the rule stated next to it. It is used by the confidence row in the staff assessment, every canonical metric name in the analyst report, the forecast in the number bar and the sender sentence on a card that replaced a purchase. A metric keeps its English name, but the panel text is in Polish and explains the definition, unit and direction of the result. Every further report row that states a rule instead of a number must use the same component; a second hand-written copy would drift exactly on what is easiest to break – touch handling and the accessible wiring.
 
-**Co komponent ma na własność:** otwieranie myszą (hover), klawiaturą (focus) i **jednym** tapnięciem; zamykanie przez zjechanie myszą, utratę fokusu, `Escape`, drugie tapnięcie i **dowolny pointer poza nim** (co obejmuje przełączenie na raport innego zawodnika); `aria-describedby`.
+**What the component owns:** opening with a mouse (hover), a keyboard (focus) and **one** tap; closing by moving the mouse away, losing focus, `Escape`, a second tap and **any pointer outside it** (which includes switching to another player's report); `aria-describedby`.
 
-**Szerokość.** Panel ma szerokość swojego tekstu (`width: max-content`), nie całego wiersza — `right: 0` dawał czterowyrazowemu objaśnieniu to samo pudełko co czterowierszowemu. Ogranicza go `max-width: 100%` liczone względem **kontenera z `position: relative`**, który wybiera wywołujący; dla oceny sztabu jest to `.dd-staff-confidence`, a dla metryki `.dd-analyst-metric`, czyli cały właściwy wiersz. Wybór kontenera jest tu istotą rzeczy: żaden `max-width` liczony z viewportu nie wystarcza, bo przepełnienie zachodzi względem elementu dużo węższego niż viewport.
+**Width.** The panel has the width of its text (`width: max-content`), not of the whole row – `right: 0` gave a four-word explanation the same box as a four-line one. It is limited by `max-width: 100%` computed against a **container with `position: relative`**, chosen by the caller; for the staff assessment this is `.dd-staff-confidence`, and for a metric `.dd-analyst-metric`, that is, the whole row it belongs to. The choice of container is the point: no `max-width` computed from the viewport is enough, because the overflow happens relative to an element much narrower than the viewport.
 
-**Pozycja w poziomie.** Panel jest **wyśrodkowany na znaku `?` i przycięty do wiersza**. Liczy to czysty `popoverLeft` (`src/ui/components/info-popover.tsx`): `triggerCentre − panelWidth / 2`, a następnie clamp do przedziału od zera do `rowWidth − panelWidth`. Samo centrowanie, bez clampu, było pierwotną przyczyną wychodzenia panelu poza kartę — znak stoi na końcu etykiety, która często dobiega do prawej krawędzi.
+**Horizontal position.** The panel is **centred on the `?` mark and clamped to the row**. The pure `popoverLeft` (`src/ui/components/info-popover.tsx`) computes it: `triggerCentre − panelWidth / 2`, then a clamp to the range from zero to `rowWidth − panelWidth`. Centring alone, without the clamp, was the original cause of the panel going outside the card – the mark stands at the end of a label that often runs up to the right edge.
 
-Zmierzone: przy 1070 px krótkie objaśnienie trafia w środek znaku co do piksela, a długie przycina się o 16 px. Przy 360 px prawie zawsze wygrywa clamp, bo 267-pikselowy panel nie zmieści się wyśrodkowany pod znakiem w 292-pikselowym wierszu — i to jest zamierzone, bo mieszczenie się w karcie jest ważniejsze od symetrii. Arytmetyka jest czysta i przypięta testem jednostkowym, bo jsdom nie ma silnika układu: każda asercja o prawdziwym położeniu byłaby tam pusta.
+Measured: at 1070 px a short explanation hits the middle of the mark to the pixel, and a long one is clamped by 16 px. At 360 px the clamp almost always wins, because a 267-pixel panel will not fit centred under the mark in a 292-pixel row – and this is intended, because fitting inside the card matters more than symmetry. The arithmetic is pure and pinned by a unit test, because jsdom has no layout engine: any assertion about real position would be empty there.
 
-**Dotyk: jedno tapnięcie, nie dwa.** Panel dla palca otwiera i zamyka `click`. To jedyne zdarzenie, które trafia w przycisk także wtedy, gdy palec ląduje tuż obok znaku: `pointerdown` dostaje wtedy sąsiedni tekst, a Safari nie daje tapniętemu przyciskowi fokusu. Czy kliknięcie ma zamknąć, rozstrzyga stan z chwili naciśnięcia (`pointerdown` na `document`), bo tam, gdzie tapnięcie daje fokus, `focus` otwiera panel przed `click`. Mysz otwiera hoverem i nie zamyka kliknięciem. Kliknięcie bez naciśnięcia (`detail === 0`: klawiatura, czytnik ekranu) tylko otwiera, więc nie odczytuje stanu zapisanego przez wcześniejsze dotknięcie gdzie indziej. Pole dotyku znaku ma 25 px (`::after`), choć sam znak ma 13 px.
+**Touch: one tap, not two.** For a finger the panel is opened and closed by `click`. It is the only event that lands on the button even when the finger comes down just next to the mark: `pointerdown` then goes to the neighbouring text, and Safari does not give focus to a tapped button. Whether a click should close is decided by the state at the moment of pressing (`pointerdown` on `document`), because where a tap does give focus, `focus` opens the panel before `click`. A mouse opens by hover and does not close by clicking. A click without a press (`detail === 0`: keyboard, screen reader) only opens, so it does not read the state stored by an earlier touch elsewhere. The touch area of the mark is 25 px (`::after`), although the mark itself is 13 px.
 
-**Animacja.** Panel nigdy nie znika z DOM i **nigdy nie jest ukrywany przed czytnikiem ekranu** — gaśnie samym `opacity` (160 ms, plus 3 px podjazdu), a bezczynny staje się przez `pointer-events: none`. Dzięki temu `aria-describedby` rozwiązuje się w obu stanach i jest co animować. `prefers-reduced-motion: reduce` wyłącza jedno i drugie.
+**Animation.** The panel never leaves the DOM and is **never hidden from a screen reader** – it fades by `opacity` alone (160 ms, plus a 3 px slide up), and becomes inert through `pointer-events: none`. So `aria-describedby` resolves in both states and there is something to animate. `prefers-reduced-motion: reduce` turns off both.
 
-**Osadzenie.** `?` stoi **w przepływie tekstu**, zaraz za słowami, które objaśnia (`display: inline-flex; vertical-align: middle`). Jako sąsiad we flexie był centrowany w pionie względem całego, dwuwierszowego bloku etykiety i odrywał się od tekstu. Znak nigdy nie przechodzi sam do następnego wiersza: tam, gdzie wiersz może się złamać, wywołujący podaje słowa w `after`, a komponent wiąże ostatnie z nich ze znakiem (`.dd-info-popover-tail`). Wiersz pewności trzyma przy tym wykropkowanie o długości co najmniej 24 px.
+**Placement.** The `?` stands **in the text flow**, right after the words it explains (`display: inline-flex; vertical-align: middle`). As a flex sibling it was centred vertically against the whole two-line label block and came away from the text. The mark never moves to the next line alone: where a row can wrap, the caller passes the words in `after`, and the component ties the last of them to the mark (`.dd-info-popover-tail`). The confidence row also keeps a dot leader at least 24 px long.
 
-**Wyśrodkowanie glifu.** Przycisk 13 px, `font-size: 8.5px`, `font-weight: 500`; wewnętrzny `span` ma `display: block` i `line-height: 1` — i **żadnej korekty optycznej**, co jest wynikiem pomiaru, a nie przeoczeniem. Zmierzone w Figtree przy 400 px (przy 8,5 px Chrome zaokrągla metryki do liczb całkowitych): pudełko czcionki to 380 nad linią bazową i 100 pod, a `?` zapisuje się od 287,5 nad do 6,25 pod — środek tuszu wypada 140,6 nad linią bazową wobec 140 dla pudełka. Sześć dziesiątych piksela przy 400 px to 0,0016 em, czyli nic. `display: block` z `line-height: 1` jest warunkiem koniecznym: podaje flexowi pudełko, którego środek jest środkiem czcionki. Bez którejkolwiek z tych deklaracji przycisk wraca do dziedziczonego `line-height: 1.4` i glif ucieka. W poziomie korekty też nie ma — obie odsadki `?` różnią się o 0,05 px. Ponieważ korekta wynika z metryk czcionki, a nie z ręcznego nudge'a, trzyma się tak samo na telefonie i na desktopie: zmierzone odchylenie środka tuszu od środka koła wynosi **−0,013 px w pionie i 0,000 px w poziomie** przy 360 px i przy 1280 px.
+**Centring the glyph.** Button 13 px, `font-size: 8.5px`, `font-weight: 500`; the inner `span` has `display: block` and `line-height: 1` – and **no optical correction**, which is the result of a measurement, not an oversight. Measured in Figtree at 400 px (at 8.5 px Chrome rounds metrics to integers): the font box is 380 above the baseline and 100 below, and `?` inks from 287.5 above to 6.25 below – the ink centre falls 140.6 above the baseline against 140 for the box. Six tenths of a pixel at 400 px is 0.0016 em, that is, nothing. `display: block` with `line-height: 1` is a necessary condition: it hands flex a box whose centre is the centre of the font. Without either of these declarations the button falls back to the inherited `line-height: 1.4` and the glyph drifts. There is no horizontal correction either – the two side bearings of `?` differ by 0.05 px. Because the correction follows from the font metrics and not from a manual nudge, it holds the same on a phone and on a desktop: the measured deviation of the ink centre from the circle centre is **−0.013 px vertically and 0.000 px horizontally** at 360 px and at 1280 px.
 
-### Dokładne teksty objaśnienia pewności
+### Exact confidence explanation texts
 
-W `src/ui/components/staff-confidence-help.tsx`, w kolejności pierwszeństwa:
+In `src/ui/components/staff-confidence-help.tsx`, in order of precedence:
 
-1. **Pierwsza obserwacja** — wyłącznie gdy `focus === "potential"`, `confidence !== "high"` i `isFirstObservation`: „Sztab dopiero zbiera obserwacje o zawodniku, dlatego nie wystawia jeszcze raportu z wysoką pewnością." Nie pokazuje się w `current` ani przy gwarantowanym `high`.
-2. `low` — „Ten raport może się jeszcze wyraźnie zmienić."
-3. `medium` — „Ten raport może się jeszcze zmienić. Zawsze dogoni jednak to, co zawodnik pokaże na boisku."
+1. **First observation** – only when `focus === "potential"`, `confidence !== "high"` and `isFirstObservation`: „Sztab dopiero zbiera obserwacje o zawodniku, dlatego nie wystawia jeszcze raportu z wysoką pewnością.” [The staff are only just gathering observations of the player, so they do not yet issue a high-confidence report.] It does not show in `current` or with a guaranteed `high`.
+2. `low` – „Ten raport może się jeszcze wyraźnie zmienić.” [This report may still change noticeably.]
+3. `medium` – „Ten raport może się jeszcze zmienić. Zawsze dogoni jednak to, co zawodnik pokaże na boisku.” [This report may still change. It will, however, always catch up with what the player shows on the pitch.]
 
-   Bez liczby poziomów (decyzja właściciela z 2026-10-22). Limit z zapamiętanej pewności (`MAX_OUTLOOK_STEPS` w `src/logic/staff-assessment.ts`) omijają trzy ścieżki: gwarantowane `high`, podłoga z widocznego OVR i przejście na `focus: current` w sezonie `peakStart`, więc obietnica „najwyżej jeden poziom” bywała fałszywa. Podłoga jest jedyną obietnicą, której silnik dotrzymuje zawsze, i to ją podaje tekst `medium`.
-4. **`high` na granicy pasma** — trzy teksty wybierane przez czysty `staffOutlookBoundaryReason(assessment, currentOvr)` (`currentUp`, `currentDown`, `potentialFloorUp`). Komponent **nie liczy progów** i nie rozstrzyga podłogi; dostaje wyłącznie gotową ocenę i widoczne OVR, nigdy `Player`. Ostrzeżenie pojawia się tylko wtedy, gdy zmiana OVR o **dokładnie jeden punkt** zmieniłaby widoczną kategorię — samo sąsiedztwo granicy nie wystarcza. W `potential` dodatkowo wymagane jest, żeby prognoza leżała dziś dokładnie na podłodze; spadek OVR nie obniża zamrożonej prognozy, więc nie dostaje analogicznego ostrzeżenia.
-5. `high` w `potential` poza granicą — „Sztab traktuje ten raport jako stabilny."
-6. `high` w `current` poza granicą — „Raport opisuje widoczny obecny poziom zawodnika."
+   With no number of levels (the owner's decision of 2026-10-22). The limit from the remembered confidence (`MAX_OUTLOOK_STEPS` in `src/logic/staff-assessment.ts`) is bypassed by three paths: the guaranteed `high`, the floor from visible OVR and the switch to `focus: current` in the `peakStart` season, so the promise „at most one level” could be false. The floor is the only promise the engine always keeps, and the `medium` text states it.
+4. **`high` on a band boundary** – three texts chosen by the pure `staffOutlookBoundaryReason(assessment, currentOvr)` (`currentUp`, `currentDown`, `potentialFloorUp`). The component **does not compute thresholds** and does not decide the floor; it receives only a finished assessment and the visible OVR, never a `Player`. The warning appears only when an OVR change of **exactly one point** would change the visible category – mere closeness to a boundary is not enough. In `potential` it is additionally required that the forecast sits exactly on the floor today; a drop in OVR does not lower a frozen forecast, so it gets no analogous warning.
+5. `high` in `potential` away from a boundary – „Sztab traktuje ten raport jako stabilny.” [The staff treat this report as stable.]
+6. `high` in `current` away from a boundary – „Raport opisuje widoczny obecny poziom zawodnika.” [The report describes the player's visible current level.]
 
-**Ani jeden z tych tekstów nie używa słowa „ocena".** Gra nazywa OVR „oceną ogólną", więc „ocena" w objaśnieniu raportu skauta czyta się jako liczba obok, a nie jak gwiazdki i określenie tekstowe, o które chodzi. Mówimy „ten raport" — tymi samymi słowami, które stoją w nagłówku sekcji („Raport trenera (potencjał)"). Test `tests/ui/staff-confidence-help.test.tsx` pilnuje, żeby to słowo nie wróciło.
+**None of these texts uses the word „ocena”** [rating/assessment]. The game calls OVR „ocena ogólna” [overall rating], so „ocena” in the explanation of a scout report reads as the number beside it, and not as the stars and the text description that are meant. We say „ten raport” [this report] – the same words that stand in the section header („Raport trenera (potencjał)” [Coach's report (potential)]). The test `tests/ui/staff-confidence-help.test.tsx` keeps the word from coming back.
 
-Teksty granicy uczą, **skąd bierze się sezonowa zmiana OVR** — wynik drużyny względem oczekiwań i miejsce w podstawowym składzie lub rotacji, przy spadku także wiek. „Podstawowy skład lub rotacja" odpowiada dokładnie zbiorowi `played` z `ageSquad`; silnik nie śledzi minut, więc tooltip nie udaje, że je zna. Żaden z tekstów nie podaje progu pasma, zakresu, sufitu ani dokładnego docelowego OVR.
+The boundary texts teach **where the seasonal OVR change comes from** – the team's result against expectations and a place in the starting squad or rotation, and for a drop also age. „Podstawowy skład lub rotacja” [starting squad or rotation] corresponds exactly to the `played` set in `ageSquad`; the engine does not track minutes, so the tooltip does not pretend to know them. None of the texts gives a band threshold, a range, the ceiling or the exact target OVR.
 
-## Kontrakt z testami
+## Contract with the tests
 
-`data-dd-action` na przyciskach jest **publicznym kontraktem** z `tests/ui/dom-parity.test.ts` i `tests/e2e/smoke.spec.ts`. Wolno dokładać nowe, nie wolno zmieniać ani usuwać istniejących bez aktualizacji obu testów w tym samym commicie. Zmiana nazwy wywala test z powodu niezwiązanego z regresją.
+`data-dd-action` on buttons is a **public contract** with `tests/ui/dom-parity.test.ts` and `tests/e2e/smoke.spec.ts`. New ones may be added; existing ones must not be changed or removed without updating both tests in the same commit. Renaming one fails a test for a reason unrelated to a regression.
 
-## Dostępność
+## Accessibility
 
-- Widoczny stan `:focus-visible` na każdym elemencie interaktywnym.
-- Kontrast tekstu min. 4,5:1, elementów UI min. 3:1. **Paleta wyżej tego dziś nie spełnia i wie o tym** — zmierzone 2026-08-17, osiem tokenów w tekście 7,5–12,5 px: `--trend-reserve-negative` 1,83:1, `--trend-reserve-positive` 1,86:1, `--trend-positive` 2,04:1, `--trend-negative` 2,05:1, `--text-faint` 2,37:1, `--text-label` 2,82:1, `--text-muted` 3,31:1, `--text-caption` 4,21:1. Wiersz „Przygaszony, etykiety" w tabeli palety (`#7d8792`, `#8b939d`, `#98a1ab`) jest źródłem części tego rozjazdu: żadna z tych trzech wartości nie dochodzi do 4,5:1 na białym. **Najgorsze są jednak kolory trendu** — sezonowa zmiana OVR na kafelku zawodnika. To nie jest ozdoba, tylko informacja podana tekstem, więc obowiązuje 4,5:1, a nie 3:1; jasne zielenie i czerwienie z tego zakresu (73–78% jasności) nie mają szans przejść i wymagają przemyślenia razem z resztą kafelka, a nie samego przyciemnienia. Próg wymaga jasności ≤54,4%, więc spełnienie go zlewa całą czwórkę w jeden odcień obok `--text-meta` i kasuje hierarchię przygaszenia — to jest decyzja do podjęcia w redesignie, nie poprawka jednego tokenu. Liczby są przypięte przez `tests/ui/palette-contrast.test.ts` i **mogą tylko rosnąć**; `pnpm lint` i `tests/e2e/a11y.spec.ts` pilnują reszty dostępności.
-- **Karta oferty spełnia ten próg**, mimo że te same teksty gdzie indziej jeszcze nie: dostaje najjaśniejszy istniejący token, który daje 4,5:1 na jej tle (`--text-caption` na białym, `--text-meta` na `--surface-inset`). Teksty wspólne z szufladą kadry ciemnieją tylko w obrębie `.dd-offer-card`. Poza progiem zostają świadomie: wiek i znaki przy nim, znaki zmiany oceny oraz dwie ozdoby powtarzające to, co stoi obok (gwiazdki raportu sztabu i numer na koszulce). Pilnuje tego `tests/e2e/offer-card-contrast.spec.ts`.
-- `prefers-reduced-motion: reduce` wyłącza animację zegara i chowanie paska akcji.
-- Kolor nigdy nie niesie informacji sam — ocenie towarzyszy liczba, rozgrywkom skrót, zmianie OVR znak.
+- A visible `:focus-visible` state on every interactive element.
+- Text contrast at least 4.5:1, UI elements at least 3:1. **The palette above does not meet this today and knows it** – measured 2026-08-17, eight tokens in 7.5–12.5 px text: `--trend-reserve-negative` 1.83:1, `--trend-reserve-positive` 1.86:1, `--trend-positive` 2.04:1, `--trend-negative` 2.05:1, `--text-faint` 2.37:1, `--text-label` 2.82:1, `--text-muted` 3.31:1, `--text-caption` 4.21:1. The „Faded, labels” row in the palette table (`#7d8792`, `#8b939d`, `#98a1ab`) is the source of part of this gap: none of these three values reaches 4.5:1 on white. **The trend colours are the worst, though** – the seasonal OVR change on a player tile. It is not decoration but information given as text, so 4.5:1 applies, not 3:1; the light greens and reds of this range (73–78% lightness) have no chance of passing and need rethinking together with the rest of the tile, not just darkening. The threshold requires a lightness of ≤54.4%, so meeting it merges all four into one shade next to `--text-meta` and removes the hierarchy of fading – it is not a fix of a single token. The numbers are pinned by `tests/ui/palette-contrast.test.ts` and **may only go up**; `pnpm lint` and `tests/e2e/a11y.spec.ts` guard the rest of accessibility.
+- **The offer card meets this threshold**, although the same texts elsewhere do not yet: it gets the lightest existing token that gives 4.5:1 on its background (`--text-caption` on white, `--text-meta` on `--surface-inset`). Texts shared with the squad drawer darken only within `.dd-offer-card`. Deliberately left below the threshold: the age and the marks beside it, the rating change marks and two decorations that repeat what stands next to them (the stars of the staff report and the number on the shirt). `tests/e2e/offer-card-contrast.spec.ts` guards this.
+- `prefers-reduced-motion: reduce` turns off the clock animation and the hiding of the action bar.
+- Colour never carries information alone – a rating comes with a number, competitions with an abbreviation, an OVR change with a sign.
 
-## Przegląd 2026-08-19: Decyzje właściciela produktu
+## Review 2026-08-19: Product owner's decisions
 
-Właściciel przejrzał działającą warstwę UI i wymagał następujących zmian :
+The owner reviewed the working UI layer and required the following changes:
 
-- **Wyróżnienie percentyla zamiast nazwy metryki.** Nazwy metryk w raportach analityka wracają do zwykłej grubości (500), a percentyl (`25. percentyl`) zostaje pogrubiony (800). Zmienia to hierarchię wizualną — obserwacja (percentyl) jest teraz pierwszoplanowa, nazwa metryki jest kontekstem.
-- **Zwiększona wielkość tekstu metadanych.** Wiersze „Percentyle na tle…", „Poziom klubu…", „Wielkość próby…" podniesiono z 9px do 10px. Wymóg: zachować co najmniej 4,5:1 kontrastu na `--text-secondary`.
-- **Ozdobne separatory-przecinki między nazwą a wartością metryki.** Liderami z drobnych, niskiego kontrastu kratek między metryką a percentylem (CSS, `::after` na `.dd-metric-name`), degradujące się elegancko na wąskich ekranach gdy nie ma miejsca.
-- **Koniec z przesunięciami poziomych markerów.** Poprzednia taktyka — przesunięcie drugiego markera w górę, gdy dwa percentyle były w odległości ≤5 punktów — jest zastępowana wyróżnieniem przez kształt (`circle` vs `diamond`) i wyraźne obramowanie (biały `border` + `box-shadow` na krawędzi). Oznacza to, że markery mogą się teraz nakładać, ale są rozróżniane kształtem i pierścieniem, nie pozycją. Mechanizm `.has-close-markers` i `.is-offset` jest całkowicie usunięty.
+- **Emphasis on the percentile instead of the metric name.** Metric names in analyst reports go back to normal weight (500), and the percentile (`25. percentyl` [25th percentile]) stays bold (800). This changes the visual hierarchy – the observation (percentile) is now in the foreground, the metric name is context.
+- **Larger metadata text.** The rows „Percentyle na tle…” [Percentiles against…], „Poziom klubu…” [Level of the club…], „Wielkość próby…” [Sample size…] went from 9px to 10px. Requirement: keep at least 4.5:1 contrast on `--text-secondary`.
+- **Decorative separators between the metric name and value.** Leaders of small, low-contrast dots between the metric and the percentile (CSS, `::after` on `.dd-metric-name`), degrading gracefully on narrow screens when there is no room.
+- **No more marker offsets.** The previous tactic – moving the second marker up when two percentiles were ≤5 points apart – is replaced by distinction through shape (`circle` vs `diamond`) and a clear outline (white `border` + `box-shadow` on the edge). This means the markers may now overlap, but they are told apart by shape and ring, not by position. The `.has-close-markers` and `.is-offset` mechanism is removed completely.
 
-Zmiana nr 3 (liderami) jest czysto dekoracyjna — dostępność nie zmienia się. Zmiany 1–2 i 4 nie naruszają ukrytego sufitu ani żadnej z pozostałych reguł.
+Change no. 3 (leaders) is purely decorative – accessibility does not change. Changes 1–2 and 4 do not break the hidden ceiling or any of the other rules.
 
-## Przegląd 2026-08-19: Zmiana gramatyki nagłówków Raportu skauta/trenera
+## Review 2026-08-19: Change of the grammar of the scout/coach report headers
 
-Cztery nagłówki sekcji oceny sztabu (Staff Assessment) zmieniły się z formy „{typ} według {źródła}" na „Raport {źródła} ({typ})":
+The four section headers of the staff assessment changed from the form „{typ} według {źródła}” [{type} according to {source}] to „Raport {źródła} ({typ})” [{source}'s report ({type})]:
 
-| focus | source | stare | nowe |
+| focus | source | old | new |
 | --- | --- | --- | --- |
-| potential | scout | Potencjał według skauta | Raport skauta (potencjał) |
-| current | scout | Obecny poziom według skauta | Raport skauta (obecny poziom) |
-| potential | coach | Potencjał według trenera | Raport trenera (potencjał) |
-| current | coach | Obecny poziom według trenera | Raport trenera (obecny poziom) |
+| potential | scout | Potencjał według skauta [Potential according to the scout] | Raport skauta (potencjał) [Scout's report (potential)] |
+| current | scout | Obecny poziom według skauta [Current level according to the scout] | Raport skauta (obecny poziom) [Scout's report (current level)] |
+| potential | coach | Potencjał według trenera [Potential according to the coach] | Raport trenera (potencjał) [Coach's report (potential)] |
+| current | coach | Obecny poziom według trenera [Current level according to the coach] | Raport trenera (obecny poziom) [Coach's report (current level)] |
 
-Zmiana jest czysto terminologiczna i nie dotyka zachowania.
+The change is purely terminological and does not touch behaviour.
 
-## Przegląd 2026-08-19: Kolejne udoskonalenia Raportu analityka
+## Review 2026-08-19: Further refinements of the analyst report
 
-Właściciel produktu wymagał czterech drobnych, ale istotnych zmian w warstwie UI raportu analityka:
+The product owner required four small but significant changes in the UI layer of the analyst report:
 
-1. **Kolor liderów — zmiana z `--border-subtle` na `--border-card`.** Kropkowany lider wypełniający lukę między nazwą metryki a percentylem był zbyt blady. Zmiana na jeden stopień ciemniej. Ten sam lider pojawia się również między tytułem raportu (`Raport analityka`) a liczbą minut (`2310 min`) — malowany tą samą, raz zadeklarowaną regułą, ale jako osobny element `.dd-analyst-leader`, nie pseudo-element (powód w punkcie 2 niżej).
+1. **Leader colour – change from `--border-subtle` to `--border-card`.** The dotted leader filling the gap between the metric name and the percentile was too pale. It changed to one step darker. The same leader also appears between the report title (`Raport analityka` [Analyst report]) and the number of minutes (`2310 min`) – painted by the same rule, declared once, but as a separate element `.dd-analyst-leader`, not a pseudo-element (reason in point 2 below).
 
-2. **Lider w nagłówku Raportu analityka.** Wcześniej tekst i liczba minut były zsunięte w jeden wiersz bez separatora. Teraz nagłówek jest flex-kontenerem, a lukę wypełnia lider. **Uwaga:** w nagłówku lider musi być osobnym elementem (`<span class="dd-analyst-leader">`), nie pseudo-elementem na spanie z etykietą — pseudo-element takiego spana nie jest elementem flex tego wiersza, więc `flex: 1 1 auto` na nim nie działa i kropki w ogóle się nie renderują. Ten błąd wystąpił dwukrotnie, najpierw w rzędach metryk, potem w nagłówku. W rzędach metryk pseudo-element jest poprawny, bo to `.dd-metric-name` samo jest kontenerem flex.
+2. **Leader in the analyst report header.** Before, the text and the number of minutes were pushed together on one line with no separator. Now the header is a flex container, and a leader fills the gap. **Note:** in the header the leader must be a separate element (`<span class="dd-analyst-leader">`), not a pseudo-element on the label span – a pseudo-element of such a span is not a flex item of this row, so `flex: 1 1 auto` on it does not work and the dots do not render at all. This error happened twice, first in the metric rows, then in the header. In the metric rows a pseudo-element is correct, because `.dd-metric-name` itself is the flex container.
 
-3. **Zmniejszenie przerw wokół wykresu percentyli (evidence rail).** Wcześniej `.dd-evidence-rail { margin: 8px 0 0; padding-top: 9px }` i `.dd-analyst-metadata { margin-top: 12px; padding-top: 9px }`. Zmieniono na `{ margin: 4px 0 0; padding-top: 5px }` dla rail i `{ margin-top: 6px; padding-top: 5px }` dla metadanych. Wykres siedzi teraz bliżej rzędów metryk powyżej i bliżej metadanych poniżej, ale pozostałe trzy grupy (metryki → rail → metadata) są wciąż wizualnie odrębne dzięki samemu rozstępowi — brak linii separatorów. Końce wykresu (`1` i `99`) zostały dostosowane, aby się nie obcinały.
+3. **Smaller gaps around the percentile chart (evidence rail).** Before, `.dd-evidence-rail { margin: 8px 0 0; padding-top: 9px }` and `.dd-analyst-metadata { margin-top: 12px; padding-top: 9px }`. Changed to `{ margin: 4px 0 0; padding-top: 5px }` for the rail and `{ margin-top: 6px; padding-top: 5px }` for the metadata. The chart now sits closer to the metric rows above and closer to the metadata below, but the three groups (metrics → rail → metadata) are still visually distinct thanks to the spacing alone – there are no separator lines. The ends of the chart (`1` and `99`) were adjusted so that they do not get cut off.
 
-4. **Emfaza w trzech wierszach metadanych** przeszła najpierw z etykiet na wartości, a ostatecznie **zniknęła zupełnie** — patrz wpis „Układ dwukolumnowy…" niżej, który jest obowiązujący.
+4. **Emphasis in the three metadata rows** first moved from the labels to the values, and in the end **disappeared altogether** – see the entry „Two-column report layout…” below, which is the binding one.
 
-Żadna z tych zmian nie narusza mechaniki, dostępności ani bezpieczeństwa sufitu.
+None of these changes affects the mechanics, accessibility or the safety of the ceiling.
 
-## Przegląd 2026-08-19: Skala osi percentyli i osadzenie glifów
+## Review 2026-08-19: Percentile axis scale and glyph placement
 
-1. **Końce osi to `1` i `99`, nigdy `0` ani `100`.** Percentyl to pozycja w rozkładzie, więc ani `0`, ani `100` nie są osiągalne: zawodnik nie może być gorszy ani lepszy od samego siebie. Podpisy `1/99` są też konwencją dostawców analityki, z których katalog czerpie kanoniczne nazwy metryk (StatsBomb, Opta, Wyscout) — skoro nazwy zostają po angielsku jako element edukacyjny, skala powinna czytać się tak samo jak u nich. Generator i tak losuje z `[3, 99]`, więc `99` jest realnie osiągalne, a `1` jest uczciwym dnem samej skali odniesienia, nie zakresu tego konkretnego losowania. Zastępuje to zapis `oś 0/99` z planu wdrożeniowego.
+1. **The ends of the axis are `1` and `99`, never `0` or `100`.** A percentile is a position in a distribution, so neither `0` nor `100` is attainable: a player cannot be worse or better than himself. The `1/99` captions are also the convention of the analytics providers from whom the catalogue takes its canonical metric names (StatsBomb, Opta, Wyscout) – since the names stay in English as an educational element, the scale should read the same as theirs. The generator draws from `[3, 99]` anyway, so `99` is really attainable, and `1` is the honest floor of the reference scale itself, not of the range of this particular draw. This replaces the earlier `0/99` axis wording.
 
-2. **Glif metryki podnosi się optycznie przez `position: relative; top: -1px`, nigdy przez `align-self: center`.** Pusty kwadracik wyrównany do linii bazowej siada pod optycznym środkiem tekstu i wygląda na opadnięty, więc trzeba go podnieść — ale wyłącznie malarsko. `align-self: center` wyjmuje glif z wyrównania bazowego, przez co linię bazową całego wiersza przejmuje span z tekstem; wiersz się przesuwa, karta zmienia wysokość, a przy 360×800 karta przewyższa ekran o tak niewiele, że strona przestaje się przewijać na tyle, żeby pasek akcji zdążył się schować. To nie jest teoretyczne: ta zmiana wywaliła e2e `keeps the offer card and action bar usable at 360 px` i odtwarzała się deterministycznie. `position`/`top` nie rusza układu.
+2. **The metric glyph is raised optically by `position: relative; top: -1px`, never by `align-self: center`.** An empty little square aligned to the baseline sits below the optical centre of the text and looks as if it had dropped, so it has to be raised – but only visually, without affecting layout. `align-self: center` takes the glyph out of baseline alignment, so the baseline of the whole row is taken over by the text span; the row shifts, the card changes height, and at 360×800 the card exceeds the screen by so little that the page no longer scrolls enough for the action bar to manage to hide. This is not theoretical: this change broke the e2e test `keeps the offer card and action bar usable at 360 px` and reproduced deterministically. `position`/`top` does not move the layout.
 
-## Przegląd 2026-08-19: Układ dwukolumnowy raportów, gwiazdki i brzmienia
+## Review 2026-08-19: Two-column report layout, stars and wording
 
-Ten wpis jest **obowiązujący** dla wszystkiego, co dotyczy raportów na karcie oferty — jeśli któryś ze starszych wpisów wyżej mówi inaczej, rozstrzyga ten.
+This entry is **binding** for everything concerning the reports on the offer card – if any of the older entries above says otherwise, this one decides.
 
-1. **Wszystkie wiersze obu raportów mają tę samą gramatykę: etykieta po lewej, kropkowany lider, wartość po prawej.** Dotyczy nagłówka raportu analityka (`Raport analityka` … `1202 min`), obu wierszy oceny sztabu i trzech wierszy metadanych. Lider jest zawsze pusty (`content: ""` albo pusty `<span>`) i malowany powtarzanym `radial-gradient` na `--border-card`; reguły paint są zadeklarowane **raz**, w jednej liście selektorów. Nigdy znakami — część czytników ekranu czyta treść generowaną, a ciąg kropek zamienia się wtedy w bełkot.
+1. **All rows of both reports have the same grammar: label on the left, dotted leader, value on the right.** This covers the analyst report header (`Raport analityka` … `1202 min`), both rows of the staff assessment and the three metadata rows. The leader is always empty (`content: ""` or an empty `<span>`) and painted with a repeating `radial-gradient` on `--border-card`; the paint rules are declared **once**, in one selector list. Never with characters – some screen readers read generated content, and a string of dots then turns into gibberish.
 
-   **Lider musi być osobnym elementem wszędzie tam, gdzie kontenerem flex jest sam wiersz.** Pseudo-element na spanie-dziecku nie jest elementem flex tego wiersza, więc `flex: 1 1 auto` na nim nie działa i kropki nie renderują się w ogóle. Ten sam błąd wystąpił na tej gałęzi **trzykrotnie**. Wyjątkiem jest `.dd-metric-name::after`, bo `.dd-metric-name` samo jest kontenerem flex.
+   **The leader must be a separate element wherever the row itself is the flex container.** A pseudo-element on a child span is not a flex item of that row, so `flex: 1 1 auto` on it does not work and the dots do not render at all. The same error happened **three times**. The exception is `.dd-metric-name::after`, because `.dd-metric-name` itself is the flex container.
 
-2. **W trzech wierszach metadanych nie ma żadnej emfazy.** Ani etykiety, ani wartości nie są pogrubione. Wcześniejsze wpisy opisujące pogrubienie etykiet, a potem wartości, są **nieaktualne**. Wiersz wielkości próby nosi etykietę `Wielkość próby minutowej` i podaje wyłącznie stopień (`mała` / `średnia` / `duża`) — słowo „próba” stoi już w etykiecie, a „minutowej” mówi wprost, czego ta próba dotyczy — dawne zdanie o tym, że metryki mogą sobie przeczyć, wyciągało za gracza wniosek i kosztowało wiersz przy 360 px.
+2. **The three metadata rows have no emphasis.** Neither labels nor values are bold. Earlier entries describing bold labels, and then bold values, are **out of date**. The sample size row has the label `Wielkość próby minutowej` [size of the minutes sample] and states only the grade (`mała` / `średnia` / `duża` [small / medium / large]) – the word „próba” [sample] is already in the label, and „minutowej” [of minutes] says outright what the sample is about – the former sentence about the metrics possibly contradicting each other drew a conclusion for the player and cost a row at 360 px.
 
-3. **Ocena sztabu dostaje gwiazdki po prawej:** cztery stopnie dla poziomu (kolorem tekstu), trzy dla pewności (wyszarzone). Są **dekoracją** — `aria-hidden`, a znaczenie niosą sąsiednie teksty, które i tak podają to samo. Wolno je wyprowadzać wyłącznie z `staffAssessment.outlook` i `staffAssessment.confidence`; nigdy z sufitu, `marketEdge` ani percentyla.
+3. **The staff assessment gets stars on the right:** four grades for the level (in the text colour), three for confidence (greyed out). They are **decoration** – `aria-hidden`, and the meaning is carried by the adjacent texts, which state the same anyway. They may be derived only from `staffAssessment.outlook` and `staffAssessment.confidence`; never from the ceiling, `marketEdge` or a percentile.
 
-4. **Poziomy nazywają zawodnika, nie miejsce w tabeli:** `Zawodnik niższej ligi` · `Przeciętny ligowiec` · `Czołowy ligowiec` · `Klasa europejska`. Świadomie **nie** powielają brzmień poziomu klubu (`dół ligi` / `środek ligi` / `czołówka ligi`), które stoją trzy wiersze niżej i mówią o zupełnie czym innym — te same słowa w obu miejscach czytałyby się jak ocena zawodnika, przed czym plan wprost ostrzegał przy linii o klubie.
+4. **The levels name the player, not a place in the table:** `Zawodnik niższej ligi` [lower-league player] · `Przeciętny ligowiec` [average top-flight player] · `Czołowy ligowiec` [leading top-flight player] · `Klasa europejska` [European class]. They deliberately **do not** repeat the wording of the club level (`dół ligi` / `środek ligi` / `czołówka ligi` [bottom / middle / top of the league]), which stands three rows below and is about something completely different – the same words in both places would read as a rating of the player, which is the confusion to avoid with the club line.
 
-5. **Pewność mówi o wiarygodności, nie o zgodności:** `obserwacje są wiarygodne` / `nie są w pełni wiarygodne` / `są mało wiarygodne`. Za outlookiem stoi jedna obserwacja, więc „spójne" sugerowało zgodność odczytów, której nie ma — pewność to szerokość szumu.
+5. **Confidence speaks of reliability, not of agreement:** `obserwacje są wiarygodne` / `nie są w pełni wiarygodne` / `są mało wiarygodne` [observations are reliable / are not fully reliable / are barely reliable]. There is one observation behind the outlook, so „spójne” [consistent] suggested an agreement between readings that does not exist – confidence is the width of the noise.
 
-6. **Grupa porównawcza `attackingMidfielder` to `ofensywnej pomocy`.** Pełne „ofensywnych pomocników i skrzydłowych" było poprawne, ale najdłuższe z sześciu. Rozbicie grupy na dwie **nie wchodzi w grę bez retrace'u**: nazwa grupy wchodzi do ziarna `deriveSeed(id, grupa, …)`, które wyznacza zestaw metryk i `marketEdge`, a edge zmienia oceny meczowe.
+6. **The comparison group `attackingMidfielder` is `ofensywnej pomocy`** [attacking midfield]. The full „ofensywnych pomocników i skrzydłowych” [attacking midfielders and wingers] was correct, but the longest of six. Splitting the group in two **is out of the question without a retrace**: the group name goes into the seed `deriveSeed(id, grupa, …)`, which determines the metric set and `marketEdge`, and the edge changes match ratings.
 
-7. **Okresy są w miejscowniku** (`w ubiegłym sezonie`, `w rundzie jesiennej`), żeby wiersz czytał się jako jedna fraza, bez kropki rozdzielającej.
+7. **Periods are in the locative case** (`w ubiegłym sezonie` [last season], `w rundzie jesiennej` [in the autumn round]), so that the row reads as a single phrase, with no separating dot.
 
-8. **Historia zmian na ekranie startowym jest domyślnie zwinięta** do najnowszej wersji, z przyciskiem podającym liczbę ukrytych. Przycisk wygląda jak kolejna linijka changelogu, nie jak kontrolka: bez obwódki i tła, w kolorze i rozmiarze notatek, ze strzałką `▾`/`▴` (sama strzałka `aria-hidden`). Stan nie jest utrwalany. Kolejne wersje, które mają wyłącznie notatkę „Drobne poprawki techniczne.”, stoją w jednym wierszu z zakresem wersji („v0.37.3–0.37.13”) i dat („2026-11-14–15”); dane w `src/data/changelog.json` zostają osobno dla każdej wersji (decyzja właściciela z 2026-11-15). Starsze wiersze gra pobiera dopiero po naciśnięciu przycisku: w trakcie pod listą stoi „Wczytuję starsze wersje…”, a po nieudanej próbie (także gdy odpowiedź nie przychodzi na czas) „Nie udało się wczytać starszych wersji. Jeśli to się powtarza, odśwież stronę.”, i ten sam przycisk ma wtedy napis „Spróbuj ponownie”, więc fokus zostaje na miejscu.
+8. **The change history on the start screen is collapsed by default** to the newest version, with a button stating the number of hidden ones. The button looks like another changelog line, not like a control: no border or background, in the colour and size of the notes, with a `▾`/`▴` arrow (the arrow itself `aria-hidden`). The state is not kept. Consecutive versions that have only the note „Drobne poprawki techniczne.” [Minor technical fixes.] stand in one row with the version range („v0.37.3–0.37.13”) and dates („2026-11-14–15”); the data in `src/data/changelog.json` stays separate for each version (the owner's decision of 2026-11-15). The game fetches the older rows only after the button is pressed: meanwhile „Wczytuję starsze wersje…” [Loading older versions…] stands under the list, and after a failed attempt (also when the response does not arrive in time) „Nie udało się wczytać starszych wersji. Jeśli to się powtarza, odśwież stronę.” [Could not load older versions. If this keeps happening, refresh the page.], and the same button then reads „Spróbuj ponownie” [Try again], so the focus stays put.
 
-9. **Dwie metryki jakości mówią dwie różne rzeczy.** Każda dostaje trwałe `metricDelta` z `[-20, 20]` pp względem wspólnej bazy domeny, wyprowadzone z ID zawodnika i ID metryki. Wcześniej obie obserwowały jedną liczbę i różniły się wyłącznie szumem: zmierzona korelacja `0,86`, a przy dużej próbie `0,94`. Druga linijka nie mogła więc zaprzeczyć pierwszej — a skoro nie mogła zaprzeczyć, jej zgodność z pierwszą nic nie znaczyła. Promień `20` wybrano pomiarem na 12 000 zawodników: mediana rozstępu pary rośnie z 9 do 11 pp, ale udział par rozjeżdżających się o 25 pp i więcej rośnie z `6,7%` do `16,7%` — zgodność zostaje przypadkiem typowym, a wyraźny rozjazd przestaje być ewenementem. `metricDelta` jest **wyłącznie warstwą prezentacji**: silnik dalej czyta `marketEdge`, więc zmiana nie wymagała retrace'u golden mastera. Ziarno nie dotyka sufitu ani niczego z nim skorelowanego.
+9. **The two quality metrics say two different things.** Each gets a permanent `metricDelta` from `[-20, 20]` pp relative to the common base of the domain, derived from the player ID and the metric ID. Before, both observed one number and differed only by noise: measured correlation `0.86`, and `0.94` with a large sample. So the second line could not contradict the first – and since it could not contradict it, its agreement with the first meant nothing. The radius `20` was chosen by measurement on 12,000 players: the median spread of a pair grows from 9 to 11 pp, but the share of pairs diverging by 25 pp or more grows from `6.7%` to `16.7%` – agreement remains the typical case, and a clear divergence stops being a rarity. `metricDelta` is **a presentation layer only**: the engine still reads `marketEdge`, so the change needed no golden master retrace. The seed does not touch the ceiling or anything correlated with it.
 
-10. **Karta nazywa klub, z którego zawodnik przychodzi.** `KUPNO` i `PANIC` pokazują nazwę zamiast `Klub nieujawniony`, a wolny agent `ostatnio <klub>`. Nazwa i poziom w linii `Poziom klubu, w którym występuje/występował` pochodzą **z tego samego, raz wybranego klubu** (`externalAnalystContext`), więc nie mogą wskazać dwóch różnych miejsc. Wybór był deterministyczny już wcześniej — zmiana dokłada wyłącznie nazwę, nie rusza głównego RNG i nie zmienia śladu golden mastera. `SPRZEDAŻ` i `PRZEDŁUŻENIE` mają `sourceClub: null`, bo zawodnik jest już nasz. Odczyt na karcie jest odporny na brak pola: partia zapisana przed tą zmianą wznawia się bez niego, a `ENGINE_REVISION` nie rośnie, więc taki zapis nadal się wczytuje.
+10. **The card names the club the player comes from.** `KUPNO` (purchase) and `PANIC` show the name instead of `Klub nieujawniony` [undisclosed club], and a free agent `ostatnio <klub>` [last at the club named]. The name and level in the line `Poziom klubu, w którym występuje/występował` [level of the club he plays/played at] come **from the same club, chosen once** (`externalAnalystContext`), so they cannot point to two different places. The choice was already deterministic – the change only adds the name, does not touch the main RNG and does not change the golden master trace. `SPRZEDAŻ` (sale) and `PRZEDŁUŻENIE` (extension) have `sourceClub: null`, because the player is already ours. Reading it on the card tolerates a missing field: a game saved before this change resumes without it, and `ENGINE_REVISION` does not go up, so such a save still loads.
 
-11. **Trzy wiersze metadanych mówią wprost, z czym porównujemy** (2026-08-20). Wiersz percentyli podaje `… z całej ligi w ubiegłym sezonie` — bez tego czytał się tak, jakby grupą odniesienia mógł być własny klub, a to zmienia sens całej liczby. Wiersz próby nosi etykietę `Wielkość próby minutowej` i wartość `mała` / `średnia` / `duża`: rzeczownik stał wcześniej po obu stronach lidera, a „minutowej” nazywa to, czego próba dotyczy. Wartości wszystkich trzech wierszy pozostają **z małej litery** — to dopowiedzenia do etykiety, nie samodzielne zdania.
+11. **The three metadata rows say outright what we compare with** (2026-08-20). The percentile row states `… z całej ligi w ubiegłym sezonie` [… from the whole league last season] – without this it read as if the reference group could be one's own club, and that changes the meaning of the whole number. The sample row has the label `Wielkość próby minutowej` and the value `mała` / `średnia` / `duża`: the noun used to stand on both sides of the leader, and „minutowej” names what the sample is about. The values of all three rows stay **lower case** – they are completions of the label, not independent sentences.
 
-## Potwierdzenie eksmisji z kadry (2026-08-27)
+## Squad eviction confirmation (2026-08-27)
 
-Transfer, który przepełnia pozycję, zwalnia obecnego zawodnika. Do 2026-08-27 działo się to po cichu — gracz akceptował ofertę i dopiero potem odkrywał, że kogoś brakuje. Nakładka pyta wcześniej i nazywa konkretnego zawodnika.
+A transfer that overfills a position releases a current player. Until 2026-08-27 this happened silently – the player accepted the offer and only then discovered that someone was missing. The overlay asks first and names the specific player.
 
-**Dokładne brzmienia.** Pasek: `LICZEBNOŚĆ KADRY`. Tytuł: `Limit zawodników na <POZ> został osiągnięty`. Wprowadzenie, wspólne dla `Bierz` i `Targuj się`: `W celu finalizacji transferu musielibyśmy zwolnić jednego zawodnika:`. Dalej dwa wiersze: `DOŁĄCZY` z nazwą, OVR i wiekiem oferowanego zawodnika oraz `ODEJDZIE` z tymi samymi danymi zwalnianego zawodnika. Pytanie: `Czy chcesz kontynuować?`. Przyciski: `Wróć do oferty` oraz odpowiednio `Potwierdź transfer` / `Rozpocznij negocjacje`.
+**Exact wording.** Strip: `LICZEBNOŚĆ KADRY` [squad size]. Title: `Limit zawodników na <POZ> został osiągnięty` [The player limit at this position has been reached]. Introduction, shared by `Bierz` [Take it] and `Targuj się` [Haggle]: `W celu finalizacji transferu musielibyśmy zwolnić jednego zawodnika:` [To complete the transfer we would have to release one player:]. Then two rows: `DOŁĄCZY` [will join] with the name, OVR and age of the offered player, and `ODEJDZIE` [will leave] with the same data of the released player. Question: `Czy chcesz kontynuować?` [Do you want to continue?]. Buttons: `Wróć do oferty` [Back to the offer] and, respectively, `Potwierdź transfer` [Confirm transfer] / `Rozpocznij negocjacje` [Start negotiations].
 
-**Zachowanie.** Fokus początkowy stoi na bezpiecznym `Wróć do oferty`, żeby przypadkowy Enter wracał do oferty, a nie zwalniał zawodnika; anulowanie oddaje fokus przyciskowi, który nakładkę otworzył. Escape i kliknięcie tła anulują. Escape należy do otwartej nakładki, nie do aktualnego celu fokusu, dlatego nasłuchuje go `document` i działa także po kliknięciu nieinteraktywnego tekstu. Tab krąży między dwoma przyciskami i nie wychodzi poza nakładkę.
+**Behaviour.** The initial focus is on the safe `Wróć do oferty`, so that an accidental Enter returns to the offer instead of releasing a player; cancelling returns focus to the button that opened the overlay. Escape and a click on the backdrop cancel. Escape belongs to the open overlay, not to the current focus target, which is why `document` listens for it and it also works after clicking non-interactive text. Tab cycles between the two buttons and does not leave the overlay.
 
-**Timer biegnie pod nakładką.** To jest jeden krok tej samej decyzji pod presją czasu, nie pauza — nakładka nie daje darmowych sekund. Oferta, która wygaśnie w trakcie, unieważnia potwierdzenie, a gracz widzi wtedy wyłącznie zwykły komunikat o upływie czasu, nigdy fałszywego „kupiono”.
+**The timer runs under the overlay.** This is one step of the same decision under time pressure, not a pause – the overlay grants no free seconds. An offer that expires meanwhile voids the confirmation, and the player then sees only the ordinary message that time is up, never a false „bought”.
 
-**`data-dd-action="eksmisja-kontynuuj"` i `eksmisja-anuluj` są publicznym kontraktem** na równi z pozostałymi — zmiana wymaga aktualizacji `tests/ui/dom-parity.test.ts` i `tests/e2e/smoke.spec.ts` w tym samym commicie.
+**`data-dd-action="eksmisja-kontynuuj"` and `eksmisja-anuluj` are a public contract** on a par with the others – a change requires updating `tests/ui/dom-parity.test.ts` and `tests/e2e/smoke.spec.ts` in the same commit.
 
-**Zdanie po eksmisji jest identyczne w logu i powiadomieniu** — pochodzi z jednego formattera `squadEvictionMessage`: `Brak miejsca na <POZ> – kontrakt rozwiązany: <nazwa> (<ovr> OVR, <wiek> <lata/lat>).`. Nakładka opisuje tę samą parę zawodników przed decyzją, ale używa formy przyszłej i dwuwierszowego bilansu, więc nie współdzieli zdania przeznaczonego dla wykonanego zdarzenia.
+**The sentence after an eviction is identical in the log and in the notification** – it comes from a single formatter, `squadEvictionMessage`: `Brak miejsca na <POZ> – kontrakt rozwiązany: <nazwa> (<ovr> OVR, <wiek> <lata/lat>).` [No room at this position – contract terminated: name (OVR, age).]. The overlay describes the same pair of players before the decision, but uses the future tense and a two-row balance, so it does not share the sentence meant for an event that has happened.
 
-Nakładka nie dostaje własnego koloru: eksmisja jest następstwem zwykłego transferu, nie nową kategorią zdarzenia, więc korzysta z istniejących tokenów `--surface-panel`, `--border-card` i `--text-primary`.
+The overlay gets no colour of its own: an eviction is a consequence of an ordinary transfer, not a new category of event, so it uses the existing tokens `--surface-panel`, `--border-card` and `--text-primary`.
 
-**Gramatyka wizualna.** Nakładka wygląda jak zwarta karta oferty, nie jak osobny ekran alarmowy: ma promień `10px`, neutralny pasek `LICZEBNOŚĆ KADRY` na `--surface-inset`, wnętrze z paddingiem `13px` i tę samą hierarchię Figtree co pozostałe karty. Pasek ma padding `12px 13px`, tekst `12px/700` z `line-height: 1.25`, tracking `0.08em` i kolor `--text-secondary`: jest etykietą sekcji, ale nie ściśniętą mikroetykietą ani drugim tytułem. Bilans transferu jest listą definicji z dwoma neutralnymi wierszami: wersalikowa etykieta `DOŁĄCZY` / `ODEJDZIE` po lewej, pogrubione nazwisko, OVR i wiek po prawej. Informacja nie dostaje koloru kierunku, bo oba wiersze są faktami składającymi się na jedną decyzję, nie osobnymi ocenami. Przyciski mają promień `9px`, minimum `44px`, bezpieczny wariant neutralny i ciemny wariant potwierdzający; ciemny oznacza „potwierdzam negatywne następstwo”, podczas gdy zielony wariant pozostaje zarezerwowany dla zwykłego, korzystnego wyboru oferty. Zachowują stany hover, active i focus oraz `touch-action: manipulation`. Panel zatrzymuje overscroll, a padding nakładki uwzględnia safe area. Nakładka stoi na warstwie `50`, jawnie nad powiadomieniem (`40`), więc ich kolejność nie zależy od miejsca renderowania w DOM.
+**Visual grammar.** The overlay looks like a compact offer card, not a separate alarm screen: it has a `10px` radius, a neutral `LICZEBNOŚĆ KADRY` strip on `--surface-inset`, an interior with `13px` padding and the same Figtree hierarchy as the other cards. The strip has `12px 13px` padding, `12px/700` text with `line-height: 1.25`, `0.08em` tracking and the colour `--text-secondary`: it is a section label, but neither a cramped micro-label nor a second title. The transfer balance is a definition list with two neutral rows: the uppercase label `DOŁĄCZY` / `ODEJDZIE` on the left, the bold surname, OVR and age on the right. The information gets no direction colour, because both rows are facts that make up one decision, not separate assessments. The buttons have a `9px` radius, a minimum of `44px`, a safe neutral variant and a dark confirming variant; dark means „I confirm a negative consequence”, while the green variant remains reserved for an ordinary, favourable choice of offer. They keep hover, active and focus states and `touch-action: manipulation`. The panel stops overscroll, and the overlay's padding takes the safe area into account. The overlay sits on layer `50`, explicitly above the notification (`40`), so their order does not depend on where they are rendered in the DOM.
 
-## Powiadomienia i log decyzji (2026-10-08)
+## Notifications and decision log (2026-10-08)
 
-Decyzja właściciela: spójność i żadnych pominiętych danych. **Każda decyzja transferowa ma jedno zdanie**, z formattera w `src/logic/decision-messages.ts`. Reduktor wpisuje je do logu („Ostatnie decyzje transferowe”), a powiadomienie pokazuje **ten sam wpis słowo w słowo**, dopiero gdy reduktor przyjął decyzję (`pendingNotificationText`), więc baner i log nie mogą opisać jednej decyzji inaczej. Dotyczy wzięcia, targowania (wygranego i przegranego), braku środków i „pas” na każdym typie karty.
+The owner's decision: consistency and no omitted data. **Every transfer decision has one sentence**, from the formatter in `src/logic/decision-messages.ts`. The reducer writes it to the log („Ostatnie decyzje transferowe” [Latest transfer decisions]), and the notification shows **the same entry word for word**, only once the reducer has accepted the decision (`pendingNotificationText`), so the banner and the log cannot describe one decision differently. This covers taking, haggling (won and lost), lack of funds and „pas” [pass] on every card type.
 
-- **Druga osoba czasu przeszłego**: „Kupiłeś”, „Sprzedałeś”, „Podpisałeś kontrakt z”, „Przedłużyłeś kontrakt z”, „Odrzuciłeś ofertę:”, „Zatrzymałeś”. Wygrane targowanie to prefiks („Utargowałeś niższą kwotę.”) przed zwykłym zdaniem transakcji, więc kwota i płaca są zawsze. Prefiks zostaje także wtedy, gdy po targu zabrakło pieniędzy na zakup: gracz wygrał targ i stracił transfer, a log mówi jedno i drugie.
-- **Zawodnik zawsze jako `playerFacts`**: `K. Nowy (73 OVR, 24 lata)`, tak samo w zdaniu o eksmisji i o debiucie z akademii.
-- **Każda kwota przez `money()`**, płaca jako `money()/rok`. Płaca pada przy każdej decyzji, która zmienia listę płac (zakup, wolny agent, sprzedaż, przedłużenie, odejście po przegranym targu), a przy sprzedaży jest to płaca z kontraktu, z mnożnikiem.
-- **Powiadomienie dokłada tylko prognozę budżetu**: „Prognozowana zmiana budżetu rośnie do +1,20 mln €.”, liczoną ze składu, który reduktor faktycznie zostawił (eksmisja i debiutant z akademii wliczone). Gdy decyzja jej nie ruszyła, zdania nie ma.
-- **Przeciąganie** ogłasza się od razu (nowe warunki są znane przed reduktorem) i wymienia każdy warunek, który się zmienił: przy zakupie kwotę i płacę, przy wolnym agencie i przedłużeniu płacę, przy sprzedaży kwotę.
+- **Second person, past tense**: „Kupiłeś” [You bought], „Sprzedałeś” [You sold], „Podpisałeś kontrakt z” [You signed a contract with], „Przedłużyłeś kontrakt z” [You extended the contract with], „Odrzuciłeś ofertę:” [You rejected the offer:], „Zatrzymałeś” [You kept]. A won haggle is a prefix („Utargowałeś niższą kwotę.” [You haggled a lower fee.]) before the ordinary transaction sentence, so the amount and wage are always there. The prefix also stays when after the haggling there was not enough money for the purchase: the player won the haggle and lost the transfer, and the log says both.
+- **A player is always `playerFacts`**: `K. Nowy (73 OVR, 24 lata)` [24 years old], likewise in the sentence about an eviction and about an academy debut.
+- **Every amount goes through `money()`**, a wage as `money()/rok` [per year]. The wage is given for every decision that changes the wage bill (purchase, free agent, sale, extension, departure after a lost haggle), and for a sale it is the wage from the contract, with the multiplier.
+- **The notification adds only the budget forecast**: „Prognozowana zmiana budżetu rośnie do +1,20 mln €.” [The forecast budget change rises to +€1.20 million.], computed from the squad the reducer actually left (eviction and academy debutant included). When the decision did not move it, there is no sentence.
+- **Stalling** is announced immediately (the new terms are known before the reducer) and lists every term that changed: the fee and wage for a purchase, the wage for a free agent and an extension, the fee for a sale.
 
-Komunikaty spoza decyzji (wznowienie partii, upływ czasu, błędy zapisu) zostają przy własnych tekstach w `src/ui/app.tsx`.
+Messages outside decisions (resuming a game, time running out, save errors) keep their own texts in `src/ui/app.tsx`.
 
-## Świadomie odłożone
+## Deliberately deferred
 
-**Tryb ciemny.** Dołożenie później to wymiana wartości w jednym pliku zmiennych; projektowanie obu naraz teraz podwaja liczbę decyzji, zanim którakolwiek jest sprawdzona w grze. Do tego czasu paleta ma żyć w zmiennych CSS, nie w wartościach wpisanych w komponenty.
+**Dark mode.** Adding it later is a matter of swapping values in one file of variables; designing both at once now doubles the number of decisions before any of them has been tested in the game. Until then the palette is to live in CSS variables, not in values written into components.

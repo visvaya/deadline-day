@@ -1,5 +1,10 @@
 [
   {
+    "version": "0.43.1",
+    "date": "2026-12-26",
+    "notes": ["Drobne poprawki techniczne."]
+  },
+  {
     "version": "0.43",
     "date": "2026-12-26",
     "notes": [

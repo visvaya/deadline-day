@@ -24,7 +24,7 @@ const STATISTICAL_TEST_FILES = "tests/**/*.statistical.test.ts";
  */
 const NEEDS_OWN_WORKER =
   /@vitest-environment|\bvi\.(?:mock|doMock|stubGlobal|stubEnv|spyOn|useFakeTimers)\b/;
-const ISOLATED_TEST_FILES = globSync(TEST_FILES)
+const ISOLATED_TEST_FILES = globSync(TEST_FILES, { exclude: [STATISTICAL_TEST_FILES] })
   .map((file) => file.replaceAll("\\", "/"))
   .filter(
     (file) => file.startsWith("tests/ui/") || NEEDS_OWN_WORKER.test(readFileSync(file, "utf8"))
