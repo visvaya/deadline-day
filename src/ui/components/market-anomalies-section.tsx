@@ -15,7 +15,7 @@ export const MarketAnomaliesSection = ({
     <SectionHeading title="Anomalie rynkowe" meta={meta} />
     <MarketPanel rynek={rynek} formation={formation} />
     <p className="dd-note">
-      Nadpodaż oznacza tańsze zakupy. Nadpopyt podnosi ceny i zwiększa szansę na ofertę za twojego
+      Nadpodaż oznacza tańsze zakupy. Niedobór podnosi ceny i zwiększa szansę na ofertę za twojego
       zawodnika.
     </p>
   </>
