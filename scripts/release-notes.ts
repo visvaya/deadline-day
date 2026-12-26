@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 
-import { CHANGELOG, CURRENT_VERSION } from "../src/data/changelog";
+import { CURRENT_VERSION } from "../src/data/changelog";
+import { parseChangelog } from "../src/logic/changelog-groups";
 import { releaseNotes, releaseTagProblems } from "./release-version";
 
 /**
@@ -19,7 +20,8 @@ const main = (): void => {
     currentVersion: CURRENT_VERSION,
   });
   if (problems.length > 0) throw new Error(problems.join("\n"));
-  process.stdout.write(releaseNotes(CURRENT_VERSION, CHANGELOG));
+  const changelog = parseChangelog(JSON.parse(readFileSync("src/data/changelog.json", "utf8")));
+  process.stdout.write(releaseNotes(CURRENT_VERSION, changelog));
 };
 
 try {

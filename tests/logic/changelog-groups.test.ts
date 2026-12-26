@@ -5,6 +5,7 @@ import {
   groupChangelog,
   groupDateLabel,
   groupVersionLabel,
+  parseChangelog,
 } from "../../src/logic/changelog-groups";
 
 const TECH = "Drobne poprawki techniczne.";
@@ -86,5 +87,24 @@ describe("labels", () => {
       TECH
     )[0]!;
     expect(groupDateLabel(group)).toBe("2026-11-30 – 2026-12-01");
+  });
+});
+
+describe("parseChangelog", () => {
+  const valid = { version: "0.02", date: "2026-01-02", notes: ["a"] };
+
+  test("reads the entries of a well-formed history", () => {
+    expect(parseChangelog([valid])).toEqual([valid]);
+  });
+
+  test.each([
+    ["not a list", { entries: [valid] }],
+    ["an entry that is not an object", [null]],
+    ["a missing version", [{ date: valid.date, notes: valid.notes }]],
+    ["a date that is not text", [{ ...valid, date: 1 }]],
+    ["notes that are not a list", [{ ...valid, notes: "a" }]],
+    ["a note that is not text", [{ ...valid, notes: [1] }]],
+  ])("refuses %s", (_case, data) => {
+    expect(() => parseChangelog(data)).toThrow("change history");
   });
 });

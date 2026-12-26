@@ -67,6 +67,28 @@ test("a crest fetched once is still drawn when the game starts without a network
     .toBeGreaterThan(0);
 });
 
+test("the change history opens without a network, from the file the worker keeps", async ({
+  page,
+  context,
+}) => {
+  await page.goto("/");
+  await offlineReady(page);
+  await context.setOffline(true);
+
+  const requested: string[] = [];
+  page.on("request", (request) => {
+    if (/\/assets\/changelog-[^/]+\.json$/.test(request.url())) requested.push(request.url());
+  });
+  await page.reload();
+  const rows = page.locator(".dd-changelog > li");
+  await expect(rows).toHaveCount(1);
+  expect(requested).toEqual([]);
+
+  await page.locator('[data-dd-action="historia-zmian"]').click();
+  await expect.poll(() => rows.count()).toBeGreaterThan(1);
+  expect(requested).toHaveLength(1);
+});
+
 // The control for the test above: the same steps with the worker blocked must find no game.
 test.describe("without the service worker", () => {
   test.use({ serviceWorkers: "block" });
