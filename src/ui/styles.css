@@ -1146,7 +1146,7 @@ button.dd-player-tile:hover {
 
 .dd-offer-clock span {
   margin-top: 1px;
-  color: var(--text-faint);
+  color: var(--text-meta);
   font-size: 10px;
   font-weight: 700;
   line-height: 1;
@@ -1319,7 +1319,7 @@ button.dd-player-tile:hover {
 
 .dd-offer-rating > .dd-offer-rating-label {
   grid-area: 1 / 1;
-  color: var(--text-label);
+  color: var(--text-caption);
   font-size: 10.5px;
 }
 
@@ -1357,7 +1357,7 @@ button.dd-player-tile:hover {
 
 .dd-offer-club {
   margin: 1px 0 0;
-  color: var(--text-label);
+  color: var(--text-caption);
   font-size: 12.5px;
 }
 
@@ -1475,7 +1475,7 @@ button.dd-player-tile:hover {
 
 .dd-offer-effects span {
   margin-top: 1px;
-  color: var(--text-label);
+  color: var(--text-meta);
   font-size: 10px;
   line-height: 1.35;
 }
@@ -1603,6 +1603,18 @@ button.dd-player-tile:hover {
 
 .dd-offer-position-tiles .dd-player-tile {
   width: 78px;
+}
+
+/* Quiet text that the squad drawer shares, darkened on the offer card only:
+   the lightest token that reaches 4.5:1 on white. Ages and the marks beside
+   them and beside a rating keep their grey. */
+.dd-offer-card .dd-offer-section-label,
+.dd-offer-card .dd-player-position,
+.dd-offer-card .dd-player-bench,
+.dd-offer-card .dd-player-rating.is-expiring strong,
+.dd-offer-card .dd-metric-separator,
+.dd-offer-card .dd-rail-end {
+  color: var(--text-caption);
 }
 
 .dd-analyst-lines {
