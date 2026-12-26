@@ -304,21 +304,6 @@ body {
   vertical-align: -0.19em;
 }
 
-.dd-h {
-  margin: 16px 0 6px;
-  color: var(--text-primary);
-  font-size: 16px;
-  font-weight: 800;
-  letter-spacing: -0.01em;
-}
-
-.dd-box {
-  margin-bottom: 10px;
-  padding: 12px;
-  border: 1px solid var(--border-card);
-  background: var(--surface-panel);
-}
-
 .dd-btn {
   display: block;
   width: 100%;
@@ -340,38 +325,6 @@ body {
   border-color: var(--meaning-positive);
   background: var(--meaning-positive);
   color: var(--text-on-emphasis);
-}
-
-.dd-btn.targ {
-  border-left-color: var(--meaning-warning);
-}
-
-.dd-btn.czas {
-  border-left-color: var(--meaning-negative);
-}
-
-.dd-btn.pas {
-  border-left-color: var(--border-control);
-  color: var(--text-secondary);
-}
-
-.dd-btn:disabled {
-  opacity: 0.32;
-  cursor: default;
-}
-
-.dd-btn .sub {
-  display: block;
-  margin-top: 3px;
-  color: var(--text-secondary);
-  font-size: 10px;
-  font-weight: 400;
-  letter-spacing: 0;
-  text-transform: none;
-}
-
-.dd-btn.tak .sub {
-  color: var(--surface-inset);
 }
 
 .dd-btn:focus-visible,
@@ -910,67 +863,6 @@ button.dd-player-tile:hover {
   color: var(--meaning-positive);
 }
 
-.dd-fin {
-  display: flex;
-  justify-content: space-between;
-  padding: 6px 0;
-  border-bottom: 1px solid var(--border-subtle);
-  font-size: 12px;
-}
-
-.dd-rynek {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 4px;
-}
-
-.dd-rk {
-  padding: 4px 2px;
-  background: var(--surface-inset);
-  font-size: 11px;
-  text-align: center;
-}
-
-.dd-rk span {
-  display: block;
-  font-size: 14px;
-  font-weight: 800;
-}
-
-.dd-raport {
-  margin-top: 10px;
-  padding-top: 8px;
-  border-top: 1px solid var(--border-subtle);
-}
-
-.dd-raport div {
-  color: var(--text-secondary);
-  font-size: 12px;
-  line-height: 1.5;
-}
-
-.dd-raport div.stat::before {
-  color: var(--text-label);
-  content: "› ";
-}
-
-.dd-tab {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 12px;
-}
-
-.dd-tab td {
-  padding: 3px 4px;
-  border-bottom: 1px solid var(--border-subtle);
-}
-
-.dd-tab tr.ja td {
-  background: var(--surface-inset);
-  color: var(--meaning-positive);
-  font-weight: 800;
-}
-
 .dd-timer {
   height: 4px;
   margin-top: 10px;
@@ -986,51 +878,6 @@ button.dd-player-tile:hover {
 
 .dd-timer.napiete i {
   background: var(--meaning-negative);
-}
-
-.dd-mini {
-  color: var(--text-secondary);
-  font-size: 11px;
-  letter-spacing: 0;
-}
-
-.dd-news {
-  margin: 8px 0;
-  padding: 6px 0 6px 10px;
-  border-left: 3px solid var(--border-card);
-  color: var(--text-secondary);
-  font-size: 13px;
-}
-
-.dd-duza {
-  color: var(--text-primary);
-  font-size: 32px;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-}
-
-.dd-cyj {
-  color: var(--text-primary);
-}
-
-.dd-zol {
-  color: var(--meaning-warning);
-}
-
-.dd-zie {
-  color: var(--meaning-positive);
-}
-
-.dd-cze {
-  color: var(--meaning-negative);
-}
-
-.dd-sza {
-  color: var(--text-secondary);
-}
-
-.dd-fiolet {
-  color: var(--meaning-negative);
 }
 
 .dd-offer-content {
@@ -1599,47 +1446,6 @@ button.dd-player-tile:hover {
 .dd-offer-card .dd-metric-separator,
 .dd-offer-card .dd-rail-end {
   color: var(--text-caption);
-}
-
-.dd-analyst-lines {
-  margin-top: 7px;
-  color: var(--text-secondary);
-  font-size: 12.5px;
-  line-height: 1.45;
-}
-
-.dd-percentile-context {
-  margin: 1px 0 0;
-  color: var(--text-faint);
-  font-size: 10px;
-  line-height: 1.35;
-  text-align: right;
-}
-
-.dd-analyst-lines strong {
-  color: var(--text-primary);
-  font-weight: 700;
-}
-
-.dd-analyst-lines p,
-.dd-sample,
-.dd-sample-warning {
-  margin: 0;
-}
-
-.dd-analyst-lines p + p {
-  margin-top: 4px;
-}
-
-.dd-sample,
-.dd-sample-warning {
-  margin-top: 6px;
-  color: var(--text-caption);
-  font-size: 11.5px;
-}
-
-.dd-sample-warning {
-  color: var(--meaning-warning);
 }
 
 /* Staff assessment section */
@@ -2399,13 +2205,8 @@ button.dd-player-tile:hover {
   color: var(--meaning-negative);
 }
 
-.dd-summary-list dd.is-warning,
 .dd-player-reveals strong.is-warning {
   color: var(--meaning-warning);
-}
-
-.dd-summary-list dd.is-muted {
-  color: var(--text-muted);
 }
 
 .dd-league-table {

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-type SummaryTone = "positive" | "negative" | "warning" | "muted";
+type SummaryTone = "positive" | "negative";
 
 /**
  * A row is either toned or emphasised, never both.
