@@ -19,9 +19,8 @@ import { describe, expect, it } from "vitest";
  * and that was left standing on purpose: every value that clears 4.5:1 sits
  * at or below 54.4% lightness, so meeting it would collapse faint, label,
  * muted and caption into one shade next to --text-meta and flatten the four
- * levels of quiet the design is built on. The palette is being reworked in
- * the UI redesign and the decision belongs there, with the whole screen in
- * view rather than one failing token at a time.
+ * levels of quiet the design is built on. Changing that means rethinking the
+ * whole tile, not one failing token at a time.
  *
  * Until then: these numbers may go up, never down. A drop is a regression and
  * fails here; an improvement fails here too, and is meant to - it asks
