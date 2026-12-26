@@ -18,11 +18,15 @@ import {
   annualForecast,
   annualForecastBreakdown,
   calculateSeasonRevenue,
+  freezeSeasonForecast,
   initialClubBudget,
   maxOrdinaryBudget,
   scaledRecurringRevenue,
   transferBudgetChange,
 } from "../../src/logic/finance";
+import { expectedPlace } from "../../src/logic/expected-points";
+import { leagueRatings } from "../../src/logic/league-ratings";
+import { formationOf } from "../../src/logic/squad";
 import { openingBudget, openingBudgetComponentsForClub } from "../../src/logic/opening-budget";
 import { gameReducer } from "../../src/logic/game-reducer";
 import { initialState } from "../../src/logic/game-state";
@@ -164,6 +168,15 @@ describe("initialClubBudget", () => {
     }
   });
 
+  test("the ordinary ceiling is a share of the recurring revenue", () => {
+    for (const club of CLUBS) {
+      expect(maxOrdinaryBudget(club.clubId) / scaledRecurringRevenue(club.clubId)).toBeCloseTo(
+        MAX_BUDGET_SHARE,
+        12
+      );
+    }
+  });
+
   test("MAX_BUDGET_SHARE is still the stated ceiling", () => {
     expect(MAX_BUDGET_SHARE).toBeGreaterThan(MIN_BUDGET_SHARE);
     // And the live share sits under it, which is what makes the claim above
@@ -190,6 +203,36 @@ describe("the first season replays the real 2026/27 berths", () => {
 
     expect(state.europeanCup).toBeNull();
     expect(state.seasonForecastEuropeanIncome).toBe(0);
+  });
+});
+
+describe("freezeSeasonForecast", () => {
+  // Every club, because the place is a rank: counting a club as its own rival
+  // only moves some of them.
+  test.each(CLUBS)("ranks $shortName against the other seventeen, never against itself", (club) => {
+    const state = start(club.clubId, 0x5eed0001);
+    const formation = formationOf(state);
+    const ratings = leagueRatings(
+      state.kadra,
+      state.europeanCup,
+      club.shortName,
+      formation,
+      state.membership
+    );
+    const rivals = [...ratings]
+      .filter(([name]) => name !== club.shortName)
+      .map(([, rating]) => rating);
+    expect(rivals).toHaveLength(17);
+
+    const forecast = freezeSeasonForecast({
+      squad: state.kadra,
+      cup: state.europeanCup,
+      clubShortName: club.shortName,
+      formation,
+      membership: state.membership,
+    });
+
+    expect(forecast.expectedPlace).toBe(expectedPlace(ratings.get(club.shortName)!, rivals));
   });
 });
 
@@ -311,6 +354,19 @@ describe("the season forecast is frozen", () => {
         (totalPayroll(state.kadra) + KOSZTY_STALE),
       12
     );
+  });
+});
+
+describe("annualForecast", () => {
+  test("counts the frozen European income as income", () => {
+    const state = start("widzew-lodz", 0x5eed0001);
+    const withIncome = (europeanIncome: number): number =>
+      annualForecast({
+        clubId: "widzew-lodz",
+        squad: state.kadra,
+        forecast: { expectedPlace: 6, europeanIncome },
+      });
+    expect(withIncome(2.5) - withIncome(0)).toBeCloseTo(2.5, 12);
   });
 });
 

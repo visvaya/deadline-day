@@ -19,6 +19,7 @@ import type {
 import {
   createStaffAssessment,
   observedSeasons,
+  rememberSquad,
   staffMemoOf,
   staffOutlookBoundaryReason,
   staffOutlookFromOvr,
@@ -32,6 +33,7 @@ const STEP: Record<StaffOutlook, number> = {
   leadingLeague: 2,
   aboveLeague: 3,
 };
+const OUTLOOKS = ["limited", "leagueLevel", "leadingLeague", "aboveLeague"] as const;
 const LADDER: Record<StaffConfidence, number> = { low: 0, medium: 1, high: 2 };
 
 const player = (overrides: Partial<Player>): Player => ({
@@ -296,6 +298,103 @@ describe("rising confidence", () => {
     }
   });
 
+  test("a re-read hands back the remembered report whatever a fresh draw would say", () => {
+    for (const subject of youngPlayers(100)) {
+      for (const outlook of OUTLOOKS) {
+        for (const seasonsObserved of [1, 3]) {
+          const memo = { season: 3, outlook, confidence: "low", seasonsObserved } as const;
+          expect(
+            createStaffAssessment(subject, { season: 3, window: "winter" }, "coach", memo)
+          ).toEqual({
+            source: "coach",
+            focus: "potential",
+            outlook,
+            confidence: "low",
+            isFirstObservation: seasonsObserved === 1,
+          });
+        }
+      }
+    }
+  });
+
+  test("a remembered forecast of this season does not outlive the peak", () => {
+    const poz: PositionCode = "ŚP";
+    const atPeak = player({ poz, wiek: AGE_PROFILES[poz].peakStart, ovr: 66 });
+    const memo = {
+      season: 5,
+      outlook: "aboveLeague",
+      confidence: "medium",
+      seasonsObserved: 2,
+    } as const;
+
+    const report = createStaffAssessment(atPeak, { season: 5, window: "winter" }, "coach", memo);
+
+    expect(report).toMatchObject({
+      focus: "current",
+      outlook: "leagueLevel",
+      confidence: "high",
+      isFirstObservation: false,
+    });
+  });
+
+  test.each([
+    ["current", player({ wiek: AGE_PROFILES["ŚP"].peakStart, ovr: 66 })],
+    ["guaranteed potential", playerOneSeasonBeforePeakWithSingleBandRange()],
+  ])("a %s report is a first observation only without a memo", (_label, subject) => {
+    const first = createStaffAssessment(subject, { season: 1, window: "summer" }, "coach", null);
+    const second = createStaffAssessment(
+      subject,
+      { season: 2, window: "summer" },
+      "coach",
+      staffMemoOf(first, 1, null)
+    );
+
+    expect(first.isFirstObservation).toBe(true);
+    expect(second.isFirstObservation).toBe(false);
+  });
+
+  test("tenure opens the guarantee in the third observed season, not before or after", () => {
+    const subject = player({ id: "tenure-edge", wiek: 20, ovr: 64, sufit: 65 });
+    const confidenceAfter = (seasonsObserved: number): StaffConfidence =>
+      createStaffAssessment(subject, { season: 4, window: "summer" }, "coach", {
+        season: 3,
+        outlook: "leagueLevel",
+        confidence: "low",
+        seasonsObserved,
+      }).confidence;
+
+    expect(confidenceAfter(1)).not.toBe("high");
+    expect(confidenceAfter(2)).toBe("high");
+  });
+
+  test("a memo from a later season never shortens the observation", () => {
+    const memo = {
+      season: 4,
+      outlook: "leagueLevel",
+      confidence: "low",
+      seasonsObserved: 3,
+    } as const;
+    expect(observedSeasons(memo, 3)).toBe(3);
+  });
+
+  test("no unguaranteed report claims less than the visible OVR", () => {
+    // OVR 71 sits on the lower edge of its band and the range straddles it, so
+    // only the floor can lift these draws: the guarantee never applies.
+    const subject = player({ ovr: 71, sufit: 71, wiek: 20 });
+    const range = peakOvrRange(subject);
+    expect(staffOutlookFromOvr(range.minOvr)).not.toBe(staffOutlookFromOvr(range.maxOvr));
+
+    for (let i = 0; i < 200; i += 1) {
+      const report = createStaffAssessment(
+        { ...subject, id: `floor-${i}` },
+        { season: 1, window: "summer" },
+        "coach",
+        null
+      );
+      expect(STEP[report.outlook]).toBeGreaterThanOrEqual(STEP.leadingLeague);
+    }
+  });
+
   test("the first observation is flagged for the first season only", () => {
     const subject = youngPlayerWithRoomBelowCeiling();
     const first = createStaffAssessment(subject, { season: 1, window: "summer" }, "coach", null);
@@ -338,6 +437,117 @@ describe("NO_HIGH_CONFIDENCE_ODDS", () => {
   });
 });
 
+/**
+ * How wide the observation noise is, by seasons left before the peak.
+ *
+ * With `sufit` equal to `ovr` there is no growth to project, so the interval a
+ * "medium" report draws from is centred on the visible OVR and its width is
+ * the noise alone: 56 pp times the scale. The expected shares are that
+ * interval's overlap with the bands from "leadingLeague" (60) and
+ * "aboveLeague" (80) up, worked out by hand.
+ */
+describe("observation noise narrows towards the peak", () => {
+  const mediumReports = (subject: Player): StaffOutlook[] =>
+    Array.from({ length: 10_000 }, (_, i) =>
+      createStaffAssessment(
+        { ...subject, id: `noise-${subject.wiek}-${i}` },
+        { season: 1, window: "summer" },
+        "coach",
+        null
+      )
+    )
+      .filter((report) => report.confidence === "medium")
+      .map((report) => report.outlook);
+
+  const shareFrom = (outlooks: readonly StaffOutlook[], lowest: StaffOutlook): number =>
+    outlooks.filter((outlook) => STEP[outlook] >= STEP[lowest]).length / outlooks.length;
+
+  // Base percentile 40 (OVR 66): 40 +/- 56 * scale, cut at 3 and 99.
+  test.each([
+    { years: 2, scale: 0.62, leading: 0.212, above: 0 },
+    { years: 3, scale: 0.62, leading: 0.212, above: 0 },
+    { years: 4, scale: 0.85, leading: 0.326, above: 0.09 },
+    { years: 5, scale: 0.85, leading: 0.326, above: 0.09 },
+    { years: 6, scale: 1, leading: 0.387, above: 0.172 },
+  ])("$years seasons out the radius is scaled by $scale", ({ years, leading, above }) => {
+    const wiek = AGE_PROFILES["ŚP"].peakStart - years;
+    const outlooks = mediumReports(player({ wiek, ovr: 66, sufit: 66 }));
+
+    expect(Math.abs(shareFrom(outlooks, "leadingLeague") - leading)).toBeLessThan(0.03);
+    expect(Math.abs(shareFrom(outlooks, "aboveLeague") - above)).toBeLessThan(0.03);
+  });
+
+  test("the projection uses the position's own peak", () => {
+    // A keeper of 25 has one growth season left (58 -> about 68), which puts
+    // the whole interval above "limited". On the default profile he would have
+    // none, and most draws would land there.
+    const outlooks = mediumReports(player({ poz: "BR", wiek: 25, ovr: 58, sufit: 88 }));
+    expect(outlooks).not.toContain("limited");
+  });
+});
+
+/**
+ * Both seeds are part of a running career: another stream name re-rolls every
+ * opinion the club has yet to form, which calls for a new ENGINE_REVISION.
+ */
+test("the confidence and outlook streams are pinned", () => {
+  const reports = youngPlayers(12).map((subject) => {
+    const { confidence, outlook } = createStaffAssessment(
+      subject,
+      { season: 1, window: "summer" },
+      "coach",
+      null
+    );
+    return `${confidence} ${outlook}`;
+  });
+  expect(reports).toEqual([
+    "low limited",
+    "low leagueLevel",
+    "low leagueLevel",
+    "medium limited",
+    "low leagueLevel",
+    "low limited",
+    "medium aboveLeague",
+    "low leadingLeague",
+    "low leagueLevel",
+    "medium leagueLevel",
+    "low leagueLevel",
+    "low leadingLeague",
+  ]);
+});
+
+describe("rememberSquad", () => {
+  const subject = player({ id: "kept", wiek: AGE_PROFILES["ŚP"].peakStart, ovr: 66 });
+
+  test("keeps this season's entry verbatim, so a signing inherits the card's verdict", () => {
+    const entry = {
+      season: 2,
+      outlook: "aboveLeague",
+      confidence: "medium",
+      seasonsObserved: 1,
+    } as const;
+    expect(rememberSquad({ [subject.id]: entry }, [subject], 2)).toEqual({ [subject.id]: entry });
+  });
+
+  test("writes the report of the season it is asked about and forgets who left", () => {
+    const squad = youngPlayers(50);
+    const before = rememberSquad({}, [...squad, subject], 1);
+    const after = rememberSquad(before, squad, 2);
+
+    expect(Object.keys(after)).toHaveLength(squad.length);
+    for (const member of squad) {
+      const previous = before[member.id]!;
+      const report = createStaffAssessment(
+        member,
+        { season: 2, window: "summer" },
+        "coach",
+        previous
+      );
+      expect(after[member.id]).toEqual(staffMemoOf(report, 2, previous));
+    }
+  });
+});
+
 describe("staffOutlookBoundaryReason", () => {
   const high = (focus: "current" | "potential", outlook: StaffOutlook) =>
     ({ confidence: "high", focus, outlook }) as const;
@@ -355,6 +565,10 @@ describe("staffOutlookBoundaryReason", () => {
 
   test("a current report away from a boundary warns about nothing", () => {
     expect(staffOutlookBoundaryReason(high("current", staffOutlookFromOvr(67)), 67)).toBeNull();
+  });
+
+  test("a current report that no longer matches the visible OVR warns about nothing", () => {
+    expect(staffOutlookBoundaryReason(high("current", "aboveLeague"), 62)).toBeNull();
   });
 
   test("a potential report warns only when the floor itself is about to rise", () => {
