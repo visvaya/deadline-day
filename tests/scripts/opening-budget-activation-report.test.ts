@@ -146,7 +146,7 @@ describe("partial mode", () => {
   it("marks the gates it could not ask as notMeasured, never as passed", () => {
     const summary = partial();
     expect(summary.mode).toBe("partial");
-    const rng = summary.gates.find((gate) => gate.name === "atrybucja RNG");
+    const rng = summary.gates.find((gate) => gate.name === "RNG attribution");
     expect(rng?.status).toBe("notMeasured");
     expect(summary.rng).toBeNull();
     expect(summary.squadValue).toBeNull();
@@ -154,7 +154,7 @@ describe("partial mode", () => {
 
   it("still answers the questions the control run can answer", () => {
     const summary = partial();
-    for (const name of ["skala pieniądza", "dryf gotówki", "grywalność", "podłoga"]) {
+    for (const name of ["money scale", "cash drift", "playability", "floor"]) {
       expect(summary.gates.find((gate) => gate.name === name)?.status).not.toBe("notMeasured");
     }
     expect(summary.moneyScale.balanceMedianOfClubMedians).toBe(0);
@@ -190,18 +190,18 @@ describe("partial mode", () => {
   it("writes a markdown note that names each gate and its verdict", () => {
     const md = renderMarkdown(partial());
     for (const name of [
-      "skala pieniądza",
-      "dryf gotówki",
-      "grywalność",
-      "podłoga",
-      "jednostki gotówki",
-      "atrybucja RNG",
+      "money scale",
+      "cash drift",
+      "playability",
+      "floor",
+      "cash units",
+      "RNG attribution",
     ]) {
       expect(md).toContain(name);
     }
-    expect(md).toContain("niezmierzone");
-    expect(md).toContain("Kluby z klasą wsparcia");
-    expect(md).toContain("Startowi uczestnicy Europy");
+    expect(md).toContain("not measured");
+    expect(md).toContain("Clubs with a backer tier");
+    expect(md).toContain("Starting European entrants");
     expect(existsSync(baselinePath)).toBe(true);
   });
 });
@@ -215,7 +215,7 @@ describe("full mode", () => {
       baselinePath,
       matrix: MATRIX,
     });
-    const rng = summary.gates.find((gate) => gate.name === "atrybucja RNG");
+    const rng = summary.gates.find((gate) => gate.name === "RNG attribution");
     // Paired against itself, so every career is identical - which is exactly
     // what the gate should call a pass.
     expect(rng?.status).toBe("passed");

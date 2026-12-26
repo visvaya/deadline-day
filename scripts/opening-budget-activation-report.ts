@@ -97,24 +97,24 @@ const VALUELESS_FLAGS = ["--require-feasible", "--help"];
 
 const HELP = `pnpm audit:opening-budget-activation --control-raw <csv> --control-seasons <csv> --baseline <json> [...]
 
-Sprawdza aktywowany budżet pierwszego okna i stopę reinwestycji wobec sześciu
-bramek planu z 2026-09-12. Niczego nie symuluje: czyta zapisane dumpy.
+Checks the activated first-window budget and reinvestment rate against the six
+gates of the plan of 2026-09-12. Simulates nothing: reads saved dumps.
 
-  --control-raw <csv>       wiersze karier przebiegu --finance-control (wymagane)
-  --control-seasons <csv>   wiersze sezonowe tego samego przebiegu (wymagane)
-  --active-raw <csv>        wiersze karier przebiegu aktywnego (tryb pełny)
-  --active-seasons <csv>    wiersze sezonowe przebiegu aktywnego (tryb pełny)
-  --preactivation-rng <json>  przypięty snapshot sprzed aktywacji (tryb pełny)
-  --baseline <json>         przypięte iloczyny dziedzictwa (wymagane)
-  --json <plik>, --md <plik>
-  --require-feasible        wymaga kompletu wejść i sześciu rozstrzygniętych bramek
+  --control-raw <csv>       career rows of the --finance-control run (required)
+  --control-seasons <csv>   season rows of the same run (required)
+  --active-raw <csv>        career rows of the active run (full mode)
+  --active-seasons <csv>    season rows of the active run (full mode)
+  --preactivation-rng <json>  pinned snapshot from before activation (full mode)
+  --baseline <json>         pinned legacy products (required)
+  --json <file>, --md <file>
+  --require-feasible        requires all inputs and six settled gates
 
-Tryb częściowy (bez --active-* i --preactivation-rng) liczy wyłącznie metryki
-dostępne z przebiegu kontrolnego; brakujące bramki są \`notMeasured\`, nigdy
-\`passed\`.
+Partial mode (without --active-* and --preactivation-rng) computes only the
+metrics available from the control run; the missing gates are \`notMeasured\`,
+never \`passed\`.
 
-Kody wyjścia: 0 pomiar wykonany, 1 błąd wejścia lub niekompletny pomiar pod
---require-feasible, 2 niespełniona bramka pod --require-feasible.`;
+Exit codes: 0 measurement done, 1 input error or incomplete measurement under
+--require-feasible, 2 a gate not met under --require-feasible.`;
 
 const sha256Of = (path: string): string =>
   createHash("sha256").update(readFileSync(path)).digest("hex");
@@ -327,37 +327,37 @@ const buildSummary = (input: {
 
   const gates: Gate[] = [
     {
-      name: "skala pieniądza",
+      name: "money scale",
       status: scale.withinTolerance ? "passed" : "failed",
-      detail: `mediana klubowych median bilansu ${pl(scale.balanceMedianOfClubMedians, 4)} mln, tolerancja ±${pl(MONEY_SCALE_TOLERANCE)}`,
+      detail: `median of the club median balances ${pl(scale.balanceMedianOfClubMedians, 4)} million, tolerance ±${pl(MONEY_SCALE_TOLERANCE)}`,
     },
     {
-      name: "dryf gotówki",
+      name: "cash drift",
       status: drift.every((row) => row.withinTolerance) ? "passed" : "failed",
-      detail: `${drift.filter((row) => row.withinTolerance).length}/${drift.length} klubów w granicy ${pl(CASH_DRIFT_TOLERANCE)} mln wobec sum(prognoza × ${pl(BOARD_REINVESTMENT_RATE)})`,
+      detail: `${drift.filter((row) => row.withinTolerance).length}/${drift.length} clubs within ${pl(CASH_DRIFT_TOLERANCE)} million of sum(forecast × ${pl(BOARD_REINVESTMENT_RATE)})`,
     },
     {
-      name: "grywalność",
+      name: "playability",
       status: playabilityRows.every((row) => row.affordable) ? "passed" : "failed",
-      detail: `${playabilityRows.filter((row) => row.affordable).length}/${playabilityRows.length} klubów stać na reprezentatywne wzmocnienie z pierwszym rokiem płacy`,
+      detail: `${playabilityRows.filter((row) => row.affordable).length}/${playabilityRows.length} clubs can afford a representative upgrade with the first year of wage`,
     },
     {
-      name: "podłoga",
+      name: "floor",
       status: clubsOnFloor.length === EXPECTED_FLOOR_CLUBS ? "passed" : "failed",
-      detail: `MIN_INITIAL_BUDGET wiąże u ${clubsOnFloor.length} klubów, oczekiwano ${EXPECTED_FLOOR_CLUBS} (${clubsOnFloor.map((row) => row.clubShortName).join(", ")})`,
+      detail: `MIN_INITIAL_BUDGET binds at ${clubsOnFloor.length} clubs, expected ${EXPECTED_FLOOR_CLUBS} (${clubsOnFloor.map((row) => row.clubShortName).join(", ")})`,
     },
     {
-      name: "jednostki gotówki",
+      name: "cash units",
       status: verdictUnit.withinTolerance && legacyUnitCash.withinTolerance ? "passed" : "failed",
-      detail: `VERDICT_KASA błąd ${pl(verdictUnit.relativeError * 100, 2)}%, LEGACY_KASA błąd ${pl(legacyUnitCash.relativeError * 100, 2)}%, tolerancja ±${pl(LEGACY_TOLERANCE * 100)}%`,
+      detail: `VERDICT_KASA error ${pl(verdictUnit.relativeError * 100, 2)}%, LEGACY_KASA error ${pl(legacyUnitCash.relativeError * 100, 2)}%, tolerance ±${pl(LEGACY_TOLERANCE * 100)}%`,
     },
     {
-      name: "atrybucja RNG",
+      name: "RNG attribution",
       status: rng === null ? "notMeasured" : rng.attribution.allAttributed ? "passed" : "failed",
       detail:
         rng === null
-          ? "brak --preactivation-rng: pomiar niewykonany"
-          : `${rng.attribution.identicalDraws} identycznych, ${rng.attribution.explainedByVerdictClass} przypisanych klasie werdyktu, ${rng.attribution.unexplainedDrawCount} nieprzypisanych`,
+          ? "no --preactivation-rng: measurement not made"
+          : `${rng.attribution.identicalDraws} identical, ${rng.attribution.explainedByVerdictClass} attributed to the verdict class, ${rng.attribution.unexplainedDrawCount} unattributed`,
     },
   ];
 
@@ -445,41 +445,41 @@ const buildSummary = (input: {
 };
 
 const gateMark = (gate: Gate): string =>
-  gate.status === "passed" ? "tak" : gate.status === "failed" ? "NIE" : "niezmierzone";
+  gate.status === "passed" ? "yes" : gate.status === "failed" ? "NO" : "not measured";
 
 const renderMarkdown = (summary: Summary): string => {
   const lines: string[] = [];
-  lines.push("# Aktywacja budżetu pierwszego okna i reinwestycji — pomiar kontrolny");
+  lines.push("# Activation of the first-window budget and reinvestment – control measurement");
   lines.push("");
   lines.push(
-    `Wygenerowane przez \`pnpm audit:opening-budget-activation\`, silnik \`${summary.engineRevision}\`, tryb **${summary.mode === "full" ? "pełny" : "częściowy"}**.`
+    `Generated by \`pnpm audit:opening-budget-activation\`, engine \`${summary.engineRevision}\`, mode **${summary.mode === "full" ? "full" : "partial"}**.`
   );
   lines.push(
-    "Nic tu nie jest ponownie symulowane: każda liczba pochodzi z zapisanego pliku albo z modułu, który czyta sama gra."
+    "Nothing here is simulated again: every number comes from a saved file or from a module that the game itself reads."
   );
   lines.push("");
 
-  lines.push("## Bramki");
+  lines.push("## Gates");
   lines.push("");
-  lines.push("| bramka | wynik | szczegóły |");
+  lines.push("| gate | result | details |");
   lines.push("| --- | --- | --- |");
   for (const gate of summary.gates) {
     lines.push(`| ${gate.name} | ${gateMark(gate)} | ${gate.detail} |`);
   }
   lines.push("");
 
-  lines.push("## Wdrożone wartości");
+  lines.push("## Deployed values");
   lines.push("");
-  lines.push("| stała | wartość |");
+  lines.push("| constant | value |");
   lines.push("| --- | ---: |");
   for (const [name, value] of Object.entries(summary.constants)) {
     lines.push(`| \`${name}\` | ${value} |`);
   }
   lines.push("");
 
-  lines.push("## Budżety pierwszego okna");
+  lines.push("## First-window budgets");
   lines.push("");
-  lines.push("| klub | budżet | koszt wzmocnienia | stać |");
+  lines.push("| club | budget | upgrade cost | affordable |");
   lines.push("| --- | ---: | ---: | --- |");
   // The affordability column is the GATE's own answer, not a second
   // comparison written out here. Both sides are taken to the two decimals the
@@ -488,105 +488,109 @@ const renderMarkdown = (summary: Summary): string => {
   const affordable = new Map(summary.playability.map((row) => [row.clubShortName, row.affordable]));
   for (const row of summary.budgets) {
     lines.push(
-      `| ${row.clubShortName} | ${pl(row.budget, 3)} | ${pl(row.cost, 3)} | ${affordable.get(row.clubShortName) ? "tak" : "NIE"} |`
+      `| ${row.clubShortName} | ${pl(row.budget, 3)} | ${pl(row.cost, 3)} | ${affordable.get(row.clubShortName) ? "yes" : "NO"} |`
     );
   }
   lines.push("");
   lines.push(
-    `Podłoga \`MIN_INITIAL_BUDGET\` wiąże u ${summary.clubsOnFloor.length} klubów: ${summary.clubsOnFloor.join(", ") || "—"}.`
+    `The \`MIN_INITIAL_BUDGET\` floor binds at ${summary.clubsOnFloor.length} clubs: ${summary.clubsOnFloor.join(", ") || "–"}.`
   );
   lines.push("");
 
-  lines.push("## Kluby z klasą wsparcia");
+  lines.push("## Clubs with a backer tier");
   lines.push("");
-  lines.push(
-    "| klub | budżet | ma podłogę wsparcia | wsparcie wiąże | podłoga bezwzględna wiąże |"
-  );
+  lines.push("| club | budget | has a backer floor | backing binds | absolute floor binds |");
   lines.push("| --- | ---: | --- | --- | --- |");
-  const yesNo = (value: boolean | null): string => (value === null ? "—" : value ? "tak" : "nie");
+  const yesNo = (value: boolean | null): string => (value === null ? "–" : value ? "yes" : "no");
   for (const row of summary.backedClubs) {
     lines.push(
-      `| ${row.clubShortName} | ${row.budget === null ? "—" : pl(row.budget, 3)} | ${yesNo(row.hasBackerFloor)} | ${yesNo(row.backerFloorBinds)} | ${yesNo(row.absoluteFloorBinds)} |`
+      `| ${row.clubShortName} | ${row.budget === null ? "–" : pl(row.budget, 3)} | ${yesNo(row.hasBackerFloor)} | ${yesNo(row.backerFloorBinds)} | ${yesNo(row.absoluteFloorBinds)} |`
     );
   }
   lines.push("");
 
-  lines.push("## Startowi uczestnicy Europy");
+  lines.push("## Starting European entrants");
   lines.push("");
-  lines.push("| klub | budżet | mediana bilansu sezonu | mediana zmiany budżetu |");
+  lines.push("| club | budget | median season balance | median budget change |");
   lines.push("| --- | ---: | ---: | ---: |");
   for (const row of summary.europeanStarters) {
     lines.push(
-      `| ${row.clubShortName} | ${row.budget === null ? "—" : pl(row.budget, 3)} | ${row.medianSeasonBalance === null ? "—" : pl(row.medianSeasonBalance, 3)} | ${row.medianBudgetChange === null ? "—" : pl(row.medianBudgetChange, 3)} |`
+      `| ${row.clubShortName} | ${row.budget === null ? "–" : pl(row.budget, 3)} | ${row.medianSeasonBalance === null ? "–" : pl(row.medianSeasonBalance, 3)} | ${row.medianBudgetChange === null ? "–" : pl(row.medianBudgetChange, 3)} |`
     );
   }
   lines.push("");
 
-  lines.push("## Jednostki gotówki");
+  lines.push("## Cash units");
   lines.push("");
   lines.push(
-    `Historyczny iloczyn odczytany z baseline'u: **${summary.cashUnits.historicalProduct}**.`
+    `Historical product read from the baseline: **${summary.cashUnits.historicalProduct}**.`
   );
   lines.push("");
-  lines.push("| wielkość | nowa mediana | kandydat mnożnika | wpisana stała | iloczyn | błąd |");
+  lines.push(
+    "| quantity | new median | multiplier candidate | entered constant | product | error |"
+  );
   lines.push("| --- | ---: | ---: | ---: | ---: | ---: |");
   lines.push(
-    `| kasa przy werdykcie | ${summary.cashUnits.pooledMedianCashAtHandover} | ${summary.cashUnits.verdictKasaCandidate} | ${summary.constants.VERDICT_KASA} | ${summary.cashUnits.verdictUnit.rebuiltProduct} | ${pl(summary.cashUnits.verdictUnit.relativeError * 100, 2)}% |`
+    `| cash (\`kasa\`) at the verdict | ${summary.cashUnits.pooledMedianCashAtHandover} | ${summary.cashUnits.verdictKasaCandidate} | ${summary.constants.VERDICT_KASA} | ${summary.cashUnits.verdictUnit.rebuiltProduct} | ${pl(summary.cashUnits.verdictUnit.relativeError * 100, 2)}% |`
   );
   lines.push(
-    `| kasa po epilogu | ${summary.cashUnits.pooledMedianFinalCash} | ${summary.cashUnits.legacyKasaCandidate} | ${summary.constants.LEGACY_KASA} | ${summary.cashUnits.legacyUnit.rebuiltProduct} | ${pl(summary.cashUnits.legacyUnit.relativeError * 100, 2)}% |`
+    `| cash after the epilogue | ${summary.cashUnits.pooledMedianFinalCash} | ${summary.cashUnits.legacyKasaCandidate} | ${summary.constants.LEGACY_KASA} | ${summary.cashUnits.legacyUnit.rebuiltProduct} | ${pl(summary.cashUnits.legacyUnit.relativeError * 100, 2)}% |`
   );
   lines.push("");
 
   if (summary.squadValue === null) {
-    lines.push("Przesunięcie `wartoscKadryMoj` niezmierzone: przebieg aktywny nie został podany.");
+    lines.push(
+      "Shift of `wartoscKadryMoj` (value of the squad players signed by the user) not measured: the active run was not given."
+    );
   } else {
     lines.push(
-      `Przesunięcie \`wartoscKadryMoj\` (raportowane, nie bramkujące): nowa mediana ${summary.squadValue.pooledMedian}, iloczyn ${summary.squadValue.rebuiltProduct} wobec historycznego ${summary.squadValue.historicalProduct}, czyli ${pl(summary.squadValue.relativeShift * 100, 2)}%. \`LEGACY_WARTOSC_KADRY\` pozostaje bit-identyczne.`
+      `Shift of \`wartoscKadryMoj\` (value of the squad players signed by the user; reported, not a gate): new median ${summary.squadValue.pooledMedian}, product ${summary.squadValue.rebuiltProduct} against the historical ${summary.squadValue.historicalProduct}, that is ${pl(summary.squadValue.relativeShift * 100, 2)}%. \`LEGACY_WARTOSC_KADRY\` stays bit-identical.`
     );
   }
   lines.push("");
 
-  lines.push("## Dryf gotówki");
+  lines.push("## Cash drift");
   lines.push("");
-  lines.push("| klub | kariery | mediana rezyduum | w granicy |");
+  lines.push("| club | careers | median residual | within limit |");
   lines.push("| --- | ---: | ---: | --- |");
   for (const row of summary.cashDrift) {
     lines.push(
-      `| ${row.clubShortName} | ${row.careers} | ${pl(row.medianResidual, 3)} | ${row.withinTolerance ? "tak" : "NIE"} |`
+      `| ${row.clubShortName} | ${row.careers} | ${pl(row.medianResidual, 3)} | ${row.withinTolerance ? "yes" : "NO"} |`
     );
   }
   lines.push("");
 
-  lines.push("## Atrybucja RNG");
+  lines.push("## RNG attribution");
   lines.push("");
   if (summary.rng === null) {
-    lines.push("Niezmierzona: `--preactivation-rng` nie został podany.");
+    lines.push("Not measured: `--preactivation-rng` was not given.");
   } else {
     const a = summary.rng.attribution;
     lines.push(
-      `Snapshot \`${summary.rng.snapshot.path}\`, silnik \`${summary.rng.snapshot.engineVersion}\`, commit dumpów \`${summary.rng.snapshot.baseSha}\`, commit narzędzia \`${summary.rng.snapshot.toolSha}\`.`
+      `Snapshot \`${summary.rng.snapshot.path}\`, engine \`${summary.rng.snapshot.engineVersion}\`, dump commit \`${summary.rng.snapshot.baseSha}\`, tool commit \`${summary.rng.snapshot.toolSha}\`.`
     );
     lines.push("");
-    lines.push("| wielkość | liczba |");
+    lines.push("| quantity | count |");
     lines.push("| --- | ---: |");
-    lines.push(`| pary | ${a.pairs} |`);
-    lines.push(`| brak odpowiednika w snapshocie | ${a.missingBefore} |`);
-    lines.push(`| identyczne pola prewerdyktowe | ${a.identicalPrelude} |`);
-    lines.push(`| zmieniony składnik trofeów po epilogu | ${a.changedTrofea} |`);
-    lines.push(`| z tego bez zmiany klasy werdyktu | ${a.unexplainedTrofeaCount} |`);
-    lines.push(`| zmieniony pełny tytuł werdyktu | ${a.changedVerdictTitle} |`);
-    lines.push(`| zmieniona klasa losowania werdyktu | ${a.changedVerdictClass} |`);
-    lines.push(`| identyczny licznik losowań | ${a.identicalDraws} |`);
-    lines.push(`| różnica przypisana klasie werdyktu | ${a.explainedByVerdictClass} |`);
-    lines.push(`| różnica nieprzypisana | ${a.unexplainedDrawCount} |`);
-    lines.push(`| rozjazd liczby sezonów | ${a.seasonCountMismatchCount} |`);
-    lines.push(`| rozjazd bilansu albo wpływu pucharowego | ${a.seasonBalanceMismatchCount} |`);
-    lines.push(`| rozjazd sezonowego licznika losowań | ${a.seasonDrawMismatchCount} |`);
-    lines.push(`| zmienione pola prewerdyktowe | ${a.changedPreludeCount} |`);
+    lines.push(`| pairs | ${a.pairs} |`);
+    lines.push(`| no counterpart in the snapshot | ${a.missingBefore} |`);
+    lines.push(`| identical pre-verdict fields | ${a.identicalPrelude} |`);
+    lines.push(`| changed trophy component after the epilogue | ${a.changedTrofea} |`);
+    lines.push(`| of those without a change of verdict class | ${a.unexplainedTrofeaCount} |`);
+    lines.push(`| changed full verdict title | ${a.changedVerdictTitle} |`);
+    lines.push(`| changed verdict draw class | ${a.changedVerdictClass} |`);
+    lines.push(`| identical draw counter | ${a.identicalDraws} |`);
+    lines.push(`| difference attributed to the verdict class | ${a.explainedByVerdictClass} |`);
+    lines.push(`| unattributed difference | ${a.unexplainedDrawCount} |`);
+    lines.push(`| season count mismatch | ${a.seasonCountMismatchCount} |`);
+    lines.push(`| balance or cup income mismatch | ${a.seasonBalanceMismatchCount} |`);
+    lines.push(`| season draw counter mismatch | ${a.seasonDrawMismatchCount} |`);
+    lines.push(`| changed pre-verdict fields | ${a.changedPreludeCount} |`);
     if (a.unexplainedTrofea.length > 0) {
       lines.push("");
-      lines.push(`Trofea zmienione bez zmiany klasy werdyktu: ${a.unexplainedTrofea.join(", ")}.`);
+      lines.push(
+        `Trophies changed without a change of verdict class: ${a.unexplainedTrofea.join(", ")}.`
+      );
     }
     if (a.changedPrelude.length > 0) {
       lines.push("");
@@ -597,15 +601,15 @@ const renderMarkdown = (summary: Summary): string => {
     if (a.unexplainedDraws.length > 0) {
       lines.push("");
       lines.push(
-        `Nieprzypisane różnice (do dwudziestu): ${a.unexplainedDraws.map((row) => `${row.key} ${row.before}→${row.after}`).join(", ")}.`
+        `Unattributed differences (up to twenty): ${a.unexplainedDraws.map((row) => `${row.key} ${row.before}→${row.after}`).join(", ")}.`
       );
     }
   }
   lines.push("");
 
-  lines.push("## Artefakty");
+  lines.push("## Artefacts");
   lines.push("");
-  lines.push("| plik | wiersze | sha256 |");
+  lines.push("| file | rows | sha256 |");
   lines.push("| --- | ---: | --- |");
   for (const [name, value] of Object.entries(summary.artefacts)) {
     if (value === null || typeof value === "string") continue;
@@ -639,12 +643,12 @@ const main = (argv: readonly string[]): number => {
       preactivationRngPath === undefined)
   ) {
     console.error(
-      "--require-feasible wymaga --active-raw, --active-seasons i --preactivation-rng: niekompletny pomiar nie może przejść bramki"
+      "--require-feasible needs --active-raw, --active-seasons and --preactivation-rng: an incomplete measurement cannot pass the gate"
     );
     return 1;
   }
   if ((activeRawPath === undefined) !== (activeSeasonsPath === undefined)) {
-    throw new Error("--active-raw i --active-seasons idą razem albo wcale");
+    throw new Error("--active-raw and --active-seasons go together or not at all");
   }
 
   const summary = buildSummary({
@@ -662,7 +666,7 @@ const main = (argv: readonly string[]): number => {
   if (mdPath !== undefined) writeFileSync(mdPath, renderMarkdown(summary), "utf8");
 
   for (const gate of summary.gates) {
-    console.log(`${gate.name}: ${gateMark(gate)} — ${gate.detail}`);
+    console.log(`${gate.name}: ${gateMark(gate)} – ${gate.detail}`);
   }
 
   if (requireFeasible) {
