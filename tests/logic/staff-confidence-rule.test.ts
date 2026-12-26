@@ -441,14 +441,16 @@ describe("NO_HIGH_CONFIDENCE_ODDS", () => {
  * How wide the observation noise is, by seasons left before the peak.
  *
  * With `sufit` equal to `ovr` there is no growth to project, so the interval a
- * "medium" report draws from is centred on the visible OVR and its width is
- * the noise alone: 56 pp times the scale. The expected shares are that
- * interval's overlap with the bands from "leadingLeague" (60) and
- * "aboveLeague" (80) up, worked out by hand.
+ * report draws from is centred on the visible OVR and its width is the noise
+ * alone: 56 pp ("medium") or 96 pp ("low") times the scale. The expected
+ * shares are that interval's overlap with everything above 59 ("leadingLeague"
+ * and up) and above 79 ("aboveLeague"), worked out by hand.
  */
 describe("observation noise narrows towards the peak", () => {
-  const mediumReports = (subject: Player): StaffOutlook[] =>
-    Array.from({ length: 10_000 }, (_, i) =>
+  const TOLERANCE = 0.015;
+
+  const outlooksAt = (subject: Player, confidence: StaffConfidence): StaffOutlook[] =>
+    Array.from({ length: 40_000 }, (_, i) =>
       createStaffAssessment(
         { ...subject, id: `noise-${subject.wiek}-${i}` },
         { season: 1, window: "summer" },
@@ -456,33 +458,40 @@ describe("observation noise narrows towards the peak", () => {
         null
       )
     )
-      .filter((report) => report.confidence === "medium")
+      .filter((report) => report.confidence === confidence)
       .map((report) => report.outlook);
 
   const shareFrom = (outlooks: readonly StaffOutlook[], lowest: StaffOutlook): number =>
     outlooks.filter((outlook) => STEP[outlook] >= STEP[lowest]).length / outlooks.length;
 
-  // Base percentile 40 (OVR 66): 40 +/- 56 * scale, cut at 3 and 99.
+  // Base percentile 40 (OVR 66), cut at 3 and 99.
   test.each([
-    { years: 2, scale: 0.62, leading: 0.212, above: 0 },
-    { years: 3, scale: 0.62, leading: 0.212, above: 0 },
-    { years: 4, scale: 0.85, leading: 0.326, above: 0.09 },
-    { years: 5, scale: 0.85, leading: 0.326, above: 0.09 },
-    { years: 6, scale: 1, leading: 0.387, above: 0.172 },
-  ])("$years seasons out the radius is scaled by $scale", ({ years, leading, above }) => {
-    const wiek = AGE_PROFILES["ŚP"].peakStart - years;
-    const outlooks = mediumReports(player({ wiek, ovr: 66, sufit: 66 }));
+    { years: 2, confidence: "low", scale: 0.62, leading: 0.417, above: 0.208 },
+    { years: 2, confidence: "medium", scale: 0.62, leading: 0.226, above: 0 },
+    { years: 3, confidence: "medium", scale: 0.62, leading: 0.226, above: 0 },
+    { years: 4, confidence: "medium", scale: 0.85, leading: 0.338, above: 0.102 },
+    { years: 5, confidence: "medium", scale: 0.85, leading: 0.338, above: 0.102 },
+    { years: 6, confidence: "medium", scale: 1, leading: 0.398, above: 0.183 },
+  ] as const)(
+    "$years seasons out the $confidence radius is scaled by $scale",
+    ({ years, confidence, leading, above }) => {
+      const wiek = AGE_PROFILES["ŚP"].peakStart - years;
+      const outlooks = outlooksAt(player({ wiek, ovr: 66, sufit: 66 }), confidence);
 
-    expect(Math.abs(shareFrom(outlooks, "leadingLeague") - leading)).toBeLessThan(0.03);
-    expect(Math.abs(shareFrom(outlooks, "aboveLeague") - above)).toBeLessThan(0.03);
-  });
+      expect(Math.abs(shareFrom(outlooks, "leadingLeague") - leading)).toBeLessThan(TOLERANCE);
+      expect(Math.abs(shareFrom(outlooks, "aboveLeague") - above)).toBeLessThan(TOLERANCE);
+    }
+  );
 
-  test("the projection uses the position's own peak", () => {
-    // A keeper of 25 has one growth season left (58 -> about 68), which puts
-    // the whole interval above "limited". On the default profile he would have
-    // none, and most draws would land there.
-    const outlooks = mediumReports(player({ poz: "BR", wiek: 25, ovr: 58, sufit: 88 }));
+  test("one season out it is scaled by 0.4, around the peak of the player's own position", () => {
+    // A keeper of 25 has one growth season left (58 -> about 68, percentile
+    // 49), which puts the whole interval above "limited". On the default
+    // profile he would have none, and most draws would land there.
+    const outlooks = outlooksAt(player({ poz: "BR", wiek: 25, ovr: 58, sufit: 88 }), "medium");
+
+    expect(outlooks).toHaveLength(40_000);
     expect(outlooks).not.toContain("limited");
+    expect(Math.abs(shareFrom(outlooks, "leadingLeague") - 0.277)).toBeLessThan(TOLERANCE);
   });
 });
 
