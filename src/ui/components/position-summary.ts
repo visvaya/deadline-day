@@ -1,4 +1,6 @@
+import type { Formation, Player } from "../../data/types";
 import { pluralPl } from "../../logic/format";
+import { bySquadPriority } from "../../logic/squad";
 
 /**
  * The two things worth knowing about a position before opening anything: how
@@ -26,3 +28,25 @@ export const positionDepth = (starterCount: number, benchCount: number): string 
     pluralPl(starterCount, ["podstawowy", "podstawowych", "podstawowych"]),
     pluralPl(benchCount, ["zmiennik", "zmienników", "zmienników"]),
   ].join(" · ");
+
+/** As many as a position can hold: one planned substitute and SQUAD_BENCH_BUFFER. */
+const SUBSTITUTE_ORDER = ["pierwszy", "drugi", "trzeci", "czwarty", "piąty"];
+
+/**
+ * The player's place in the queue for his position, whether he is in the squad
+ * or only offered. It follows the order that picks the eleven, so equal
+ * ratings are settled the same way here and on the pitch.
+ */
+export const positionRole = (
+  player: Player,
+  squad: readonly Player[],
+  formation: Formation
+): string => {
+  const queue = [
+    ...squad.filter((other) => other.poz === player.poz && other.id !== player.id),
+    player,
+  ].sort(bySquadPriority);
+  const slots = formation.pozycje.find((slot) => slot.kod === player.poz)?.xi ?? 1;
+  const place = queue.indexOf(player) - slots;
+  return place < 0 ? "podstawowy" : `${SUBSTITUTE_ORDER[place] ?? "kolejny"} zmiennik`;
+};

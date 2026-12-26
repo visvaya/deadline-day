@@ -443,7 +443,7 @@ describe("shared redesign components", () => {
     expect(lines[1]![0]).toBe("Jakość pozycji");
     expect(lines[1]![1]).toMatch(/^(dobra|średnia|słaba)$/u);
     expect(lines[2]![0]).toBe("Obecny status zawodnika");
-    expect(lines[2]![1]).toMatch(/^(podstawowy|pierwszy zmiennik|uzupełnienie kadry)$/u);
+    expect(lines[2]![1]).toMatch(/^(podstawowy|(pierwszy|drugi) zmiennik)$/u);
     // "rozwiń" promised in-place expansion; a drawer opens instead.
     expect(block?.querySelector(".dd-offer-section-label")?.textContent).toBe("Kadracała kadra›");
     // Named by what it shows (WCAG 2.5.3): an aria-label used to replace the
@@ -460,7 +460,7 @@ describe("shared redesign components", () => {
     const roleValue = lines[2]?.querySelector(".dd-metadata-value")?.textContent;
 
     expect(roleLabel).toBe("Status zawodnika po transferze");
-    expect(roleValue).toMatch(/^(podstawowy|pierwszy zmiennik|uzupełnienie kadry)$/u);
+    expect(roleValue).toMatch(/^(podstawowy|(pierwszy|drugi) zmiennik)$/u);
     expect(card.querySelector(".dd-offer-squad-cue")?.textContent).toBe("cała kadra›");
   });
 
