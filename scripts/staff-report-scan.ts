@@ -827,12 +827,15 @@ const leakSection = (
   schedules: readonly ScheduleId[],
   reads: readonly number[]
 ): LeakSection => {
-  const lines = ["## Wyciek - separacja sufitu miedzy skrajnymi tercylami sygnalu", ""];
+  const lines = [
+    "## Leak - separation of the ceiling between the extreme terciles of the signal",
+    "",
+  ];
   const rows: RawRow[] = [];
   for (const schedule of schedules) {
-    lines.push(`### Harmonogram ${schedule.toUpperCase()}`, "");
+    lines.push(`### Schedule ${schedule.toUpperCase()}`, "");
     lines.push(
-      "| odczyty | efektywne | calosc | SE | bez gwarancji | SE | gwarantowane high | SE | udzial gwarancji |",
+      "| reads | effective | all | SE | without guarantee | SE | guaranteed high | SE | guaranteed share |",
       "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"
     );
     for (const read of reads) {
@@ -855,7 +858,10 @@ const leakSection = (
       }
     }
     if (schedule === "a1") {
-      lines.push("", `Sufit rozroznialnych kombinacji okno x zrodlo wynosi ${A1_CEILING}.`);
+      lines.push(
+        "",
+        `The ceiling on distinguishable window x source combinations is ${A1_CEILING}.`
+      );
     }
     lines.push("");
   }
@@ -868,35 +874,35 @@ const usefulnessSection = (
 ): { lines: string[]; scan: UsefulnessScan } => {
   const scan = usefulnessScan({ ...spec, seasons });
   const lines = [
-    "## Uzytecznosc - trafnosc wobec pasma przy peakStart",
+    "## Usefulness - accuracy against the band at peakStart",
     "",
-    `Trafnosc ogolem: ${pct(scan.accuracyOverall)}`,
-    `Sredni blad w pasmach: ${scan.meanBandError.toFixed(3)}`,
-    `Udzial bledow o co najmniej dwa pasma: ${pct(scan.twoBandErrorRate)}`,
+    `Overall accuracy: ${pct(scan.accuracyOverall)}`,
+    `Mean error in bands: ${scan.meanBandError.toFixed(3)}`,
+    `Share of errors of at least two bands: ${pct(scan.twoBandErrorRate)}`,
     "",
-    "| sezon | trafnosc |",
+    "| season | accuracy |",
     "| --- | --- |",
     ...scan.accuracyBySeason.map((value, i) => `| ${i + 1} | ${pct(value)} |`),
     "",
-    "| pewnosc | raporty | trafnosc |",
+    "| confidence | reports | accuracy |",
     "| --- | --- | --- |",
     ...(["high", "medium", "low"] as const).map(
       (level) =>
         `| ${level} | ${scan.reportsByConfidence[level]} | ${pct(scan.accuracyByConfidence[level])} |`
     ),
     "",
-    "### Wedlug kanalu",
+    "### By channel",
     "",
-    "`current` jest kontrola: czyta widoczne OVR, wiec ma 100% z definicji.",
+    "`current` is the control: it reads the visible OVR, so it is 100% by definition.",
     "",
-    "| kanal | raporty | trafnosc |",
+    "| channel | reports | accuracy |",
     "| --- | --- | --- |",
     ...(["guaranteedHigh", "plainPotential", "current"] as const).map(
       (kind) => `| ${kind} | ${scan.byKind[kind].reports} | ${pct(scan.byKind[kind].accuracy)} |`
     ),
     "",
-    `W kohorcie bez gwarancji: medium ${pct(scan.plainAccuracyByConfidence.medium)} ` +
-      `wobec low ${pct(scan.plainAccuracyByConfidence.low)}.`,
+    `In the cohort without the guarantee: medium ${pct(scan.plainAccuracyByConfidence.medium)} ` +
+      `against low ${pct(scan.plainAccuracyByConfidence.low)}.`,
     "",
   ];
   return { lines, scan };
@@ -916,17 +922,17 @@ const HISTORICAL_A2_BASELINE: readonly { reads: number; separation: number }[] =
 ];
 
 const baselineSection = (): string[] => [
-  "## Zestawienie z historycznymi liczbami (tylko A2)",
+  "## Comparison with the historical numbers (A2 only)",
   "",
-  "| odczyty | historycznie | ten pomiar |",
+  "| reads | historical | this measurement |",
   "| --- | --- | --- |",
   ...HISTORICAL_A2_BASELINE.map(
-    (entry) => `| ${entry.reads} | ${entry.separation.toFixed(2)} | patrz tabela A2 |`
+    (entry) => `| ${entry.reads} | ${entry.separation.toFixed(2)} | see table A2 |`
   ),
   "",
-  "Tamte liczby powstaly innym, niezachowanym narzedziem i inna kohorta, wiec",
-  "nie musza sie zgadzac co do setnych. Wymagane jest to, co widac: ten sam rzad",
-  "wielkosci i wzrost separacji z liczba odczytow.",
+  "Those numbers came from a different tool, which was not kept, and a different",
+  "cohort, so they need not match to the hundredth. What is required is what shows:",
+  "the same order of magnitude and separation rising with the number of reads.",
   "",
 ];
 
@@ -935,16 +941,16 @@ const boundarySection = (spec: CohortSpec, reads: number): string[] => {
   const share = (value: number) =>
     counts.highReports === 0 ? "-" : pct(value / counts.highReports);
   return [
-    "## Czestosc ostrzezen granicznych (A3, raporty high)",
+    "## Frequency of boundary warnings (A3, high reports)",
     "",
-    `Raporty z wysoka pewnoscia: ${counts.highReports}`,
+    `Reports with high confidence: ${counts.highReports}`,
     "",
-    "| powod | udzial |",
+    "| reason | share |",
     "| --- | --- |",
     `| currentUp | ${share(counts.currentUp)} |`,
     `| currentDown | ${share(counts.currentDown)} |`,
     `| potentialFloorUp | ${share(counts.potentialFloorUp)} |`,
-    `| bez ostrzezenia | ${share(counts.none)} |`,
+    `| no warning | ${share(counts.none)} |`,
     "",
   ];
 };
@@ -952,12 +958,12 @@ const boundarySection = (spec: CohortSpec, reads: number): string[] => {
 const coverageSection = (spec: CohortSpec): string[] => {
   const coverage = guaranteeCoverage(spec);
   return [
-    "## Pokrycie bramki stazu (pomiar C)",
+    "## Coverage of the seasons-observed gate (measurement C)",
     "",
-    "Po dwoch zakonczonych rozwojach, dla zawodnikow co najmniej dwa lata od szczytu,",
-    `caly zakres peakOvrRange miesci sie w jednym pasmie w ${pct(coverage.overall)} przypadkow.`,
+    "After two completed development steps, for players at least two years from the peak,",
+    `the whole peakOvrRange falls within one band in ${pct(coverage.overall)} of cases.`,
     "",
-    "| lata do szczytu | zawodnicy | udzial jednego pasma |",
+    "| years to peak | players | single-band share |",
     "| --- | --- | --- |",
     ...coverage.byYearsToPeak.map((row) => `| ${row.years} | ${row.players} | ${pct(row.share)} |`),
     "",
@@ -997,10 +1003,10 @@ const main = (): void => {
   }));
 
   const sections = [
-    `# Raport sztabu - pomiar (${new Date().toISOString().slice(0, 10)})`,
+    `# Staff report - measurement (${new Date().toISOString().slice(0, 10)})`,
     "",
-    `Kohorta: OVR ${spec.ovr}, wiek ${spec.wiek}, pozycja ${spec.poz}, ` +
-      `${spec.players} zawodnikow x ${spec.batches} kohort, ziarno 0x${spec.seed.toString(16)}.`,
+    `Cohort: OVR ${spec.ovr}, age ${spec.wiek}, position ${spec.poz}, ` +
+      `${spec.players} players x ${spec.batches} cohorts, seed 0x${spec.seed.toString(16)}.`,
     "",
     ...leak.lines,
     ...(usefulness ? usefulness.lines : []),
@@ -1013,17 +1019,17 @@ const main = (): void => {
   if (beforePath === undefined) {
     const budgets = careerLeakBudget(rows);
     sections.push(
-      "## careerLeakBudget (per harmonogram)",
+      "## careerLeakBudget (per schedule)",
       "",
-      "| harmonogram | budzet (OVR) |",
+      "| schedule | budget (OVR) |",
       "| --- | --- |",
       ...[...budgets.entries()].map(
         ([schedule, budget]) => `| ${schedule.toUpperCase()} | ${budget.toFixed(3)} |`
       ),
       "",
-      "Najwyzsza srednia separacja tego harmonogramu plus dwa bledy standardowe.",
-      "Przebieg 'po' wczytuje te wartosci z artefaktu 'przed' przez --before",
-      "i nigdy nie przelicza ich z wlasnych danych.",
+      "The highest mean separation of this schedule plus two standard errors.",
+      "The 'after' run reads these values from the 'before' artefact through --before",
+      "and never recomputes them from its own data.",
       ""
     );
   } else {
@@ -1035,11 +1041,11 @@ const main = (): void => {
     // side of the same inequality.
     const pointsNow = schedulePoints(rows);
     sections.push(
-      "## careerLeakBudget (z pliku 'przed', per harmonogram)",
+      "## careerLeakBudget (from the 'before' file, per schedule)",
       "",
-      "Obie kolumny to srednia po kohortach w danym punkcie, nie pojedynczy batch.",
+      "Both columns are the mean over cohorts at a given point, not a single batch.",
       "",
-      "| harmonogram | budzet | najwyzszy punkt teraz | odczyty | w budzecie |",
+      "| schedule | budget | highest point now | reads | within budget |",
       "| --- | --- | --- | --- | --- |",
       ...[...budgets.entries()].map(([schedule, budget]) => {
         const points = pointsNow.get(schedule);
@@ -1049,7 +1055,7 @@ const main = (): void => {
         const worst = worstSchedulePoint(points);
         return (
           `| ${schedule.toUpperCase()} | ${budget.toFixed(3)} | ${worst.mean.toFixed(2)} | ` +
-          `${worst.reads} | ${worst.mean <= budget ? "tak" : "**NIE**"} |`
+          `${worst.reads} | ${worst.mean <= budget ? "yes" : "**NO**"} |`
         );
       }),
       ""
@@ -1057,12 +1063,12 @@ const main = (): void => {
 
     const comparison = comparePairedBatches(beforeRows, rows);
     sections.push(
-      "## Porownanie sparowane wzgledem przebiegu 'przed'",
+      "## Paired comparison against the 'before' run",
       "",
-      `Pary: ${comparison.pairs}`,
-      `Separacja: ${comparison.separation.meanDelta.toFixed(3)} +/- ` +
+      `Pairs: ${comparison.pairs}`,
+      `Separation: ${comparison.separation.meanDelta.toFixed(3)} +/- ` +
         `${comparison.separation.standardError.toFixed(3)} OVR`,
-      `Trafnosc: ${comparison.accuracy.meanDelta.toFixed(4)} +/- ${comparison.accuracy.standardError.toFixed(4)}`,
+      `Accuracy: ${comparison.accuracy.meanDelta.toFixed(4)} +/- ${comparison.accuracy.standardError.toFixed(4)}`,
       ""
     );
   }
