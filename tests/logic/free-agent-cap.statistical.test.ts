@@ -54,11 +54,15 @@ describe("free agents for a club with no money", () => {
     { season: 1, lastCard: true, cap: 0.15 },
     { season: 3, lastCard: false, cap: 0.2 },
     { season: 3, lastCard: true, cap: 0.15 },
-  ])("season $season, last card $lastCard: at most $cap", ({ season, lastCard, cap }) => {
-    const share = freeAgentShare(season, lastCard);
+  ])(
+    "season $season, last card $lastCard: at most $cap",
+    ({ season, lastCard, cap }) => {
+      const share = freeAgentShare(season, lastCard);
 
-    expect(share).toBeLessThan(cap + 0.009);
-    // They are still dealt: the cap is a ceiling, not a ban.
-    expect(share).toBeGreaterThan(cap - 0.04);
-  });
+      expect(share).toBeLessThan(cap + 0.009);
+      // They are still dealt: the cap is a ceiling, not a ban.
+      expect(share).toBeGreaterThan(cap - 0.04);
+    },
+    60000
+  );
 });

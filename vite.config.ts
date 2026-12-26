@@ -10,6 +10,7 @@ import { TECHNICAL_CHANGES_NOTE } from "./src/data/changelog.ts";
 import { groupChangelog, parseChangelog } from "./src/logic/changelog-groups.ts";
 
 const TEST_FILES = "tests/**/*.test.{ts,tsx}";
+const STATISTICAL_TEST_FILES = "tests/**/*.statistical.test.ts";
 
 /**
  * Engine tests share one module graph per worker (`isolate: false`): the
@@ -71,9 +72,11 @@ export default defineConfig({
     // rail saturation, criterion calibration). v8 coverage instrumentation
     // slowed them three to six times (season-form-criterion 47 s -> 197 s,
     // analyst-report's independence block 23 s -> 145 s) while the engine
-    // code they run is covered by the unit tests anyway. `pnpm test:coverage`
-    // therefore excludes them and `pnpm test:statistical` runs them
-    // uninstrumented; `pnpm test` and `pnpm verify` run both. A file earns
+    // code they run is covered by the unit tests anyway. They are a project of
+    // their own, which `pnpm test:coverage` leaves out and `pnpm
+    // test:statistical` runs uninstrumented; `pnpm test` and `pnpm verify` run
+    // both. A project, because `--exclude` on the command line does not reach a
+    // project that sets its own `exclude`. A file earns
     // the suffix by its subject - a sampled property - never by being slow.
     // `include` lives in the projects below: with `extends: true` a project's
     // include is added to the root one, so a root include would put every
@@ -85,11 +88,12 @@ export default defineConfig({
         test: {
           name: "engine",
           include: [TEST_FILES],
-          exclude: [...configDefaults.exclude, ...ISOLATED_TEST_FILES],
+          exclude: [...configDefaults.exclude, ...ISOLATED_TEST_FILES, STATISTICAL_TEST_FILES],
           isolate: false,
         },
       },
       { extends: true, test: { name: "isolated", include: ISOLATED_TEST_FILES } },
+      { extends: true, test: { name: "statistical", include: [STATISTICAL_TEST_FILES] } },
     ],
     coverage: {
       provider: "v8",
