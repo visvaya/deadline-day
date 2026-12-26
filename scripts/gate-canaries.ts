@@ -23,6 +23,8 @@
  *   the network; freshness rules are tested in the shared script's source repository.
  * - git hooks (identity, absolute paths): local only, CI never runs them.
  * - mutation testing: reports a score, gates nothing.
+ * - the import contracts of `lint-imports` (pyproject.toml): they name the module outlines.py, and
+ *   only an edit of that file can break them, while a canary may only add files.
  */
 import { spawn, spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
