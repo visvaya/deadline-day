@@ -76,7 +76,7 @@ export const seasonChangePeriod = (
  * against it and the right only one - and at one character the delta was
  * shorter still, tipping the whole cell left. The arrow holds the sign
  * column, drawn as tall as the digit and spaced like a plus
- * (scripts/symbols/outlines.py). It is aria-hidden decoration; the
+ * (scripts/build-symbols-font.py). It is aria-hidden decoration; the
  * aria-label spells the case out in full either way.
  */
 export const seasonChangeBadge = (

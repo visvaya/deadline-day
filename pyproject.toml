@@ -81,7 +81,9 @@ paths = ["scripts", "tests"]
 ignore_names = ["flavor", "recalcTimestamp"]
 min_confidence = 60
 
-# The outlines stay pure: no building, no file, process, network, clock or random access.
+# The font is built from the outlines, never the other way, and a new module of the package needs a
+# place among the layers. No module of the package imports one of the listed modules for files,
+# processes, the network, the environment, the clock or randomness, except the path of the font.
 # The root is named as Python imports it, from scripts/ (PYTHONPATH in check:python); under another
 # name, "from symbols.font import ..." would count as a third-party package and pass.
 [tool.importlinter]
@@ -89,24 +91,34 @@ root_package = "symbols"
 include_external_packages = true
 
 [[tool.importlinter.contracts]]
-name = "Outlines do not import the building of the font"
-type = "forbidden"
-source_modules = ["symbols.outlines"]
-forbidden_modules = ["symbols.font"]
+name = "Every module of the package is a layer, and no layer imports one above it"
+type = "layers"
+containers = ["symbols"]
+layers = ["font", "outlines"]
+exhaustive = true
 
 [[tool.importlinter.contracts]]
-name = "Outlines do no I/O and read no environment, clock or randomness"
+name = "The package imports no listed I/O, environment, clock or randomness module"
 type = "forbidden"
-source_modules = ["symbols.outlines"]
+source_modules = ["symbols"]
 forbidden_modules = [
   "argparse",
   "datetime",
+  "glob",
+  "http",
+  "io",
   "os",
   "pathlib",
   "random",
+  "secrets",
+  "shutil",
   "socket",
   "subprocess",
   "sys",
+  "tempfile",
   "time",
   "urllib",
+  "uuid",
 ]
+# Where the built font is saved.
+allowed_imports = ["symbols.font -> pathlib"]

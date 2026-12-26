@@ -22,7 +22,7 @@
 }
 
 /* The symbols the game prints and Figtree does not have, drawn by
-   scripts/symbols/outlines.py, so that no phone picks a shape and a size of
+   scripts/build-symbols-font.py, so that no phone picks a shape and a size of
    its own. Never inlined into this sheet: the content security policy takes
    fonts from the game's own files only. */
 @font-face {

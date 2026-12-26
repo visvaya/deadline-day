@@ -23,8 +23,6 @@
  *   the network; freshness rules are tested in the shared script's source repository.
  * - git hooks (identity, absolute paths): local only, CI never runs them.
  * - mutation testing: reports a score, gates nothing.
- * - the import contracts of `lint-imports` (pyproject.toml): they name the module outlines.py, and
- *   only an edit of that file can break them, while a canary may only add files.
  */
 import { spawn, spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
@@ -217,6 +215,12 @@ const pythonGate = (step: string, file: string, content: string, ...expect: Expe
 const pythonGates: readonly Gate[] = [
   pythonGate("lint", `scripts/${ID}-lint.py`, "import os\n", [`scripts/${ID}-lint.py`], ["F401"]),
   pythonGate("format", `scripts/${ID}-format.py`, "x  =   1\n", [`scripts/${ID}-format.py`]),
+  pythonGate(
+    "import boundaries",
+    `scripts/symbols/${ID}-imports.py`,
+    "import os\n\nprint(os.sep)\n",
+    [`symbols.${ID}-imports -> os`]
+  ),
   pythonGate("types", `scripts/${ID}-types.py`, 'VALUE: int = "x"\n', [
     `scripts/${ID}-types.py`,
     "Incompatible types",
