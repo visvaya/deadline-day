@@ -1,51 +1,53 @@
-# Konwencja opisów `character` klubów
+# Convention for club `character` descriptions
 
-**Status: decyzja właściciela produktu z 2026-09-11.** Ten dokument jest źródłem prawdy dla krótkich opisów klubów na ekranie wyboru. Liczby i kolejność sportowa nie są tu utrwalane — pochodzą z aktywnego snapshotu gry — ale sposób pisania i bieżąca redakcja są wersjonowane.
+**Status: decision of the product owner of 2026-09-11.** This document is the source of truth for the short club descriptions on the club selection screen. Numbers and sporting order are not fixed here – they come from the active game snapshot – but the way of writing and the current wording are versioned.
 
-## Po co istnieje `character`
+## Why `character` exists
 
-Sześć liczb na ekranie pozwala porównać kluby, lecz nie składa ich automatycznie w ofertę prowadzenia drużyny. `character` robi tylko to: jednym zdaniem łączy stan sportowy, sytuację finansową i — gdy ma znaczenie — trwały kontekst realnego klubu. Nie ocenia trudności i nie tworzy nowej mechaniki.
+The six numbers on the screen let the player compare clubs, but do not by themselves add up to an offer to run a team. `character` does only this: in one sentence it joins the sporting state, the financial situation and – when it matters – the lasting context of the real club. It does not rate difficulty and creates no new mechanic.
 
-## Schemat
+## Pattern
 
 ```text
-[jakość lub profil sportowy] + [sytuacja finansowa] + [opcjonalny trwały kontekst]
+[sporting quality or profile] + [financial situation] + [optional lasting context]
 ```
 
-Każde zdanie spełnia wszystkie reguły:
+Every sentence meets all of these rules:
 
-1. Ma jedną frazę sportową i jedną finansową; trzeci składnik jest opcjonalny.
-2. Ma docelowo `70–125` znaków i nie więcej niż jedno zdanie.
-3. Sport wynika z `initialClubProjection()` albo porównania `attack` i `defence` w aktywnym `TEAM_RATINGS`.
-4. Finanse wynikają z wielkości gry: `scaledRecurringRevenue`, `projectedTransferBudgetChange` lub `projectedWageShare`. Historyczny `wageToRevenueRatio` z raportu nie opisuje wygenerowanej kadry i nie może uzasadniać tekstu.
-5. Trwały kontekst może dotyczyć mistrzostwa, awansu, udziału w Europie albo modelu właścicielskiego. Nie używa formy po kilku kolejkach ani plotek transferowych.
-6. Zdanie nie podaje dokładnego miejsca, punktów ani kwoty, bo te stoją obok i mogą się zestarzeć. Nazwa rozgrywek jest dozwolona.
-7. Nie używa etykiet `łatwy`, `średni`, `trudny` ani synonimu będącego werdyktem projektanta.
-8. Nie przypisuje klubowi strategii, której gra nie modeluje. W szczególności historyczne wpływy transferowe nie znaczą, że klub będzie sprzedawał zawodników za gracza.
-9. Fakt o właścicielu albo sponsorze może opisywać pieniądze już włożone w obecną kadrę. Dodatkową gotówkę na start obiecuje wyłącznie wtedy, gdy aktywna formuła budżetu ma jawny, wiążący `backerSupportFloor`. Podłoga działa tylko przy tworzeniu kariery; nie jest corocznym przelewem.
-10. Po zmianie `TEAM_RATINGS`, pucharów, finansów albo formuły reinwestycji wszystkie osiemnaście zdań przechodzi ponowny audyt, nawet jeżeli diff danych dotknął tylko jednego klubu.
+1. It has one sporting phrase and one financial phrase; the third component is optional.
+2. It aims at `70–125` characters and is no more than one sentence.
+3. Sport follows from `initialClubProjection()` or from comparing `attack` and `defence` in the active `TEAM_RATINGS`.
+4. Finances follow from game quantities: `scaledRecurringRevenue`, `projectedTransferBudgetChange` or `projectedWageShare`. The historical `wageToRevenueRatio` from the report does not describe the generated squad and cannot justify the text.
+5. The lasting context may concern a championship, a promotion, participation in Europe or the ownership model. It does not use form after a few rounds or transfer rumours.
+6. The sentence gives no exact place, points or amount, because those stand next to it and may go stale. The name of a competition is allowed.
+7. It does not use the labels `łatwy` (easy), `średni` (medium), `trudny` (hard) or a synonym that is a designer's verdict.
+8. It does not ascribe to the club a strategy the game does not model. In particular, historical transfer income does not mean the club will sell players on the player's behalf.
+9. A fact about an owner or sponsor may describe money already put into the current squad. It promises additional starting cash only when the active budget formula has an explicit, binding `backerSupportFloor`. The floor works only when a career is created; it is not a yearly transfer.
+10. After a change to `TEAM_RATINGS`, cups, finances or the reinvestment formula, all eighteen sentences go through a new audit, even if the data diff touched only one club.
 
-Kod nie generuje tekstu z progów. Test sprawdza formę zdania, zakazane słowa oraz zgodność kierunku podstawowych tez z bieżącymi rangami i znakami projekcji. Ocena redakcyjna pozostaje jawna.
+The code does not generate text from thresholds. A test checks the form of the sentence, forbidden words and the agreement of the direction of the basic claims with the current ranks and projection signs. The editorial judgement remains explicit.
 
-### Słownik siły bilansu
+### Vocabulary for the strength of the balance
 
-Słowa o bilansie nie zależą od kwoty bezwzględnej. Test liczy przedsezonową marżę operacyjną bez
-transferów i pucharów:
+Words about the balance do not depend on the absolute amount. The test computes the pre-season operating margin without
+transfers and cups:
 
 ```text
 operatingMargin = projectedSeasonBalanceWithoutTransfersAndCups / scaledRecurringRevenue
 ```
 
-- `|operatingMargin| < 0.10` — „bilans bliski zera”;
-- `0.10..0.25` po właściwej stronie zera — „lekki” albo „umiarkowany” deficyt/nadwyżka;
-- ponad `0.25` — „znaczny” lub „głęboki” deficyt/nadwyżka;
-- „najgłębszy”, „największy” i podobne superlatywy wymagają skrajnej rangi w całej osiemnastce.
+- `|operatingMargin| < 0.10` – „bilans bliski zera” (balance close to zero);
+- `0.10..0.25` on the appropriate side of zero – a „lekki” (slight) or „umiarkowany” (moderate) deficit/surplus;
+- above `0.25` – a „znaczny” (considerable) or „głęboki” (deep) deficit/surplus;
+- „najgłębszy” (deepest), „największy” (largest) and similar superlatives require an extreme rank among all eighteen.
 
-`BOARD_REINVESTMENT_RATE` zmienia część bilansu przekazaną do budżetu transferowego, ale nie zmienia
-oceny zdrowia operacyjnego klubu. Dzięki temu słownik nie zmienia znaczenia tylko dlatego, że zarząd
-zatrzyma większą część wyniku poza budżetem transferowym.
+`BOARD_REINVESTMENT_RATE` changes the part of the balance passed to the transfer budget, but does not change
+the assessment of the club's operating health. This way the vocabulary does not change meaning only because the board
+keeps a larger part of the result outside the transfer budget.
 
-## Bieżące opisy
+## Current descriptions
+
+The descriptions are quoted in Polish, as the game shows them to the player.
 
 | `clubId` | `character` |
 | --- | --- |
@@ -68,24 +70,24 @@ zatrzyma większą część wyniku poza budżetem transferowym.
 | `gks-katowice` | Kadra środka tabeli ma znaczny deficyt, który może zmniejszyć udana kampania w Lidze Konferencji. |
 | `wisla-plock` | Niezła obrona, lecz najniższy przychód i najgłębszy deficyt mimo miejskiego właściciela oraz ORLENU i Budmatu. |
 
-## Podstawa i ograniczenia
+## Basis and limitations
 
-Warstwa sportowa i finansowa powyższej tabeli została sprawdzona 2026-09-11 względem `TEAM_RATINGS`, `initialClubBudget`, `scaledRecurringRevenue` oraz analitycznej projekcji płac generatora. Po aktywacji §3.5–3.6 speka finansowego trzeba powtórzyć sprawdzenie na `projectedTransferBudgetChange`; nie wolno zachować zdania, któremu nowy znak albo ranga przeczy.
+The sporting and financial layer of the table above was checked on 2026-09-11 against `TEAM_RATINGS`, `initialClubBudget`, `scaledRecurringRevenue` and the analytical wage projection of the generator. After the activation of §3.5–3.6 of the finance spec, the check has to be repeated on `projectedTransferBudgetChange`; a sentence that a new sign or rank contradicts must not be kept.
 
-Pełny, datowany audyt modelu właścicielskiego i znaczenia finansowego dla każdego klubu znajduje się
-w `docs/decisions/club-owner-finance-context-2026-09-11.md`. Rozdziela on bieżący stan realny,
-historyczne liczby manifestu oraz mechanikę jednorazowej podłogi. Tylko Widzew, Wieczysta i Korona
-wchodzą do pomiaru `backerSupportFloor`; Motor jest kontrolą powściągliwego właściciela bez podłogi.
-Pozostały kontekst jest redakcyjny i nie zmienia ekonomii.
+The full, dated audit of the ownership model and financial meaning for each club is
+in `docs/decisions/club-owner-finance-context-2026-09-11.md`. It separates the current real state,
+the historical manifest numbers and the mechanics of the one-off floor. Only Widzew, Wieczysta and Korona
+enter the measurement of `backerSupportFloor`; Motor is the control of a restrained owner without a floor.
+The remaining context is editorial and does not change the economy.
 
-Puchary 2026/27 i sezonowy kontekst awansów wynikają z przypiętych snapshotów sezonu źródłowego. Kampania GKS-u jest szansą na poprawę budżetu, nie przychodem dopisanym do porównawczej
-prognozy przed sezonem.
+The 2026/27 cups and the season context of promotions come from the pinned snapshots of the source season. GKS's campaign is a chance to improve the budget, not revenue added to the comparative
+pre-season forecast.
 
-Jeżeli źródło trwałej ciekawostki znika albo staje się nieaktualne, usuwa się trzeci składnik zdania. Nie zastępuje się go słabszą plotką.
+If the source of a lasting piece of trivia disappears or becomes outdated, the third component of the sentence is removed. It is not replaced with a weaker rumour.
 
-Ponowny audyt 2026-09-14 skonfrontował wszystkie osiemnaście zdań z aktywowaną ekonomią —
-`projectedTransferBudgetChange`, `projectedSeasonBalance` i `scaledRecurringRevenue` — zamiast ze
-stanem sprzed aktywacji z 2026-09-11. Jedno zdanie okazało się fałszywe: Górnik Zabrze mówił o
-„zdrowym bilansie", podczas gdy projekcja daje margines operacyjny −13,9% przychodu — lekki deficyt,
-nie zdrowie ani nadwyżkę. Zdanie zostało poprawione do „lekkiego deficytu", zachowując resztę
-struktury i słownictwa. Pozostałych siedemnaście zdań pomiar potwierdził jako zgodne z danymi.
+The repeat audit of 2026-09-14 confronted all eighteen sentences with the activated economy –
+`projectedTransferBudgetChange`, `projectedSeasonBalance` and `scaledRecurringRevenue` – instead of
+the state before the activation of 2026-09-11. One sentence turned out to be false: Górnik Zabrze spoke of a
+„zdrowy bilans” (healthy balance), while the projection gives an operating margin of −13,9% of revenue: a slight deficit,
+not health or a surplus. The sentence was corrected to „lekki deficyt” (slight deficit), keeping the rest of
+the structure and vocabulary. The measurement confirmed the other seventeen sentences as consistent with the data.
