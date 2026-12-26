@@ -327,11 +327,6 @@ body {
   color: var(--text-on-emphasis);
 }
 
-.dd-btn:disabled {
-  opacity: 0.32;
-  cursor: default;
-}
-
 .dd-btn:focus-visible,
 .dd-restart:focus-visible {
   outline: 3px solid var(--meaning-positive);
@@ -2210,7 +2205,6 @@ button.dd-player-tile:hover {
   color: var(--meaning-negative);
 }
 
-.dd-summary-list dd.is-warning,
 .dd-player-reveals strong.is-warning {
   color: var(--meaning-warning);
 }
