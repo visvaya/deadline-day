@@ -202,7 +202,7 @@ test("prints every symbol in a font stack that ends in the game's own drawing", 
   page,
 }) => {
   await openGame(page);
-  expect(await symbolsOnScreen(page)).toEqual(DRAWN_HERE);
+  await expect.poll(() => symbolsOnScreen(page)).toEqual(DRAWN_HERE);
   await openOffer(page);
   // A stack that names the font says nothing about the file having arrived.
   const loaded = await page.evaluate(() =>
@@ -211,15 +211,15 @@ test("prints every symbol in a font stack that ends in the game's own drawing", 
     )
   );
   expect(loaded).toBe(true);
-  expect(await symbolsOnScreen(page)).toEqual(DRAWN_HERE);
+  await expect.poll(() => symbolsOnScreen(page)).toEqual(DRAWN_HERE);
   await page.locator(".dd-offer-squad-trigger").click();
   await page.locator("button.dd-player-tile").first().click();
   await page.locator(".dd-player-trigger").first().click();
-  expect(await symbolsOnScreen(page)).toEqual(DRAWN_HERE);
+  await expect.poll(() => symbolsOnScreen(page)).toEqual(DRAWN_HERE);
   await act(page, "kadra-zamknij").click();
   await act(page, "bierz").click();
   await expect(page.locator(".dd-notification")).toBeVisible();
-  expect(await symbolsOnScreen(page)).toEqual(DRAWN_HERE);
+  await expect.poll(() => symbolsOnScreen(page)).toEqual(DRAWN_HERE);
 });
 
 /** Every mark and age text on the screen that is not the faded grey, and how many were looked at. */
