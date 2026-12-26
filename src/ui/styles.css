@@ -2215,10 +2215,6 @@ button.dd-player-tile:hover {
   color: var(--meaning-warning);
 }
 
-.dd-summary-list dd.is-muted {
-  color: var(--text-muted);
-}
-
 .dd-league-table {
   display: flex;
   overflow: hidden;
