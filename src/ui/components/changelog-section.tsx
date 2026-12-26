@@ -9,17 +9,15 @@ import {
   parseChangelog,
   type ChangelogGroup,
 } from "../../logic/changelog-groups";
+import { REQUEST_TIMEOUT_MS } from "../request-timeout";
 import { SectionHeading } from "./section-heading";
 
 const { newest, olderCount } = CHANGELOG_HEAD;
 
-/** A request with no answer by then has failed, so a stalled connection gets the retry too. */
-const HISTORY_FETCH_TIMEOUT_MS = 10_000;
-
 /** The whole changelog as the player reads it: runs of technical-only versions as one row. */
 const fetchGroups = async (): Promise<readonly ChangelogGroup[]> => {
   const response = await fetch(changelogUrl, {
-    signal: AbortSignal.timeout(HISTORY_FETCH_TIMEOUT_MS),
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
   if (!response.ok) throw new Error(`the change history: HTTP ${response.status}`);
   return groupChangelog(parseChangelog(await response.json()), TECHNICAL_CHANGES_NOTE);
