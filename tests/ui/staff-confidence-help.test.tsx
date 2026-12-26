@@ -42,7 +42,7 @@ const render = (props: { assessment: StaffAssessment; currentOvr: number }): HTM
   document.body.appendChild(container);
   const root = createRoot(container);
   mounted.push({ container, root });
-  act(() => root.render(<StaffConfidenceHelp {...props} />));
+  act(() => root.render(<StaffConfidenceHelp after="Pewność raportu" {...props} />));
   return container;
 };
 

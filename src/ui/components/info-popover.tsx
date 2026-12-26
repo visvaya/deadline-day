@@ -5,6 +5,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type ReactNode,
   type RefObject,
 } from "react";
 
@@ -157,11 +158,26 @@ const useDismissal = (
   };
 };
 
+/** The words the mark follows, the last one bound to it: a line never breaks between the two. */
+const boundToLastWord = (words: string, mark: ReactNode) => {
+  const cut = words.lastIndexOf(" ") + 1;
+  return (
+    <>
+      {words.slice(0, cut)}
+      <span className="dd-info-popover-tail">
+        {words.slice(cut)}
+        {mark}
+      </span>
+    </>
+  );
+};
+
 export const InfoPopover = ({
   text,
   label,
   action,
   align = "clamped",
+  after,
 }: {
   /** The explanation. Plain text - this is a description, not a panel. */
   text: string;
@@ -172,6 +188,8 @@ export const InfoPopover = ({
   /** Narrow hosts such as a HUD column can right-align a wider panel instead
    * of constraining it to the host's own width. */
   align?: "clamped" | "right";
+  /** The words the mark follows, where their line can wrap. */
+  after?: string;
 }) => {
   const helpId = useId();
   const [open, setOpen] = useState(false);
@@ -232,7 +250,7 @@ export const InfoPopover = ({
     return () => window.removeEventListener("resize", place);
   }, [align, open, text]);
 
-  return (
+  const popover = (
     <span className={`dd-info-popover${align === "right" ? " is-right-aligned" : ""}`} ref={root}>
       <button
         type="button"
@@ -275,4 +293,5 @@ export const InfoPopover = ({
       </span>
     </span>
   );
+  return after === undefined ? popover : boundToLastWord(after, popover);
 };

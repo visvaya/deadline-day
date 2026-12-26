@@ -1706,6 +1706,11 @@ button.dd-player-tile:hover {
   color: var(--text-muted);
 }
 
+/* Words that wrap take all the room they can, which would leave the leader two dots. */
+.dd-staff-confidence .dd-staff-leader {
+  min-width: 24px;
+}
+
 /* Analyst report metrics */
 .dd-analyst-metrics {
   display: flex;
@@ -4238,6 +4243,11 @@ button.dd-player-tile:hover {
   align-items: center;
   vertical-align: middle;
   margin-left: 3px;
+}
+
+/* The word before a mark and the mark itself. */
+.dd-info-popover-tail {
+  white-space: nowrap;
 }
 
 .dd-info-popover-trigger {

@@ -74,6 +74,83 @@ test("keeps every mark in a line of text level with it", async ({ page }) => {
   expect((await misaligned(page)).off).toEqual([]);
 });
 
+/**
+ * The "?" marks on the screen, and those that leave the line of the word before
+ * them. The box each one stands in is narrowed pixel by pixel, so that every
+ * place where its line can break is tried, whatever the words are.
+ */
+const strandedMarks = (page: Page) =>
+  page.evaluate(() => {
+    const onTheLineOfItsWord = (mark: Element) => {
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      walker.currentNode = mark.parentElement ?? mark;
+      let text = walker.previousNode();
+      while (text && !text.textContent?.trim()) text = walker.previousNode();
+      if (!text) throw new Error("A help button follows no text");
+      const end = (text.textContent ?? "").trimEnd().length;
+      const range = document.createRange();
+      range.setStart(text, end - 1);
+      range.setEnd(text, end);
+      const letter = [...range.getClientRects()].at(-1);
+      const box = mark.getBoundingClientRect();
+      const middle = box.top + box.height / 2;
+      return letter !== undefined && middle > letter.top && middle < letter.bottom;
+    };
+    const marks = [...document.querySelectorAll<HTMLElement>(".dd-info-popover-trigger")].filter(
+      (mark) => mark.checkVisibility()
+    );
+    const stranded = marks.flatMap((mark) => {
+      const line = mark.closest<HTMLElement>(".dd-staff-confidence, .dd-st, .dd-metric-name, dt");
+      if (!line) throw new Error("A help button stands in an unknown kind of line");
+      const found: string[] = [];
+      for (let width = Math.ceil(line.getBoundingClientRect().width); width >= 90; width -= 1) {
+        line.style.maxWidth = `${width}px`;
+        if (!onTheLineOfItsWord(mark)) found.push(`${mark.dataset["ddAction"]} at ${width} px`);
+      }
+      line.style.maxWidth = "";
+      return found.slice(0, 1);
+    });
+    const actions = new Set(marks.map((mark) => String(mark.dataset["ddAction"])));
+    return { actions: [...actions].sort((a, b) => a.localeCompare(b)), stranded };
+  });
+
+/** Turns the saved offer into one that replaced a purchase, whose sender line says why. */
+const resumeWithReplacedPurchase = async (page: Page) => {
+  await page.evaluate(() => {
+    const key = "deadline-day:game-save";
+    const save = JSON.parse(localStorage.getItem(key) ?? "null");
+    save.state.karta.replacesPurchase = true;
+    localStorage.setItem(key, JSON.stringify(save));
+  });
+  await page.reload();
+  await expect(page.locator(".dd-offer-card")).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+};
+
+for (const width of [360, 320]) {
+  test(`never leaves a "?" alone on a line at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await openGame(page);
+    await openOffer(page);
+    expect(await strandedMarks(page)).toEqual({
+      actions: ["forecast-help", "metric-help", "pewnosc-objasnienie"],
+      stranded: [],
+    });
+
+    // The dotted leader to the stars stays a leader when the words beside it wrap.
+    const leader = await page.locator(".dd-staff-confidence .dd-staff-leader").boundingBox();
+    expect(leader?.width).toBeGreaterThanOrEqual(24);
+
+    await openPlayerReport(page);
+    expect((await strandedMarks(page)).stranded).toEqual([]);
+
+    await resumeWithReplacedPurchase(page);
+    const replaced = await strandedMarks(page);
+    expect(replaced.actions).toContain("zamiana-objasnienie");
+    expect(replaced.stranded).toEqual([]);
+  });
+}
+
 /** The baseline of the first line of an element, in CSS pixels. */
 const baselineOf = (line: Locator) =>
   line.evaluate((element) => {
