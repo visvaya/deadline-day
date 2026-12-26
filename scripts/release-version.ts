@@ -70,8 +70,8 @@ export const nextReleaseVersion = (version: string, bump: Bump): string => {
 
 /**
  * The files the deployed game is built from; tests, notes, CI and the balance
- * tooling do not ship. scripts/static-headers.ts does not either: vite.config.ts
- * reads it for `vite preview` only. Nor does .nvmrc: CI builds with the newest
+ * tooling do not ship. scripts/static-headers.ts does not either: it is read by
+ * `vite preview` and by the check of the served headers. Nor does .nvmrc: CI builds with the newest
  * patch of its line either way.
  */
 const SHIPPED_PREFIXES = ["src/", "public/"];
