@@ -1,18 +1,18 @@
-# Dopasowanie krzywej wartości
+# Value curve fit
 
-Parametry nie są aktywne. Aktywacja czeka na manifest, płace i skalę pieniądza.
-Raport jest źródłem wyliczonych przykładów, nie zmienia docelowych kotwic speka.
-Kwoty: mln EUR; stosunki i błędy: ułamki, nie procenty. Optimum na zadeklarowanej siatce.
+The parameters are not active. Activation waits for the manifest, the wages and the money scale.
+The report is the source of the computed examples; it does not change the target anchors of the spec.
+Amounts: EUR million; ratios and errors: fractions, not percentages. Optimum on the declared grid.
 
-Metoda: przegląd całej zadeklarowanej siatki, odrzucenie zestawów łamiących
-którekolwiek twarde ograniczenie, przecięcie z pasmem dopuszczalnych kolan, a dopiero
-na tym przecięciu minimalizacja sumy kwadratów względnych błędów czterech kotwic.
-Pusta siatka oznaczałaby brak rozwiązania na tej siatce, nigdy sprzeczność modelu.
+Method: a sweep of the whole declared grid, rejection of the sets that break
+any hard constraint, intersection with the band of admissible knees, and only
+on that intersection minimization of the sum of squared relative errors of the four anchors.
+An empty grid would mean no solution on this grid, never a contradiction in the model.
 
-Wersja narzędzia: **1.0.0**.
-Zestawów wykonalnych w zadeklarowanej siatce: **355**.
+Tool version: **1.0.0**.
+Feasible sets in the declared grid: **355**.
 
-| parametr | wartość |
+| parameter | value |
 | --- | ---: |
 | `vmax` | 13 |
 | `slope` | 6.6 |
@@ -23,11 +23,11 @@ Zestawów wykonalnych w zadeklarowanej siatce: **355**.
 | `latePlusSixShift` | -11.1 |
 | `FOREIGN_FEE_SOFT_KNEE` | 6 |
 
-Pasmo wykonalnych kolan: **5.5 – 6.95**.
+Band of feasible knees: **5.5 – 6.95**.
 
-## Przykłady kwotowe
+## Amount examples
 
-| przykład | wartość |
+| example | value |
 | --- | ---: |
 | anchor70Age25 | 0.782 |
 | anchor70Age25SignedError | 0.072 |
@@ -65,14 +65,14 @@ Pasmo wykonalnych kolan: **5.5 – 6.95**.
 | baseGrowthMidToTop | 0.634 |
 | offerGrowthMidToTop | 0.083 |
 
-## Górne kotwice po kwalifikacji kupców
+## Upper anchors after buyer qualification
 
-| kotwica | baza | tiery | oferta od | oferta do | rozpiętość widoczna | względna | próg | wynik |
+| anchor | base | tiers | offer from | offer to | visible spread | relative | threshold | result |
 | --- | ---: | --- | ---: | ---: | ---: | ---: | --- | --- |
-| 85/24 | 5.236 | very-high, legendary | 7.194 | 7.783 | 0.59 | 0.079 | ≥ 0.05 względnie | PASS |
-| 90/22 | 8.554 | legendary | 8.224 | 8.431 | 0.21 | 0.025 | ≥ 0.15 mln | PASS |
+| 85/24 | 5.236 | very-high, legendary | 7.194 | 7.783 | 0.59 | 0.079 | ≥ 0.05 relative | PASS |
+| 90/22 | 8.554 | legendary | 8.224 | 8.431 | 0.21 | 0.025 | ≥ 0.15 million | PASS |
 
-## Wejścia dopasowania
+## Fit inputs
 
 ```json
 {
@@ -326,7 +326,7 @@ Pasmo wykonalnych kolan: **5.5 – 6.95**.
 }
 ```
 
-## Wynik z pełną precyzją
+## Result at full precision
 
 ```json
 {

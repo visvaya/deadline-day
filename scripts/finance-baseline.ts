@@ -44,8 +44,8 @@ const ACTIVE_POLICIES = [
 
 const HELP = `pnpm exec tsx scripts/finance-baseline.ts --control <csv> --active <csv> --signings <csv> --output <md>
 
-Sprawdza komplet artefaktow baseline'u finansowego i zapisuje notatke.
-Niczego nie symuluje ponownie.`;
+Checks that the finance baseline artefacts are complete and writes the note.
+Simulates nothing again.`;
 
 /** One read: size and hash describe the same bytes even if the file changes meanwhile. */
 const factsFor = (path: string): ArtefactFact => {
@@ -120,7 +120,7 @@ const main = (): void => {
     artefacts: [controlPath, activePath, signingsPath].map(factsFor),
   });
   writeFileSync(outputPath, note, "utf8");
-  console.log(`Notatka zapisana do ${outputPath}`);
+  console.log(`Note written to ${outputPath}`);
 };
 
 main();

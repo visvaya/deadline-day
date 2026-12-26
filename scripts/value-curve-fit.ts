@@ -24,7 +24,7 @@ import {
 const KNOWN_FLAGS = ["--md", "--help"];
 const VALUELESS_FLAGS = ["--help"];
 
-const HELP = `pnpm fit:value-curve [--md <plik>]
+const HELP = `pnpm fit:value-curve [--md <file>]
 
 Sweeps the declared parameter range for feasible value curves, picks the one
 closest to the four price anchors, fits the soft-cap knee against qualified
@@ -41,42 +41,42 @@ export const buildReport = (): string => {
   const anchorTable = upperAnchorSpreads(params, knee);
 
   return [
-    "# Dopasowanie krzywej wartości",
+    "# Value curve fit",
     "",
-    "Parametry nie są aktywne. Aktywacja czeka na manifest, płace i skalę pieniądza.",
-    "Raport jest źródłem wyliczonych przykładów, nie zmienia docelowych kotwic speka.",
-    "Kwoty: mln EUR; stosunki i błędy: ułamki, nie procenty. Optimum na zadeklarowanej siatce.",
+    "The parameters are not active. Activation waits for the manifest, the wages and the money scale.",
+    "The report is the source of the computed examples; it does not change the target anchors of the spec.",
+    "Amounts: EUR million; ratios and errors: fractions, not percentages. Optimum on the declared grid.",
     "",
-    "Metoda: przegląd całej zadeklarowanej siatki, odrzucenie zestawów łamiących",
-    "którekolwiek twarde ograniczenie, przecięcie z pasmem dopuszczalnych kolan, a dopiero",
-    "na tym przecięciu minimalizacja sumy kwadratów względnych błędów czterech kotwic.",
-    "Pusta siatka oznaczałaby brak rozwiązania na tej siatce, nigdy sprzeczność modelu.",
+    "Method: a sweep of the whole declared grid, rejection of the sets that break",
+    "any hard constraint, intersection with the band of admissible knees, and only",
+    "on that intersection minimization of the sum of squared relative errors of the four anchors.",
+    "An empty grid would mean no solution on this grid, never a contradiction in the model.",
     "",
-    `Wersja narzędzia: **${FIT_TOOL_VERSION}**.`,
-    `Zestawów wykonalnych w zadeklarowanej siatce: **${candidates.length}**.`,
+    `Tool version: **${FIT_TOOL_VERSION}**.`,
+    `Feasible sets in the declared grid: **${candidates.length}**.`,
     "",
-    "| parametr | wartość |",
+    "| parameter | value |",
     "| --- | ---: |",
     ...Object.entries(params).map(([k, v]) => `| \`${k}\` | ${v} |`),
     `| \`FOREIGN_FEE_SOFT_KNEE\` | ${knee} |`,
     "",
-    `Pasmo wykonalnych kolan: **${Math.min(...knees)} – ${Math.max(...knees)}**.`,
+    `Band of feasible knees: **${Math.min(...knees)} – ${Math.max(...knees)}**.`,
     "",
-    "## Przykłady kwotowe",
+    "## Amount examples",
     "",
-    "| przykład | wartość |",
+    "| example | value |",
     "| --- | ---: |",
     ...Object.entries(examples).map(([k, v]) => `| ${k} | ${round(v)} |`),
     "",
-    "## Górne kotwice po kwalifikacji kupców",
+    "## Upper anchors after buyer qualification",
     "",
-    "| kotwica | baza | tiery | oferta od | oferta do | rozpiętość widoczna | względna | próg | wynik |",
+    "| anchor | base | tiers | offer from | offer to | visible spread | relative | threshold | result |",
     "| --- | ---: | --- | ---: | ---: | ---: | ---: | --- | --- |",
     ...anchorTable.map((row) => {
       const threshold =
         row.spread.tiers.length >= 2
-          ? `≥ ${CONSTRAINT_THRESHOLDS.minRelativeSpread} względnie`
-          : `≥ ${CONSTRAINT_THRESHOLDS.minVisibleSpread} mln`;
+          ? `≥ ${CONSTRAINT_THRESHOLDS.minRelativeSpread} relative`
+          : `≥ ${CONSTRAINT_THRESHOLDS.minVisibleSpread} million`;
       return [
         `| ${row.label}`,
         round(row.base),
@@ -90,7 +90,7 @@ export const buildReport = (): string => {
       ].join(" | ");
     }),
     "",
-    "## Wejścia dopasowania",
+    "## Fit inputs",
     "",
     "```json",
     JSON.stringify(
@@ -126,7 +126,7 @@ export const buildReport = (): string => {
     ),
     "```",
     "",
-    "## Wynik z pełną precyzją",
+    "## Result at full precision",
     "",
     "```json",
     JSON.stringify(

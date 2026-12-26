@@ -1,66 +1,66 @@
-# Skala pieniądza i płace — pomiar
+# Money and wage scale – measurement
 
-**Status: ZABLOKOWANE.**
+**Status: BLOCKED.**
 
-To jest **pomiar**, nie zgoda na aktywację. Wszystkie liczby niżej są
-**kandydatami**, nie stałymi gotowymi do wpisania. Żadna z nich nie zmienia
-`src/`; aktywacja wymaga decyzji właściciela produktu i pomiaru pełnych karier
-w kroku 4.
+This is a **measurement**, not consent to activation. All the numbers below are
+**candidates**, not constants ready to be entered. None of them changes
+`src/`; activation requires a decision of the product owner and a measurement of full careers
+in step 4.
 
-Wersja narzędzia: **1.0.0**. Model referencyjny: `generator-expectation`.
+Tool version: **1.0.0**. Reference model: `generator-expectation`.
 
-## Co blokuje aktywację
+## What blocks activation
 
 - screen-projection: no slope in [2, 20] meets both wage criteria at any level
 - generator-expectation: no slope in [2, 20] meets both wage criteria at any level
 - 15 of 18 clubs cannot afford one median KUPNO card and its first-year wage
 
-## Metoda
+## Method
 
-Cel dopasowania: `totalRevenuePln × wageToRevenueRatio × 0.764 × 0.85`. Pierwszy udział jest **raportowany**
-(podział płac w raporcie GT), drugi **estymowany** (udział samych piłkarzy w płacach
-pierwszej drużyny). Nie wolno nazywać obu raportowanymi.
+Fit target: `totalRevenuePln × wageToRevenueRatio × 0.764 × 0.85`. The first share is **reported**
+(the wage split in the GT report), the second is **estimated** (the share of the players alone in the
+first-team wages). The two must not both be called reported.
 
-`WAGE_PIVOT` jest przypięte na **70** i nie podlega dopasowaniu.
-Strata referencyjna to **suma kwadratów logarytmów residuów**, każdy klub z równą wagą.
-To **nie jest** minimalizacja mediany APE ani maksimum APE — kryteria akceptacji speka
-są sprawdzane osobno, przy **swobodnym poziomie**, a nie w punkcie tej straty.
+`WAGE_PIVOT` is pinned at **70** and is not fitted.
+The reference loss is the **sum of squared logarithms of the residuals**, each club with equal weight.
+It **is not** a minimization of the median APE or of the maximum APE – the acceptance criteria of the spec
+are checked separately, at a **free level**, and not at the point of this loss.
 
-Błąd płac `predicted − reportedTarget` **nie jest bilansem finansowym klubu**
-i nie wolno go nazywać deficytem.
+The wage error `predicted − reportedTarget` **is not the club's financial balance**
+and must not be called a deficit.
 
-## Populacja
+## Population
 
-Główna (raportowani, grywalni, porównywalni): **13** klubów.
+Main (reported, playable, comparable): **13** clubs.
 
-| klub | przychód ogółem (mln PLN) | wskaźnik płac | cel płac (mln PLN) |
+| club | total revenue (PLN million) | wage ratio | wage target (PLN million) |
 | --- | ---: | ---: | ---: |
-| Legia | 230,87 | 0,48 | 71,96 |
-| Lech | 145,32 | 0,52 | 49,07 |
-| Raków | 142,92 | 0,50 | 46,41 |
-| Jagiellonia | 129,17 | 0,37 | 31,04 |
-| Pogoń | 78,41 | 0,55 | 28,01 |
-| Górnik | 57,51 | 0,47 | 17,55 |
-| Cracovia | 64,30 | 0,59 | 24,64 |
-| Widzew | 64,10 | 0,47 | 19,56 |
-| Śląsk | 60,42 | 0,75 | 29,43 |
-| Piast | 41,89 | 0,73 | 19,86 |
-| Radomiak | 26,60 | 0,93 | 16,06 |
-| Korona | 33,92 | 0,65 | 14,32 |
-| Zagłębie | 48,07 | 0,99 | 30,90 |
+| Legia | 230.87 | 0.48 | 71.96 |
+| Lech | 145.32 | 0.52 | 49.07 |
+| Raków | 142.92 | 0.50 | 46.41 |
+| Jagiellonia | 129.17 | 0.37 | 31.04 |
+| Pogoń | 78.41 | 0.55 | 28.01 |
+| Górnik | 57.51 | 0.47 | 17.55 |
+| Cracovia | 64.30 | 0.59 | 24.64 |
+| Widzew | 64.10 | 0.47 | 19.56 |
+| Śląsk | 60.42 | 0.75 | 29.43 |
+| Piast | 41.89 | 0.73 | 19.86 |
+| Radomiak | 26.60 | 0.93 | 16.06 |
+| Korona | 33.92 | 0.65 | 14.32 |
+| Zagłębie | 48.07 | 0.99 | 30.90 |
 
-Wrażliwość (raportowani i grywalni, wyłączeni z dopasowania referencyjnego):
+Sensitivity (reported and playable, left out of the reference fit):
 
-| klub | powód |
+| club | reason |
 | --- | --- |
 | Motor | promoted for 2024/25: wage bill assembled in the division below, held out by default |
 | Wisła K. | first-division report: a different cohort and central package |
 | GKS | promoted for 2024/25: wage bill assembled in the division below, held out by default |
 | Wisła P. | first-division report: a different cohort and central package |
 
-Wyłączeni:
+Excluded:
 
-| klub | powód |
+| club | reason |
 | --- | --- |
 | Wieczysta | constructed finance record: its wage ratio is an assumption, not a measurement |
 | lechia-gdansk | reported but not playable: no career starts at this club |
@@ -81,441 +81,441 @@ Wyłączeni:
 | znicz-pruszkow | reported but not playable: no career starts at this club |
 | stal-stalowa-wola | reported but not playable: no career starts at this club |
 
-**Gwiazdka GT-EKS przy Motorze, Lechii i GKS dotyczy kolumny 2023/2024**, nie
-2024/2025 — sprawdzone wobec legendy wykresu płac (str. 19) i kart klubowych.
-Ich bieżące wskaźniki są więc porównywalne; Motor i GKS trafiają do wrażliwości
-zachowawczo, jako kluby w pierwszym sezonie po awansie, a nie dlatego, że dane są złe.
-Lechia odpada wcześniej — nie da się nią grać.
+**The GT-EKS asterisk next to Motor, Lechia and GKS refers to the 2023/2024 column**, not
+2024/2025 – checked against the legend of the wage chart (p. 19) and the club pages.
+Their current ratios are therefore comparable; Motor and GKS go into sensitivity
+as a precaution, as clubs in their first season after promotion, and not because the data is bad.
+Lechia drops out earlier – it cannot be played.
 
-## Dopasowanie płac i wykonalność
+## Wage fit and feasibility
 
 ### Model `screen-projection`
 
-Nachylenie: **14,5838**, poziom: **1,83 mln PLN**.
-Minimum na siatce: 14,58; wewnątrz zakresu.
-Lokalnych minimów na siatce: **1** (zgodne z unimodalnością), remisów: 0.
-Doprecyzowanie: 21 iteracji, zbieżne do 1e-6.
+Slope: **14.5838**, level: **1.83 million PLN**.
+Grid minimum: 14.58; inside the range.
+Local minima on the grid: **1** (consistent with unimodality), ties: 0.
+Refinement: 21 iterations, converged to 1e-6.
 
-Mediana APE: **22,12%** (kryterium ≤ 15%), maksimum: **79,33%** (kryterium ≤ 30%).
-Suma celu: 398,81 mln PLN, suma prognozy: 367,09 mln PLN, **względny błąd sumy populacji dopasowania**: −7,95%.
+Median APE: **22.12%** (criterion ≤ 15%), maximum: **79.33%** (criterion ≤ 30%).
+Target sum: 398.81 million PLN, predicted sum: 367.09 million PLN, **relative error of the fit population sum**: −7.95%.
 
-Wykonalność sprawdzona przy **swobodnym poziomie**, osobno dla każdego nachylenia
-w zakresie [2, 20] krokiem 0,01:
+Feasibility checked at a **free level**, separately for each slope
+in the range [2, 20] with a step of 0.01:
 
-- nachyleń spełniających **oba** kryteria jednocześnie: **0** z 1801
-- świadek kryterium maksimum w optimum: **Legia** kontra **Górnik**, rozrzut 3,835 wobec dopuszczalnego 1,857
-- najmniejszy rozrzut w całym zakresie: **3,779**
+- slopes meeting **both** criteria at once: **0** of 1801
+- witness of the maximum criterion at the optimum: **Legia** versus **Górnik**, spread 3.835 against an allowed 1.857
+- smallest spread in the whole range: **3.779**
 
-Para klubów wskazana wyżej jest **certyfikatem dla tego nachylenia**: żaden poziom nie
-leży jednocześnie w paśmie obu, dopóki ich rozrzut przekracza `(1+t)/(1−t)`. Świadek
-zmienia się jednak wraz z nachyleniem, więc **nie jest to dowód niezależny od `s`** —
-sonda niżej sprawdza dodatkowe nachylenia, nie dowodzi niewykonalności dla kontinuum.
+The pair of clubs named above is a **certificate for this slope**: no level
+lies within the band of both at once while their spread exceeds `(1+t)/(1−t)`. The witness
+does change with the slope, however, so **this is not a proof independent of `s`** –
+the probe below checks additional slopes and does not prove infeasibility for the continuum.
 
-Sonda log-równomierna po `[0.05; 10000]`, 600 punktów, poza zakresem skanu:
+Log-uniform probe over `[0.05; 10000]`, 600 points, beyond the scan range:
 
-- najmniejszy rozrzut w całej sondzie: **3,779** przy nachyleniu 12,51
-- rozrzut przy krzywej płaskiej (`s → ∞`): **5,026** = `max(cel)/min(cel)`
-- dopuszczalny: 1,857
-- czy gdziekolwiek wykonalne: **nie**
+- smallest spread in the whole probe: **3.779** at slope 12.51
+- spread for a flat curve (`s → ∞`): **5.026** = `max(target)/min(target)`
+- allowed: 1.857
+- feasible anywhere: **no**
 
-Granica przy `s → ∞` opisuje wyłącznie krzywą płaską:
-przy płaskiej krzywej kształt każdego klubu dąży do liczebności kadry, ta sama dla
-wszystkich, więc ilorazy zależą już tylko od celów. Rozrzut samych celów przekracza
-dopuszczalny dla aktualnych danych; sonda sprawdza dodatkowo wybrane skończone nachylenia.
+The limit at `s → ∞` describes the flat curve only:
+with a flat curve the shape of every club tends to the size of the squad, the same for
+all, so the quotients depend on the targets alone. The spread of the targets themselves exceeds
+the allowed one for the current data; the probe additionally checks selected finite slopes.
 
-Werdykt numeryczny dotyczy zbadanych punktów, także poza `[2, 20]`, oraz granicy płaskiej.
-Nie wyklucza matematycznie rozwiązania pomiędzy próbkami ani poza sondą.
+The numerical verdict covers the points examined, also outside `[2, 20]`, and the flat limit.
+It does not mathematically rule out a solution between the samples or beyond the probe.
 
-| klub | cel (mln PLN) | prognoza (mln PLN) | błąd podpisany | błąd bezwzgl. |
+| club | target (PLN million) | predicted (PLN million) | signed error | absolute error |
 | --- | ---: | ---: | ---: | ---: |
-| Górnik | 17,55 | 31,48 | 79,33% | 79,33% |
-| Korona | 14,32 | 25,47 | 77,86% | 77,86% |
-| Widzew | 19,56 | 34,52 | 76,45% | 76,45% |
-| Legia | 71,96 | 33,66 | −53,23% | 53,23% |
-| Śląsk | 29,43 | 19,69 | −33,08% | 33,08% |
-| Raków | 46,41 | 33,25 | −28,34% | 28,34% |
-| Cracovia | 24,64 | 30,09 | 22,12% | 22,12% |
-| Zagłębie | 30,90 | 24,15 | −21,85% | 21,85% |
-| Radomiak | 16,06 | 18,52 | 15,30% | 15,30% |
-| Jagiellonia | 31,04 | 26,35 | −15,08% | 15,08% |
-| Lech | 49,07 | 42,70 | −12,98% | 12,98% |
-| Pogoń | 28,01 | 27,49 | −1,83% | 1,83% |
-| Piast | 19,86 | 19,71 | −0,74% | 0,74% |
+| Górnik | 17.55 | 31.48 | 79.33% | 79.33% |
+| Korona | 14.32 | 25.47 | 77.86% | 77.86% |
+| Widzew | 19.56 | 34.52 | 76.45% | 76.45% |
+| Legia | 71.96 | 33.66 | −53.23% | 53.23% |
+| Śląsk | 29.43 | 19.69 | −33.08% | 33.08% |
+| Raków | 46.41 | 33.25 | −28.34% | 28.34% |
+| Cracovia | 24.64 | 30.09 | 22.12% | 22.12% |
+| Zagłębie | 30.90 | 24.15 | −21.85% | 21.85% |
+| Radomiak | 16.06 | 18.52 | 15.30% | 15.30% |
+| Jagiellonia | 31.04 | 26.35 | −15.08% | 15.08% |
+| Lech | 49.07 | 42.70 | −12.98% | 12.98% |
+| Pogoń | 28.01 | 27.49 | −1.83% | 1.83% |
+| Piast | 19.86 | 19.71 | −0.74% | 0.74% |
 
-Diagnostyka A (normalizacja do sumy): poziom 1,99 mln PLN, mediana APE 25,26%, maksimum 94,83%, błąd sumy −0,00%.
-**Sama zgodność sumy nie identyfikuje nachylenia** — dla każdego slope istnieje poziom,
-który trafia w sumę dokładnie.
+Diagnostic A (normalization to the sum): level 1.99 million PLN, median APE 25.26%, maximum 94.83%, sum error −0.00%.
+**Matching the sum alone does not identify the slope** – for every slope there is a level
+that hits the sum exactly.
 
 ### Model `generator-expectation`
 
-Nachylenie: **14,5253**, poziom: **2,20 mln PLN**.
-Minimum na siatce: 14,53; wewnątrz zakresu.
-Lokalnych minimów na siatce: **1** (zgodne z unimodalnością), remisów: 0.
-Doprecyzowanie: 21 iteracji, zbieżne do 1e-6.
+Slope: **14.5253**, level: **2.20 million PLN**.
+Grid minimum: 14.53; inside the range.
+Local minima on the grid: **1** (consistent with unimodality), ties: 0.
+Refinement: 21 iterations, converged to 1e-6.
 
-Mediana APE: **22,58%** (kryterium ≤ 15%), maksimum: **79,08%** (kryterium ≤ 30%).
-Suma celu: 398,81 mln PLN, suma prognozy: 367,02 mln PLN, **względny błąd sumy populacji dopasowania**: −7,97%.
+Median APE: **22.58%** (criterion ≤ 15%), maximum: **79.08%** (criterion ≤ 30%).
+Target sum: 398.81 million PLN, predicted sum: 367.02 million PLN, **relative error of the fit population sum**: −7.97%.
 
-Wykonalność sprawdzona przy **swobodnym poziomie**, osobno dla każdego nachylenia
-w zakresie [2, 20] krokiem 0,01:
+Feasibility checked at a **free level**, separately for each slope
+in the range [2, 20] with a step of 0.01:
 
-- nachyleń spełniających **oba** kryteria jednocześnie: **0** z 1801
-- świadek kryterium maksimum w optimum: **Legia** kontra **Górnik**, rozrzut 3,822 wobec dopuszczalnego 1,857
-- najmniejszy rozrzut w całym zakresie: **3,764**
+- slopes meeting **both** criteria at once: **0** of 1801
+- witness of the maximum criterion at the optimum: **Legia** versus **Górnik**, spread 3.822 against an allowed 1.857
+- smallest spread in the whole range: **3.764**
 
-Para klubów wskazana wyżej jest **certyfikatem dla tego nachylenia**: żaden poziom nie
-leży jednocześnie w paśmie obu, dopóki ich rozrzut przekracza `(1+t)/(1−t)`. Świadek
-zmienia się jednak wraz z nachyleniem, więc **nie jest to dowód niezależny od `s`** —
-sonda niżej sprawdza dodatkowe nachylenia, nie dowodzi niewykonalności dla kontinuum.
+The pair of clubs named above is a **certificate for this slope**: no level
+lies within the band of both at once while their spread exceeds `(1+t)/(1−t)`. The witness
+does change with the slope, however, so **this is not a proof independent of `s`** –
+the probe below checks additional slopes and does not prove infeasibility for the continuum.
 
-Sonda log-równomierna po `[0.05; 10000]`, 600 punktów, poza zakresem skanu:
+Log-uniform probe over `[0.05; 10000]`, 600 points, beyond the scan range:
 
-- najmniejszy rozrzut w całej sondzie: **3,764** przy nachyleniu 8,85
-- rozrzut przy krzywej płaskiej (`s → ∞`): **5,026** = `max(cel)/min(cel)`
-- dopuszczalny: 1,857
-- czy gdziekolwiek wykonalne: **nie**
+- smallest spread in the whole probe: **3.764** at slope 8.85
+- spread for a flat curve (`s → ∞`): **5.026** = `max(target)/min(target)`
+- allowed: 1.857
+- feasible anywhere: **no**
 
-Granica przy `s → ∞` opisuje wyłącznie krzywą płaską:
-przy płaskiej krzywej kształt każdego klubu dąży do liczebności kadry, ta sama dla
-wszystkich, więc ilorazy zależą już tylko od celów. Rozrzut samych celów przekracza
-dopuszczalny dla aktualnych danych; sonda sprawdza dodatkowo wybrane skończone nachylenia.
+The limit at `s → ∞` describes the flat curve only:
+with a flat curve the shape of every club tends to the size of the squad, the same for
+all, so the quotients depend on the targets alone. The spread of the targets themselves exceeds
+the allowed one for the current data; the probe additionally checks selected finite slopes.
 
-Werdykt numeryczny dotyczy zbadanych punktów, także poza `[2, 20]`, oraz granicy płaskiej.
-Nie wyklucza matematycznie rozwiązania pomiędzy próbkami ani poza sondą.
+The numerical verdict covers the points examined, also outside `[2, 20]`, and the flat limit.
+It does not mathematically rule out a solution between the samples or beyond the probe.
 
-| klub | cel (mln PLN) | prognoza (mln PLN) | błąd podpisany | błąd bezwzgl. |
+| club | target (PLN million) | predicted (PLN million) | signed error | absolute error |
 | --- | ---: | ---: | ---: | ---: |
-| Górnik | 17,55 | 31,43 | 79,08% | 79,08% |
-| Korona | 14,32 | 25,44 | 77,70% | 77,70% |
-| Widzew | 19,56 | 34,54 | 76,52% | 76,52% |
-| Legia | 71,96 | 33,72 | −53,15% | 53,15% |
-| Śląsk | 29,43 | 19,70 | −33,07% | 33,07% |
-| Raków | 46,41 | 33,12 | −28,64% | 28,64% |
-| Cracovia | 24,64 | 30,20 | 22,58% | 22,58% |
-| Zagłębie | 30,90 | 24,28 | −21,45% | 21,45% |
-| Radomiak | 16,06 | 18,60 | 15,77% | 15,77% |
-| Jagiellonia | 31,04 | 26,28 | −15,33% | 15,33% |
-| Lech | 49,07 | 42,63 | −13,14% | 13,14% |
-| Pogoń | 28,01 | 27,43 | −2,07% | 2,07% |
-| Piast | 19,86 | 19,67 | −0,93% | 0,93% |
+| Górnik | 17.55 | 31.43 | 79.08% | 79.08% |
+| Korona | 14.32 | 25.44 | 77.70% | 77.70% |
+| Widzew | 19.56 | 34.54 | 76.52% | 76.52% |
+| Legia | 71.96 | 33.72 | −53.15% | 53.15% |
+| Śląsk | 29.43 | 19.70 | −33.07% | 33.07% |
+| Raków | 46.41 | 33.12 | −28.64% | 28.64% |
+| Cracovia | 24.64 | 30.20 | 22.58% | 22.58% |
+| Zagłębie | 30.90 | 24.28 | −21.45% | 21.45% |
+| Radomiak | 16.06 | 18.60 | 15.77% | 15.77% |
+| Jagiellonia | 31.04 | 26.28 | −15.33% | 15.33% |
+| Lech | 49.07 | 42.63 | −13.14% | 13.14% |
+| Pogoń | 28.01 | 27.43 | −2.07% | 2.07% |
+| Piast | 19.86 | 19.67 | −0.93% | 0.93% |
 
-Diagnostyka A (normalizacja do sumy): poziom 2,39 mln PLN, mediana APE 25,80%, maksimum 94,59%, błąd sumy 0,00%.
-**Sama zgodność sumy nie identyfikuje nachylenia** — dla każdego slope istnieje poziom,
-który trafia w sumę dokładnie.
+Diagnostic A (normalization to the sum): level 2.39 million PLN, median APE 25.80%, maximum 94.59%, sum error 0.00%.
+**Matching the sum alone does not identify the slope** – for every slope there is a level
+that hits the sum exactly.
 
-### Opcja A po nachyleniach: co wybiera nachylenie
+### Option A across slopes: what selects the slope
 
-Poziom jest tu ustawiony **warunkiem A** — trafia w sumę populacji dopasowania dokładnie,
-przy każdym nachyleniu. Dlatego suma nie może być jedynym kryterium: wszystkie wiersze
-niżej spełniają ją idealnie i różnią się dopiero **pojedynczą płacą**. To jest tabela,
-wobec której trzeba wybrać warunek towarzyszący.
+The level is set here by **condition A** – it hits the sum of the fit population exactly,
+at every slope. So the sum cannot be the only criterion: all the rows
+below meet it perfectly and differ only in the **individual wage**. This is the table
+to use when choosing the accompanying condition.
 
-`D` jest w każdym wierszu **wyprowadzone od nowa**, bo skala idzie za dopasowaną listą płac.
-Z tego samego powodu **koszt medianowej karty i grywalność też są liczone per wiersz**:
-odstępne jest zakotwiczone w realnych euro i nie drgnie, ale płaca jedzie po krzywej
-danego wiersza, więc próg, który klub musi pokryć, nie jest tym zmierzonym przy
-nachyleniu referencyjnym. Tabela polityk budżetowych niżej stoi na wierszu referencyjnym.
+`D` is **derived anew** in every row, because the scale follows the fitted wage bill.
+For the same reason **the cost of the median card and playability are also counted per row**:
+the fee is anchored in real euro and does not move, but the wage rides on the curve of
+the given row, so the threshold a club has to cover is not the one measured at the
+reference slope. The budget policy table below stands on the reference row.
 
-| nachylenie | D (mln PLN) | OVR 60 | OVR 70 | OVR 80 | OVR 90 | OVR 90 / przychód najbog. | OVR 90 / przychód najuboż. | mediana APE | maks. APE | koszt 1. roku | grywalnych | podłoga na 18/18 | `WOLNY_WAGE_PREMIUM` |
+| slope | D (PLN million) | OVR 60 | OVR 70 | OVR 80 | OVR 90 | OVR 90 / richest revenue | OVR 90 / poorest revenue | median APE | max APE | 1st-year cost | playable | floor for 18/18 | `WOLNY_WAGE_PREMIUM` |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 4,00 | 16,42 | 0,018 | 0,214 | 2,610 | 31,797 | 354,6% | 3540,0% | 55,78% | 138,44% | 0,669 | 3 / 18 | 0,669 | 1,3527 |
-| 6,00 | 19,97 | 0,032 | 0,168 | 0,887 | 4,697 | 63,7% | 635,8% | 43,21% | 127,36% | 0,684 | 2 / 18 | 0,684 | 1,6551 |
-| 8,00 | 16,92 | 0,051 | 0,178 | 0,622 | 2,172 | 25,0% | 249,1% | 25,62% | 114,91% | 0,706 | 3 / 18 | 0,706 | 1,7314 |
-| 10,00 | 16,81 | 0,060 | 0,164 | 0,446 | 1,211 | 13,8% | 138,1% | 20,68% | 105,43% | 0,714 | 3 / 18 | 0,714 | 1,8732 |
-| 12,00 | 15,77 | 0,071 | 0,162 | 0,374 | 0,860 | 9,2% | 92,0% | 20,19% | 98,37% | 0,724 | 3 / 18 | 0,724 | 1,9350 |
-| 14,58 | 15,21 | 0,079 | 0,157 | 0,311 | 0,617 | 6,4% | 63,7% | 26,01% | 94,54% | 0,731 | 3 / 18 | 0,731 | 2,0445 |
-| 16,00 | 14,97 | 0,082 | 0,154 | 0,288 | 0,538 | 5,5% | 54,6% | 24,63% | 95,53% | 0,734 | 3 / 18 | 0,734 | 2,0766 |
-| 18,00 | 14,68 | 0,087 | 0,151 | 0,264 | 0,459 | 4,6% | 45,7% | 24,58% | 98,10% | 0,737 | 4 / 18 | 0,737 | 2,1220 |
-| 20,00 | 14,44 | 0,090 | 0,149 | 0,245 | 0,405 | 4,0% | 39,6% | 25,49% | 100,07% | 0,740 | 4 / 18 | 0,740 | 2,1561 |
+| 4.00 | 16.42 | 0.018 | 0.214 | 2.610 | 31.797 | 354.6% | 3540.0% | 55.78% | 138.44% | 0.669 | 3 / 18 | 0.669 | 1.3527 |
+| 6.00 | 19.97 | 0.032 | 0.168 | 0.887 | 4.697 | 63.7% | 635.8% | 43.21% | 127.36% | 0.684 | 2 / 18 | 0.684 | 1.6551 |
+| 8.00 | 16.92 | 0.051 | 0.178 | 0.622 | 2.172 | 25.0% | 249.1% | 25.62% | 114.91% | 0.706 | 3 / 18 | 0.706 | 1.7314 |
+| 10.00 | 16.81 | 0.060 | 0.164 | 0.446 | 1.211 | 13.8% | 138.1% | 20.68% | 105.43% | 0.714 | 3 / 18 | 0.714 | 1.8732 |
+| 12.00 | 15.77 | 0.071 | 0.162 | 0.374 | 0.860 | 9.2% | 92.0% | 20.19% | 98.37% | 0.724 | 3 / 18 | 0.724 | 1.9350 |
+| 14.58 | 15.21 | 0.079 | 0.157 | 0.311 | 0.617 | 6.4% | 63.7% | 26.01% | 94.54% | 0.731 | 3 / 18 | 0.731 | 2.0445 |
+| 16.00 | 14.97 | 0.082 | 0.154 | 0.288 | 0.538 | 5.5% | 54.6% | 24.63% | 95.53% | 0.734 | 3 / 18 | 0.734 | 2.0766 |
+| 18.00 | 14.68 | 0.087 | 0.151 | 0.264 | 0.459 | 4.6% | 45.7% | 24.58% | 98.10% | 0.737 | 4 / 18 | 0.737 | 2.1220 |
+| 20.00 | 14.44 | 0.090 | 0.149 | 0.245 | 0.405 | 4.0% | 39.6% | 25.49% | 100.07% | 0.740 | 4 / 18 | 0.740 | 2.1561 |
 
-**Cztery ostatnie kolumny wiążą decyzję o nachyleniu z resztą stałych.** Decyzje
-o nachyleniu i o budżetach zapadły 2026-09-09, ale sprzężenie zostaje i obowiązuje
-przy każdej ich rewizji: wybór nachylenia przesuwa
-`D`, a przez `D` budżety i koszt pierwszego roku — więc podłoga odczytana z wiersza
-referencyjnego byłaby podłogą dla nachylenia, którego nikt nie wybrał. Podłoga
-gwarantująca grywalność wszystkich klubów to dokładnie koszt medianowej karty **przy tym
-samym nachyleniu**.
+**The last four columns tie the slope decision to the rest of the constants.** The decisions
+on the slope and on the budgets were made 2026-09-09, but the coupling remains and applies
+to every revision of them: the choice of slope moves
+`D`, and through `D` the budgets and the first-year cost – so a floor read from the reference
+row would be a floor for a slope that nobody chose. The floor
+that guarantees the playability of all clubs is exactly the cost of the median card **at the
+same slope**.
 
-Kwoty płac w **mln EUR gry**, rocznie. Dwie kolumny udziału mówią, ile jeden zawodnik OVR 90
-zjada z całorocznego przychodu najbogatszego i najuboższego klubu — to jest wielkość, którą
-da się ocenić **bez modelu**, i jedyna niezależna informacja, jakiej agregat nie zawiera.
+Wage amounts in **million game EUR**, per year. The two share columns say how much one OVR 90 player
+eats of the whole annual revenue of the richest and of the poorest club – this is a quantity that
+can be judged **without a model**, and the only independent information the aggregate does not contain.
 
-Kolumny APE są tu **konsekwencją, nie celem**: pokazują, co dane nachylenie kosztuje po
-stronie klubowej, skoro kryteria §4 i tak są nieosiągalne (sekcja wyżej).
+The APE columns are here a **consequence, not a target**: they show what a given slope costs on
+the club side, since the criteria of §4 are unreachable anyway (section above).
 
-**Narzędzie nie wybiera wiersza.**
+**The tool does not pick a row.**
 
-### Rozjazd z wcześniejszym przepisem na krzywą płac
+### Divergence from the earlier recipe for the wage curve
 
-Ten dokument mówi wprost: „Wykładnik 8,5 trzeba **obniżyć** (stromsza krzywa), a bazę
-**podnieść**". Dopasowanie zrobiło **odwrotnie w obu parametrach** i jest to wynik, nie
-usterka — ale czytelnik speka spodziewa się krzywej stromszej, więc rozjazd musi tu stać.
+This document says outright: “The exponent 8.5 must be **lowered** (a steeper curve), and the base
+**raised**”. The fit did **the opposite in both parameters** and that is a result, not
+a fault – but a reader of the spec expects a steeper curve, so the divergence has to be stated here.
 
-Nachylenie: **8,5 → 14,53** (wyższe znaczy **płaszej**).
+Slope: **8.5 → 14.53** (higher means **flatter**).
 
-| OVR | dziś | kandydat |
+| OVR | today | candidate |
 | ---: | ---: | ---: |
-| 60 | 0,084 | 0,064 |
-| 70 | 0,271 | 0,128 |
-| 80 | 0,878 | 0,254 |
-| 90 | 2,848 | 0,506 |
+| 60 | 0.084 | 0.064 |
+| 70 | 0.271 | 0.128 |
+| 80 | 0.878 | 0.254 |
+| 90 | 2.848 | 0.506 |
 
-Rozpiętość płac OVR 60→90 spada z **34,1×** na **7,9×**.
+The wage range OVR 60→90 falls from **34.1×** to **7.9×**.
 
-Dwie przyczyny, obie sprawdzalne, żadna nie unieważnia dopasowania:
+Two causes, both verifiable, neither invalidates the fit:
 
-1. **Diagnoza „3× za płasko" mieszała jednostki.** Cel Legii 16,74 mln € w tamtej tabeli
-   to `71,96 mln PLN / 4,30`, czyli **realne** euro; kolumna „dziś w grze" była w **starych
-   euro gry**. Wspólny błąd jednostki nie tłumaczy jednak rosnącej krotności (Legia 2,9×,
-   Puszcza 1,8×, Stal 1,1×), więc sam kierunek tamtej diagnozy nie jest tym obalony.
-2. **Diagnoza jest starsza od dzisiejszego generatora kadr.** Powstała przy `sila`,
-   a `formationTargetOvr` ściska dziś projektowane kadry do wąskiego pasma OVR. To ta sama
-   kompresja, która stoi za niewykonalnością kryteriów: krzywa stromsza rozjeżdżałaby
-   kluby o podobnych ocenach i różnych przychodach jeszcze mocniej, nie słabiej.
+1. **The “3× too flat” diagnosis mixed units.** Legia's target of 16.74 million € in that table
+   is `71.96 million PLN / 4.30`, that is **real** euro; the column “in the game today” was in **old
+   game euro**. A common unit error does not, however, explain the growing multiple (Legia 2.9×,
+   Puszcza 1.8×, Stal 1.1×), so the direction of that diagnosis is not itself refuted by this.
+2. **The diagnosis is older than today's squad generator.** It was made with `sila` (the old club strength rating),
+   and `formationTargetOvr` today squeezes the designed squads into a narrow OVR band. It is the same
+   compression that stands behind the infeasibility of the criteria: a steeper curve would pull apart
+   clubs with similar ratings and different revenues even more, not less.
 
-**Wcześniejszy przepis został wycofany 2026-09-09** — jawną adnotacją w tamtym
-dokumencie, nie po cichu. Tabela krotności zostaje tam jako zapis obserwacji z tamtego
-momentu; obowiązuje wynik z tego raportu.
+**The earlier recipe was withdrawn 2026-09-09** – with an explicit annotation in that
+document, not silently. The table of multiples stays there as a record of the observation from that
+moment; the result from this report applies.
 
-### Oba modele obok siebie
+### Both models side by side
 
-Różnica poziomów: **16,70%** — **materialna: modeli nie wolno mieszać**.
+Difference in levels: **16.70%** – **material: the models must not be mixed**.
 
-Spek §6 od 2026-09-09 wskazuje **model generatora** jako kontrakt prognozy i płac.
-Projekcja ekranowa pozostaje diagnostyką historycznego uproszczenia.
+Spec §6 has since 2026-09-09 named the **generator model** as the contract of forecast and wages.
+The screen projection remains a diagnostic of the historical simplification.
 
-## Skala pieniądza i drabinka
+## Money scale and prize ladder
 
-Kandydat wyprowadzony z tożsamości: `surplus = recurring − fittedPayroll +
-pool × (19 − forecastPlace) / 171`, `D = mediana(surplus) / KOSZTY_STALE`.
+Candidate derived from the identity: `surplus = recurring − fittedPayroll +
+pool × (19 − forecastPlace) / 171`, `D = median(surplus) / KOSZTY_STALE`.
 
-Pula manifestowa: **55,13 mln PLN**. `KOSZTY_STALE` = **1,10** — wejście, nie pokrętło.
+Manifest pool: **55.13 million PLN**. `KOSZTY_STALE` (fixed costs) = **1.10** – an input, not a knob.
 
-| wielkość | kandydat |
+| quantity | candidate |
 | --- | ---: |
-| D (PLN na 1 mln EUR gry) | 17,19 mln |
-| `LEAGUE_PRIZE_RATE` | 0,0188 |
-| `WAGE_AT_PIVOT` | 0,1278 |
-| `wageSlope` | 14,5253 |
-| mediana nadwyżki | 18,91 mln PLN |
+| D (PLN per 1 million game EUR) | 17.19 million |
+| `LEAGUE_PRIZE_RATE` | 0.0188 |
+| `WAGE_AT_PIVOT` | 0.1278 |
+| `wageSlope` | 14.5253 |
+| median surplus | 18.91 million PLN |
 
-D **nie jest kursem walutowym**: ceny transferowe są zakotwiczone w realnych mln EUR
-i przechodzą do jednostki gry 1:1.
+D **is not an exchange rate**: transfer prices are anchored in real millions of EUR
+and cross into the game's unit 1:1.
 
-**To przybliżenie startowe, nie dowód spełnienia §12.2.** Tam kryterium brzmi:
-mediana klubowych median bilansów pełnych karier `finance-control` w granicach 0,25 mln
-od zera. Rozwój, spadki i zmiana składu ligi nie znikają od rozwiązania tej tożsamości.
+**This is a starting approximation, not proof that §12.2 is met.** There the criterion reads:
+the median of the club medians of the balances of full `finance-control` careers within 0.25 million
+of zero. Development, relegations and changes of the league line-up do not vanish from solving this identity.
 
-| klub | przychód | płace | drabinka | bilans po kosztach stałych |
+| club | revenue | wages | prize ladder | balance after fixed costs |
 | --- | ---: | ---: | ---: | ---: |
-| Legia | 8,57 | 1,96 | 0,28 | 5,79 |
-| Lech | 5,96 | 2,48 | 0,34 | 2,72 |
-| Pogoń | 4,04 | 1,60 | 0,24 | 1,59 |
-| Raków | 3,55 | 1,93 | 0,32 | 0,84 |
-| Jagiellonia | 3,08 | 1,53 | 0,21 | 0,65 |
-| Widzew | 3,20 | 2,01 | 0,30 | 0,39 |
-| Wisła K. | 2,60 | 1,32 | 0,11 | 0,29 |
-| Zagłębie | 2,60 | 1,41 | 0,09 | 0,18 |
-| Śląsk | 2,21 | 1,15 | 0,04 | 0,00 |
-| Cracovia | 2,63 | 1,76 | 0,23 | −0,00 |
-| Motor | 2,20 | 1,39 | 0,15 | −0,14 |
-| Górnik | 2,42 | 1,83 | 0,26 | −0,24 |
-| Piast | 1,85 | 1,14 | 0,06 | −0,34 |
-| GKS | 1,56 | 1,45 | 0,17 | −0,82 |
-| Radomiak | 1,28 | 1,08 | 0,02 | −0,89 |
-| Korona | 1,45 | 1,48 | 0,19 | −0,95 |
-| Wieczysta | 1,05 | 1,20 | 0,08 | −1,17 |
-| Wisła P. | 0,86 | 1,45 | 0,13 | −1,56 |
+| Legia | 8.57 | 1.96 | 0.28 | 5.79 |
+| Lech | 5.96 | 2.48 | 0.34 | 2.72 |
+| Pogoń | 4.04 | 1.60 | 0.24 | 1.59 |
+| Raków | 3.55 | 1.93 | 0.32 | 0.84 |
+| Jagiellonia | 3.08 | 1.53 | 0.21 | 0.65 |
+| Widzew | 3.20 | 2.01 | 0.30 | 0.39 |
+| Wisła K. | 2.60 | 1.32 | 0.11 | 0.29 |
+| Zagłębie | 2.60 | 1.41 | 0.09 | 0.18 |
+| Śląsk | 2.21 | 1.15 | 0.04 | 0.00 |
+| Cracovia | 2.63 | 1.76 | 0.23 | −0.00 |
+| Motor | 2.20 | 1.39 | 0.15 | −0.14 |
+| Górnik | 2.42 | 1.83 | 0.26 | −0.24 |
+| Piast | 1.85 | 1.14 | 0.06 | −0.34 |
+| GKS | 1.56 | 1.45 | 0.17 | −0.82 |
+| Radomiak | 1.28 | 1.08 | 0.02 | −0.89 |
+| Korona | 1.45 | 1.48 | 0.19 | −0.95 |
+| Wieczysta | 1.05 | 1.20 | 0.08 | −1.17 |
+| Wisła P. | 0.86 | 1.45 | 0.13 | −1.56 |
 
-Kwoty w tej tabeli są w **mln EUR gry**. Podpisane residua klubów strukturalnie
-deficytowych i nadwyżkowych **mają zostać widoczne**, a nie być kasowane poprawką.
+Amounts in this table are in **million game EUR**. The signed residuals of structurally
+deficit and surplus clubs **are to stay visible**, not be erased by a correction.
 
-Prognozowane miejsca (z `expectedPlace`, semantyka silnika — remisy dają to samo miejsce,
-więc zbiór nie musi być permutacją 1–18):
+Forecast places (from `expectedPlace`, engine semantics – ties give the same place,
+so the set need not be a permutation of 1–18):
 
 Legia: 4 · Lech: 1 · Raków: 2 · Jagiellonia: 8 · Pogoń: 6 · Górnik: 5 · Cracovia: 7 · Widzew: 3 · Śląsk: 17 · Piast: 16 · Radomiak: 18 · Korona: 9 · Motor: 11 · Zagłębie: 14 · Wisła K.: 13 · Wieczysta: 15 · GKS: 10 · Wisła P.: 12
 
-## Budżety i grywalność
+## Budgets and playability
 
-Udział bazowy **0,18**, maksimum **0,30** — oba są **założeniami speka**.
-Manifest nie ma pola `sourceBudgetShare`; brakujące udziały obsługuje lokalny adapter,
-a nie nowe pole w manifeście.
+Base share **0.18**, maximum **0.30** – both are **assumptions of the spec**.
+The manifest has no `sourceBudgetShare` field; a local adapter handles the missing shares,
+not a new field in the manifest.
 
-Wyjątek właścicielski: percentyl **0,80** bazowych budżetów grywalnej
-osiemnastki, liczony **przed** podstawieniem, żeby wyjątek nie zapętlał się przez własny wynik.
+Owner exception: percentile **0.80** of the base budgets of the playable
+eighteen, computed **before** substitution, so that the exception does not loop through its own result.
 
-| klub | przychód | budżet bazowy | budżet | wyjątek |
+| club | revenue | base budget | budget | exception |
 | --- | ---: | ---: | ---: | --- |
-| Legia | 8,57 | 1,54 | 1,54 | — |
-| Lech | 5,96 | 1,07 | 1,07 | — |
-| Raków | 3,55 | 0,64 | 0,64 | — |
-| Jagiellonia | 3,08 | 0,55 | 0,55 | — |
-| Pogoń | 4,04 | 0,73 | 0,73 | — |
-| Górnik | 2,42 | 0,44 | 0,44 | — |
-| Cracovia | 2,63 | 0,47 | 0,47 | — |
-| Widzew | 3,20 | 0,58 | 0,58 | — |
-| Śląsk | 2,21 | 0,40 | 0,40 | — |
-| Piast | 1,85 | 0,33 | 0,33 | — |
-| Radomiak | 1,28 | 0,23 | 0,23 | — |
-| Korona | 1,45 | 0,26 | 0,26 | — |
-| Motor | 2,20 | 0,40 | 0,40 | — |
-| Zagłębie | 2,60 | 0,47 | 0,47 | — |
-| Wisła K. | 2,60 | 0,47 | 0,47 | — |
-| Wieczysta | 1,05 | 0,19 | 0,61 | tak |
-| GKS | 1,56 | 0,28 | 0,28 | — |
-| Wisła P. | 0,86 | 0,15 | 0,15 | — |
+| Legia | 8.57 | 1.54 | 1.54 | – |
+| Lech | 5.96 | 1.07 | 1.07 | – |
+| Raków | 3.55 | 0.64 | 0.64 | – |
+| Jagiellonia | 3.08 | 0.55 | 0.55 | – |
+| Pogoń | 4.04 | 0.73 | 0.73 | – |
+| Górnik | 2.42 | 0.44 | 0.44 | – |
+| Cracovia | 2.63 | 0.47 | 0.47 | – |
+| Widzew | 3.20 | 0.58 | 0.58 | – |
+| Śląsk | 2.21 | 0.40 | 0.40 | – |
+| Piast | 1.85 | 0.33 | 0.33 | – |
+| Radomiak | 1.28 | 0.23 | 0.23 | – |
+| Korona | 1.45 | 0.26 | 0.26 | – |
+| Motor | 2.20 | 0.40 | 0.40 | – |
+| Zagłębie | 2.60 | 0.47 | 0.47 | – |
+| Wisła K. | 2.60 | 0.47 | 0.47 | – |
+| Wieczysta | 1.05 | 0.19 | 0.61 | yes |
+| GKS | 1.56 | 0.28 | 0.28 | – |
+| Wisła P. | 0.86 | 0.15 | 0.15 | – |
 
-Kohorta wyceniona krzywą 3a i nową płacą: **896782** obserwacji, z `scripts/data/finance-baseline-2026-09-07/signings.csv.gz` (sha256 rozpakowanych bajtów 6d7bc82be672039a3af5ee1d7d3c7f66612e0f4274acc0d82fe4099bded1ba05).
-Mediana odstępnego: **0,640**, mediana płacy rocznej: **0,085**,
-**mediana kosztu pierwszego roku: 0,714** — liczona jako mediana sum
-`fee + annualWage` per zawodnik, nie jako suma dwóch median (ta wynosi 0,725).
+Cohort priced with the 3a curve and the new wage: **896782** observations, from `scripts/data/finance-baseline-2026-09-07/signings.csv.gz` (sha256 of the unpacked bytes 6d7bc82be672039a3af5ee1d7d3c7f66612e0f4274acc0d82fe4099bded1ba05).
+Median fee: **0.640**, median annual wage: **0.085**,
+**median first-year cost: 0.714** – computed as the median of the sums
+`fee + annualWage` per player, not as the sum of two medians (that one is 0.725).
 
-Kohorta pochodzi z **podpisanych kart `KUPNO`**, nie z pełnego zbioru ofert. Karta
-odrzucona przez politykę albo przez limit obsady nie zostawia wiersza, więc rozkład
-jest warunkowany dwoma filtrami. Wyniki są w tym sensie **warunkowe**.
+The cohort comes from **signed `KUPNO` (purchase) cards**, not from the full set of offers. A card
+rejected by the policy or by the roster limit leaves no row, so the distribution
+is conditioned on two filters. The results are **conditional** in that sense.
 
-Kwartyle OVR kohorty `KUPNO`: 59 / 64 / 68, kwartyle wieku: 18 / 20 / 25. Polityk bez ani jednego zakupu: 2 (veteranOnly, veteranOnlyBuy).
+OVR quartiles of the `KUPNO` cohort: 59 / 64 / 68, age quartiles: 18 / 20 / 25. Policies without a single purchase: 2 (veteranOnly, veteranOnlyBuy).
 
-Historyczne mediany `KUPNO` 0,32 / 0,134 z notatki bazowej są **kolumną historyczną**
-starej ekonomii, nie celem ani punktem odniesienia dla liczb wyżej.
+The historical `KUPNO` medians 0.32 / 0.134 from the baseline note are a **historical column**
+of the old economy, not a target or a point of reference for the numbers above.
 
-**Niedostępność ma dwa źródła, nie jedno.** Zestawienie ze starą ekonomią pokazuje, że
-cena karty i budżet klubu ruszyły się w przeciwne strony:
+**Unaffordability has two sources, not one.** The comparison with the old economy shows that
+the price of a card and the budget of a club moved in opposite directions:
 
-| wielkość | stara ekonomia | kandydat | zmiana |
+| quantity | old economy | candidate | change |
 | --- | ---: | ---: | ---: |
-| mediana odstępnego `KUPNO` | 0,320 | 0,640 | **×2,00** |
-| mediana płacy rocznej | 0,134 | 0,085 | ×0,63 |
-| koszt pierwszego roku | 0,454 | 0,714 | **×1,57** |
+| median `KUPNO` fee | 0.320 | 0.640 | **×2.00** |
+| median annual wage | 0.134 | 0.085 | ×0.63 |
+| first-year cost | 0.454 | 0.714 | **×1.57** |
 
-Odstępne rośnie przez **krzywą wartości z kroku 3a**, a budżety maleją przez **skalę
-pieniądza z tego kroku**. Obie zmiany działają w tę samą stronę, a wszystkie trzy warianty
-naprawy niżej (udział, podłoga bezwzględna, koszty stałe) siedzą wyłącznie po stronie
-budżetu. **Druga połowa problemu jest w cenie** i naprawa po jednej stronie strojona pod
-dzisiejszą medianę odstępnego stroi się pod liczbę, którą wyprodukował krok 3a.
+The fee rises through the **value curve of step 3a**, and the budgets fall through the **money
+scale of this step**. Both changes act in the same direction, and all three repair variants
+below (share, absolute floor, fixed costs) sit solely on the budget side.
+**The other half of the problem is in the price**, and a repair on one side tuned to
+today's median fee is tuned to a number that step 3a produced.
 
-Zestawienie jest **orientacyjne**: bazuje na tej samej kohorcie podpisań, ale nowe ceny
-są kontrfaktyczne, z medianowym modyfikatorem i neutralnym rynkiem. Stary koszt pierwszego
-roku jest sumą osobnych median, nie medianą sum. To nie jest sparowany pomiar kosztu.
+The comparison is **indicative**: it is based on the same cohort of signings, but the new prices
+are counterfactual, with a median modifier and a neutral market. The old first-year cost
+is a sum of separate medians, not a median of sums. This is not a paired cost measurement.
 
-| klub | budżet | grywalny | wymagany udział | brakuje |
+| club | budget | playable | required share | shortfall |
 | --- | ---: | --- | ---: | ---: |
-| Legia | 1,54 | tak | 0,083 | 0,00 |
-| Lech | 1,07 | tak | 0,120 | 0,00 |
-| Raków | 0,64 | **nie** | 0,201 | 0,08 |
-| Jagiellonia | 0,55 | **nie** | 0,232 | 0,16 |
-| Pogoń | 0,73 | tak | 0,177 | 0,00 |
-| Górnik | 0,44 | **nie** | 0,295 | 0,28 |
-| Cracovia | 0,47 | **nie** | 0,272 | 0,24 |
-| Widzew | 0,58 | **nie** | 0,223 | 0,14 |
-| Śląsk | 0,40 | **nie** | 0,323 | 0,32 |
-| Piast | 0,33 | **nie** | 0,387 | 0,38 |
-| Radomiak | 0,23 | **nie** | 0,559 | 0,48 |
-| Korona | 0,26 | **nie** | 0,494 | 0,45 |
-| Motor | 0,40 | **nie** | 0,324 | 0,32 |
-| Zagłębie | 0,47 | **nie** | 0,274 | 0,25 |
-| Wisła K. | 0,47 | **nie** | 0,275 | 0,25 |
-| Wieczysta | 0,61 | **nie** | 0,682 | 0,10 |
-| GKS | 0,28 | **nie** | 0,457 | 0,43 |
-| Wisła P. | 0,15 | **nie** | 0,832 | 0,56 |
+| Legia | 1.54 | yes | 0.083 | 0.00 |
+| Lech | 1.07 | yes | 0.120 | 0.00 |
+| Raków | 0.64 | **no** | 0.201 | 0.08 |
+| Jagiellonia | 0.55 | **no** | 0.232 | 0.16 |
+| Pogoń | 0.73 | yes | 0.177 | 0.00 |
+| Górnik | 0.44 | **no** | 0.295 | 0.28 |
+| Cracovia | 0.47 | **no** | 0.272 | 0.24 |
+| Widzew | 0.58 | **no** | 0.223 | 0.14 |
+| Śląsk | 0.40 | **no** | 0.323 | 0.32 |
+| Piast | 0.33 | **no** | 0.387 | 0.38 |
+| Radomiak | 0.23 | **no** | 0.559 | 0.48 |
+| Korona | 0.26 | **no** | 0.494 | 0.45 |
+| Motor | 0.40 | **no** | 0.324 | 0.32 |
+| Zagłębie | 0.47 | **no** | 0.274 | 0.25 |
+| Wisła K. | 0.47 | **no** | 0.275 | 0.25 |
+| Wieczysta | 0.61 | **no** | 0.682 | 0.10 |
+| GKS | 0.28 | **no** | 0.457 | 0.43 |
+| Wisła P. | 0.15 | **no** | 0.832 | 0.56 |
 
-Warianty polityki budżetowej. Udział i podłoga zawodzą **inaczej**, i to jest powód,
-żeby stały obok siebie: udział podnosi wszystkich proporcjonalnie i zostawia najuboższego
-najuboższym, a podłoga bezwzględna podnosi wyłącznie tych poniżej niej — za cenę udziału
-przekraczającego `MAX_BUDGET_SHARE`, które spek ustawił jako sufit.
+Budget policy variants. The share and the floor fail **differently**, and that is the reason
+for them to stand side by side: the share lifts everyone proportionally and leaves the poorest
+poorest, while an absolute floor lifts only those below it – at the price of a share
+exceeding `MAX_BUDGET_SHARE`, which the spec set as a ceiling.
 
-**Żaden z tych wariantów nie rusza przychodu ani `D`.** Zmieniają tylko regułę budżetu
-startowego, więc nie unieważniają skali ani drabinki.
+**None of these variants touches revenue or `D`.** They change only the starting budget
+rule, so they do not invalidate the scale or the prize ladder.
 
-| wariant | udział min. | podłoga | grywalnych | podniesionych | maks. udział | ponad sufit | dodany budżet |
+| variant | min. share | floor | playable | lifted | max. share | above ceiling | added budget |
 | --- | ---: | ---: | ---: | ---: | ---: | --- | ---: |
-| dziś: udział 0,18, bez podłogi | 0,18 | 0,000 | 3 / 18 | 0 | 18,0% | nie | 0,00 |
-| udział podniesiony do maksimum speka | 0,30 | 0,000 | 11 / 18 | 18 | 30,0% | nie | 6,42 |
-| podłoga = medianowy koszt pierwszego roku | 0,18 | 0,714 | 18 / 18 | 15 | 83,2% | **tak** | 4,43 |
-| podłoga = medianowe odstępne | 0,18 | 0,640 | 3 / 18 | 15 | 74,6% | **tak** | 3,32 |
+| today: share 0.18, no floor | 0.18 | 0.000 | 3 / 18 | 0 | 18.0% | no | 0.00 |
+| share raised to the maximum of the spec | 0.30 | 0.000 | 11 / 18 | 18 | 30.0% | no | 6.42 |
+| floor = median first-year cost | 0.18 | 0.714 | 18 / 18 | 15 | 83.2% | **yes** | 4.43 |
+| floor = median fee | 0.18 | 0.640 | 3 / 18 | 15 | 74.6% | **yes** | 3.32 |
 
-„Dodany budżet" jest sumą po całej osiemnastce, w mln EUR gry. „Maks. udział" liczy się
-z przychodu klubu **po** zastosowaniu podłogi i **z pominięciem wyjątku właścicielskiego**,
-który stoi ponad sufitem z definicji (Wieczysta, percentyl 0.8). Kolumna
-„ponad sufit" mówi więc, czy **sam wariant** łamie `MAX_BUDGET_SHARE = 0.3`,
-a nie czy łamie go wyjątek, który spek już dopuścił.
+“Added budget” is the sum over the whole eighteen, in million game EUR. “Max. share” is counted
+from the club's revenue **after** applying the floor and **leaving out the owner exception**,
+which stands above the ceiling by definition (Wieczysta, percentile 0.8). The column
+“above ceiling” therefore says whether the **variant alone** breaks `MAX_BUDGET_SHARE = 0.3`,
+not whether it is broken by the exception that the spec has already allowed.
 
-Warianty kosztów stałych (każdy **ponownie wyprowadza D**, nie tylko obniża wydatek):
+Fixed-cost variants (each **derives D anew**, not merely lowering the expense):
 
-| KOSZTY_STALE | D (mln PLN) | WAGE_AT_PIVOT | LEAGUE_PRIZE_RATE | klubów grywalnych |
+| KOSZTY_STALE | D (PLN million) | WAGE_AT_PIVOT | LEAGUE_PRIZE_RATE | playable clubs |
 | ---: | ---: | ---: | ---: | ---: |
-| 1,10 | 17,19 | 0,1278 | 0,0188 | 3 / 18 |
-| 0,90 | 21,01 | 0,1045 | 0,0153 | 2 / 18 |
-| 0,75 | 25,21 | 0,0871 | 0,0128 | 2 / 18 |
-| 0,60 | 31,51 | 0,0697 | 0,0102 | 1 / 18 |
+| 1.10 | 17.19 | 0.1278 | 0.0188 | 3 / 18 |
+| 0.90 | 21.01 | 0.1045 | 0.0153 | 2 / 18 |
+| 0.75 | 25.21 | 0.0871 | 0.0128 | 2 / 18 |
+| 0.60 | 31.51 | 0.0697 | 0.0102 | 1 / 18 |
 
-**Narzędzie nie wybiera wariantu i nie zmienia speka.**
+**The tool does not pick a variant and does not change the spec.**
 
-Krajowa zdolność nabywcza: `min(5,50, recurring / D × 0,20)`, oferta przed targowaniem
-= zdolność / 1,20. Klubów, dla których limit 5,50 faktycznie wiąże: **0** z 36.
-Nieaktywny limit jest **diagnostyką**, nie błędem wymagającym podniesienia przychodu.
+Domestic buying capacity: `min(5.50, recurring / D × 0.20)`, offer before haggling
+= capacity / 1.20. Clubs for which the 5.50 limit actually binds: **0** of 36.
+An inactive limit is a **diagnostic**, not an error that calls for raising revenue.
 
-| klub | zdolność | oferta przed targiem | limit wiąże |
+| club | capacity | offer before haggling | limit binds |
 | --- | ---: | ---: | --- |
-| Legia | 1,714 | 1,428 | — |
-| Lech | 1,193 | 0,994 | — |
-| Pogoń | 0,809 | 0,674 | — |
-| Raków | 0,709 | 0,591 | — |
-| Widzew | 0,641 | 0,534 | — |
-| Jagiellonia | 0,615 | 0,513 | — |
-| Cracovia | 0,526 | 0,438 | — |
-| Zagłębie | 0,520 | 0,433 | — |
-| Wisła K. | 0,520 | 0,433 | — |
-| Górnik | 0,484 | 0,404 | — |
-| Śląsk | 0,442 | 0,369 | — |
-| Motor | 0,440 | 0,367 | — |
-| Piast | 0,369 | 0,308 | — |
-| Lechia | 0,363 | 0,303 | — |
-| GKS | 0,313 | 0,261 | — |
-| Stal R. | 0,301 | 0,251 | — |
-| Korona | 0,289 | 0,241 | — |
-| Miedź | 0,280 | 0,233 | — |
-| Ruch | 0,274 | 0,228 | — |
-| ŁKS | 0,261 | 0,217 | — |
-| Radomiak | 0,255 | 0,213 | — |
-| Stal M. | 0,241 | 0,201 | — |
-| Wieczysta | 0,209 | 0,175 | — |
-| Puszcza | 0,173 | 0,145 | — |
-| Wisła P. | 0,172 | 0,143 | — |
-| Arka | 0,166 | 0,138 | — |
-| Odra | 0,161 | 0,134 | — |
-| Nieciecza | 0,160 | 0,134 | — |
-| Warta | 0,154 | 0,129 | — |
-| Podbeskidzie | 0,119 | 0,099 | — |
-| Pogoń S. | 0,117 | 0,097 | — |
-| Chrobry | 0,115 | 0,096 | — |
-| Polonia W. | 0,113 | 0,094 | — |
-| Polonia B. | 0,105 | 0,087 | — |
-| Pogoń G. | 0,058 | 0,048 | — |
-| Unia | 0,029 | 0,024 | — |
+| Legia | 1.714 | 1.428 | – |
+| Lech | 1.193 | 0.994 | – |
+| Pogoń | 0.809 | 0.674 | – |
+| Raków | 0.709 | 0.591 | – |
+| Widzew | 0.641 | 0.534 | – |
+| Jagiellonia | 0.615 | 0.513 | – |
+| Cracovia | 0.526 | 0.438 | – |
+| Zagłębie | 0.520 | 0.433 | – |
+| Wisła K. | 0.520 | 0.433 | – |
+| Górnik | 0.484 | 0.404 | – |
+| Śląsk | 0.442 | 0.369 | – |
+| Motor | 0.440 | 0.367 | – |
+| Piast | 0.369 | 0.308 | – |
+| Lechia | 0.363 | 0.303 | – |
+| GKS | 0.313 | 0.261 | – |
+| Stal R. | 0.301 | 0.251 | – |
+| Korona | 0.289 | 0.241 | – |
+| Miedź | 0.280 | 0.233 | – |
+| Ruch | 0.274 | 0.228 | – |
+| ŁKS | 0.261 | 0.217 | – |
+| Radomiak | 0.255 | 0.213 | – |
+| Stal M. | 0.241 | 0.201 | – |
+| Wieczysta | 0.209 | 0.175 | – |
+| Puszcza | 0.173 | 0.145 | – |
+| Wisła P. | 0.172 | 0.143 | – |
+| Arka | 0.166 | 0.138 | – |
+| Odra | 0.161 | 0.134 | – |
+| Nieciecza | 0.160 | 0.134 | – |
+| Warta | 0.154 | 0.129 | – |
+| Podbeskidzie | 0.119 | 0.099 | – |
+| Pogoń S. | 0.117 | 0.097 | – |
+| Chrobry | 0.115 | 0.096 | – |
+| Polonia W. | 0.113 | 0.094 | – |
+| Polonia B. | 0.105 | 0.087 | – |
+| Pogoń G. | 0.058 | 0.048 | – |
+| Unia | 0.029 | 0.024 | – |
 
-## Krzywa wartości (krok 3a)
+## Value curve (step 3a)
 
-Parametry uzyskane ponownie z `bestFit(feasibleJointSets(SEARCH_RANGE))`, nie przepisane.
-Zgodność z przypiętym raportem: **tak**.
-Wersja narzędzia 3a: 1.0.0.
+Parameters obtained again from `bestFit(feasibleJointSets(SEARCH_RANGE))`, not copied.
+Agreement with the pinned report: **yes**.
+Version of the 3a tool: 1.0.0.
 
-## Premia za podpis (`WOLNY`)
+## Signing premium (`WOLNY`, free agent)
 
-Dump: `scripts/data/finance-baseline-2026-09-07/signings.csv.gz`, sha256 rozpakowanych bajtów **6d7bc82be672039a3af5ee1d7d3c7f66612e0f4274acc0d82fe4099bded1ba05**,
-wierszy w dumpie: 1356714, obserwacji `WOLNY`: **320597**.
+Dump: `scripts/data/finance-baseline-2026-09-07/signings.csv.gz`, sha256 of the unpacked bytes **6d7bc82be672039a3af5ee1d7d3c7f66612e0f4274acc0d82fe4099bded1ba05**,
+rows in the dump: 1356714, `WOLNY` observations: **320597**.
 
-**To są podpisania, nie oferty.** Selekcja jest widoczna i istotna:
+**These are signings, not offers.** The selection is visible and significant:
 
-- polityki, które nie podpisały ani jednego wolnego agenta: **5** (youngOnly, primeOnly, youngOnlyBuy, primeOnlyBuy, youngBuySellAlways)
-- rozkład po sezonach: 1: 95217, 2: 68198, 3: 58716, 4: 51472, 5: 46994 — malejący, bo krótsze kariery kończą się wcześniej
-- kwartyle OVR: 71 / 74 / 77, kwartyle wieku: 31 / 32 / 33
+- policies that did not sign a single free agent: **5** (youngOnly, primeOnly, youngOnlyBuy, primeOnlyBuy, youngBuySellAlways)
+- distribution by season: 1: 95217, 2: 68198, 3: 58716, 4: 51472, 5: 46994 – decreasing, because shorter careers end earlier
+- OVR quartiles: 71 / 74 / 77, age quartiles: 31 / 32 / 33
 
-Karty odrzucone przez limit obsady nie zostawiają wiersza, więc rozkład jest
-warunkowany **dwoma** filtrami: polityką i pojemnością kadry. Liczba 320597 i mediany
-74/32 z notatki bazowej są tym samym pomiarem, nie dowodem braku selekcji.
+Cards rejected by the roster limit leave no row, so the distribution is
+conditioned on **two** filters: the policy and the squad capacity. The count 320597 and the medians
+74/32 from the baseline note are the same measurement, not proof of no selection.
 
-| polityka | podpisań |
+| policy | signings |
 | --- | ---: |
 | veteranOnly | 58647 |
 | veteranOnlyBuy | 58370 |
@@ -526,73 +526,73 @@ warunkowany **dwoma** filtrami: polityką i pojemnością kadry. Liczba 320597 i
 | mixed | 28334 |
 | analystEdgeBuy | 9718 |
 
-Odniesienie: **medianowe odstępne za zawodnika o tym samym OVR, wieku i pozycji**,
-liczone krzywą 3a razy medianowy modyfikator ceny `KUPNO` (**1,20**, mediana
-`U(0,9; 1,5)`) i neutralny stan rynku. `marketValue` **nie jest** medianą odstępnego —
-jest nią dopiero po przemnożeniu przez ten modyfikator.
+Reference: **the median fee for a player of the same OVR, age and position**,
+computed with the 3a curve times the median `KUPNO` price modifier (**1.20**, the median
+of `U(0.9; 1.5)`) and a neutral market state. `marketValue` **is not** the median fee –
+it becomes one only after multiplying by this modifier.
 
-| wielkość | wartość |
+| quantity | value |
 | --- | ---: |
-| mediana odstępnego referencyjnego | 0,848 |
-| mediana płacy bazowej | 0,168 |
-| mediana `unitShare` = 2×płaca/odstępne | 0,3906 |
-| kandydat przy dopasowaniu **referencyjnym** | 2,2799 |
-| ten sam fit z równą wagą klubów | 2,2799 |
-| nadpłata przez dwa sezony / odstępne | 0,500 |
-| w paśmie 0,40–0,60 speka | tak |
+| median reference fee | 0.848 |
+| median base wage | 0.168 |
+| median `unitShare` = 2×wage/fee | 0.3906 |
+| candidate at the **reference** fit | 2.2799 |
+| the same fit with equal club weight | 2.2799 |
+| overpayment over two seasons / fee | 0.500 |
+| within the 0.40–0.60 band of the spec | yes |
 
-Diagnostyka bez progu: przez pięć sezonów nadpłata wynosi 1,250
-odstępnego. Horyzont dopasowania to **dwa sezony**, nie koniec kadencji.
+Diagnostic without a threshold: over five seasons the overpayment is 1.250
+of the fee. The fit horizon is **two seasons**, not the end of the tenure.
 
-**Premia < 2 nie wynika z tego kryterium.** Dwukrotna płaca nie znaczy nadpłaty równej
-odstępnemu, więc żaden limit nie jest tu nakładany ani wynik przycinany.
+**A premium < 2 does not follow from this criterion.** A double wage does not mean an overpayment equal
+to the fee, so no limit is imposed here and the result is not clipped.
 
-**Liczba wyżej jest dopasowana przy nachyleniu referencyjnym i nie wolno jej wziąć
-do aktywacji razem z innym nachyleniem.** `unitShare` to dwa sezony płacy wobec
-odstępnego zakotwiczonego w realnych euro — odstępne nie drga, płaca jedzie po
-krzywej, więc premia należy do tej krzywej, na której ją dopasowano. Wartość dla
-każdego rozważanego nachylenia stoi w ostatniej kolumnie tabeli opcji A;
-**stałą do aktywacji bierze się stamtąd, nie stąd.**
+**The number above is fitted at the reference slope and must not be taken
+to activation together with a different slope.** `unitShare` is two seasons of wage against
+a fee anchored in real euro – the fee does not move, the wage rides on
+the curve, so the premium belongs to the curve it was fitted on. The value for
+each slope considered stands in the last column of the option A table;
+**the constant for activation is taken from there, not from here.**
 
-## Jednostka dziedzictwa
+## Legacy unit
 
-Agregacja: `pooledMedian` — krok 4 musi użyć **tej samej** definicji.
+Aggregation: `pooledMedian` – step 4 must use **the same** definition.
 
-| dump | plik | sha256 rozpakowanych bajtów | wiersze | tryb przychodu |
+| dump | file | sha256 of the unpacked bytes | rows | income mode |
 | --- | --- | --- | ---: | --- |
 | control | `scripts/data/finance-baseline-2026-09-07/control.csv` | `ee250dc96a44229eb5a8b032ceb64be0dba107c6571cd74a9badfdf987151efd` | 18000 | finance-control |
 | active | `scripts/data/finance-baseline-2026-09-07/active.csv` | `69e7cc611394c4cb52467735ce8b17c117aec91dbfeff4f378f51ddd501085ec` | 234000 | normal |
 
-| składnik | przebieg | mediana surowa | × stała historyczna | iloczyn |
+| component | run | raw median | × historical constant | product |
 | --- | --- | ---: | ---: | ---: |
-| `kasa` | finance-control | 3.31 | 5 | 16.55 |
-| `wartoscKadryMoj` | aktywny | 1.9932376574242872 | 2 | 3.9864753148485743 |
+| `kasa` (cash) | finance-control | 3.31 | 5 | 16.55 |
+| `wartoscKadryMoj` (value of the squad players signed by the user) | active | 1.9932376574242872 | 2 | 3.9864753148485743 |
 
-Iloczyn wartości kadry to **dwa razy mediana surowa**, nie `2 × 1,99`. 1,99 jest
-zaokrągleniem prezentacyjnym; odbudowanie iloczynu z niego dałoby 3,98 i zmieniłoby
-jednostkę, którą krok 4 ma zachować.
+The squad value product is **twice the raw median**, not `2 × 1.99`. 1.99 is
+a presentational rounding; rebuilding the product from it would give 3.98 and would change
+the unit that step 4 is to preserve.
 
-Procedura kroku 4: sparować przebieg **tego samego typu i tych samych ziaren**, policzyć
-nową medianę i wziąć `nowa stała = iloczyn historyczny / nowa mediana`. Przy medianie
-zerowej, ujemnej lub niestabilnej **nie wolno dzielić mechanicznie** — należy zgłosić brak
-sensownej konwersji. Progi tolerancji czyta się ze speka (§5.2: ±5% dla mediany ligowej,
-plus tolerancja bezwzględna w punktach dla klubów blisko zera).
+Procedure of step 4: pair a run **of the same type and the same seeds**, compute
+the new median and take `new constant = historical product / new median`. With a median
+that is zero, negative or unstable **do not divide mechanically** – report that there is no
+meaningful conversion. The tolerance thresholds are read from the spec (§5.2: ±5% for the league median,
+plus an absolute tolerance in points for clubs close to zero).
 
-## Wrażliwość
+## Sensitivity
 
-Europejskie korekty oznaczone `estimated`. Zmieniają wyłącznie **bazę powtarzalną**;
-cel dopasowania płac czyta przychód **ogółem** i pozostaje nietknięty.
+European corrections marked `estimated`. They change only the **recurring base**;
+the wage-fit target reads **total** revenue and stays untouched.
 
-| klub | korekta niska | korekta wysoka | baza przy niskiej | baza przy wysokiej | D przy niskiej | D przy wysokiej |
+| club | low correction | high correction | base at low | base at high | D at low | D at high |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Śląsk | 6,80 | 7,70 | 38,92 | 38,02 | 17,60 | 17,19 |
-| Wisła K. | 5,30 | 6,60 | 44,65 | 43,35 | 17,19 | 17,19 |
+| Śląsk | 6.80 | 7.70 | 38.92 | 38.02 | 17.60 | 17.19 |
+| Wisła K. | 5.30 | 6.60 | 44.65 | 43.35 | 17.19 | 17.19 |
 
-Miejsc historycznych z różnych szczebli nie składano w jedną sztuczną tabelę.
+Historical places from different tiers were not merged into one artificial table.
 
-## Decyzje wymagane przed krokiem 4
+## Decisions required before step 4
 
-- **Rozstrzygnięte 2026-09-09** decyzją właściciela produktu: kryteria płac §4 zastąpione opcją A z nachyleniem 12,00. Narzędzie nadal raportuje samą wykonalność i nie wybiera wiersza — tabela opcji A wyżej jest dowodem, wobec którego ta decyzja zapadła.
-- **Rozstrzygnięte 2026-09-09** (ten sam dokument): grywalność budżetów naprawia podłoga bezwzględna 0,75 mln EUR gry, jako jawny wyjątek od `MAX_BUDGET_SHARE`. Wariant kosztów stałych odrzucony — jako jedyny wyprowadza `D` od nowa i przesuwa całą skalę.
-- **Otwarte:** krok 4 musi przemierzyć skalę pieniądza na pełnych karierach `finance-control`. Tożsamość rozwiązana tutaj centruje medianę jednorocznej nadwyżki i jest przybliżeniem startowym, nie kryterium §12.2.
-- **Otwarte:** kryteria §4 trzeba przepisać w speku razem z aktywacją. Dziś spek nadal podaje medianę ≤ 15% i maksimum ≤ 30%, oznaczone jako nieosiągalne.
+- **Settled 2026-09-09** by a decision of the product owner: the wage criteria of §4 are replaced by option A with slope 12.00. The tool still reports feasibility alone and does not pick a row – the option A table above is the evidence on which that decision was based.
+- **Settled 2026-09-09** (the same document): budget playability is fixed by an absolute floor of 0.75 million game EUR, as an explicit exception to `MAX_BUDGET_SHARE`. The fixed-cost variant is rejected – it is the only one that derives `D` anew and shifts the whole scale.
+- **Open:** step 4 must re-measure the money scale on full `finance-control` careers. The identity solved here centres the median of the one-year surplus and is a starting approximation, not the criterion of §12.2.
+- **Open:** the criteria of §4 have to be rewritten in the spec together with the activation. Today the spec still states median ≤ 15% and maximum ≤ 30%, marked as unreachable.

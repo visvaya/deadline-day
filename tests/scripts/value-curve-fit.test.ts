@@ -25,7 +25,7 @@ test("--help exits clean without fitting or writing", () => {
   const result = run(["--help"]);
   expect(result.status).toBe(0);
   expect(result.stdout).toContain("pnpm fit:value-curve");
-  expect(result.stdout).not.toContain("Dopasowanie krzywej wartości");
+  expect(result.stdout).not.toContain("Value curve fit");
 }, 30_000);
 
 test("an unknown flag fails instead of running the fit", () => {
@@ -80,7 +80,7 @@ test("two runs write byte-identical reports and keep the inactive notice", () =>
     const a = readFileSync(first);
     const b = readFileSync(second);
     expect(a.equals(b)).toBe(true);
-    expect(a.toString("utf8")).toContain("Parametry nie są aktywne");
+    expect(a.toString("utf8")).toContain("The parameters are not active");
   });
 }, 120_000);
 

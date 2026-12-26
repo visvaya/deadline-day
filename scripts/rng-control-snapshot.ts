@@ -119,7 +119,7 @@ export type RngSnapshotInput = {
 };
 
 const PURPOSE =
-  "Preaktywacyjne liczniki losowań RNG (alwaysPass, finance-control). Parowane po (klub, seed) w raporcie aktywacji ekonomii; verdictDraws pozwala przypisać różnicę do gałęzi werdyktu, która jako jedyna nie losuje.";
+  "Pre-activation RNG draw counters (alwaysPass, finance-control). Paired by (club, seed) in the economy activation report; verdictDraws lets a difference be attributed to the verdict branch, the only one that does not draw.";
 
 /**
  * Reads the tallies off a raw balance dump, refusing every shape that is not
@@ -284,8 +284,8 @@ const VALUELESS_FLAGS = ["--help"];
 
 const HELP = `pnpm exec tsx scripts/rng-control-snapshot.ts --input <csv> --output <json> --base-sha <sha> [--seed 0x5eed0001] [--runs 1000]
 
-Zapisuje preaktywacyjne liczniki losowań z dumpu \`--finance-control alwaysPass\`.
-Niczego nie symuluje: czyta jeden plik i odmawia, gdy to nie ten przebieg.`;
+Saves the pre-activation draw counters from a \`--finance-control alwaysPass\` dump.
+Simulates nothing: reads one file and refuses when this is not that run.`;
 
 const main = (argv: readonly string[]): void => {
   const flags = parseFlags([...argv], KNOWN_FLAGS, VALUELESS_FLAGS);
@@ -318,7 +318,7 @@ const main = (argv: readonly string[]): void => {
 
   writeFileSync(outputPath, serialiseSnapshot(snapshot), "utf8");
   console.log(
-    `Zapisano ${snapshot.careerCount} liczników z ${snapshot.run.clubs.length} klubów do ${outputPath}`
+    `Saved ${snapshot.careerCount} counters from ${snapshot.run.clubs.length} clubs to ${outputPath}`
   );
 };
 

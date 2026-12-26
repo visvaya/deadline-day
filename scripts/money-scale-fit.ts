@@ -451,14 +451,10 @@ export const runMoneyScaleFit = async (options: MoneyScaleOptions): Promise<Mone
       cohort.medianFirstYearCost
     );
   const budgetPolicies: BudgetPolicyVariant[] = [
-    budgetPolicy("dziś: udział 0,18, bez podłogi", MIN_BUDGET_SHARE, 0),
-    budgetPolicy("udział podniesiony do maksimum speka", MAX_BUDGET_SHARE, 0),
-    budgetPolicy(
-      "podłoga = medianowy koszt pierwszego roku",
-      MIN_BUDGET_SHARE,
-      cohort.medianFirstYearCost
-    ),
-    budgetPolicy("podłoga = medianowe odstępne", MIN_BUDGET_SHARE, cohort.medianFee),
+    budgetPolicy("today: share 0.18, no floor", MIN_BUDGET_SHARE, 0),
+    budgetPolicy("share raised to the maximum of the spec", MAX_BUDGET_SHARE, 0),
+    budgetPolicy("floor = median first-year cost", MIN_BUDGET_SHARE, cohort.medianFirstYearCost),
+    budgetPolicy("floor = median fee", MIN_BUDGET_SHARE, cohort.medianFee),
   ];
 
   const fixedCostVariants: FixedCostVariant[] = [KOSZTY_STALE, 0.9, 0.75, 0.6].map((fixedCosts) => {
@@ -556,23 +552,20 @@ export const runMoneyScaleFit = async (options: MoneyScaleOptions): Promise<Mone
     blockers.push("the step-3a curve no longer matches its report");
   }
 
-  // Polish, like the rest of the report: this is a decision document a human
-  // reads, and documentation stays in Polish even where the code
-  // around it is English.
   const openDecisions = [
-    "**Rozstrzygnięte 2026-09-09** decyzją właściciela produktu: " +
-      "kryteria płac §4 zastąpione opcją A z nachyleniem 12,00. Narzędzie nadal raportuje " +
-      "samą wykonalność i nie wybiera wiersza — tabela opcji A wyżej jest dowodem, " +
-      "wobec którego ta decyzja zapadła.",
-    "**Rozstrzygnięte 2026-09-09** (ten sam dokument): grywalność budżetów naprawia " +
-      "podłoga bezwzględna 0,75 mln EUR gry, jako jawny wyjątek od `MAX_BUDGET_SHARE`. " +
-      "Wariant kosztów stałych odrzucony — jako jedyny wyprowadza `D` od nowa i przesuwa " +
-      "całą skalę.",
-    "**Otwarte:** krok 4 musi przemierzyć skalę pieniądza na pełnych karierach " +
-      "`finance-control`. Tożsamość rozwiązana tutaj centruje medianę jednorocznej " +
-      "nadwyżki i jest przybliżeniem startowym, nie kryterium §12.2.",
-    "**Otwarte:** kryteria §4 trzeba przepisać w speku razem z aktywacją. Dziś spek " +
-      "nadal podaje medianę ≤ 15% i maksimum ≤ 30%, oznaczone jako nieosiągalne.",
+    "**Settled 2026-09-09** by a decision of the product owner: " +
+      "the wage criteria of §4 are replaced by option A with slope 12.00. The tool still reports " +
+      "feasibility alone and does not pick a row – the option A table above is the evidence " +
+      "on which that decision was based.",
+    "**Settled 2026-09-09** (the same document): budget playability is fixed by " +
+      "an absolute floor of 0.75 million game EUR, as an explicit exception to `MAX_BUDGET_SHARE`. " +
+      "The fixed-cost variant is rejected – it is the only one that derives `D` anew and shifts " +
+      "the whole scale.",
+    "**Open:** step 4 must re-measure the money scale on full " +
+      "`finance-control` careers. The identity solved here centres the median of the one-year " +
+      "surplus and is a starting approximation, not the criterion of §12.2.",
+    "**Open:** the criteria of §4 have to be rewritten in the spec together with the activation. Today the spec " +
+      "still states median ≤ 15% and maximum ≤ 30%, marked as unreachable.",
   ];
 
   return {
@@ -610,10 +603,9 @@ export const runMoneyScaleFit = async (options: MoneyScaleOptions): Promise<Mone
  * is normalised for display rather than left platform-dependent. */
 const displayPath = (path: string): string => path.split("\\").join("/");
 
-const pl = (value: number, digits = 2): string =>
-  value.toFixed(digits).replace(".", ",").replace("-", "−");
+const num = (value: number, digits = 2): string => value.toFixed(digits).replace("-", "−");
 
-const mln = (pln: number): string => pl(pln / 1e6);
+const mln = (pln: number): string => num(pln / 1e6);
 
 export const renderReport = (result: MoneyScaleResult): string => {
   const lines: string[] = [];
@@ -622,141 +614,141 @@ export const renderReport = (result: MoneyScaleResult): string => {
   };
 
   push(
-    "# Skala pieniądza i płace — pomiar",
+    "# Money and wage scale – measurement",
     "",
-    `**Status: ${result.status === "measured" ? "ZMIERZONE" : "ZABLOKOWANE"}.**`,
+    `**Status: ${result.status === "measured" ? "MEASURED" : "BLOCKED"}.**`,
     "",
-    "To jest **pomiar**, nie zgoda na aktywację. Wszystkie liczby niżej są",
-    "**kandydatami**, nie stałymi gotowymi do wpisania. Żadna z nich nie zmienia",
-    "`src/`; aktywacja wymaga decyzji właściciela produktu i pomiaru pełnych karier",
-    "w kroku 4.",
+    "This is a **measurement**, not consent to activation. All the numbers below are",
+    "**candidates**, not constants ready to be entered. None of them changes",
+    "`src/`; activation requires a decision of the product owner and a measurement of full careers",
+    "in step 4.",
     "",
-    `Wersja narzędzia: **${result.toolVersion}**. Model referencyjny: \`${result.referenceModel}\`.`,
+    `Tool version: **${result.toolVersion}**. Reference model: \`${result.referenceModel}\`.`,
     ""
   );
 
   if (result.blockers.length > 0) {
-    push("## Co blokuje aktywację", "");
+    push("## What blocks activation", "");
     for (const blocker of result.blockers) push(`- ${blocker}`);
     push("");
   }
 
   push(
-    "## Metoda",
+    "## Method",
     "",
-    "Cel dopasowania: `totalRevenuePln × wageToRevenueRatio × " +
-      `${FIRST_TEAM_WAGE_SHARE} × ${PLAYER_WAGE_SHARE_OF_FIRST_TEAM}\`. Pierwszy udział jest **raportowany**`,
-    "(podział płac w raporcie GT), drugi **estymowany** (udział samych piłkarzy w płacach",
-    "pierwszej drużyny). Nie wolno nazywać obu raportowanymi.",
+    "Fit target: `totalRevenuePln × wageToRevenueRatio × " +
+      `${FIRST_TEAM_WAGE_SHARE} × ${PLAYER_WAGE_SHARE_OF_FIRST_TEAM}\`. The first share is **reported**`,
+    "(the wage split in the GT report), the second is **estimated** (the share of the players alone in the",
+    "first-team wages). The two must not both be called reported.",
     "",
-    `\`WAGE_PIVOT\` jest przypięte na **${WAGE_PIVOT}** i nie podlega dopasowaniu.`,
-    "Strata referencyjna to **suma kwadratów logarytmów residuów**, każdy klub z równą wagą.",
-    "To **nie jest** minimalizacja mediany APE ani maksimum APE — kryteria akceptacji speka",
-    "są sprawdzane osobno, przy **swobodnym poziomie**, a nie w punkcie tej straty.",
+    `\`WAGE_PIVOT\` is pinned at **${WAGE_PIVOT}** and is not fitted.`,
+    "The reference loss is the **sum of squared logarithms of the residuals**, each club with equal weight.",
+    "It **is not** a minimization of the median APE or of the maximum APE – the acceptance criteria of the spec",
+    "are checked separately, at a **free level**, and not at the point of this loss.",
     "",
-    "Błąd płac `predicted − reportedTarget` **nie jest bilansem finansowym klubu**",
-    "i nie wolno go nazywać deficytem.",
+    "The wage error `predicted − reportedTarget` **is not the club's financial balance**",
+    "and must not be called a deficit.",
     "",
-    "## Populacja",
+    "## Population",
     "",
-    `Główna (raportowani, grywalni, porównywalni): **${result.population.main.length}** klubów.`,
+    `Main (reported, playable, comparable): **${result.population.main.length}** clubs.`,
     "",
-    "| klub | przychód ogółem (mln PLN) | wskaźnik płac | cel płac (mln PLN) |",
+    "| club | total revenue (PLN million) | wage ratio | wage target (PLN million) |",
     "| --- | ---: | ---: | ---: |",
     ...result.population.main.map(
       (member) =>
-        `| ${member.shortName} | ${mln(member.totalRevenuePln)} | ${pl(member.wageToRevenueRatio)} | ${mln(member.targetPayrollPln)} |`
+        `| ${member.shortName} | ${mln(member.totalRevenuePln)} | ${num(member.wageToRevenueRatio)} | ${mln(member.targetPayrollPln)} |`
     ),
     "",
-    "Wrażliwość (raportowani i grywalni, wyłączeni z dopasowania referencyjnego):",
+    "Sensitivity (reported and playable, left out of the reference fit):",
     "",
-    "| klub | powód |",
+    "| club | reason |",
     "| --- | --- |",
     ...result.population.sensitivity.map(
       (entry) => `| ${entry.member.shortName} | ${entry.reason} |`
     ),
     "",
-    "Wyłączeni:",
+    "Excluded:",
     "",
-    "| klub | powód |",
+    "| club | reason |",
     "| --- | --- |",
     ...result.population.excluded.map((entry) => `| ${entry.shortName} | ${entry.reason} |`),
     "",
-    "**Gwiazdka GT-EKS przy Motorze, Lechii i GKS dotyczy kolumny 2023/2024**, nie",
-    "2024/2025 — sprawdzone wobec legendy wykresu płac (str. 19) i kart klubowych.",
-    "Ich bieżące wskaźniki są więc porównywalne; Motor i GKS trafiają do wrażliwości",
-    "zachowawczo, jako kluby w pierwszym sezonie po awansie, a nie dlatego, że dane są złe.",
-    "Lechia odpada wcześniej — nie da się nią grać.",
+    "**The GT-EKS asterisk next to Motor, Lechia and GKS refers to the 2023/2024 column**, not",
+    "2024/2025 – checked against the legend of the wage chart (p. 19) and the club pages.",
+    "Their current ratios are therefore comparable; Motor and GKS go into sensitivity",
+    "as a precaution, as clubs in their first season after promotion, and not because the data is bad.",
+    "Lechia drops out earlier – it cannot be played.",
     ""
   );
 
-  push("## Dopasowanie płac i wykonalność", "");
+  push("## Wage fit and feasibility", "");
   for (const fit of result.fits) {
     const first = at(fit.search.scan, 0, "first scan point");
     const last = at(fit.search.scan, fit.search.scan.length - 1, "last scan point");
     push(
       `### Model \`${fit.model}\``,
       "",
-      `Nachylenie: **${pl(fit.search.refined.slope, 4)}**, poziom: **${mln(fit.reference.level)} mln PLN**.`,
-      `Minimum na siatce: ${pl(fit.search.gridBest.slope, 2)}; ` +
-        `${fit.search.atRangeBoundary ? "**na brzegu zakresu — ograniczone zakresem, nie globalne**" : "wewnątrz zakresu"}.`,
-      `Lokalnych minimów na siatce: **${fit.search.localMinimaCount}** ` +
-        `(${fit.search.localMinimaCount === 1 ? "zgodne z unimodalnością" : "unimodalność NIE zachodzi"}), ` +
-        `remisów: ${fit.search.gridTies}.`,
-      `Doprecyzowanie: ${fit.search.refineIterations} iteracji, ` +
-        `${fit.search.refineConverged ? "zbieżne do 1e-6" : "**niezbieżne w limicie iteracji**"}.`,
+      `Slope: **${num(fit.search.refined.slope, 4)}**, level: **${mln(fit.reference.level)} million PLN**.`,
+      `Grid minimum: ${num(fit.search.gridBest.slope, 2)}; ` +
+        `${fit.search.atRangeBoundary ? "**at the edge of the range – bounded by the range, not global**" : "inside the range"}.`,
+      `Local minima on the grid: **${fit.search.localMinimaCount}** ` +
+        `(${fit.search.localMinimaCount === 1 ? "consistent with unimodality" : "unimodality does NOT hold"}), ` +
+        `ties: ${fit.search.gridTies}.`,
+      `Refinement: ${fit.search.refineIterations} iterations, ` +
+        `${fit.search.refineConverged ? "converged to 1e-6" : "**did not converge within the iteration limit**"}.`,
       "",
-      `Mediana APE: **${pl(fit.reference.medianApePercent)}%** (kryterium ≤ ${WAGE_CRITERIA.medianTolerance * 100}%), ` +
-        `maksimum: **${pl(fit.reference.maxApePercent)}%** (kryterium ≤ ${WAGE_CRITERIA.maxTolerance * 100}%).`,
-      `Suma celu: ${mln(fit.reference.targetSum)} mln PLN, suma prognozy: ${mln(fit.reference.predictedSum)} mln PLN, ` +
-        `**względny błąd sumy populacji dopasowania**: ${pl(fit.reference.sumRelativeErrorPercent)}%.`,
+      `Median APE: **${num(fit.reference.medianApePercent)}%** (criterion ≤ ${WAGE_CRITERIA.medianTolerance * 100}%), ` +
+        `maximum: **${num(fit.reference.maxApePercent)}%** (criterion ≤ ${WAGE_CRITERIA.maxTolerance * 100}%).`,
+      `Target sum: ${mln(fit.reference.targetSum)} million PLN, predicted sum: ${mln(fit.reference.predictedSum)} million PLN, ` +
+        `**relative error of the fit population sum**: ${num(fit.reference.sumRelativeErrorPercent)}%.`,
       "",
-      "Wykonalność sprawdzona przy **swobodnym poziomie**, osobno dla każdego nachylenia",
-      `w zakresie [${first.slope}, ${last.slope}] krokiem 0,01:`,
+      "Feasibility checked at a **free level**, separately for each slope",
+      `in the range [${first.slope}, ${last.slope}] with a step of 0.01:`,
       "",
-      `- nachyleń spełniających **oba** kryteria jednocześnie: **${fit.search.scan.filter((point) => point.joint.length > 0).length}** z ${fit.search.scan.length}`,
-      `- świadek kryterium maksimum w optimum: **${fit.search.refined.maxWitness.high.id}** kontra ` +
-        `**${fit.search.refined.maxWitness.low.id}**, rozrzut ${pl(fit.search.refined.maxWitness.spread, 3)} ` +
-        `wobec dopuszczalnego ${pl(fit.search.refined.maxWitness.allowedSpread, 3)}`,
-      `- najmniejszy rozrzut w całym zakresie: ` +
-        `**${pl(Math.min(...fit.search.scan.map((point) => point.maxWitness.spread)), 3)}**`,
+      `- slopes meeting **both** criteria at once: **${fit.search.scan.filter((point) => point.joint.length > 0).length}** of ${fit.search.scan.length}`,
+      `- witness of the maximum criterion at the optimum: **${fit.search.refined.maxWitness.high.id}** versus ` +
+        `**${fit.search.refined.maxWitness.low.id}**, spread ${num(fit.search.refined.maxWitness.spread, 3)} ` +
+        `against an allowed ${num(fit.search.refined.maxWitness.allowedSpread, 3)}`,
+      `- smallest spread in the whole range: ` +
+        `**${num(Math.min(...fit.search.scan.map((point) => point.maxWitness.spread)), 3)}**`,
       "",
-      "Para klubów wskazana wyżej jest **certyfikatem dla tego nachylenia**: żaden poziom nie",
-      "leży jednocześnie w paśmie obu, dopóki ich rozrzut przekracza `(1+t)/(1−t)`. Świadek",
-      "zmienia się jednak wraz z nachyleniem, więc **nie jest to dowód niezależny od `s`** —",
-      "sonda niżej sprawdza dodatkowe nachylenia, nie dowodzi niewykonalności dla kontinuum.",
+      "The pair of clubs named above is a **certificate for this slope**: no level",
+      "lies within the band of both at once while their spread exceeds `(1+t)/(1−t)`. The witness",
+      "does change with the slope, however, so **this is not a proof independent of `s`** –",
+      "the probe below checks additional slopes and does not prove infeasibility for the continuum.",
       "",
-      `Sonda log-równomierna po \`[${WIDE_SLOPE_PROBE.min}; ${WIDE_SLOPE_PROBE.max}]\`, ` +
-        `${WIDE_SLOPE_PROBE.points} punktów, poza zakresem skanu:`,
+      `Log-uniform probe over \`[${WIDE_SLOPE_PROBE.min}; ${WIDE_SLOPE_PROBE.max}]\`, ` +
+        `${WIDE_SLOPE_PROBE.points} points, beyond the scan range:`,
       "",
-      `- najmniejszy rozrzut w całej sondzie: **${pl(fit.wideProbe.minSpread, 3)}** przy nachyleniu ${pl(fit.wideProbe.minSpreadSlope, 2)}`,
-      `- rozrzut przy krzywej płaskiej (\`s → ∞\`): **${pl(fit.wideProbe.limitSpread, 3)}** = \`max(cel)/min(cel)\``,
-      `- dopuszczalny: ${pl(fit.wideProbe.allowedSpread, 3)}`,
-      `- czy gdziekolwiek wykonalne: **${fit.wideProbe.anyFeasible ? "tak" : "nie"}**`,
+      `- smallest spread in the whole probe: **${num(fit.wideProbe.minSpread, 3)}** at slope ${num(fit.wideProbe.minSpreadSlope, 2)}`,
+      `- spread for a flat curve (\`s → ∞\`): **${num(fit.wideProbe.limitSpread, 3)}** = \`max(target)/min(target)\``,
+      `- allowed: ${num(fit.wideProbe.allowedSpread, 3)}`,
+      `- feasible anywhere: **${fit.wideProbe.anyFeasible ? "yes" : "no"}**`,
       "",
-      "Granica przy `s → ∞` opisuje wyłącznie krzywą płaską:",
-      "przy płaskiej krzywej kształt każdego klubu dąży do liczebności kadry, ta sama dla",
-      "wszystkich, więc ilorazy zależą już tylko od celów. Rozrzut samych celów przekracza",
-      "dopuszczalny dla aktualnych danych; sonda sprawdza dodatkowo wybrane skończone nachylenia.",
+      "The limit at `s → ∞` describes the flat curve only:",
+      "with a flat curve the shape of every club tends to the size of the squad, the same for",
+      "all, so the quotients depend on the targets alone. The spread of the targets themselves exceeds",
+      "the allowed one for the current data; the probe additionally checks selected finite slopes.",
       "",
-      "Werdykt numeryczny dotyczy zbadanych punktów, także poza `[2, 20]`, oraz granicy płaskiej.",
-      "Nie wyklucza matematycznie rozwiązania pomiędzy próbkami ani poza sondą.",
+      "The numerical verdict covers the points examined, also outside `[2, 20]`, and the flat limit.",
+      "It does not mathematically rule out a solution between the samples or beyond the probe.",
       "",
-      "| klub | cel (mln PLN) | prognoza (mln PLN) | błąd podpisany | błąd bezwzgl. |",
+      "| club | target (PLN million) | predicted (PLN million) | signed error | absolute error |",
       "| --- | ---: | ---: | ---: | ---: |",
       ...[...fit.reference.residuals]
         .sort((a, b) => b.absoluteErrorPercent - a.absoluteErrorPercent)
         .map(
           (residual) =>
             `| ${residual.id} | ${mln(residual.target)} | ${mln(residual.predicted)} | ` +
-            `${pl(residual.signedErrorPercent)}% | ${pl(residual.absoluteErrorPercent)}% |`
+            `${num(residual.signedErrorPercent)}% | ${num(residual.absoluteErrorPercent)}% |`
         ),
       "",
-      "Diagnostyka A (normalizacja do sumy): poziom " +
-        `${mln(fit.sumNormalised.level)} mln PLN, mediana APE ${pl(fit.sumNormalised.medianApePercent)}%, ` +
-        `maksimum ${pl(fit.sumNormalised.maxApePercent)}%, błąd sumy ${pl(fit.sumNormalised.sumRelativeErrorPercent)}%.`,
-      "**Sama zgodność sumy nie identyfikuje nachylenia** — dla każdego slope istnieje poziom,",
-      "który trafia w sumę dokładnie.",
+      "Diagnostic A (normalization to the sum): level " +
+        `${mln(fit.sumNormalised.level)} million PLN, median APE ${num(fit.sumNormalised.medianApePercent)}%, ` +
+        `maximum ${num(fit.sumNormalised.maxApePercent)}%, sum error ${num(fit.sumNormalised.sumRelativeErrorPercent)}%.`,
+      "**Matching the sum alone does not identify the slope** – for every slope there is a level",
+      "that hits the sum exactly.",
       ""
     );
   }
@@ -771,321 +763,321 @@ export const renderReport = (result: MoneyScaleResult): string => {
     result.scale.wageAtPivot * Math.exp((ovr - WAGE_PIVOT) / candidateSlope);
 
   push(
-    "### Opcja A po nachyleniach: co wybiera nachylenie",
+    "### Option A across slopes: what selects the slope",
     "",
-    "Poziom jest tu ustawiony **warunkiem A** — trafia w sumę populacji dopasowania dokładnie,",
-    "przy każdym nachyleniu. Dlatego suma nie może być jedynym kryterium: wszystkie wiersze",
-    "niżej spełniają ją idealnie i różnią się dopiero **pojedynczą płacą**. To jest tabela,",
-    "wobec której trzeba wybrać warunek towarzyszący.",
+    "The level is set here by **condition A** – it hits the sum of the fit population exactly,",
+    "at every slope. So the sum cannot be the only criterion: all the rows",
+    "below meet it perfectly and differ only in the **individual wage**. This is the table",
+    "to use when choosing the accompanying condition.",
     "",
-    "`D` jest w każdym wierszu **wyprowadzone od nowa**, bo skala idzie za dopasowaną listą płac.",
-    "Z tego samego powodu **koszt medianowej karty i grywalność też są liczone per wiersz**:",
-    "odstępne jest zakotwiczone w realnych euro i nie drgnie, ale płaca jedzie po krzywej",
-    "danego wiersza, więc próg, który klub musi pokryć, nie jest tym zmierzonym przy",
-    "nachyleniu referencyjnym. Tabela polityk budżetowych niżej stoi na wierszu referencyjnym.",
+    "`D` is **derived anew** in every row, because the scale follows the fitted wage bill.",
+    "For the same reason **the cost of the median card and playability are also counted per row**:",
+    "the fee is anchored in real euro and does not move, but the wage rides on the curve of",
+    "the given row, so the threshold a club has to cover is not the one measured at the",
+    "reference slope. The budget policy table below stands on the reference row.",
     "",
-    "| nachylenie | D (mln PLN) | OVR 60 | OVR 70 | OVR 80 | OVR 90 | OVR 90 / przychód najbog. | OVR 90 / przychód najuboż. | mediana APE | maks. APE | koszt 1. roku | grywalnych | podłoga na 18/18 | `WOLNY_WAGE_PREMIUM` |",
+    "| slope | D (PLN million) | OVR 60 | OVR 70 | OVR 80 | OVR 90 | OVR 90 / richest revenue | OVR 90 / poorest revenue | median APE | max APE | 1st-year cost | playable | floor for 18/18 | `WOLNY_WAGE_PREMIUM` |",
     "| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
     ...result.optionAVariants.map((variant) => {
       const wage = (ovr: number): string =>
-        pl(variant.wageByOvr.find((entry) => entry.ovr === ovr)?.wage ?? 0, 3);
+        num(variant.wageByOvr.find((entry) => entry.ovr === ovr)?.wage ?? 0, 3);
       return (
-        `| ${pl(variant.slope, 2)} | ${mln(variant.pricePerGameMillionPln)} | ` +
+        `| ${num(variant.slope, 2)} | ${mln(variant.pricePerGameMillionPln)} | ` +
         `${wage(60)} | ${wage(70)} | ${wage(80)} | ${wage(90)} | ` +
-        `${pl(variant.topWageShareRichest * 100, 1)}% | ${pl(variant.topWageSharePoorest * 100, 1)}% | ` +
-        `${pl(variant.medianApePercent)}% | ${pl(variant.maxApePercent)}% | ` +
-        `${pl(variant.medianFirstYearCost, 3)} | ${variant.playableAtMinShare} / ${variant.clubCount} | ` +
-        `${pl(variant.floorForFullPlayability, 3)} | ${pl(variant.freeAgentPremium, 4)} |`
+        `${num(variant.topWageShareRichest * 100, 1)}% | ${num(variant.topWageSharePoorest * 100, 1)}% | ` +
+        `${num(variant.medianApePercent)}% | ${num(variant.maxApePercent)}% | ` +
+        `${num(variant.medianFirstYearCost, 3)} | ${variant.playableAtMinShare} / ${variant.clubCount} | ` +
+        `${num(variant.floorForFullPlayability, 3)} | ${num(variant.freeAgentPremium, 4)} |`
       );
     }),
     "",
-    "**Cztery ostatnie kolumny wiążą decyzję o nachyleniu z resztą stałych.** Decyzje",
-    "o nachyleniu i o budżetach zapadły 2026-09-09, ale sprzężenie zostaje i obowiązuje",
-    "przy każdej ich rewizji: wybór nachylenia przesuwa",
-    "`D`, a przez `D` budżety i koszt pierwszego roku — więc podłoga odczytana z wiersza",
-    "referencyjnego byłaby podłogą dla nachylenia, którego nikt nie wybrał. Podłoga",
-    "gwarantująca grywalność wszystkich klubów to dokładnie koszt medianowej karty **przy tym",
-    "samym nachyleniu**.",
+    "**The last four columns tie the slope decision to the rest of the constants.** The decisions",
+    "on the slope and on the budgets were made 2026-09-09, but the coupling remains and applies",
+    "to every revision of them: the choice of slope moves",
+    "`D`, and through `D` the budgets and the first-year cost – so a floor read from the reference",
+    "row would be a floor for a slope that nobody chose. The floor",
+    "that guarantees the playability of all clubs is exactly the cost of the median card **at the",
+    "same slope**.",
     "",
-    "Kwoty płac w **mln EUR gry**, rocznie. Dwie kolumny udziału mówią, ile jeden zawodnik OVR 90",
-    "zjada z całorocznego przychodu najbogatszego i najuboższego klubu — to jest wielkość, którą",
-    "da się ocenić **bez modelu**, i jedyna niezależna informacja, jakiej agregat nie zawiera.",
+    "Wage amounts in **million game EUR**, per year. The two share columns say how much one OVR 90 player",
+    "eats of the whole annual revenue of the richest and of the poorest club – this is a quantity that",
+    "can be judged **without a model**, and the only independent information the aggregate does not contain.",
     "",
-    "Kolumny APE są tu **konsekwencją, nie celem**: pokazują, co dane nachylenie kosztuje po",
-    "stronie klubowej, skoro kryteria §4 i tak są nieosiągalne (sekcja wyżej).",
+    "The APE columns are here a **consequence, not a target**: they show what a given slope costs on",
+    "the club side, since the criteria of §4 are unreachable anyway (section above).",
     "",
-    "**Narzędzie nie wybiera wiersza.**",
+    "**The tool does not pick a row.**",
     "",
-    "### Rozjazd z wcześniejszym przepisem na krzywą płac",
+    "### Divergence from the earlier recipe for the wage curve",
     "",
-    "Ten dokument mówi wprost: „Wykładnik 8,5 trzeba **obniżyć** (stromsza krzywa), a bazę",
-    '**podnieść**". Dopasowanie zrobiło **odwrotnie w obu parametrach** i jest to wynik, nie',
-    "usterka — ale czytelnik speka spodziewa się krzywej stromszej, więc rozjazd musi tu stać.",
+    "This document says outright: “The exponent 8.5 must be **lowered** (a steeper curve), and the base",
+    "**raised**”. The fit did **the opposite in both parameters** and that is a result, not",
+    "a fault – but a reader of the spec expects a steeper curve, so the divergence has to be stated here.",
     "",
-    `Nachylenie: **8,5 → ${pl(candidateSlope, 2)}** (wyższe znaczy **płaszej**).`,
+    `Slope: **8.5 → ${num(candidateSlope, 2)}** (higher means **flatter**).`,
     "",
-    "| OVR | dziś | kandydat |",
+    "| OVR | today | candidate |",
     "| ---: | ---: | ---: |",
     ...[60, 70, 80, 90].map(
-      (ovr) => `| ${ovr} | ${pl(legacyWage(ovr), 3)} | ${pl(candidateWage(ovr), 3)} |`
+      (ovr) => `| ${ovr} | ${num(legacyWage(ovr), 3)} | ${num(candidateWage(ovr), 3)} |`
     ),
     "",
-    `Rozpiętość płac OVR 60→90 spada z **${pl(legacyWage(90) / legacyWage(60), 1)}×** na ` +
-      `**${pl(candidateWage(90) / candidateWage(60), 1)}×**.`,
+    `The wage range OVR 60→90 falls from **${num(legacyWage(90) / legacyWage(60), 1)}×** to ` +
+      `**${num(candidateWage(90) / candidateWage(60), 1)}×**.`,
     "",
-    "Dwie przyczyny, obie sprawdzalne, żadna nie unieważnia dopasowania:",
+    "Two causes, both verifiable, neither invalidates the fit:",
     "",
-    '1. **Diagnoza „3× za płasko" mieszała jednostki.** Cel Legii 16,74 mln € w tamtej tabeli',
-    '   to `71,96 mln PLN / 4,30`, czyli **realne** euro; kolumna „dziś w grze" była w **starych',
-    "   euro gry**. Wspólny błąd jednostki nie tłumaczy jednak rosnącej krotności (Legia 2,9×,",
-    "   Puszcza 1,8×, Stal 1,1×), więc sam kierunek tamtej diagnozy nie jest tym obalony.",
-    "2. **Diagnoza jest starsza od dzisiejszego generatora kadr.** Powstała przy `sila`,",
-    "   a `formationTargetOvr` ściska dziś projektowane kadry do wąskiego pasma OVR. To ta sama",
-    "   kompresja, która stoi za niewykonalnością kryteriów: krzywa stromsza rozjeżdżałaby",
-    "   kluby o podobnych ocenach i różnych przychodach jeszcze mocniej, nie słabiej.",
+    "1. **The “3× too flat” diagnosis mixed units.** Legia's target of 16.74 million € in that table",
+    "   is `71.96 million PLN / 4.30`, that is **real** euro; the column “in the game today” was in **old",
+    "   game euro**. A common unit error does not, however, explain the growing multiple (Legia 2.9×,",
+    "   Puszcza 1.8×, Stal 1.1×), so the direction of that diagnosis is not itself refuted by this.",
+    "2. **The diagnosis is older than today's squad generator.** It was made with `sila` (the old club strength rating),",
+    "   and `formationTargetOvr` today squeezes the designed squads into a narrow OVR band. It is the same",
+    "   compression that stands behind the infeasibility of the criteria: a steeper curve would pull apart",
+    "   clubs with similar ratings and different revenues even more, not less.",
     "",
-    "**Wcześniejszy przepis został wycofany 2026-09-09** — jawną adnotacją w tamtym",
-    "dokumencie, nie po cichu. Tabela krotności zostaje tam jako zapis obserwacji z tamtego",
-    "momentu; obowiązuje wynik z tego raportu.",
+    "**The earlier recipe was withdrawn 2026-09-09** – with an explicit annotation in that",
+    "document, not silently. The table of multiples stays there as a record of the observation from that",
+    "moment; the result from this report applies.",
     "",
-    "### Oba modele obok siebie",
+    "### Both models side by side",
     "",
-    `Różnica poziomów: **${pl(result.modelDifference * 100)}%**` +
-      `${result.modelDifferenceMaterial ? " — **materialna: modeli nie wolno mieszać**" : " — poniżej progu materialności"}.`,
+    `Difference in levels: **${num(result.modelDifference * 100)}%**` +
+      `${result.modelDifferenceMaterial ? " – **material: the models must not be mixed**" : " – below the materiality threshold"}.`,
     "",
-    "Spek §6 od 2026-09-09 wskazuje **model generatora** jako kontrakt prognozy i płac.",
-    "Projekcja ekranowa pozostaje diagnostyką historycznego uproszczenia.",
+    "Spec §6 has since 2026-09-09 named the **generator model** as the contract of forecast and wages.",
+    "The screen projection remains a diagnostic of the historical simplification.",
     ""
   );
 
   push(
-    "## Skala pieniądza i drabinka",
+    "## Money scale and prize ladder",
     "",
-    "Kandydat wyprowadzony z tożsamości: `surplus = recurring − fittedPayroll +",
-    "pool × (19 − forecastPlace) / 171`, `D = mediana(surplus) / KOSZTY_STALE`.",
+    "Candidate derived from the identity: `surplus = recurring − fittedPayroll +",
+    "pool × (19 − forecastPlace) / 171`, `D = median(surplus) / KOSZTY_STALE`.",
     "",
-    `Pula manifestowa: **${mln(LEAGUE_MERIT_POOL_PLN)} mln PLN**. \`KOSZTY_STALE\` = **${pl(KOSZTY_STALE)}** — wejście, nie pokrętło.`,
+    `Manifest pool: **${mln(LEAGUE_MERIT_POOL_PLN)} million PLN**. \`KOSZTY_STALE\` (fixed costs) = **${num(KOSZTY_STALE)}** – an input, not a knob.`,
     "",
-    `| wielkość | kandydat |`,
+    `| quantity | candidate |`,
     `| --- | ---: |`,
-    `| D (PLN na 1 mln EUR gry) | ${mln(result.scale.pricePerGameMillionPln)} mln |`,
-    `| \`LEAGUE_PRIZE_RATE\` | ${pl(result.scale.leaguePrizeRate, 4)} |`,
-    `| \`WAGE_AT_PIVOT\` | ${pl(result.scale.wageAtPivot, 4)} |`,
-    `| \`wageSlope\` | ${pl(result.fits.find((fit) => fit.model === result.referenceModel)!.search.refined.slope, 4)} |`,
-    `| mediana nadwyżki | ${mln(result.scale.medianSurplusPln)} mln PLN |`,
+    `| D (PLN per 1 million game EUR) | ${mln(result.scale.pricePerGameMillionPln)} million |`,
+    `| \`LEAGUE_PRIZE_RATE\` | ${num(result.scale.leaguePrizeRate, 4)} |`,
+    `| \`WAGE_AT_PIVOT\` | ${num(result.scale.wageAtPivot, 4)} |`,
+    `| \`wageSlope\` | ${num(result.fits.find((fit) => fit.model === result.referenceModel)!.search.refined.slope, 4)} |`,
+    `| median surplus | ${mln(result.scale.medianSurplusPln)} million PLN |`,
     "",
-    "D **nie jest kursem walutowym**: ceny transferowe są zakotwiczone w realnych mln EUR",
-    "i przechodzą do jednostki gry 1:1.",
+    "D **is not an exchange rate**: transfer prices are anchored in real millions of EUR",
+    "and cross into the game's unit 1:1.",
     "",
-    "**To przybliżenie startowe, nie dowód spełnienia §12.2.** Tam kryterium brzmi:",
-    "mediana klubowych median bilansów pełnych karier `finance-control` w granicach 0,25 mln",
-    "od zera. Rozwój, spadki i zmiana składu ligi nie znikają od rozwiązania tej tożsamości.",
+    "**This is a starting approximation, not proof that §12.2 is met.** There the criterion reads:",
+    "the median of the club medians of the balances of full `finance-control` careers within 0.25 million",
+    "of zero. Development, relegations and changes of the league line-up do not vanish from solving this identity.",
     "",
-    "| klub | przychód | płace | drabinka | bilans po kosztach stałych |",
+    "| club | revenue | wages | prize ladder | balance after fixed costs |",
     "| --- | ---: | ---: | ---: | ---: |",
     ...[...result.scale.surpluses]
       .sort((a, b) => b.surplusPln - a.surplusPln)
       .map((entry) => {
         const d = result.scale.pricePerGameMillionPln;
         return (
-          `| ${entry.shortName} | ${pl(entry.recurringRevenuePln / d)} | ${pl(entry.fittedPayrollPln / d)} | ` +
-          `${pl(entry.leaguePrizePln / d)} | ${pl(entry.surplusPln / d - KOSZTY_STALE)} |`
+          `| ${entry.shortName} | ${num(entry.recurringRevenuePln / d)} | ${num(entry.fittedPayrollPln / d)} | ` +
+          `${num(entry.leaguePrizePln / d)} | ${num(entry.surplusPln / d - KOSZTY_STALE)} |`
         );
       }),
     "",
-    "Kwoty w tej tabeli są w **mln EUR gry**. Podpisane residua klubów strukturalnie",
-    "deficytowych i nadwyżkowych **mają zostać widoczne**, a nie być kasowane poprawką.",
+    "Amounts in this table are in **million game EUR**. The signed residuals of structurally",
+    "deficit and surplus clubs **are to stay visible**, not be erased by a correction.",
     "",
-    "Prognozowane miejsca (z `expectedPlace`, semantyka silnika — remisy dają to samo miejsce,",
-    "więc zbiór nie musi być permutacją 1–18):",
+    "Forecast places (from `expectedPlace`, engine semantics – ties give the same place,",
+    "so the set need not be a permutation of 1–18):",
     "",
     result.forecast.map((entry) => `${entry.shortName}: ${entry.place}`).join(" · "),
     ""
   );
 
   push(
-    "## Budżety i grywalność",
+    "## Budgets and playability",
     "",
-    `Udział bazowy **${pl(MIN_BUDGET_SHARE)}**, maksimum **${pl(MAX_BUDGET_SHARE)}** — oba są **założeniami speka**.`,
-    "Manifest nie ma pola `sourceBudgetShare`; brakujące udziały obsługuje lokalny adapter,",
-    "a nie nowe pole w manifeście.",
+    `Base share **${num(MIN_BUDGET_SHARE)}**, maximum **${num(MAX_BUDGET_SHARE)}** – both are **assumptions of the spec**.`,
+    "The manifest has no `sourceBudgetShare` field; a local adapter handles the missing shares,",
+    "not a new field in the manifest.",
     "",
-    `Wyjątek właścicielski: percentyl **${pl(OWNER_BUDGET_PERCENTILE)}** bazowych budżetów grywalnej`,
-    "osiemnastki, liczony **przed** podstawieniem, żeby wyjątek nie zapętlał się przez własny wynik.",
+    `Owner exception: percentile **${num(OWNER_BUDGET_PERCENTILE)}** of the base budgets of the playable`,
+    "eighteen, computed **before** substitution, so that the exception does not loop through its own result.",
     "",
-    "| klub | przychód | budżet bazowy | budżet | wyjątek |",
+    "| club | revenue | base budget | budget | exception |",
     "| --- | ---: | ---: | ---: | --- |",
     ...result.budgets.map(
       (row) =>
-        `| ${row.shortName} | ${pl(row.recurringGameMillions)} | ${pl(row.baseBudget)} | ` +
-        `${pl(row.budget)} | ${row.ownerException ? "tak" : "—"} |`
+        `| ${row.shortName} | ${num(row.recurringGameMillions)} | ${num(row.baseBudget)} | ` +
+        `${num(row.budget)} | ${row.ownerException ? "yes" : "–"} |`
     ),
     "",
-    `Kohorta wyceniona krzywą 3a i nową płacą: **${result.cohort.count}** obserwacji` +
-      `${result.freeAgents ? `, z \`${displayPath(result.freeAgents.digest.path)}\` (sha256 rozpakowanych bajtów ${result.freeAgents.digest.sha256})` : ""}.`,
-    `Mediana odstępnego: **${pl(result.cohort.medianFee, 3)}**, mediana płacy rocznej: **${pl(result.cohort.medianAnnualWage, 3)}**,`,
-    `**mediana kosztu pierwszego roku: ${pl(result.cohort.medianFirstYearCost, 3)}** — liczona jako mediana sum`,
-    `\`fee + annualWage\` per zawodnik, nie jako suma dwóch median (ta wynosi ${pl(result.cohort.sumOfMedians, 3)}).`,
+    `Cohort priced with the 3a curve and the new wage: **${result.cohort.count}** observations` +
+      `${result.freeAgents ? `, from \`${displayPath(result.freeAgents.digest.path)}\` (sha256 of the unpacked bytes ${result.freeAgents.digest.sha256})` : ""}.`,
+    `Median fee: **${num(result.cohort.medianFee, 3)}**, median annual wage: **${num(result.cohort.medianAnnualWage, 3)}**,`,
+    `**median first-year cost: ${num(result.cohort.medianFirstYearCost, 3)}** – computed as the median of the sums`,
+    `\`fee + annualWage\` per player, not as the sum of two medians (that one is ${num(result.cohort.sumOfMedians, 3)}).`,
     "",
-    "Kohorta pochodzi z **podpisanych kart `KUPNO`**, nie z pełnego zbioru ofert. Karta",
-    "odrzucona przez politykę albo przez limit obsady nie zostawia wiersza, więc rozkład",
-    "jest warunkowany dwoma filtrami. Wyniki są w tym sensie **warunkowe**.",
+    "The cohort comes from **signed `KUPNO` (purchase) cards**, not from the full set of offers. A card",
+    "rejected by the policy or by the roster limit leaves no row, so the distribution",
+    "is conditioned on two filters. The results are **conditional** in that sense.",
     "",
-    `Kwartyle OVR kohorty \`KUPNO\`: ${result.purchaseCohort.ovrQuartiles.join(" / ")}, ` +
-      `kwartyle wieku: ${result.purchaseCohort.ageQuartiles.join(" / ")}. ` +
-      `Polityk bez ani jednego zakupu: ${result.purchaseCohort.policiesWithoutSignings.length}` +
+    `OVR quartiles of the \`KUPNO\` cohort: ${result.purchaseCohort.ovrQuartiles.join(" / ")}, ` +
+      `age quartiles: ${result.purchaseCohort.ageQuartiles.join(" / ")}. ` +
+      `Policies without a single purchase: ${result.purchaseCohort.policiesWithoutSignings.length}` +
       `${result.purchaseCohort.policiesWithoutSignings.length > 0 ? ` (${result.purchaseCohort.policiesWithoutSignings.join(", ")})` : ""}.`,
     "",
-    "Historyczne mediany `KUPNO` 0,32 / 0,134 z notatki bazowej są **kolumną historyczną**",
-    "starej ekonomii, nie celem ani punktem odniesienia dla liczb wyżej.",
+    "The historical `KUPNO` medians 0.32 / 0.134 from the baseline note are a **historical column**",
+    "of the old economy, not a target or a point of reference for the numbers above.",
     "",
-    "**Niedostępność ma dwa źródła, nie jedno.** Zestawienie ze starą ekonomią pokazuje, że",
-    "cena karty i budżet klubu ruszyły się w przeciwne strony:",
+    "**Unaffordability has two sources, not one.** The comparison with the old economy shows that",
+    "the price of a card and the budget of a club moved in opposite directions:",
     "",
-    "| wielkość | stara ekonomia | kandydat | zmiana |",
+    "| quantity | old economy | candidate | change |",
     "| --- | ---: | ---: | ---: |",
-    `| mediana odstępnego \`KUPNO\` | 0,320 | ${pl(result.cohort.medianFee, 3)} | ` +
-      `**×${pl(result.cohort.medianFee / 0.32, 2)}** |`,
-    `| mediana płacy rocznej | 0,134 | ${pl(result.cohort.medianAnnualWage, 3)} | ` +
-      `×${pl(result.cohort.medianAnnualWage / 0.134, 2)} |`,
-    `| koszt pierwszego roku | 0,454 | ${pl(result.cohort.medianFirstYearCost, 3)} | ` +
-      `**×${pl(result.cohort.medianFirstYearCost / 0.454, 2)}** |`,
+    `| median \`KUPNO\` fee | 0.320 | ${num(result.cohort.medianFee, 3)} | ` +
+      `**×${num(result.cohort.medianFee / 0.32, 2)}** |`,
+    `| median annual wage | 0.134 | ${num(result.cohort.medianAnnualWage, 3)} | ` +
+      `×${num(result.cohort.medianAnnualWage / 0.134, 2)} |`,
+    `| first-year cost | 0.454 | ${num(result.cohort.medianFirstYearCost, 3)} | ` +
+      `**×${num(result.cohort.medianFirstYearCost / 0.454, 2)}** |`,
     "",
-    "Odstępne rośnie przez **krzywą wartości z kroku 3a**, a budżety maleją przez **skalę",
-    "pieniądza z tego kroku**. Obie zmiany działają w tę samą stronę, a wszystkie trzy warianty",
-    "naprawy niżej (udział, podłoga bezwzględna, koszty stałe) siedzą wyłącznie po stronie",
-    "budżetu. **Druga połowa problemu jest w cenie** i naprawa po jednej stronie strojona pod",
-    "dzisiejszą medianę odstępnego stroi się pod liczbę, którą wyprodukował krok 3a.",
+    "The fee rises through the **value curve of step 3a**, and the budgets fall through the **money",
+    "scale of this step**. Both changes act in the same direction, and all three repair variants",
+    "below (share, absolute floor, fixed costs) sit solely on the budget side.",
+    "**The other half of the problem is in the price**, and a repair on one side tuned to",
+    "today's median fee is tuned to a number that step 3a produced.",
     "",
-    "Zestawienie jest **orientacyjne**: bazuje na tej samej kohorcie podpisań, ale nowe ceny",
-    "są kontrfaktyczne, z medianowym modyfikatorem i neutralnym rynkiem. Stary koszt pierwszego",
-    "roku jest sumą osobnych median, nie medianą sum. To nie jest sparowany pomiar kosztu.",
+    "The comparison is **indicative**: it is based on the same cohort of signings, but the new prices",
+    "are counterfactual, with a median modifier and a neutral market. The old first-year cost",
+    "is a sum of separate medians, not a median of sums. This is not a paired cost measurement.",
     "",
-    "| klub | budżet | grywalny | wymagany udział | brakuje |",
+    "| club | budget | playable | required share | shortfall |",
     "| --- | ---: | --- | ---: | ---: |",
     ...result.playability.map(
       (row) =>
-        `| ${row.shortName} | ${pl(row.budget)} | ${row.playable ? "tak" : "**nie**"} | ` +
-        `${pl(row.requiredShare, 3)} | ${pl(row.shortfall)} |`
+        `| ${row.shortName} | ${num(row.budget)} | ${row.playable ? "yes" : "**no**"} | ` +
+        `${num(row.requiredShare, 3)} | ${num(row.shortfall)} |`
     ),
     "",
-    "Warianty polityki budżetowej. Udział i podłoga zawodzą **inaczej**, i to jest powód,",
-    "żeby stały obok siebie: udział podnosi wszystkich proporcjonalnie i zostawia najuboższego",
-    "najuboższym, a podłoga bezwzględna podnosi wyłącznie tych poniżej niej — za cenę udziału",
-    "przekraczającego `MAX_BUDGET_SHARE`, które spek ustawił jako sufit.",
+    "Budget policy variants. The share and the floor fail **differently**, and that is the reason",
+    "for them to stand side by side: the share lifts everyone proportionally and leaves the poorest",
+    "poorest, while an absolute floor lifts only those below it – at the price of a share",
+    "exceeding `MAX_BUDGET_SHARE`, which the spec set as a ceiling.",
     "",
-    "**Żaden z tych wariantów nie rusza przychodu ani `D`.** Zmieniają tylko regułę budżetu",
-    "startowego, więc nie unieważniają skali ani drabinki.",
+    "**None of these variants touches revenue or `D`.** They change only the starting budget",
+    "rule, so they do not invalidate the scale or the prize ladder.",
     "",
-    "| wariant | udział min. | podłoga | grywalnych | podniesionych | maks. udział | ponad sufit | dodany budżet |",
+    "| variant | min. share | floor | playable | lifted | max. share | above ceiling | added budget |",
     "| --- | ---: | ---: | ---: | ---: | ---: | --- | ---: |",
     ...result.budgetPolicies.map(
       (policy) =>
-        `| ${policy.label} | ${pl(policy.minShare, 2)} | ${pl(policy.floor, 3)} | ` +
+        `| ${policy.label} | ${num(policy.minShare, 2)} | ${num(policy.floor, 3)} | ` +
         `${policy.playableClubs} / ${result.budgets.length} | ${policy.clubsLifted} | ` +
-        `${pl(policy.maxImpliedShare * 100, 1)}% | ${policy.maxShareExceeded ? "**tak**" : "nie"} | ` +
-        `${pl(policy.extraBudgetGranted, 2)} |`
+        `${num(policy.maxImpliedShare * 100, 1)}% | ${policy.maxShareExceeded ? "**yes**" : "no"} | ` +
+        `${num(policy.extraBudgetGranted, 2)} |`
     ),
     "",
-    '„Dodany budżet" jest sumą po całej osiemnastce, w mln EUR gry. „Maks. udział" liczy się',
-    "z przychodu klubu **po** zastosowaniu podłogi i **z pominięciem wyjątku właścicielskiego**,",
-    `który stoi ponad sufitem z definicji (Wieczysta, percentyl ${OWNER_BUDGET_PERCENTILE}). Kolumna`,
-    `„ponad sufit" mówi więc, czy **sam wariant** łamie \`MAX_BUDGET_SHARE = ${MAX_BUDGET_SHARE}\`,`,
-    "a nie czy łamie go wyjątek, który spek już dopuścił.",
+    "“Added budget” is the sum over the whole eighteen, in million game EUR. “Max. share” is counted",
+    "from the club's revenue **after** applying the floor and **leaving out the owner exception**,",
+    `which stands above the ceiling by definition (Wieczysta, percentile ${OWNER_BUDGET_PERCENTILE}). The column`,
+    `“above ceiling” therefore says whether the **variant alone** breaks \`MAX_BUDGET_SHARE = ${MAX_BUDGET_SHARE}\`,`,
+    "not whether it is broken by the exception that the spec has already allowed.",
     "",
-    "Warianty kosztów stałych (każdy **ponownie wyprowadza D**, nie tylko obniża wydatek):",
+    "Fixed-cost variants (each **derives D anew**, not merely lowering the expense):",
     "",
-    "| KOSZTY_STALE | D (mln PLN) | WAGE_AT_PIVOT | LEAGUE_PRIZE_RATE | klubów grywalnych |",
+    "| KOSZTY_STALE | D (PLN million) | WAGE_AT_PIVOT | LEAGUE_PRIZE_RATE | playable clubs |",
     "| ---: | ---: | ---: | ---: | ---: |",
     ...result.fixedCostVariants.map(
       (variant) =>
-        `| ${pl(variant.fixedCosts)} | ${mln(variant.pricePerGameMillionPln)} | ${pl(variant.wageAtPivot, 4)} | ` +
-        `${pl(variant.leaguePrizeRate, 4)} | ${variant.playableClubs} / ${result.playability.length} |`
+        `| ${num(variant.fixedCosts)} | ${mln(variant.pricePerGameMillionPln)} | ${num(variant.wageAtPivot, 4)} | ` +
+        `${num(variant.leaguePrizeRate, 4)} | ${variant.playableClubs} / ${result.playability.length} |`
     ),
     "",
-    "**Narzędzie nie wybiera wariantu i nie zmienia speka.**",
+    "**The tool does not pick a variant and does not change the spec.**",
     "",
-    `Krajowa zdolność nabywcza: \`min(${pl(MAX_DOMESTIC_FEE)}, recurring / D × 0,20)\`, oferta przed targowaniem`,
-    `= zdolność / ${pl(1 + HAGGLE_SALE_BONUS)}. Klubów, dla których limit ${pl(MAX_DOMESTIC_FEE)} faktycznie wiąże: ` +
-      `**${result.capacities.filter((row) => row.capBinding).length}** z ${result.capacities.length}.`,
-    "Nieaktywny limit jest **diagnostyką**, nie błędem wymagającym podniesienia przychodu.",
+    `Domestic buying capacity: \`min(${num(MAX_DOMESTIC_FEE)}, recurring / D × 0.20)\`, offer before haggling`,
+    `= capacity / ${num(1 + HAGGLE_SALE_BONUS)}. Clubs for which the ${num(MAX_DOMESTIC_FEE)} limit actually binds: ` +
+      `**${result.capacities.filter((row) => row.capBinding).length}** of ${result.capacities.length}.`,
+    "An inactive limit is a **diagnostic**, not an error that calls for raising revenue.",
     "",
-    "| klub | zdolność | oferta przed targiem | limit wiąże |",
+    "| club | capacity | offer before haggling | limit binds |",
     "| --- | ---: | ---: | --- |",
     ...[...result.capacities]
       .sort((a, b) => b.capacity - a.capacity)
       .map(
         (row) =>
-          `| ${row.shortName} | ${pl(row.capacity, 3)} | ${pl(row.offerBeforeHaggle, 3)} | ${row.capBinding ? "tak" : "—"} |`
+          `| ${row.shortName} | ${num(row.capacity, 3)} | ${num(row.offerBeforeHaggle, 3)} | ${row.capBinding ? "yes" : "–"} |`
       ),
     ""
   );
 
   push(
-    "## Krzywa wartości (krok 3a)",
+    "## Value curve (step 3a)",
     "",
-    `Parametry uzyskane ponownie z \`bestFit(feasibleJointSets(SEARCH_RANGE))\`, nie przepisane.`,
-    `Zgodność z przypiętym raportem: **${result.curve.matches ? "tak" : "NIE"}**` +
+    `Parameters obtained again from \`bestFit(feasibleJointSets(SEARCH_RANGE))\`, not copied.`,
+    `Agreement with the pinned report: **${result.curve.matches ? "yes" : "NO"}**` +
       `${result.curve.matches ? "" : ` (${result.curve.differences.join("; ")})`}.`,
-    `Wersja narzędzia 3a: ${result.curve.toolVersion}.`,
+    `Version of the 3a tool: ${result.curve.toolVersion}.`,
     ""
   );
 
   if (result.freeAgents) {
     const { breakdown, fit, digest } = result.freeAgents;
     push(
-      "## Premia za podpis (`WOLNY`)",
+      "## Signing premium (`WOLNY`, free agent)",
       "",
-      `Dump: \`${displayPath(digest.path)}\`, sha256 rozpakowanych bajtów **${digest.sha256}**,`,
-      `wierszy w dumpie: ${digest.rowCount}, obserwacji \`WOLNY\`: **${breakdown.count}**.`,
+      `Dump: \`${displayPath(digest.path)}\`, sha256 of the unpacked bytes **${digest.sha256}**,`,
+      `rows in the dump: ${digest.rowCount}, \`WOLNY\` observations: **${breakdown.count}**.`,
       "",
-      "**To są podpisania, nie oferty.** Selekcja jest widoczna i istotna:",
+      "**These are signings, not offers.** The selection is visible and significant:",
       "",
-      `- polityki, które nie podpisały ani jednego wolnego agenta: **${breakdown.policiesWithoutSignings.length}** ` +
-        `(${breakdown.policiesWithoutSignings.join(", ") || "—"})`,
-      `- rozkład po sezonach: ${[...breakdown.bySeason.entries()]
+      `- policies that did not sign a single free agent: **${breakdown.policiesWithoutSignings.length}** ` +
+        `(${breakdown.policiesWithoutSignings.join(", ") || "–"})`,
+      `- distribution by season: ${[...breakdown.bySeason.entries()]
         .sort((a, b) => a[0] - b[0])
         .map(([season, count]) => `${season}: ${count}`)
-        .join(", ")} — malejący, bo krótsze kariery kończą się wcześniej`,
-      `- kwartyle OVR: ${breakdown.ovrQuartiles.join(" / ")}, kwartyle wieku: ${breakdown.ageQuartiles.join(" / ")}`,
+        .join(", ")} – decreasing, because shorter careers end earlier`,
+      `- OVR quartiles: ${breakdown.ovrQuartiles.join(" / ")}, age quartiles: ${breakdown.ageQuartiles.join(" / ")}`,
       "",
-      "Karty odrzucone przez limit obsady nie zostawiają wiersza, więc rozkład jest",
-      "warunkowany **dwoma** filtrami: polityką i pojemnością kadry. Liczba 320597 i mediany",
-      "74/32 z notatki bazowej są tym samym pomiarem, nie dowodem braku selekcji.",
+      "Cards rejected by the roster limit leave no row, so the distribution is",
+      "conditioned on **two** filters: the policy and the squad capacity. The count 320597 and the medians",
+      "74/32 from the baseline note are the same measurement, not proof of no selection.",
       "",
-      "| polityka | podpisań |",
+      "| policy | signings |",
       "| --- | ---: |",
       ...[...breakdown.byPolicy.entries()]
         .sort((a, b) => b[1] - a[1])
         .map(([policy, count]) => `| ${policy} | ${count} |`),
       "",
-      "Odniesienie: **medianowe odstępne za zawodnika o tym samym OVR, wieku i pozycji**,",
-      `liczone krzywą 3a razy medianowy modyfikator ceny \`KUPNO\` (**${pl(KUPNO_MEDIAN_PRICE_DEVIATION)}**, mediana`,
-      "`U(0,9; 1,5)`) i neutralny stan rynku. `marketValue` **nie jest** medianą odstępnego —",
-      "jest nią dopiero po przemnożeniu przez ten modyfikator.",
+      "Reference: **the median fee for a player of the same OVR, age and position**,",
+      `computed with the 3a curve times the median \`KUPNO\` price modifier (**${num(KUPNO_MEDIAN_PRICE_DEVIATION)}**, the median`,
+      "of `U(0.9; 1.5)`) and a neutral market state. `marketValue` **is not** the median fee –",
+      "it becomes one only after multiplying by this modifier.",
       "",
-      `| wielkość | wartość |`,
+      `| quantity | value |`,
       `| --- | ---: |`,
-      `| mediana odstępnego referencyjnego | ${pl(fit.medianCounterfactualFee, 3)} |`,
-      `| mediana płacy bazowej | ${pl(fit.medianBaseWage, 3)} |`,
-      `| mediana \`unitShare\` = 2×płaca/odstępne | ${pl(fit.medianUnitShare, 4)} |`,
-      `| kandydat przy dopasowaniu **referencyjnym** | ${pl(fit.premium, 4)} |`,
-      `| ten sam fit z równą wagą klubów | ${pl(fit.premiumEqualClubWeight, 4)} |`,
-      `| nadpłata przez dwa sezony / odstępne | ${pl(fit.achievedRatio, 3)} |`,
-      `| w paśmie 0,40–0,60 speka | ${fit.withinSpecBand ? "tak" : "**nie**"} |`,
+      `| median reference fee | ${num(fit.medianCounterfactualFee, 3)} |`,
+      `| median base wage | ${num(fit.medianBaseWage, 3)} |`,
+      `| median \`unitShare\` = 2×wage/fee | ${num(fit.medianUnitShare, 4)} |`,
+      `| candidate at the **reference** fit | ${num(fit.premium, 4)} |`,
+      `| the same fit with equal club weight | ${num(fit.premiumEqualClubWeight, 4)} |`,
+      `| overpayment over two seasons / fee | ${num(fit.achievedRatio, 3)} |`,
+      `| within the 0.40–0.60 band of the spec | ${fit.withinSpecBand ? "yes" : "**no**"} |`,
       "",
-      `Diagnostyka bez progu: przez pięć sezonów nadpłata wynosi ${pl(fit.fiveSeasonOverpayShare, 3)}`,
-      "odstępnego. Horyzont dopasowania to **dwa sezony**, nie koniec kadencji.",
+      `Diagnostic without a threshold: over five seasons the overpayment is ${num(fit.fiveSeasonOverpayShare, 3)}`,
+      "of the fee. The fit horizon is **two seasons**, not the end of the tenure.",
       "",
-      "**Premia < 2 nie wynika z tego kryterium.** Dwukrotna płaca nie znaczy nadpłaty równej",
-      "odstępnemu, więc żaden limit nie jest tu nakładany ani wynik przycinany.",
+      "**A premium < 2 does not follow from this criterion.** A double wage does not mean an overpayment equal",
+      "to the fee, so no limit is imposed here and the result is not clipped.",
       "",
-      "**Liczba wyżej jest dopasowana przy nachyleniu referencyjnym i nie wolno jej wziąć",
-      "do aktywacji razem z innym nachyleniem.** `unitShare` to dwa sezony płacy wobec",
-      "odstępnego zakotwiczonego w realnych euro — odstępne nie drga, płaca jedzie po",
-      "krzywej, więc premia należy do tej krzywej, na której ją dopasowano. Wartość dla",
-      "każdego rozważanego nachylenia stoi w ostatniej kolumnie tabeli opcji A;",
-      "**stałą do aktywacji bierze się stamtąd, nie stąd.**",
+      "**The number above is fitted at the reference slope and must not be taken",
+      "to activation together with a different slope.** `unitShare` is two seasons of wage against",
+      "a fee anchored in real euro – the fee does not move, the wage rides on",
+      "the curve, so the premium belongs to the curve it was fitted on. The value for",
+      "each slope considered stands in the last column of the option A table;",
+      "**the constant for activation is taken from there, not from here.**",
       ""
     );
   }
@@ -1112,41 +1104,41 @@ export const renderReport = (result: MoneyScaleResult): string => {
     };
   };
   push(
-    "## Jednostka dziedzictwa",
+    "## Legacy unit",
     "",
-    `Agregacja: \`${legacy.aggregation.definition}\` — krok 4 musi użyć **tej samej** definicji.`,
+    `Aggregation: \`${legacy.aggregation.definition}\` – step 4 must use **the same** definition.`,
     "",
-    "| dump | plik | sha256 rozpakowanych bajtów | wiersze | tryb przychodu |",
+    "| dump | file | sha256 of the unpacked bytes | rows | income mode |",
     "| --- | --- | --- | ---: | --- |",
     `| control | \`${legacy.artefacts.control.path}\` | \`${legacy.artefacts.control.sha256}\` | ` +
       `${legacy.artefacts.control.rowCount} | ${legacy.artefacts.control.incomeModes.join(", ")} |`,
     `| active | \`${legacy.artefacts.active.path}\` | \`${legacy.artefacts.active.sha256}\` | ` +
       `${legacy.artefacts.active.rowCount} | ${legacy.artefacts.active.incomeModes.join(", ")} |`,
     "",
-    "| składnik | przebieg | mediana surowa | × stała historyczna | iloczyn |",
+    "| component | run | raw median | × historical constant | product |",
     "| --- | --- | ---: | ---: | ---: |",
-    `| \`kasa\` | finance-control | ${legacy.invariants.cash.measurement.pooledMedian} | 5 | ${legacy.invariants.cash.product} |`,
-    `| \`wartoscKadryMoj\` | aktywny | ${legacy.invariants.squadValue.measurement.pooledMedian} | 2 | ${legacy.invariants.squadValue.product} |`,
+    `| \`kasa\` (cash) | finance-control | ${legacy.invariants.cash.measurement.pooledMedian} | 5 | ${legacy.invariants.cash.product} |`,
+    `| \`wartoscKadryMoj\` (value of the squad players signed by the user) | active | ${legacy.invariants.squadValue.measurement.pooledMedian} | 2 | ${legacy.invariants.squadValue.product} |`,
     "",
-    "Iloczyn wartości kadry to **dwa razy mediana surowa**, nie `2 × 1,99`. 1,99 jest",
-    "zaokrągleniem prezentacyjnym; odbudowanie iloczynu z niego dałoby 3,98 i zmieniłoby",
-    "jednostkę, którą krok 4 ma zachować.",
+    "The squad value product is **twice the raw median**, not `2 × 1.99`. 1.99 is",
+    "a presentational rounding; rebuilding the product from it would give 3.98 and would change",
+    "the unit that step 4 is to preserve.",
     "",
-    "Procedura kroku 4: sparować przebieg **tego samego typu i tych samych ziaren**, policzyć",
-    "nową medianę i wziąć `nowa stała = iloczyn historyczny / nowa mediana`. Przy medianie",
-    "zerowej, ujemnej lub niestabilnej **nie wolno dzielić mechanicznie** — należy zgłosić brak",
-    "sensownej konwersji. Progi tolerancji czyta się ze speka (§5.2: ±5% dla mediany ligowej,",
-    "plus tolerancja bezwzględna w punktach dla klubów blisko zera).",
+    "Procedure of step 4: pair a run **of the same type and the same seeds**, compute",
+    "the new median and take `new constant = historical product / new median`. With a median",
+    "that is zero, negative or unstable **do not divide mechanically** – report that there is no",
+    "meaningful conversion. The tolerance thresholds are read from the spec (§5.2: ±5% for the league median,",
+    "plus an absolute tolerance in points for clubs close to zero).",
     ""
   );
 
   push(
-    "## Wrażliwość",
+    "## Sensitivity",
     "",
-    "Europejskie korekty oznaczone `estimated`. Zmieniają wyłącznie **bazę powtarzalną**;",
-    "cel dopasowania płac czyta przychód **ogółem** i pozostaje nietknięty.",
+    "European corrections marked `estimated`. They change only the **recurring base**;",
+    "the wage-fit target reads **total** revenue and stays untouched.",
     "",
-    "| klub | korekta niska | korekta wysoka | baza przy niskiej | baza przy wysokiej | D przy niskiej | D przy wysokiej |",
+    "| club | low correction | high correction | base at low | base at high | D at low | D at high |",
     "| --- | ---: | ---: | ---: | ---: | ---: | ---: |",
     ...result.europeanSensitivity.map(
       (entry) =>
@@ -1155,9 +1147,9 @@ export const renderReport = (result: MoneyScaleResult): string => {
         `${mln(entry.pricePerGameMillionAtLowPln)} | ${mln(entry.pricePerGameMillionAtHighPln)} |`
     ),
     "",
-    "Miejsc historycznych z różnych szczebli nie składano w jedną sztuczną tabelę.",
+    "Historical places from different tiers were not merged into one artificial table.",
     "",
-    "## Decyzje wymagane przed krokiem 4",
+    "## Decisions required before step 4",
     ""
   );
   for (const decision of result.openDecisions) push(`- ${decision}`);
@@ -1179,20 +1171,20 @@ const KNOWN_FLAGS = [
 ];
 const VALUELESS_FLAGS = ["--require-feasible", "--help"];
 
-const HELP = `pnpm fit:money-scale --signings <plik> [--md <plik>] [--require-feasible]
+const HELP = `pnpm fit:money-scale --signings <file> [--md <file>] [--require-feasible]
 
-Mierzy krzywą płac, skalę pieniądza, drabinkę, budżety i premię wolnego agenta.
-Raportuje KANDYDATÓW i bramki gotowości; nie zmienia żadnej stałej w src/.
+Measures the wage curve, the money scale, the prize ladder, the budgets and the free-agent
+premium. Reports CANDIDATES and readiness gates; changes no constant in src/.
 
-  --signings <plik>       dump --dump-signings (CSV albo .gz). Wymagany.
-  --control <plik>        dump --dump-raw --finance-control (weryfikacja hasza)
-  --active <plik>         dump --dump-raw aktywnych polityk (weryfikacja hasza)
-  --legacy-baseline <p>   domyślnie scripts/data/legacy-unit-baseline.json
-  --md <plik>             zapisz raport
-  --require-feasible      kod wyjścia 2, gdy kryteria nie są spełnione
+  --signings <file>       --dump-signings dump (CSV or .gz). Required.
+  --control <file>        --dump-raw --finance-control dump (hash verification)
+  --active <file>         --dump-raw dump of the active policies (hash verification)
+  --legacy-baseline <p>   default scripts/data/legacy-unit-baseline.json
+  --md <file>             write the report
+  --require-feasible      exit code 2 when the criteria are not met
 
-Kody wyjścia: 0 = pomiar wykonany (także wynik "zablokowany"),
-2 = --require-feasible i niespełnione kryteria, 1 = błąd danych albo wejścia/wyjścia.`;
+Exit codes: 0 = measurement done (a "blocked" result too),
+2 = --require-feasible and criteria not met, 1 = data or input/output error.`;
 
 const DEFAULT_LEGACY_BASELINE = "scripts/data/legacy-unit-baseline.json";
 

@@ -478,17 +478,17 @@ describe("the CLI", () => {
       expect(markdown).toContain("DECISION REQUIRED");
       expect(markdown).toContain("passive always-pass estimate");
       expect(markdown).toContain("baseline.json");
-      expect(markdown).toContain("mediana bilansu bez pucharów");
-      expect(markdown).toContain("mediana pucharów w S1");
-      expect(markdown).toContain("mediana pucharów w karierze");
-      expect(markdown).toContain("Przebieg stopy: zachowawczy");
-      expect(markdown).toContain("Przebieg stopy: środkowy");
-      expect(markdown).toContain("Przebieg stopy: hojny");
-      expect(markdown).toContain("proxy wkładu do dziedzictwa przy przekazaniu");
-      expect(markdown).toContain("Nie mierzy gotówki końcowej po epilogu");
+      expect(markdown).toContain("median balance without cups");
+      expect(markdown).toContain("median cup income in S1");
+      expect(markdown).toContain("median career cup income");
+      expect(markdown).toContain("Rate sweep: conservative");
+      expect(markdown).toContain("Rate sweep: middle");
+      expect(markdown).toContain("Rate sweep: generous");
+      expect(markdown).toContain("proxy of the contribution to the legacy at handover");
+      expect(markdown).toContain("It does not measure the final cash after the epilogue");
       // Exactly five questions, no sixth hidden dial.
-      expect(markdown).toContain("## Pięć pytań do właściciela produktu");
-      expect(markdown).toMatch(/^5\. \*\*percentyl `active`\*\*/m);
+      expect(markdown).toContain("## Five questions to the product owner");
+      expect(markdown).toMatch(/^5\. \*\*the `active` percentile\*\*/m);
       expect(markdown).not.toMatch(/^6\./m);
     }
   );
@@ -556,9 +556,9 @@ describe("the CLI", () => {
       expect(json.variants.find((v) => v.key === key)?.clubs).not.toBeNull();
     }
     expect(json.rateSweeps.map((sweep) => sweep.label)).toEqual([
-      "zachowawczy",
-      "środkowy",
-      "hojny",
+      "conservative",
+      "middle",
+      "generous",
     ]);
     for (const sweep of json.rateSweeps) {
       expect(sweep.variants).toHaveLength(BOARD_REINVESTMENT_RATES.length);

@@ -27,7 +27,6 @@ import { ENGINE_REVISION } from "../src/logic/engine-version";
 import { initialClubBudget } from "../src/logic/finance";
 import { marketValue } from "../src/logic/player";
 import { baseWage } from "../src/logic/wages";
-import { pl } from "../src/logic/format";
 import { ACTIVE_CLUBS } from "./balance-cli";
 import { parseFlags } from "./cli-args";
 import { parseCsvLine } from "./csv";
@@ -82,18 +81,18 @@ const VALUELESS_FLAGS = ["--require-feasible", "--help"];
 
 const HELP = `pnpm audit:finance-activation --control-seasons <csv> [...]
 
-Sprawdza aktywowaną ekonomię wobec kryteriów speka 4 (§5.2 i §12.2).
-Niczego nie symuluje: czyta zapisane dumpy i pisze notatkę.
+Checks the activated economy against the criteria of spec 4 (§5.2 and §12.2).
+Simulates nothing: reads saved dumps and writes a note.
 
-  --control-seasons <csv>   wiersze sezonowe przebiegu --finance-control (wymagane)
-  --control-raw <csv>       wiersze karier tego samego przebiegu
-  --active-seasons <csv>    wiersze sezonowe przebiegu aktywnego
-  --active-raw <csv>        wiersze karier przebiegu aktywnego
-  --signings <csv>          eksport podpisań przebiegu aktywnego
-  --preactivation-rng <json>  przypięty snapshot liczników RNG sprzed aktywacji
-  --baseline <json>         przypięte iloczyny dziedzictwa
-  --json <plik>, --md <plik>
-  --require-feasible        kod 2, gdy którakolwiek bramka nie przechodzi`;
+  --control-seasons <csv>   season rows of the --finance-control run (required)
+  --control-raw <csv>       career rows of the same run
+  --active-seasons <csv>    season rows of the active run
+  --active-raw <csv>        career rows of the active run
+  --signings <csv>          signings export of the active run
+  --preactivation-rng <json>  pinned RNG counter snapshot from before activation
+  --baseline <json>         pinned legacy products
+  --json <file>, --md <file>
+  --require-feasible        exit code 2 when any gate does not pass`;
 
 const sha256Of = (path: string): string =>
   createHash("sha256").update(readFileSync(path)).digest("hex");
@@ -223,7 +222,7 @@ const REACH_POSITION: PositionCode = "LO";
 /** Stands for the three verdict branches that each draw exactly one value.
  * The snapshot can tell them apart from the lowest branch and not from each
  * other, so it establishes only a lower bound on verdict-tier changes. */
-const ANY_DRAWING_VERDICT = "GAŁĄŹ Z LOSOWANIEM";
+const ANY_DRAWING_VERDICT = "BRANCH WITH A DRAW";
 
 /** The five clubs whose first season replays a real 2026/27 european berth.
  * Derived from the pinned snapshot, never listed again here. */
@@ -261,7 +260,7 @@ const main = (argv: readonly string[]): number => {
   gates.push({
     name: "money scale",
     passed: scale.withinTolerance,
-    detail: `mediana klubowych median bilansu ${num(scale.balanceMedian)} mln (tolerancja 0,25); D implikowane ${Math.round(scale.dCandidate)}`,
+    detail: `median of the club median balances ${num(scale.balanceMedian)} million (tolerance 0.25); implied D ${Math.round(scale.dCandidate)}`,
   });
 
   const drift = cashDrift(controlSeasons);
@@ -365,10 +364,10 @@ const main = (argv: readonly string[]): number => {
       name: "rng attribution",
       passed: rngPairing.allAttributed,
       detail:
-        `${rngPairing.identical}/${rngPairing.pairs} identycznych; ` +
-        `${rngPairing.explainedByBerth} z pucharu sezonu 1, ${rngPairing.explainedByVerdict} z gałęzi werdyktu; ` +
-        `${rngPairing.unexplained.length} niewyjaśnionych, ${rngPairing.missing} braków, ` +
-        `${rngPairing.tenureMovedWithoutBerth} zmian kadencji bez pucharu`,
+        `${rngPairing.identical}/${rngPairing.pairs} identical; ` +
+        `${rngPairing.explainedByBerth} from the season 1 cup, ${rngPairing.explainedByVerdict} from the verdict branch; ` +
+        `${rngPairing.unexplained.length} unexplained, ${rngPairing.missing} missing, ` +
+        `${rngPairing.tenureMovedWithoutBerth} tenure changes without a cup`,
     });
   }
 
@@ -429,7 +428,7 @@ const main = (argv: readonly string[]): number => {
     gates.push({
       name: "playability",
       passed: affordable === playable.length,
-      detail: `${affordable}/${playable.length} klubów stać na medianową kartę KUPNO z rocznej płacy (${num(medianFirstYearCost)} mln)`,
+      detail: `${affordable}/${playable.length} clubs can afford the median KUPNO card with its annual wage (${num(medianFirstYearCost)} million)`,
     });
   }
 
@@ -543,41 +542,41 @@ const renderReport = (summary: {
   allGatesPassed: boolean;
 }): string => {
   const lines: string[] = [];
-  lines.push("# Aktywacja ekonomii — pomiar kontrolny (2026-09-10)");
+  lines.push("# Economy activation – control measurement (2026-09-10)");
   lines.push("");
-  lines.push(
-    "Wygenerowane przez `pnpm audit:finance-activation`. Nic tutaj nie jest symulowane ponownie —"
-  );
-  lines.push("każda liczba pochodzi z zapisanego dumpu wymienionego niżej.");
+  lines.push("Generated by `pnpm audit:finance-activation`. Nothing here is simulated again –");
+  lines.push("every number comes from a saved dump listed below.");
   lines.push("");
 
-  lines.push("## Werdykty");
+  lines.push("## Verdicts");
   lines.push("");
-  lines.push("| bramka | wynik | szczegóły |");
+  lines.push("| gate | result | details |");
   lines.push("| --- | --- | --- |");
   for (const gate of summary.gates) {
-    lines.push(`| ${gate.name} | ${gate.passed ? "OK" : "BLOKUJE"} | ${gate.detail} |`);
+    lines.push(`| ${gate.name} | ${gate.passed ? "OK" : "BLOCKS"} | ${gate.detail} |`);
   }
   lines.push("");
   lines.push(
     summary.allGatesPassed
-      ? "**Wszystkie zmierzone bramki przechodzą.**"
-      : "**Co najmniej jedna bramka nie przechodzi — patrz tabela wyżej.**"
+      ? "**All measured gates pass.**"
+      : "**At least one gate does not pass – see the table above.**"
   );
   lines.push("");
 
-  lines.push("## Stałe, na których to leciało");
+  lines.push("## Constants this ran on");
   lines.push("");
-  lines.push("| stała | wartość |");
+  lines.push("| constant | value |");
   lines.push("| --- | ---: |");
   for (const [key, value] of Object.entries(summary.constants)) {
     lines.push(`| \`${key}\` | ${typeof value === "number" ? value : value} |`);
   }
   lines.push("");
-
-  lines.push("## Artefakty");
+  lines.push("`KOSZTY_STALE` = fixed costs.");
   lines.push("");
-  lines.push("| plik | wierszy | sha256 |");
+
+  lines.push("## Artefacts");
+  lines.push("");
+  lines.push("| file | rows | sha256 |");
   lines.push("| --- | ---: | --- |");
   for (const item of Object.values(summary.generatedFrom)) {
     lines.push(`| \`${item.path}\` | ${item.rows} | \`${item.sha256}\` |`);
@@ -585,253 +584,255 @@ const renderReport = (summary: {
   lines.push("");
 
   const scale = summary.metrics.moneyScale;
-  lines.push("## Skala pieniądza");
+  lines.push("## Money scale");
   lines.push("");
   lines.push(
-    `Mediana klubowych median rocznego bilansu bez transferów i pucharów: **${pl(scale.balanceMedian)} mln €**.`
+    `Median of the club median annual balances without transfers and cups: **${num(scale.balanceMedian, 2)} million €**.`
   );
   lines.push(
-    `Ta sama mediana przeliczona na PLN: ${Math.round(scale.scalableMedianPln)}; implikowane \`D\` = ${Math.round(scale.dCandidate)}.`
+    `The same median converted to PLN: ${Math.round(scale.scalableMedianPln)}; implied \`D\` = ${Math.round(scale.dCandidate)}.`
   );
   lines.push("");
 
-  lines.push("## Dryf gotówki po pięciu sezonach");
+  lines.push("## Cash drift after five seasons");
   lines.push("");
-  lines.push("| klub | karier | mediana residuum | w tolerancji 0,50 |");
+  lines.push("| club | careers | median residual | within tolerance 0.50 |");
   lines.push("| --- | ---: | ---: | --- |");
   for (const row of summary.metrics.cashDrift) {
     lines.push(
-      `| ${row.clubShortName} | ${row.careers} | ${pl(row.medianResidual)} | ${row.withinTolerance ? "tak" : "**nie**"} |`
+      `| ${row.clubShortName} | ${row.careers} | ${num(row.medianResidual, 2)} | ${row.withinTolerance ? "yes" : "**no**"} |`
     );
   }
   lines.push("");
 
-  lines.push("## Udział drabinki w przychodzie sezonu");
+  lines.push("## Share of the prize ladder in season revenue");
   lines.push("");
-  lines.push(
-    "| klub | przychód powtarzalny | udział jako mistrz | udział jako 18. | mediana bilansu |"
-  );
+  lines.push("| club | recurring revenue | share as champion | share as 18th | median balance |");
   lines.push("| --- | ---: | ---: | ---: | ---: |");
   for (const row of summary.metrics.ladderShares) {
     lines.push(
-      `| ${row.clubShortName} | ${pl(row.recurringRevenue)} | ${pl(row.shareAsChampion * 100, 1)}% | ${pl(row.shareAsLast * 100, 1)}% | ${pl(row.medianSeasonBalance)} |`
+      `| ${row.clubShortName} | ${num(row.recurringRevenue, 2)} | ${num(row.shareAsChampion * 100, 1)}% | ${num(row.shareAsLast * 100, 1)}% | ${num(row.medianSeasonBalance, 2)} |`
     );
   }
   lines.push("");
 
   const lengths = summary.metrics.careerLengths;
-  lines.push("## Długość karier");
+  lines.push("## Career length");
   lines.push("");
   lines.push(
-    `Karier: ${lengths.careers}. Mediana rozegranych sezonów: ${lengths.medianSeasons}, kwartyl dolny ${lengths.p25Seasons}.`
+    `Careers: ${lengths.careers}. Median seasons played: ${lengths.medianSeasons}, lower quartile ${lengths.p25Seasons}.`
   );
-  lines.push(`Udział karier przerwanych spadkiem: ${pl(lengths.shareCutShort * 100, 1)}%.`);
+  lines.push(`Share of careers cut short by relegation: ${num(lengths.shareCutShort * 100, 1)}%.`);
   lines.push("");
 
-  lines.push("## Budżety startowe i grywalność");
+  lines.push("## Starting budgets and playability");
   lines.push("");
-  lines.push("| klub | budżet | medianowa karta KUPNO z płacą | stać |");
+  lines.push("| club | budget | median KUPNO (purchase) card with wage | affordable |");
   lines.push("| --- | ---: | ---: | --- |");
   for (const row of summary.metrics.playability) {
     lines.push(
-      `| ${row.clubShortName} | ${pl(row.budget)} | ${Number.isFinite(row.medianFirstYearCost) ? pl(row.medianFirstYearCost) : "—"} | ${row.affordable ? "tak" : "**nie**"} |`
+      `| ${row.clubShortName} | ${num(row.budget, 2)} | ${Number.isFinite(row.medianFirstYearCost) ? num(row.medianFirstYearCost, 2) : "–"} | ${row.affordable ? "yes" : "**no**"} |`
     );
   }
   lines.push("");
 
-  lines.push("## Zasięg pasma `KUPNO` — obserwacja bez progu");
+  lines.push("## Reach of the `KUPNO` band – an observation without a threshold");
   lines.push("");
   lines.push(
-    `Bramka grywalności pyta o **medianową** kartę i przeszłaby nawet wtedy, gdyby cała górna połowa`
+    `The playability gate asks about the **median** card and would pass even if the whole upper half`
   );
   lines.push(
-    `archetypu \`gotowy\` (OVR ${READY_BAND.minOvr}–${READY_BAND.maxOvr}, wiek 24–28) była poza zasięgiem wszystkich osiemnastu klubów.`
+    `of the \`gotowy\` (ready-made) archetype (OVR ${READY_BAND.minOvr}–${READY_BAND.maxOvr}, age 24–28) were out of reach of all eighteen clubs.`
   );
   lines.push(
-    `Tabela niżej pyta o coś innego: nie „czy każdego stać na cokolwiek", tylko „czy kogokolwiek stać na kogoś dobrego".`
+    `The table below asks something else: not “can everyone afford anything”, but “can anyone afford someone good”.`
   );
   lines.push(
-    `Liczone analitycznie, przy medianowym modyfikatorze ceny \`KUPNO\`, spokojnym rynku, wieku ${READY_BAND.midAge} lat`
+    `Computed analytically, at the median price modifier of \`KUPNO\`, a calm market, age ${READY_BAND.midAge}`
   );
   lines.push(
-    "i przypiętym profilu pozycji. **Bez progu** — gdzie ma leżeć góra pasma, jest decyzją właściciela produktu."
+    "and a pinned position profile. **No threshold** – where the top of the band should lie is a decision of the product owner."
   );
   lines.push("");
-  lines.push("| klub | budżet | najwyższy OVR (samo odstępne) | najwyższy OVR (z rocznej płacy) |");
+  lines.push("| club | budget | highest OVR (fee only) | highest OVR (with annual wage) |");
   lines.push("| --- | ---: | ---: | ---: |");
   for (const row of summary.metrics.reach) {
     lines.push(
-      `| ${row.clubShortName} | ${pl(row.budget)} | ${row.highestByFee ?? "—"} | ${row.highestByFirstYear ?? "—"} |`
+      `| ${row.clubShortName} | ${num(row.budget, 2)} | ${row.highestByFee ?? "–"} | ${row.highestByFirstYear ?? "–"} |`
     );
   }
   const noReach = summary.metrics.reach.filter((row) => row.highestByFee === null).length;
   lines.push("");
   lines.push(
-    `Klubów nieosiągających **żadnego** OVR z pasma: **${noReach}** z ${summary.metrics.reach.length}.`
+    `Clubs that reach **no** OVR in the band: **${noReach}** of ${summary.metrics.reach.length}.`
   );
   lines.push("");
 
   if (summary.metrics.verdictShift) {
     const shift = summary.metrics.verdictShift;
-    lines.push("## `VERDICT_KASA` — pomiar, nie decyzja");
+    lines.push("## `VERDICT_KASA` – a measurement, not a decision");
     lines.push("");
     lines.push(
-      "`computeVerdict` liczy `ocena = pkt + trofea × VERDICT_TROFEUM + kasa × VERDICT_KASA − spadki × VERDICT_SPADEK`"
+      "`computeVerdict` calculates `ocena = pkt + trofea × VERDICT_TROFEUM + kasa × VERDICT_KASA − spadki × VERDICT_SPADEK`"
     );
     lines.push(
-      "i porównuje ją z `PROGI_WERDYKTU`. `VERDICT_KASA = 5` to **ta sama liczba co historyczne `LEGACY_KASA`**"
+      "(`ocena` = score; `pkt`, `trofea`, `kasa`, `spadki` = points, trophies, cash, relegations) and compares it with `PROGI_WERDYKTU` (verdict thresholds). `VERDICT_KASA = 5` is **the same number as the historical `LEGACY_KASA`**"
     );
     lines.push(
-      "i z tego samego powodu: obie przeliczały gotówkę na punkty przy starej skali. Ani plan, ani spek nie"
+      "and for the same reason: both converted cash into points at the old scale. Neither the plan nor the spec"
     );
     lines.push(
-      "wymieniały jej wśród stałych, które aktywacja przecenia — więc **została nietknięta**, a to jest pomiar,"
+      "listed it among the constants that the activation reprices – so **it was left untouched**, and this is the measurement"
     );
-    lines.push("który zamienia tę nietykalność w decyzję do podjęcia, nie w przeoczenie.");
+    lines.push("that turns this into a decision to be made, not an oversight.");
     lines.push("");
-    lines.push("| wielkość | przed | po |");
+    lines.push("| quantity | before | after |");
     lines.push("| --- | ---: | ---: |");
     lines.push(
-      `| mediana gotówki końcowej | ${pl(shift.medianCashBefore)} | ${pl(shift.medianCashAfter)} |`
+      `| median final cash | ${num(shift.medianCashBefore, 2)} | ${num(shift.medianCashAfter, 2)} |`
     );
     lines.push(
-      `| wkład \`kasa × VERDICT_KASA\` do \`ocena\` | ${pl(shift.contributionBefore, 1)} | ${pl(shift.contributionAfter, 1)} |`
+      `| contribution of \`kasa × VERDICT_KASA\` to \`ocena\` | ${num(shift.contributionBefore, 1)} | ${num(shift.contributionAfter, 1)} |`
     );
     for (const row of shift.distribution) {
-      lines.push(`| kariery: ${row.title} | ${row.before} | ${row.after} |`);
+      lines.push(`| careers: ${row.title} | ${row.before} | ${row.after} |`);
     }
     lines.push("");
+    lines.push("`ROZWIĄZANIE KONTRAKTU` = contract termination, the lowest verdict branch.");
+    lines.push("");
     lines.push(
-      `Karier, które **na pewno** zmieniły szczebel werdyktu: **${shift.changedClass}** z ${shift.careers} — to przejścia między najniższą gałęzią a jedną z trzech wyższych.`
+      `Careers that **certainly** changed the verdict rung: **${shift.changedClass}** of ${shift.careers} – these are moves between the lowest branch and one of the three higher ones.`
     );
     lines.push(
-      `Wśród klubów **bez** miejsca europejskiego, gdzie zmieniły się wyłącznie pieniądze: co najmniej **${shift.changedClassWithoutBerth}** z ${shift.careersWithoutBerth}.`
+      `Among clubs **without** a European berth, where only the money changed: at least **${shift.changedClassWithoutBerth}** of ${shift.careersWithoutBerth}.`
     );
     lines.push(
-      "Ta druga liczba jest właściwym odczytem wpływu `VERDICT_KASA` — werdykt klubu z pucharem rusza się także"
+      "This second number is the proper reading of the effect of `VERDICT_KASA` – the verdict of a club with a cup (a European campaign) also moves"
     );
     lines.push(
-      "dlatego, że kampania sezonu 1 zmienia siłę kadry, a przez nią tabelę i punkty, na których werdykt stoi."
+      "because the season 1 campaign changes squad strength, and through it the table and the points that the verdict rests on."
     );
     lines.push("");
     lines.push(
-      "Rozdzielczość tego pomiaru jest ograniczona i trzeba to powiedzieć wprost: snapshot preaktywacyjny"
+      "The resolution of this measurement is limited, and this has to be said plainly: the pre-activation snapshot"
     );
     lines.push(
-      "zapisuje, **czy** werdykt losował, a nie jego tytuł, więc odróżnia najniższą gałąź od pozostałych trzech,"
+      "records **whether** the verdict drew, not its title, so it tells the lowest branch from the other three,"
     );
     lines.push(
-      "ale nie tych trzech od siebie. Liczba wyżej jest zatem **podłogą** liczby zmian szczebla, nie jej"
+      "but not those three from each other. The number above is therefore a **floor** of the number of rung changes, not its"
     );
     lines.push(
-      "dokładną wartością — kariera, która przeszła z drugiej gałęzi na trzecią, jest tu niewidoczna."
+      "exact value – a career that moved from the second branch to the third is invisible here."
     );
     lines.push("");
     lines.push(
-      "**Decyzja należy do właściciela produktu.** Jeżeli `VERDICT_KASA` jest **jednostką**, konwersja należy do"
+      "**The decision belongs to the product owner.** If `VERDICT_KASA` is a **unit**, the conversion belongs to"
     );
     lines.push(
-      "commita aktywacyjnego, tak jak oba mnożniki dziedzictwa. Jeżeli jest **pokrętłem kalibracyjnym**, czeka na"
+      "the activation commit, like both legacy multipliers. If it is a **calibration knob**, it waits for"
     );
     lines.push(
-      "wspólną kalibrację po speku 5, razem z `handicapKadencja` i `PROGI_WERDYKTU`. Ten plan jej nie przelicza."
+      "the joint calibration after spec 5, together with `handicapKadencja` (tenure handicap) and `PROGI_WERDYKTU`. This plan does not convert it."
     );
     lines.push("");
   }
 
   if (summary.metrics.freeAgents) {
-    lines.push("## Obciążenie płacowe karty WOLNY");
+    lines.push("## Wage burden of the WOLNY (free agent) card");
     lines.push("");
     lines.push(
-      "| polityka | podpisań | mediana udziału jednostkowego | nadpłata / odstępne | w paśmie 0,40–0,60 |"
+      "| policy | signings | median unit share | overpayment / fee | within the 0.40–0.60 band |"
     );
     lines.push("| --- | ---: | ---: | ---: | --- |");
     for (const row of summary.metrics.freeAgents) {
       lines.push(
-        `| ${row.policyName} | ${row.signings} | ${pl(row.medianUnitShare, 4)} | ${pl(row.achievedRatio, 4)} | ${row.withinBand ? "tak" : "**nie**"} |`
+        `| ${row.policyName} | ${row.signings} | ${num(row.medianUnitShare, 4)} | ${num(row.achievedRatio, 4)} | ${row.withinBand ? "yes" : "**no**"} |`
       );
     }
     lines.push("");
   }
 
   if (summary.metrics.legacy) {
-    lines.push("## Jednostka dziedzictwa");
+    lines.push("## Legacy unit");
     lines.push("");
     lines.push(
-      "| wielkość | iloczyn historyczny | nowa mediana | mnożnik | iloczyn odtworzony | błąd |"
+      "| quantity | historical product | new median | multiplier | rebuilt product | error |"
     );
     lines.push("| --- | ---: | ---: | ---: | ---: | ---: |");
     for (const row of summary.metrics.legacy) {
       lines.push(
-        `| \`${row.quantity}\` | ${pl(row.historicalProduct, 4)} | ${pl(row.newMedian, 4)} | ${pl(row.multiplier, 4)} | ${pl(row.rebuiltProduct, 4)} | ${pl(row.relativeError * 100, 2)}% |`
+        `| \`${row.quantity}\` | ${num(row.historicalProduct, 4)} | ${num(row.newMedian, 4)} | ${num(row.multiplier, 4)} | ${num(row.rebuiltProduct, 4)} | ${num(row.relativeError * 100, 2)}% |`
       );
     }
+    lines.push("");
+    lines.push("`kasa` = cash; `wartoscKadryMoj` = value of the squad players signed by the user.");
     lines.push("");
   }
 
   if (summary.metrics.rng) {
     const rng = summary.metrics.rng;
-    lines.push("## Parowanie liczników RNG");
+    lines.push("## RNG counter pairing");
     lines.push("");
     lines.push(
-      "Aktywacja zmienia to, ile pieniądz jest wart, a nie ile wartości kariera losuje — z dwoma"
+      "The activation changes what money is worth, not how many values a career draws – with two"
     );
     lines.push(
-      "wyjątkami, obydwoma wymuszonymi przez sam plan. Pierwszy sezon odtwarza prawdziwe miejsca"
+      "exceptions, both forced by the plan itself. The first season reproduces the real European"
     );
     lines.push(
-      "europejskie 2026/27, więc pięć klubów rozgrywa kampanię, której wcześniej nie było, a kampania"
+      "places of 2026/27, so five clubs play a campaign that did not exist before, and a campaign"
     );
     lines.push(
-      "losuje. Drugi: `computeVerdict` punktuje kadencję **także z gotówki**, a najniższa z jego"
+      "draws. The second: `computeVerdict` scores the tenure **also from cash**, and the lowest of its"
     );
     lines.push(
-      "czterech gałęzi jako jedyna wraca bez losowania — kariera, którą gotówka przesunęła przez tę"
+      "four branches is the only one that returns without a draw – a career that cash moved across that"
     );
-    lines.push(
-      "granicę, zużywa o jedno losowanie więcej lub mniej i przestawia cały epilog za sobą."
-    );
+    lines.push("boundary uses one draw more or fewer and shifts the whole epilogue after it.");
     lines.push("");
-    lines.push("| wielkość | wartość |");
+    lines.push("| quantity | value |");
     lines.push("| --- | ---: |");
-    lines.push(`| sparowanych po (klub, seed) | ${rng.pairs} |`);
-    lines.push(`| identycznych | ${rng.identical} |`);
-    lines.push(`| wyjaśnione pucharem sezonu 1 | ${rng.explainedByBerth} |`);
-    lines.push(`| wyjaśnione gałęzią werdyktu | ${rng.explainedByVerdict} |`);
-    lines.push(`| **niewyjaśnionych** | **${rng.unexplained.length}** |`);
-    lines.push(`| braków w snapshocie | ${rng.missing} |`);
-    lines.push(`| **zmian kadencji w klubie bez pucharu** | **${rng.tenureMovedWithoutBerth}** |`);
+    lines.push(`| paired by (club, seed) | ${rng.pairs} |`);
+    lines.push(`| identical | ${rng.identical} |`);
+    lines.push(`| explained by the season 1 cup | ${rng.explainedByBerth} |`);
+    lines.push(`| explained by the verdict branch | ${rng.explainedByVerdict} |`);
+    lines.push(`| **unexplained** | **${rng.unexplained.length}** |`);
+    lines.push(`| missing from the snapshot | ${rng.missing} |`);
+    lines.push(
+      `| **tenure changes at a club without a cup** | **${rng.tenureMovedWithoutBerth}** |`
+    );
     lines.push("");
     lines.push(
-      `Kariery pięciu klubów z pucharem: ${rng.berth.careers}. Kampania zużywa **zmienną** liczbę losowań, więc różnica jest`
+      `Careers of the five clubs with a cup: ${rng.berth.careers}. A campaign uses a **variable** number of draws, so the difference is`
     );
     lines.push(
-      `szerokim rozkładem, nie stałym przesunięciem: p05 ${rng.berth.deltaP05}, mediana ${rng.berth.deltaMedian}, p95 ${rng.berth.deltaP95}.`
+      `a wide distribution, not a fixed shift: p05 ${rng.berth.deltaP05}, median ${rng.berth.deltaMedian}, p95 ${rng.berth.deltaP95}.`
     );
     lines.push(
-      `Z tego **${rng.berth.unchangedTally}** karier ma niezmieniony licznik — i to nie jest osobna kategoria wymagająca własnej`
+      `Of these, **${rng.berth.unchangedTally}** careers have an unchanged counter – and this is not a separate category needing its own`
     );
     lines.push(
-      `przyczyny, tylko środek tego rozkładu. Rozstrzyga je \`pktA\`, które zależy od siły kadry i losowości meczu,`
+      `cause, only the middle of this distribution. They are settled by \`pktA\` (points), which depends on squad strength and match randomness,`
     );
     lines.push(
-      `ale nigdy od pieniędzy: **${rng.berth.unchangedTallyAndPoints}** z nich zachowało identyczne punkty, czyli ich strumień faktycznie się nie`
+      `but never on money: **${rng.berth.unchangedTallyAndPoints}** of them kept identical points, which means their stream in fact did not`
     );
     lines.push(
-      `rozszedł, a pozostałe rozeszły się i wróciły do tej samej sumy przypadkiem. W drugą stronę **${rng.berth.movedTallySamePoints}** karier ma`
+      `diverge, and the rest diverged and came back to the same total by chance. The other way round, **${rng.berth.movedTallySamePoints}** careers have`
     );
-    lines.push("inną sumę przy identycznych punktach.");
+    lines.push("a different total with identical points.");
     lines.push("");
     lines.push(
-      "Dwa ostatnie wiersze tabeli są bramką. Zero w drugim z nich mówi więcej niż sama zgodność liczników:"
+      "The last two rows of the table are the gate. The zero in the second one says more than matching counters alone:"
     );
     lines.push(
-      "kadencja klubu bez pucharu — liczba rozegranych sezonów i liczba spadków — jest nietknięta,"
+      "the tenure of a club without a cup – the number of seasons played and the number of relegations – is untouched,"
     );
-    lines.push("czyli nowa ekonomia nie przestawiła po cichu samej rozgrywki.");
+    lines.push("so the new economy has not silently shifted the game itself.");
     if (rng.unexplained.length > 0) {
       lines.push("");
-      lines.push("| klub | seed | przed | po |");
+      lines.push("| club | seed | before | after |");
       lines.push("| --- | ---: | ---: | ---: |");
       for (const row of rng.unexplained) {
         lines.push(`| ${row.club} | ${row.seed} | ${row.before} | ${row.after} |`);
