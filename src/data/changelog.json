@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.43.5",
+    "date": "2026-12-26",
+    "notes": [
+      "Objaśnienie pod anomaliami rynkowymi mówi teraz „niedobór”, tak jak etykiety przy pozycjach."
+    ]
+  },
+  {
     "version": "0.43.4",
     "date": "2026-12-26",
     "notes": ["Drobne poprawki techniczne."]
