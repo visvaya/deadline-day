@@ -1759,8 +1759,8 @@ button.dd-player-tile:hover {
 }
 
 /* Clip the canonical label, but keep both its marker and help trigger visible.
-   A one-line clamp rather than text-overflow, which cuts at any character and
-   leaves a space before the ellipsis when the cut falls between two words. */
+   A one-line clamp because text-overflow leaves a space before the ellipsis
+   when the cut falls between two words. */
 .dd-metric-label-text {
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -1835,6 +1835,11 @@ button.dd-player-tile:hover {
 
   .dd-metric-text > .dd-info-popover {
     margin-left: -13px;
+  }
+
+  /* The help panel is running text, not a name to balance. */
+  .dd-metric-text .dd-info-popover-panel {
+    text-wrap: wrap;
   }
 
   /* The marker stays with the first line, the leader goes to the last. */

@@ -187,6 +187,8 @@ test("keeps the analyst report inside narrow screens", async ({ page }) => {
 
   // An inline box has no client size, so it counts as complete once it wraps.
   expect(await shape()).toEqual({ oneLine: true, complete: false });
+  // text-overflow would look the same here but leave a space before some ellipses.
+  await expect(name).toHaveCSS("-webkit-line-clamp", "1");
   await page.setViewportSize({ width: 320, height: 800 });
   expect(await shape()).toEqual({ oneLine: false, complete: true });
   expect(await outsideReport(page)).toEqual([]);
