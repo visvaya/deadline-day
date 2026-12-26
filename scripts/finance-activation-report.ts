@@ -677,7 +677,7 @@ const renderReport = (summary: {
       "`computeVerdict` calculates `ocena = pkt + trofea × VERDICT_TROFEUM + kasa × VERDICT_KASA − spadki × VERDICT_SPADEK`"
     );
     lines.push(
-      "(score = points, trophies, cash, relegations) and compares it with `PROGI_WERDYKTU` (verdict thresholds). `VERDICT_KASA = 5` is **the same number as the historical `LEGACY_KASA`**"
+      "(`ocena` = score; `pkt`, `trofea`, `kasa`, `spadki` = points, trophies, cash, relegations) and compares it with `PROGI_WERDYKTU` (verdict thresholds). `VERDICT_KASA = 5` is **the same number as the historical `LEGACY_KASA`**"
     );
     lines.push(
       "and for the same reason: both converted cash into points at the old scale. Neither the plan nor the spec"

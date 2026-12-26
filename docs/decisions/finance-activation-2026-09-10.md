@@ -197,7 +197,7 @@ correct. The number below is a baseline: when the cap is gone, the same measurem
 ## `VERDICT_KASA` – a measurement and the later unit decision
 
 `computeVerdict` calculates `ocena = pkt + trofea × VERDICT_TROFEUM + kasa × VERDICT_KASA − spadki × VERDICT_SPADEK`
-(score = points, trophies, cash, relegations) and compares it with `PROGI_WERDYKTU` (verdict thresholds). `VERDICT_KASA = 5` is **the same number as the historical `LEGACY_KASA`**
+(`ocena` = score; `pkt`, `trofea`, `kasa`, `spadki` = points, trophies, cash, relegations) and compares it with `PROGI_WERDYKTU` (verdict thresholds). `VERDICT_KASA = 5` is **the same number as the historical `LEGACY_KASA`**
 and for the same reason: both converted cash into points at the old scale. Neither the plan nor the spec
 listed it among the constants that the activation reprices – so **it was left untouched**, and this is the measurement
 that turns this into a decision to be made, not an oversight.
