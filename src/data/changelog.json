@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.42.10",
+    "date": "2026-12-26",
+    "notes": [
+      "Objaśnienie pod „?” otwiera się za pierwszym dotknięciem, także gdy palec trafi tuż obok znaku.",
+      "Znak „?” nie przechodzi już sam do następnego wiersza."
+    ]
+  },
+  {
     "version": "0.42.9",
     "date": "2026-12-26",
     "notes": [

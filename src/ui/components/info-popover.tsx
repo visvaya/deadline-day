@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from "react";
 
 /**
  * A small "?" that explains the thing next to it.
@@ -87,11 +95,90 @@ export const popoverOpensBelow = ({
   return fitsBelow;
 };
 
+/**
+ * Closes an open panel on Escape and on a press elsewhere. Returns the mark's
+ * click handler, which opens the panel or, at the end of a second tap, closes it.
+ */
+const useDismissal = (
+  open: boolean,
+  setOpen: (open: boolean) => void,
+  root: RefObject<HTMLElement | null>
+) => {
+  const tapCloses = useRef(false);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        // Marks the press as handled, the same way SquadDrawer and
+        // SquadEvictionDialog do, so a persistent NotificationBanner's own
+        // Escape listener - which sits on `window` precisely so it runs last
+        // (see notification-banner.tsx) - can tell this layer already
+        // consumed the press and leave the banner open for a second,
+        // separate press.
+        event.preventDefault();
+        setOpen(false);
+      }
+    };
+    // `document`, capture phase (the trailing `true`), not the bubble phase:
+    // a popover can itself be open inside SquadDrawer, whose own Escape
+    // handler also sits on `document`, in the bubble phase, and does not
+    // check `defaultPrevented` (it is a focus trap; a nested overlay is not
+    // its concern). Two bubble-phase listeners on the same target run in
+    // registration order, which this popover cannot control - it can open
+    // long after the drawer has already mounted and attached its listener.
+    // Capture-phase listeners on `document` run before ANY bubble-phase
+    // listener on `document`, regardless of registration order, so this is
+    // the one placement that reliably lets the popover answer first. See
+    // notification-banner.tsx for the next layer up (bubble phase on
+    // `window`, which every `document` listener - capture or bubble - has
+    // already had a turn before).
+    document.addEventListener("keydown", onKey, true);
+    return () => document.removeEventListener("keydown", onKey, true);
+  }, [open, setOpen]);
+
+  // Every press on the page, not only one on the mark: a finger that lands just beside it sends
+  // pointerdown to the neighbouring text, and the browser still hands the click to the button.
+  useEffect(() => {
+    const onPress = (event: PointerEvent) => {
+      // A mouse opens the panel by hovering, so its click never closes it.
+      tapCloses.current = open && event.pointerType !== "mouse";
+      // Anything happening elsewhere dismisses it - including switching to
+      // another player's report, which is a pointer landing outside this button.
+      if (!root.current?.contains(event.target as Node)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", onPress, true);
+    return () => document.removeEventListener("pointerdown", onPress, true);
+  }, [open, setOpen, root]);
+
+  // `detail` is 0 for a click that no press made: the keyboard, or an assistive technology. It
+  // only opens, so that what an earlier press elsewhere recorded is never read by it.
+  return (event: { detail: number }) => {
+    setOpen(event.detail === 0 || !tapCloses.current);
+    tapCloses.current = false;
+  };
+};
+
+/** The words the mark follows, the last one bound to it: a line never breaks between the two. */
+const boundToLastWord = (words: string, mark: ReactNode) => {
+  const cut = words.lastIndexOf(" ") + 1;
+  return (
+    <>
+      {words.slice(0, cut)}
+      <span className="dd-info-popover-tail">
+        {words.slice(cut)}
+        {mark}
+      </span>
+    </>
+  );
+};
+
 export const InfoPopover = ({
   text,
   label,
   action,
   align = "clamped",
+  after,
 }: {
   /** The explanation. Plain text - this is a description, not a panel. */
   text: string;
@@ -102,6 +189,8 @@ export const InfoPopover = ({
   /** Narrow hosts such as a HUD column can right-align a wider panel instead
    * of constraining it to the host's own width. */
   align?: "clamped" | "right";
+  /** The words the mark follows, where their line can wrap. */
+  after?: string;
 }) => {
   const helpId = useId();
   const [open, setOpen] = useState(false);
@@ -110,7 +199,8 @@ export const InfoPopover = ({
   const trigger = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLSpanElement>(null);
 
-  const close = useCallback(() => setOpen(false), []);
+  const close = () => setOpen(false);
+  const onClick = useDismissal(open, setOpen, root);
 
   // Placement runs before paint, and only while open - a closed panel is
   // invisible and inert, so there is nothing to place.
@@ -161,47 +251,7 @@ export const InfoPopover = ({
     return () => window.removeEventListener("resize", place);
   }, [align, open, text]);
 
-  useEffect(() => {
-    if (!open) return undefined;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        // Marks the press as handled, the same way SquadDrawer and
-        // SquadEvictionDialog do, so a persistent NotificationBanner's own
-        // Escape listener - which sits on `window` precisely so it runs last
-        // (see notification-banner.tsx) - can tell this layer already
-        // consumed the press and leave the banner open for a second,
-        // separate press.
-        event.preventDefault();
-        close();
-      }
-    };
-    // Anything happening elsewhere dismisses it - including switching to
-    // another player's report, which is a pointer landing outside this button.
-    const onOutside = (event: Event) => {
-      if (!root.current?.contains(event.target as Node)) close();
-    };
-    // `document`, capture phase (the trailing `true`), not the bubble phase:
-    // a popover can itself be open inside SquadDrawer, whose own Escape
-    // handler also sits on `document`, in the bubble phase, and does not
-    // check `defaultPrevented` (it is a focus trap; a nested overlay is not
-    // its concern). Two bubble-phase listeners on the same target run in
-    // registration order, which this popover cannot control - it can open
-    // long after the drawer has already mounted and attached its listener.
-    // Capture-phase listeners on `document` run before ANY bubble-phase
-    // listener on `document`, regardless of registration order, so this is
-    // the one placement that reliably lets the popover answer first. See
-    // notification-banner.tsx for the next layer up (bubble phase on
-    // `window`, which every `document` listener - capture or bubble - has
-    // already had a turn before).
-    document.addEventListener("keydown", onKey, true);
-    document.addEventListener("pointerdown", onOutside, true);
-    return () => {
-      document.removeEventListener("keydown", onKey, true);
-      document.removeEventListener("pointerdown", onOutside, true);
-    };
-  }, [open, close]);
-
-  return (
+  const popover = (
     <span className={`dd-info-popover${align === "right" ? " is-right-aligned" : ""}`} ref={root}>
       <button
         type="button"
@@ -213,16 +263,12 @@ export const InfoPopover = ({
         aria-expanded={open}
         aria-label={label}
         data-dd-action={action}
-        // Hover is for a mouse and nothing else. A touch tap also emits
-        // pointerenter, then focus, then click - so a handler set that opened
-        // on any of those and toggled on click spent the tap opening and
-        // closing again, and the panel needed a second tap to stay. It toggles
-        // on pointerdown instead, before focus arrives: the first tap opens
-        // (focus then re-asserts the same state), and the second tap toggles
-        // it shut without a focus event, because the button already has focus.
-        onPointerDown={(event) => {
-          if (event.pointerType !== "mouse") setOpen((current) => !current);
-        }}
+        // Hover is for a mouse and nothing else. A tap is answered on click, the
+        // one event that reaches the button even when the finger lands beside
+        // it, and it does not rely on focus, which Safari does not give a
+        // tapped button. Where focus does arrive it opens the panel first, so
+        // the click sets the state from how the press began instead of toggling.
+        onClick={onClick}
         onPointerEnter={(event) => {
           if (event.pointerType === "mouse") setOpen(true);
         }}
@@ -248,4 +294,5 @@ export const InfoPopover = ({
       </span>
     </span>
   );
+  return after === undefined ? popover : boundToLastWord(after, popover);
 };

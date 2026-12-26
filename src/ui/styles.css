@@ -1706,6 +1706,11 @@ button.dd-player-tile:hover {
   color: var(--text-muted);
 }
 
+/* Words that wrap take all the room they can, which would leave the leader two dots. */
+.dd-staff-confidence .dd-staff-leader {
+  min-width: 24px;
+}
+
 /* Analyst report metrics */
 .dd-analyst-metrics {
   display: flex;
@@ -4240,6 +4245,11 @@ button.dd-player-tile:hover {
   margin-left: 3px;
 }
 
+/* The word before a mark and the mark itself. */
+.dd-info-popover-tail {
+  white-space: nowrap;
+}
+
 .dd-info-popover-trigger {
   /* `vertical-align: middle` puts the circle's centre at half the x-height,
      which reads low. Like a crest in a line, it sits between the lowercase
@@ -4282,6 +4292,13 @@ button.dd-player-tile:hover {
 .dd-info-popover-trigger > span {
   display: block;
   line-height: 1;
+}
+
+/* The mark is 13 px; a finger gets 25 px around it (WCAG 2.2 AA 2.5.8 asks for 24). */
+.dd-info-popover-trigger::after {
+  position: absolute;
+  inset: -7px;
+  content: "";
 }
 
 .dd-info-popover-trigger:focus-visible {

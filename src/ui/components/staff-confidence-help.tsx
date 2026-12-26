@@ -89,13 +89,17 @@ export const staffConfidenceHelpText = (
 };
 
 export const StaffConfidenceHelp = ({
+  after,
   assessment,
   currentOvr,
 }: {
+  /** The confidence line the mark follows. */
+  after: string;
   assessment: StaffAssessment;
   currentOvr: number;
 }) => (
   <InfoPopover
+    after={after}
     text={staffConfidenceHelpText(assessment, currentOvr)}
     label="Co oznacza ten poziom pewności"
     action="pewnosc-objasnienie"
