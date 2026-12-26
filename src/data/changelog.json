@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.42.11",
+    "date": "2026-12-26",
+    "notes": [
+      "Herby klubów ładują się z wyprzedzeniem, więc zwykle widać je od razu, razem z kartą."
+    ]
+  },
+  {
     "version": "0.42.10",
     "date": "2026-12-26",
     "notes": [
