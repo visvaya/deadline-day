@@ -15,7 +15,7 @@ export type ChangelogEntry = {
  * came to accept saves from three different engines, because this number
  * moves when there is news and an engine changes whether or not there is.
  */
-export const CURRENT_VERSION = "0.42.9";
+export const CURRENT_VERSION = "0.42.10";
 
 /**
  * The changelog note of a version the player never sees a difference in (a
