@@ -707,7 +707,7 @@ const renderReport = (summary: {
       `Among clubs **without** a European berth, where only the money changed: at least **${shift.changedClassWithoutBerth}** of ${shift.careersWithoutBerth}.`
     );
     lines.push(
-      "This second number is the proper reading of the effect of `VERDICT_KASA` – the verdict of a club with a cup also moves"
+      "This second number is the proper reading of the effect of `VERDICT_KASA` – the verdict of a club with a cup (a European campaign) also moves"
     );
     lines.push(
       "because the season 1 campaign changes squad strength, and through it the table and the points that the verdict rests on."

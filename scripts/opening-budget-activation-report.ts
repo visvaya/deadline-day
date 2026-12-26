@@ -273,13 +273,13 @@ const buildSummary = (input: {
   );
   const legacyKasaCandidate = legacyMultiplierCandidate(historicalCash, pooledMedianFinalCash);
   const verdictUnit = legacyUnit(
-    "kasa przy werdykcie",
+    "cash at the verdict",
     historicalCash,
     pooledMedianCashAtHandover,
     VERDICT_KASA
   );
   const legacyUnitCash = legacyUnit(
-    "kasa po epilogu",
+    "cash after the epilogue",
     historicalCash,
     pooledMedianFinalCash,
     LEGACY_KASA
@@ -596,7 +596,7 @@ const renderMarkdown = (summary: Summary): string => {
     if (a.changedPrelude.length > 0) {
       lines.push("");
       lines.push(
-        `Zmienione pola prewerdyktowe (${a.changedPreludeCount}, do dwudziestu wypisanych): ${a.changedPrelude.join(", ")}.`
+        `Changed pre-verdict fields (${a.changedPreludeCount}, up to twenty listed): ${a.changedPrelude.join(", ")}.`
       );
     }
     if (a.unexplainedDraws.length > 0) {

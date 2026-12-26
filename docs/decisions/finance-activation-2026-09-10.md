@@ -42,8 +42,6 @@ every number comes from a saved dump listed below.
 
 `KOSZTY_STALE` = fixed costs.
 
-`KOSZTY_STALE` = fixed costs.
-
 ## Artefacts
 
 | file | rows | sha256 |
@@ -213,7 +211,7 @@ that turns this into a decision to be made, not an oversight.
 
 Careers that **certainly** changed the verdict rung: **1658** of 18000 – these are moves between the lowest branch and one of the three higher ones.
 Among clubs **without** a European berth, where only the money changed: at least **270** of 13000.
-This second number is the proper reading of the effect of `VERDICT_KASA` – the verdict of a club with a cup also moves
+This second number is the proper reading of the effect of `VERDICT_KASA` – the verdict of a club with a cup (a European campaign) also moves
 because the season 1 campaign changes squad strength, and through it the table and the points that the verdict rests on.
 
 The resolution of this measurement is limited, and this has to be said plainly: the pre-activation snapshot

@@ -208,6 +208,25 @@ describe("partial mode", () => {
 });
 
 describe("full mode", () => {
+  it("lists the careers whose pre-verdict fields changed", () => {
+    const summary = buildSummary({
+      controlRawPath,
+      controlSeasonsPath,
+      preactivationRngPath: snapshotPath(),
+      baselinePath,
+      matrix: MATRIX,
+    });
+    const rng = summary.rng!;
+    const md = renderMarkdown({
+      ...summary,
+      rng: {
+        ...rng,
+        attribution: { ...rng.attribution, changedPreludeCount: 1, changedPrelude: ["Legia/1"] },
+      },
+    });
+    expect(md).toContain("Changed pre-verdict fields (1, up to twenty listed): Legia/1.");
+  });
+
   it("resolves the RNG gate once the snapshot is supplied", () => {
     const summary = buildSummary({
       controlRawPath,

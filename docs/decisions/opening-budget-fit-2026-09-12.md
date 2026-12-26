@@ -92,7 +92,7 @@ Today's rule is `max(scaledRecurringRevenue x 0.18, 0.75)` with a single histori
 
 The full product of five axes: `budgetShare` 0.18–0.30 in steps of 0.01; `usefulUpgradeOvrDelta` 0/1/2; `boardReinvestmentRate` 0.20–0.80 in steps of 0.05 plus a control 1.00; `strongBackerPercentile` 0.90/0.95; `activeBackerPercentile` 0.75/0.80. **2184 variants**, of which feasible **1988**.
 
-A variant is **infeasible** when even one club does not cover the cost of a representative upgrade, when `MIN_INITIAL_BUDGET` binds at ten clubs or more, or when any value is non-positive where the contract forbids it. The 18/18 ability is a **control invariant** of the `max(...)` formula, not an axis of choice.
+A variant is **infeasible** when even one club does not cover the cost of a representative upgrade, when `MIN_INITIAL_BUDGET` binds at ten clubs or more, or when any value is non-positive where the contract forbids it. 18/18 affordability is a **control invariant** of the `max(...)` formula, not an axis of choice.
 
 ## Pareto front
 
@@ -183,7 +183,7 @@ The sweep measured separately for every named cross-section; only `rate` changes
 | 0.80 | 5 | 29.33 | 3.860 | 0.5427 |
 | 1.00 | 5 | 36.20 | 3.860 | 0.5427 |
 
-**Conclusion for question 3:** the front will not point to it. The reinvestment rate is a choice between the cash safety of the weaker clubs and the size of the pool the player turns over in later windows – and this measurement does not score the second at all, because the passive `alwaysPass` policy buys nothing. The answer to it is a design decision, not a reading from a table.
+**Conclusion for question 3:** the front will not select the rate. The reinvestment rate is a choice between the cash safety of the weaker clubs and the size of the pool the player turns over in later windows – and this measurement does not score the second at all, because the passive `alwaysPass` policy buys nothing. The answer to it is a design decision, not a reading from a table.
 
 ## Three named cross-sections
 
@@ -359,7 +359,7 @@ Later qualifications are a simulation result and already sit in the median balan
 
 - **It does not measure the four cards of the reactive market.** The four-offer gate comes after spec 5 and is not faked here by the current generator.
 - **It does not measure a change in the player's decisions.** The whole cash layer is an approximation by the passive `alwaysPass` policy; an active policy would spend differently, and its squad would be different.
-- **It does not measure the target distribution of titles.** Handicaps, legacy thresholds and difficulty calibration stay untouched; new budgets will move them and require a separate calibration.
+- **It does not measure the target distribution of verdict titles.** Handicaps, legacy thresholds and difficulty calibration stay untouched; new budgets will move them and require a separate calibration.
 - **It does not measure the final cash after the epilogue.** `LEGACY_KASA` scores the state after S8, and the dump ends at the handover of the club. The legacy number shown is only a conversion of the S5 cash into the same unit; activation requires a measurement of full careers.
 
 An omission of the cups **is not on this list and should not be**: since schema 4 of the season dump `creditedCupIncome` enters the approximation and is measured, not omitted.
