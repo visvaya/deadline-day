@@ -215,6 +215,12 @@ const pythonGate = (step: string, file: string, content: string, ...expect: Expe
 const pythonGates: readonly Gate[] = [
   pythonGate("lint", `scripts/${ID}-lint.py`, "import os\n", [`scripts/${ID}-lint.py`], ["F401"]),
   pythonGate("format", `scripts/${ID}-format.py`, "x  =   1\n", [`scripts/${ID}-format.py`]),
+  pythonGate(
+    "import boundaries",
+    `scripts/symbols/${ID}-imports.py`,
+    "import os\n\nprint(os.sep)\n",
+    [`symbols.${ID}-imports -> os`]
+  ),
   pythonGate("types", `scripts/${ID}-types.py`, 'VALUE: int = "x"\n', [
     `scripts/${ID}-types.py`,
     "Incompatible types",

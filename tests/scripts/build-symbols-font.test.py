@@ -8,12 +8,13 @@ from typing import Any
 
 import pytest
 from fontTools.pens.recordingPen import RecordingPen
+from symbols import font, outlines
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
 def load_script() -> ModuleType:
-    """Imports the script by path: a kebab-case file name is not a module name."""
+    """Imports the command by path: a kebab-case file name is not a module name."""
     spec = importlib.util.spec_from_file_location(
         "build_symbols_font", ROOT / "scripts" / "build-symbols-font.py"
     )
@@ -49,8 +50,8 @@ def test_build_reproduces_the_committed_font(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     built = tmp_path / "symbols.woff2"
-    committed = script.OUTPUT.read_bytes()
-    monkeypatch.setattr(script, "OUTPUT", built)
+    committed = font.OUTPUT.read_bytes()
+    monkeypatch.setattr(font, "OUTPUT", built)
     monkeypatch.setattr(sys, "argv", ["build-symbols-font.py"])
 
     script.main()
@@ -63,7 +64,7 @@ def test_unknown_argument_stops_before_writing(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     built = tmp_path / "symbols.woff2"
-    monkeypatch.setattr(script, "OUTPUT", built)
+    monkeypatch.setattr(font, "OUTPUT", built)
     monkeypatch.setattr(sys, "argv", ["build-symbols-font.py", "--dry-run"])
 
     with pytest.raises(SystemExit) as stopped:
@@ -74,18 +75,18 @@ def test_unknown_argument_stops_before_writing(
 
 
 def test_change_mark_is_two_carets_exactly_as_tall_as_a_digit() -> None:
-    up, down = contours(script.caret_pair)
+    up, down = contours(outlines.caret_pair)
 
-    assert max(y for _, y in up) == script.DIGIT_TOP
-    assert min(y for _, y in down) == script.DIGIT_FOOT
+    assert max(y for _, y in up) == outlines.DIGIT_TOP
+    assert min(y for _, y in down) == outlines.DIGIT_FOOT
     assert min(y for _, y in up) > max(y for _, y in down)
-    assert min(x for x, _ in up) == script.PAIR_BEARINGS[0]
+    assert min(x for x, _ in up) == outlines.PAIR_BEARINGS[0]
 
 
 def test_both_age_carets_run_clockwise_and_mirror_each_other() -> None:
-    [up] = contours(script.age_caret(1))
-    [down] = contours(script.age_caret(-1))
-    tip_up, tip_down = script.AGE_CARET_TIP
+    [up] = contours(outlines.age_caret(1))
+    [down] = contours(outlines.age_caret(-1))
+    tip_up, tip_down = outlines.AGE_CARET_TIP
 
     assert signed_area(up) < 0
     assert signed_area(down) < 0
@@ -93,7 +94,7 @@ def test_both_age_carets_run_clockwise_and_mirror_each_other() -> None:
 
 
 def test_hollow_star_has_a_hole_wound_the_other_way() -> None:
-    outer, hole = contours(script.hollow_star)
+    outer, hole = contours(outlines.hollow_star)
 
     assert outer[0] == (500, 801)
     assert signed_area(outer) < 0 < signed_area(hole)

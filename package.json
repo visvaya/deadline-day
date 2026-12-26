@@ -57,7 +57,7 @@
     "check:career-handicap-anchors": "tsx scripts/career-handicap-anchors.ts --check",
     "check:text": "node scripts/check-text.mjs",
     "check:conventions": "node scripts/check-conventions.mjs",
-    "check:python": "uv run --locked ruff check && uv run --locked ruff format --check && uv run --locked mypy && uv run --locked vulture && uv run --locked pytest --cov",
+    "check:python": "uv run --locked ruff check && uv run --locked ruff format --check && cross-env PYTHONPATH=scripts uv run --locked lint-imports --no-cache && uv run --locked mypy && uv run --locked vulture && uv run --locked pytest --cov",
     "lint:comment-language": "node scripts/check-comment-language.mjs",
     "check:doc-links": "tsx scripts/check-doc-links.ts",
     "release:notes": "tsx scripts/release-notes.ts",

@@ -12,7 +12,7 @@ Reguły, do których sięga się przy pisaniu każdego komponentu UI. Powstały 
 
 Nigdy `fonts.googleapis.com` ani inny zewnętrzny host — zakaz pobierania fontów z sieci obowiązuje.
 
-**Znaki spoza Figtree rysuje gra** (decyzja właściciela z 2026-12-24: symbole wyglądają tak samo na każdym urządzeniu). `↕ ▲ ▼ ≈ ▴ ▾ ✓ ✕ ★ ☆` nie ma w plikach Figtree, więc każdy telefon brał je z własnego fontu, w innym kształcie i rozmiarze. Ich obrysy są w `scripts/build-symbols-font.py`, a wynik w `src/ui/fonts/symbols.woff2` (rodzina „Deadline Symbols” w tym samym stosie co Figtree). Nowy znak w tekście gry, którego nie ma w żadnym z tych plików, nie przejdzie testu `tests/ui/font-coverage.test.ts`: dopisz go do skryptu i wygeneruj font.
+**Znaki spoza Figtree rysuje gra** (decyzja właściciela z 2026-12-24: symbole wyglądają tak samo na każdym urządzeniu). `↕ ▲ ▼ ≈ ▴ ▾ ✓ ✕ ★ ☆` nie ma w plikach Figtree, więc każdy telefon brał je z własnego fontu, w innym kształcie i rozmiarze. Ich obrysy są w `scripts/symbols/outlines.py`, font buduje `scripts/build-symbols-font.py`, a wynik w `src/ui/fonts/symbols.woff2` (rodzina „Deadline Symbols” w tym samym stosie co Figtree). Nowy znak w tekście gry, którego nie ma w żadnym z tych plików, nie przejdzie testu `tests/ui/font-coverage.test.ts`: dopisz go do obrysów i wygeneruj font.
 
 Grubości: **400** tekst, **700** etykiety i wyróżnienia w zdaniu, **800** nazwiska, liczby i tytuły. Nic pośredniego. Wyjątek przy ocenie (decyzja właściciela z 2026-12-24): wiek na kafelku i w raporcie pozycji ma **600**, a zmiana oceny **700**, żeby obie strony oceny ważyły dla oka tyle samo. Tak samo **600** ma wiek na karcie oferty, w kolorze swojej linii (decyzja właściciela z 2026-12-24).
 
@@ -176,7 +176,7 @@ W szufladzie przewija się **dokładnie jeden pojemnik**: treść. Lista raport�
 
 ## Znaki przy ocenie
 
-The strokes of `≈` are as thick as the minus sign at the weight of the age beside it (600), and `✓` is as thick as the `✕` beside it (outlines in `scripts/build-symbols-font.py`).
+The strokes of `≈` are as thick as the minus sign at the weight of the age beside it (600), and `✓` is as thick as the `✕` beside it (outlines in `scripts/symbols/outlines.py`).
 
 Obok oceny stoi zmiana: `+3`, `−2`, `↕0` (bez zmian) albo `↕?` (brak danych) – decyzja właściciela z 2026-12-24. Kropka, która stała przed `0` i `?`, zniknęła.
 

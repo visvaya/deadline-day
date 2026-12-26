@@ -174,9 +174,20 @@ describe("quality gates only tighten", () => {
     const scripts = (JSON.parse(read("package.json")) as { scripts: Record<string, string> })
       .scripts;
     expect(scripts["verify"]).toContain("pnpm check:python");
-    for (const step of ["ruff check", "ruff format --check", "mypy", "vulture", "pytest --cov"]) {
+    for (const step of [
+      "ruff check",
+      "ruff format --check",
+      "lint-imports",
+      "mypy",
+      "vulture",
+      "pytest --cov",
+    ]) {
       expect(scripts["check:python"]).toContain(`uv run --locked ${step}`);
     }
+    // The root package is found from the directory that the command itself puts on the path.
+    expect(scripts["check:python"]).toContain(
+      "cross-env PYTHONPATH=scripts uv run --locked lint-imports"
+    );
   });
 
   test("every workflow installs the same uv", () => {

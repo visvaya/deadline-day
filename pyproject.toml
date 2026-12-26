@@ -1,5 +1,6 @@
 # Python tooling of the repository. The game is TypeScript; the only Python is the script that draws the
-# symbol font (scripts/build-symbols-font.py). `pnpm check:python` runs the gate.
+# symbol font: the command scripts/build-symbols-font.py and its package scripts/symbols.
+# `pnpm check:python` runs the gate.
 
 [project]
 name = "deadline-day-tools"
@@ -11,6 +12,7 @@ dependencies = ["brotli==1.2.1", "fonttools==4.69.1"]
 
 [dependency-groups]
 dev = [
+  "import-linter==2.18",
   "mypy==2.5.0",
   "pip-audit==2.10.1",
   "pytest==9.2.0",
@@ -43,6 +45,9 @@ strict = true
 # fontTools annotates only part of its API.
 untyped_calls_exclude = ["fontTools"]
 files = ["scripts", "tests"]
+# Where the tests find the package "symbols", as the command does from its own directory.
+mypy_path = "scripts"
+explicit_package_bases = true
 
 # fontTools ships no py.typed marker and no stubs exist; read the annotations it does have.
 [[tool.mypy.overrides]]
@@ -51,6 +56,7 @@ follow_untyped_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["scripts"]
 # File names are kebab-case like the rest of the repository, so the usual test_*.py does not apply.
 python_files = ["*.test.py"]
 addopts = ["--import-mode=importlib", "--strict-markers", "--strict-config"]
@@ -63,6 +69,9 @@ branch = true
 [tool.coverage.report]
 # A ratchet: 98.44 % measured on 2026-12-25 (the missed line runs only as a program).
 precision = 2
+# scripts/symbols has no __init__.py (not a kebab-case name); count its files even when no test
+# imports them.
+include_namespace_packages = true
 fail_under = 98.44
 show_missing = true
 
@@ -71,3 +80,45 @@ paths = ["scripts", "tests"]
 # Settings of a fontTools object: assigned here and read by the library.
 ignore_names = ["flavor", "recalcTimestamp"]
 min_confidence = 60
+
+# The font is built from the outlines, never the other way, and a new module of the package needs a
+# place among the layers. No module of the package imports one of the listed modules for files,
+# processes, the network, the environment, the clock or randomness, except the path of the font.
+# The root is named as Python imports it, from scripts/ (PYTHONPATH in check:python); under another
+# name, "from symbols.font import ..." would count as a third-party package and pass.
+[tool.importlinter]
+root_package = "symbols"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Every module of the package is a layer, and no layer imports one above it"
+type = "layers"
+containers = ["symbols"]
+layers = ["font", "outlines"]
+exhaustive = true
+
+[[tool.importlinter.contracts]]
+name = "The package imports no listed I/O, environment, clock or randomness module"
+type = "forbidden"
+source_modules = ["symbols"]
+forbidden_modules = [
+  "argparse",
+  "datetime",
+  "glob",
+  "http",
+  "io",
+  "os",
+  "pathlib",
+  "random",
+  "secrets",
+  "shutil",
+  "socket",
+  "subprocess",
+  "sys",
+  "tempfile",
+  "time",
+  "urllib",
+  "uuid",
+]
+# Where the built font is saved.
+allowed_imports = ["symbols.font -> pathlib"]
