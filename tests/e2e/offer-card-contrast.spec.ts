@@ -115,10 +115,15 @@ test("ages and change marks on an offer card stay faded", async ({ page }) => {
     const kept = card.querySelectorAll(
       ".dd-offer-age, .dd-player-age, .dd-age-trend, .dd-season-change.is-neutral"
     );
-    return { expected, actual: [...kept].map((element) => getComputedStyle(element).color) };
+    return {
+      expected,
+      actual: [...kept].map((element) => getComputedStyle(element).color),
+      changeMarks: card.querySelectorAll(".dd-season-change.is-neutral").length,
+    };
   });
 
   expect(colours.actual.length).toBeGreaterThan(3);
+  expect(colours.changeMarks).toBeGreaterThan(0);
   expect(new Set(colours.actual)).toEqual(new Set([colours.expected]));
 });
 
@@ -131,9 +136,10 @@ test("the running clock on an offer card keeps its text readable", async ({ page
   expect((await measure(page)).failures).toEqual([]);
 
   // A declined renewal leaves a rating drawn without its tone for the rest of
-  // the season; the walk above may not meet one.
+  // the season; the walk above may not meet one. A substitute's row, because the
+  // starter's is large text, which passes at 3:1.
   await page
-    .locator(".dd-offer-position-tiles .dd-player-rating")
+    .locator(".dd-offer-position-tiles .dd-player-rating.is-reserve")
     .first()
     .evaluate((rating) => {
       rating.classList.remove("is-negative", "is-warning", "is-positive");
