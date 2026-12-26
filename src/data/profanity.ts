@@ -1,12 +1,36 @@
 /**
- * Manager-name profanity filter. A product policy, not a security boundary -
- * the game never publishes the manager's name anywhere, it only ever renders
- * it back to the player who typed it. This exists solely to keep an
- * obviously crude name off the player's own screen.
+ * Words the manager form refuses in a name. A product policy, not a security
+ * boundary: the game never publishes the name, it only shows it back to the
+ * player who typed it.
  *
- * Exact list fixed on 2026-09-11. Matching in
- * `src/logic/manager-identity.ts` lowercases, strips diacritics and requires
- * a WHOLE token match, so "Kurwanowski", "Szczepan" and "Kutschera" all pass
- * while "Kurwa" and "Jan-Kurwa" do not.
+ * Only whole words count (`src/logic/manager-identity.ts`), so a longer name
+ * that contains one passes. Words that are also real first names or surnames
+ * (Kokot, Fiut, Fick, Wank, Hore, Peder and the like) are left out on
+ * purpose: refusing somebody's own name is worse than missing an insult.
  */
-export const MANAGER_PROFANITY_TOKENS = ["chuj", "jebac", "kurwa", "pizda", "skurwysyn"] as const;
+const listed = (words: string): readonly string[] => words.split(", ");
+
+export const MANAGER_PROFANITY_WORDS: readonly string[] = [
+  // English, and names of hate known everywhere
+  ...listed("fuck, fucker, fucking, nigger, nigga, faggot, bitch, whore, cunt, wanker"),
+  ...listed("penis, porno, rapist, nazis, hitler"),
+  // Polish
+  ...listed("kurwa, kurwy, kurwo, kurewka, skurwiel, skurwysyn, chuj, chuja, chuje, chujek, huj"),
+  ...listed("pizda, pizdy, pizdo, cipa, cipy, kutasy, cwel, ciota, cioty, dziwka, dziwki, dziwko"),
+  ...listed("jebac, jebaka, jebany, jebana, jebane, jebani, jebie, jebal, pojeb, zajebal"),
+  ...listed("pojebany, pojebana, zajebany, zajebisty, wyjebany, pierdol, pierdole, pierdolony"),
+  ...listed("pierdolona, spierdalaj, wypierdalaj, pedal, pedaly, ruchac"),
+  // Czech, Slovak, Slovenian and Croatian
+  ...listed("zmrd, zmrdi, skurvysyn, kurvysyn, buzerant, kurva, kurvy, kurvo, jebat, jebem"),
+  ...listed("jebote, mrdat, mrdka, hovno, kurac"),
+  // German
+  ...listed(
+    "fotze, hurensohn, arschloch, wichser, schwuchtel, missgeburt, nutte, ficken, schlampe"
+  ),
+  // French
+  ...listed("encule, connard, connasse, salope, pute, putain"),
+  // Finnish and Norwegian
+  ...listed("neekeri, kusipaa, runkkari, vittu, huora, kyrpa, mulkku, drittsekk"),
+  // Japanese
+  ...listed("ちんこ, チンコ, ちんぽ, チンポ, まんこ, マンコ, 死ね, くたばれ"),
+];

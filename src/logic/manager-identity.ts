@@ -1,5 +1,5 @@
 import { IMIONA, NAZWISKA } from "../data/name-pools";
-import { MANAGER_PROFANITY_TOKENS } from "../data/profanity";
+import { MANAGER_PROFANITY_WORDS } from "../data/profanity";
 import type { ManagerIdentity } from "../data/types";
 import { createRng, pick } from "./rng";
 import { at } from "./invariant";
@@ -88,10 +88,14 @@ const FIELD_LABEL: Record<ManagerField, string> = {
 export const normalizeManagerName = (value: string): string =>
   value.normalize("NFC").trim().replace(/ {2,}/g, " ");
 
-/** Lowercases and strips combining marks, so "Kurwa" and its diacritic
- * variants match the same profanity token regardless of accents. */
+/** The Polish l with a stroke does not come apart into a letter and a mark. */
+const STROKED_L = String.fromCodePoint(0x142);
+
+/** Lowercases and strips diacritics, so a crude word matches with or without them. */
 const foldForProfanityMatch = (value: string): string =>
-  value.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
+  value.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replaceAll(STROKED_L, "l");
+
+const PROFANITY: ReadonlySet<string> = new Set(MANAGER_PROFANITY_WORDS.map(foldForProfanityMatch));
 
 const isSeparatorChar = (char: string): boolean => SEPARATORS.has(char);
 
@@ -108,7 +112,7 @@ const containsProfanityToken = (normalized: string): boolean => {
     }
   }
   tokens.push(current);
-  return tokens.some((token) => (MANAGER_PROFANITY_TOKENS as readonly string[]).includes(token));
+  return tokens.some((token) => PROFANITY.has(token));
 };
 
 /**
@@ -202,11 +206,19 @@ const validateNameField = (raw: string, field: ManagerField): FieldValidationRes
     return rejectField(field, `${label} ma zbyt wiele znaków diakrytycznych na jednej literze.`);
   }
 
-  if (containsProfanityToken(normalized)) {
-    return rejectField(field, `Wybierz inne ${label.toLowerCase()}.`);
-  }
-
   return { ok: true, value: normalized };
+};
+
+/**
+ * The rules above plus the crude words. Only the form asks this: a name that
+ * is already in a career, a save or a setup draft stays valid when the list
+ * grows.
+ */
+const validateTypedNameField = (raw: string, field: ManagerField): FieldValidationResult => {
+  const result = validateNameField(raw, field);
+  return result.ok && containsProfanityToken(result.value)
+    ? rejectField(field, `Wybierz inne ${FIELD_LABEL[field].toLowerCase()}.`)
+    : result;
 };
 
 /** One field's error, as reported by {@link validateManagerIdentityFields}. */
@@ -226,7 +238,7 @@ export type ManagerFormValidationResult =
  * round-trip at a time.
  *
  * Reuses `validateNameField` for each field - the single source of the
- * actual rules - rather than re-implementing any of the checks above.
+ * actual rules - and adds the crude words, which only the form refuses.
  * `errors` is ordered firstName-then-lastName, which the form relies on to
  * pick the FIRST invalid field to focus.
  */
@@ -234,8 +246,8 @@ export const validateManagerIdentityFields = (
   firstName: string,
   lastName: string
 ): ManagerFormValidationResult => {
-  const firstNameResult = validateNameField(firstName, "firstName");
-  const lastNameResult = validateNameField(lastName, "lastName");
+  const firstNameResult = validateTypedNameField(firstName, "firstName");
+  const lastNameResult = validateTypedNameField(lastName, "lastName");
 
   const errors: ManagerFieldError[] = [];
   if (!firstNameResult.ok) errors.push({ field: "firstName", message: firstNameResult.message });

@@ -237,31 +237,39 @@ describe("validateManagerIdentity", () => {
     expect(validateManagerIdentity({ firstName: name, lastName: "Kowalski" }).ok).toBe(true);
   });
 
-  // --- profanity, whole-token match after diacritic stripping ---
+  // --- crude words: whole words, checked only when a name is typed ---
 
-  it("rejects the exact profanity tokens, case-insensitively", () => {
-    expect(validateManagerIdentity({ firstName: "Kurwa", lastName: "Kowalski" }).ok).toBe(false);
-    expect(validateManagerIdentity({ firstName: "KURWA", lastName: "Kowalski" }).ok).toBe(false);
-    expect(validateManagerIdentity({ firstName: "Jan", lastName: "Pizda" }).ok).toBe(false);
-    expect(validateManagerIdentity({ firstName: "Chuj", lastName: "Kowalski" }).ok).toBe(false);
-    expect(validateManagerIdentity({ firstName: "Jebac", lastName: "Kowalski" }).ok).toBe(false);
-    expect(validateManagerIdentity({ firstName: "Skurwysyn", lastName: "Kowalski" }).ok).toBe(
-      false
-    );
+  const typed = (firstName: string, lastName = "Kowalski") =>
+    validateManagerIdentityFields(firstName, lastName).ok;
+
+  it("refuses a crude word in any case, with diacritics and in either field", () => {
+    for (const name of ["Kurwa", "KURWA", "Chuj", "Jebac", "Skurwysyn", "Fuck", "Arschloch"]) {
+      expect(typed(name), name).toBe(false);
+    }
+    expect(typed("Jan", "Pizda")).toBe(false);
+    // The Polish l with a stroke has no combining mark to strip.
+    expect(typed(`Zajeba${String.fromCodePoint(0x142)}`)).toBe(false);
+    // Folding strips the Japanese sound marks too, from the list as well.
+    expect(typed(String.fromCodePoint(0x3061, 0x3093, 0x307d))).toBe(false);
   });
 
-  it("rejects a profanity token joined by a hyphen or apostrophe", () => {
-    expect(validateManagerIdentity({ firstName: "Jan-Kurwa", lastName: "Kowalski" }).ok).toBe(
-      false
-    );
+  it("refuses a crude word joined by a hyphen, an apostrophe or a space", () => {
+    for (const name of ["Jan-Kurwa", "Jan'Kurwa", "Jan Kurwa"])
+      expect(typed(name), name).toBe(false);
   });
 
-  it("does not reject names that merely contain a profanity token as a substring", () => {
-    expect(validateManagerIdentity({ firstName: "Kurwanowski", lastName: "Kowalski" }).ok).toBe(
-      true
-    );
-    expect(validateManagerIdentity({ firstName: "Szczepan", lastName: "Kowalski" }).ok).toBe(true);
-    expect(validateManagerIdentity({ firstName: "Jan", lastName: "Kutschera" }).ok).toBe(true);
+  it("accepts names that only contain a crude word, and real names that look like one", () => {
+    for (const name of ["Kurwanowski", "Szczepan", "Kutschera", "Kokot", "Fiut", "Peder", "Fick"]) {
+      expect(typed(name), name).toBe(true);
+    }
+  });
+
+  it("accepts every name the game draws itself", () => {
+    for (const name of [...IMIONA, ...NAZWISKA]) expect(typed(name), name).toBe(true);
+  });
+
+  it("leaves a name that is already in a career alone, so a longer list never costs a save", () => {
+    expect(validateManagerIdentity({ firstName: "Jan", lastName: "Kurwa" }).ok).toBe(true);
   });
 
   // --- message contract ---
