@@ -2,8 +2,10 @@ name: Monitor
 
 # Checks the deployed game from outside its host, once a day: the address serves a release.json, and every
 # file its service worker lists is served with the bytes it lists, which is the install the players'
-# browsers attempt; the response headers are the ones public/_headers names. It only reads; nothing here publishes, rolls back or needs a credential. A failed run is
-# the alarm: GitHub notifies whoever last changed the schedule, or whoever started the run.
+# browsers attempt; the response headers are the ones public/_headers names. A header mismatch can also
+# mean that main's public/_headers is not deployed yet (a merge in progress, or a failed deploy). It only
+# reads; nothing here publishes, rolls back or needs a credential. A failed run is the alarm: GitHub
+# notifies whoever last changed the schedule, or whoever started the run.
 on:
   schedule:
     - cron: "37 5 * * *"

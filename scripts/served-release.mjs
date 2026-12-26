@@ -181,13 +181,22 @@ const servedProblems = async (address, expectedSha) => {
   return checks.filter((problem) => problem !== null);
 };
 
-/** Each header public/_headers names for a path that the address leaves out or serves with another value. */
-const headerProblems = async (address) => {
+// The pages whose headers are checked, next to one file under /assets/.
+const PROBED_PATHS = ["/", "/sw.js", "/manifest.webmanifest", `/${RELEASE_FILE}`];
+
+/** public/_headers of this checkout; a file the check cannot use fails here, before any request. */
+const expectedRules = () => {
   const rules = headerRules(readFileSync(path.join(PROJECT_ROOT, "public", "_headers"), "utf8"));
+  for (const urlPath of [...PROBED_PATHS, "/assets/"]) headersForPath(rules, urlPath);
+  return rules;
+};
+
+/** Each header public/_headers names for a path that the address leaves out or serves with another value. */
+const headerProblems = async (address, rules) => {
   const listed = filesOfWorker(await fetchText(`${address}/sw.js`));
   const asset = listed.find((entry) => entry.url.startsWith("/assets/"));
   if (!asset) return ["sw.js: lists no file under /assets/"];
-  const paths = ["/", "/sw.js", "/manifest.webmanifest", `/${RELEASE_FILE}`, asset.url];
+  const paths = [...PROBED_PATHS, asset.url];
   const problems = await Promise.all(
     paths.map(async (urlPath) => {
       const response = await request(`${address}${urlPath}`);
@@ -246,17 +255,19 @@ const main = async () => {
   ) {
     const address = target.replace(/\/$/u, "");
     if (command === "compare") return compare(address, path.resolve(dist));
-    return command === "check"
-      ? retried(
-          () => servedProblems(address, values["source-sha"]),
-          waitSeconds,
-          `${address} serves its release whole`
-        )
-      : retried(
-          () => headerProblems(address),
-          waitSeconds,
-          `${address} sends the headers of public/_headers`
-        );
+    if (command === "check") {
+      return retried(
+        () => servedProblems(address, values["source-sha"]),
+        waitSeconds,
+        `${address} serves its release whole`
+      );
+    }
+    const rules = expectedRules();
+    return retried(
+      () => headerProblems(address, rules),
+      waitSeconds,
+      `${address} sends the headers of public/_headers`
+    );
   }
   console.error(
     "usage: served-release.mjs write [dist] | compare <url> [dist] | check <url> [--source-sha <commit>] [--wait-s <seconds>] | headers <url> [--wait-s <seconds>]"

@@ -6,47 +6,52 @@
  */
 export type HeaderRule = { path: string; headers: Record<string, string> };
 
+/** Header names compare without case. One set twice is refused: the host would join the two values. */
+const setHeader = (headers: Record<string, string>, name: string, value: string): void => {
+  if (Object.keys(headers).some((other) => other.toLowerCase() === name.toLowerCase())) {
+    throw new Error(`_headers: header "${name}" set twice for one path`);
+  }
+  headers[name] = value;
+};
+
+const addUp = (rules: readonly HeaderRule[]): Record<string, string> => {
+  const headers: Record<string, string> = {};
+  for (const rule of rules) {
+    for (const [name, value] of Object.entries(rule.headers)) setHeader(headers, name, value);
+  }
+  return headers;
+};
+
+/** A rule's path is an exact one, or a start of one before a trailing `*`; other patterns are refused. */
 export const headerRules = (text: string): HeaderRule[] => {
   const rules: HeaderRule[] = [];
   for (const line of text.split(/\r?\n/)) {
     if (line.trim() === "" || line.trimStart().startsWith("#")) continue;
     if (!/^\s/.test(line)) {
-      rules.push({ path: line.trim(), headers: {} });
+      const path = line.trim();
+      if (!/^\/[^*:]*\*?$/.test(path)) throw new Error(`_headers: unsupported pattern "${path}"`);
+      rules.push({ path, headers: {} });
       continue;
     }
     const rule = rules.at(-1);
     const colon = line.indexOf(":");
     if (colon < 0) throw new Error(`_headers: no colon in header line "${line.trim()}"`);
-    if (rule) rule.headers[line.slice(0, colon).trim()] = line.slice(colon + 1).trim();
+    if (rule) {
+      setHeader(rule.headers, line.slice(0, colon).trim(), line.slice(colon + 1).trim());
+    }
   }
   return rules;
 };
 
 /** The headers of the `/*` rule, which the host sends with every response. */
 export const allPathHeaders = (text: string): Record<string, string> =>
-  Object.assign(
-    {},
-    ...headerRules(text)
-      .filter((rule) => rule.path === "/*")
-      .map((rule) => rule.headers)
-  );
+  addUp(headerRules(text).filter((rule) => rule.path === "/*"));
 
-/** An exact path, or a start of one before a trailing `*`; the host's other patterns are refused. */
-const matches = (pattern: string, path: string): boolean => {
-  if (!/^\/[^*:]*\*?$/.test(pattern)) throw new Error(`_headers: unsupported pattern "${pattern}"`);
-  return pattern.endsWith("*") ? path.startsWith(pattern.slice(0, -1)) : path === pattern;
-};
+const matches = (pattern: string, path: string): boolean =>
+  pattern.endsWith("*") ? path.startsWith(pattern.slice(0, -1)) : path === pattern;
 
-/** What the host sends for a path: every matching rule adds up, and a header set twice is joined. */
+/** What the host sends for a path: every matching rule adds up. */
 export const headersForPath = (
   rules: readonly HeaderRule[],
   path: string
-): Record<string, string> => {
-  const headers: Record<string, string> = {};
-  for (const rule of rules.filter((candidate) => matches(candidate.path, path))) {
-    for (const [name, value] of Object.entries(rule.headers)) {
-      headers[name] = name in headers ? `${headers[name]}, ${value}` : value;
-    }
-  }
-  return headers;
-};
+): Record<string, string> => addUp(rules.filter((rule) => matches(rule.path, path)));

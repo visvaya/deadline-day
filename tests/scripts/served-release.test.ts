@@ -202,6 +202,8 @@ describe("the command line against a host", () => {
     ["a missing header", "/", "X-Content-Type-Options", null],
     ["a changed policy", "/assets/index-1.js", "Content-Security-Policy", "default-src *"],
     ["another cache rule", "/sw.js", "Cache-Control", "max-age=60"],
+    ["another manifest type", "/manifest.webmanifest", "Content-Type", "application/json"],
+    ["a cached release.json", "/release.json", "Cache-Control", "max-age=60"],
   ])("headers reports %s", async (_, urlPath, name, value) => {
     releaseStatus = 200;
     altered = { path: urlPath, headers: { [name]: value } };
