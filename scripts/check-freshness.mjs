@@ -167,9 +167,9 @@ const undatedEndResult = (line) => {
   return { status: 'unreadable', text: `line ${line.name} has an end date that cannot be read: ${line.eolFrom}` };
 };
 
-/** The first date of a line that is given but cannot be read; undefined when there is none. */
-const unreadableDate = (release) =>
-  [release.eolFrom, release.ltsFrom, release.releaseDate].find(
+/** The first date of a line that is judged and given but cannot be read; undefined when there is none. */
+const unreadableDate = (release, lts) =>
+  [release.eolFrom, lts ? release.ltsFrom : undefined, release.releaseDate].find(
     (date) => date !== null && date !== undefined && Number.isNaN(Date.parse(date)),
   );
 
@@ -210,15 +210,18 @@ export const eolResult = ({ cycle, releases, nowMs, leadDays, newerAfterDays }) 
       status: 'outdated',
       text: `line ${line.name} still supported, but ${settled.name} is ${lts ? 'LTS' : 'out'} since ${since(settled)}, ${successor}`,
     };
-  const garbled = moves.find((release) => unreadableDate(release) !== undefined);
+  const hasEnd = line.eolFrom !== null && line.eolFrom !== undefined;
+  const endsSoon = hasEnd && Date.parse(line.eolFrom) - nowMs <= leadDays * DAY_MS;
+  if (endsSoon && newer !== undefined)
+    return { status: 'outdated', text: `line ${line.name} support ends ${line.eolFrom}, ${successor}` };
+  // Only now: a newer line that cannot be judged rules out "current", never a verdict that holds without it.
+  const garbled = moves.find((release) => unreadableDate(release, lts) !== undefined);
   if (garbled !== undefined)
-    return { status: 'unreadable', text: `newer line ${garbled.name} has a date that cannot be read: ${unreadableDate(garbled)}` };
-  if (line.eolFrom === null || line.eolFrom === undefined) return { status: 'ok', text: `line ${line.name} has no announced end date` };
-  const endsMs = Date.parse(line.eolFrom);
-  if (endsMs - nowMs > leadDays * DAY_MS) return { status: 'ok', text: `line ${line.name} supported until ${line.eolFrom}` };
+    return { status: 'unreadable', text: `newer line ${garbled.name} has a date that cannot be read: ${unreadableDate(garbled, lts)}` };
+  if (!hasEnd) return { status: 'ok', text: `line ${line.name} has no announced end date` };
   return {
-    status: newer === undefined ? 'ok' : 'outdated',
-    text: `line ${line.name} support ends ${line.eolFrom}, ${successor}`,
+    status: 'ok',
+    text: endsSoon ? `line ${line.name} support ends ${line.eolFrom}, ${successor}` : `line ${line.name} supported until ${line.eolFrom}`,
   };
 };
 
