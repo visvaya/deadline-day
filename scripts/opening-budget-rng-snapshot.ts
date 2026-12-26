@@ -36,7 +36,7 @@ const REQUIRED_POLICY = "alwaysPass";
 const REQUIRED_INCOME_MODE = "finance-control";
 
 const PURPOSE =
-  "Preaktywacyjny ślad karier kontrolnych (alwaysPass, finance-control) przed aktywacją budżetu pierwszego okna i stopy reinwestycji. Parowany po (klub, seed): pola prewerdyktowe muszą zostać identyczne, a różnica licznika losowań jest dozwolona wyłącznie po zmianie klasy losowania werdyktu.";
+  "Pre-activation trace of the control careers (alwaysPass, finance-control) before the activation of the first-window budget and the reinvestment rate. Paired by (club, seed): the pre-verdict fields must stay identical, and a difference in the draw counter is allowed only after a change of the verdict draw class.";
 
 /** What each career tuple means, in order. Written into the file so it reads
  * without this source. */
@@ -343,14 +343,14 @@ const VALUELESS_FLAGS = ["--help"];
 
 const HELP = `pnpm exec tsx scripts/opening-budget-rng-snapshot.ts --raw <csv> --seasons <csv> --output <json> --base-sha <sha> --tool-sha <sha>
 
-Zapisuje preaktywacyjny ślad karier z pary dumpów \`--finance-control alwaysPass\`.
-Niczego nie symuluje: czyta dwa pliki i odmawia, gdy to nie ten przebieg.
+Saves the pre-activation trace of careers from a pair of \`--finance-control alwaysPass\` dumps.
+Simulates nothing: reads two files and refuses when this is not that run.
 
-  --raw <csv>       dump karier (--dump-raw)
-  --seasons <csv>   dump sezonów (--dump-seasons)
-  --output <json>   plik wynikowy
-  --base-sha <sha>  commit, na którym powstały dumpy
-  --tool-sha <sha>  commit z tym narzędziem`;
+  --raw <csv>       career dump (--dump-raw)
+  --seasons <csv>   season dump (--dump-seasons)
+  --output <json>   output file
+  --base-sha <sha>  commit that produced the dumps
+  --tool-sha <sha>  commit with this tool`;
 
 const main = (argv: readonly string[]): void => {
   const flags = parseFlags([...argv], KNOWN_FLAGS, VALUELESS_FLAGS);
@@ -387,7 +387,7 @@ const main = (argv: readonly string[]): void => {
 
   writeFileSync(flags.get("--output")!, serialiseSnapshot(snapshot), "utf8");
   console.log(
-    `Zapisano ${snapshot.careerCount} karier z ${snapshot.run.clubs.length} klubów (silnik ${snapshot.run.engineVersion}) do ${flags.get("--output")}`
+    `Saved ${snapshot.careerCount} careers from ${snapshot.run.clubs.length} clubs (engine ${snapshot.run.engineVersion}) to ${flags.get("--output")}`
   );
 };
 
