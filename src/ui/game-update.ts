@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { REQUEST_TIMEOUT_MS } from "./request-timeout";
+
 /**
  * A new release of the game, as the start screen shows it. The service worker (scripts/service-worker-template.js)
  * stores a new release in the background and lets it wait until every window of the game is closed; here the
@@ -47,11 +49,24 @@ const checkOutcome = (
   if (active === null && installing === null && waiting === null) return "notStored";
   // A stored release can be installed with or without a network.
   if (active !== null && waiting !== null) return "waiting";
-  if (!reached) return "unreachable";
+  // What is still arriving is worth more to the player than a check that got no answer.
+  if (!reached && installing === null) return "unreachable";
   // A first visit: the game is still being stored, so there is nothing to compare with yet.
   if (active === null) return "saving";
   return installing === null ? "latest" : "downloading";
 };
+
+/** Whether the browser finished its check in time; it can wait for a stalled download without end. */
+const checkFinishes = (registration: RegistrationLike): Promise<boolean> =>
+  Promise.race([
+    registration.update().then(
+      () => true,
+      () => false
+    ),
+    new Promise<boolean>((resolve) => {
+      setTimeout(() => resolve(false), REQUEST_TIMEOUT_MS);
+    }),
+  ]);
 
 /**
  * Looks for a new release now and says what was found. `serverAnswers` asks the server directly first:
@@ -64,12 +79,7 @@ export const checkForUpdate = async (
 ): Promise<UpdateStatus> => {
   if (registration === undefined) return "unavailable";
   // The browser does not tell a missing network from a server that did not answer.
-  const reached =
-    (await serverAnswers()) &&
-    (await registration.update().then(
-      () => true,
-      () => false
-    ));
+  const reached = (await serverAnswers()) && (await checkFinishes(registration));
   return checkOutcome(registration, reached);
 };
 
@@ -165,7 +175,11 @@ const currentRegistration = async (): Promise<RegistrationLike | undefined> =>
 
 /** Whether the server answers at all. HEAD, which the worker leaves to the network, and never a stored copy. */
 const serverAnswers = (): Promise<boolean> =>
-  fetch("/sw.js", { method: "HEAD", cache: "no-store" }).then(
+  fetch("/sw.js", {
+    method: "HEAD",
+    cache: "no-store",
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  }).then(
     (response) => response.ok,
     () => false
   );

@@ -23,7 +23,7 @@ const STAFF_OUTLOOK_LABELS: Record<string, string> = {
   aboveLeague: "Klasa europejska",
 };
 
-const STAFF_CONFIDENCE_LABELS: Record<string, string> = {
+const STAFF_CONFIDENCE_LABELS: Record<StaffAssessment["confidence"], string> = {
   /* All three speak the same language: how much weight the reading carries.
      "Spójne"/"niejednoznaczne" implied several observations agreeing or not,
      but there is only one - confidence is the width of its noise. */
@@ -167,8 +167,11 @@ const StaffAssessmentSection = ({
             the words it explains. In the text flow it follows the last word
             and wraps with it. */}
         <span className="dd-staff-label">
-          {STAFF_CONFIDENCE_LABELS[assessment.confidence]}{" "}
-          <StaffConfidenceHelp assessment={assessment} currentOvr={currentOvr} />
+          <StaffConfidenceHelp
+            after={STAFF_CONFIDENCE_LABELS[assessment.confidence]}
+            assessment={assessment}
+            currentOvr={currentOvr}
+          />
         </span>
         <span className="dd-staff-leader" aria-hidden="true" />
         <StarRating count={3} filled={confidenceFilled} semantic="dd-staff-confidence" />

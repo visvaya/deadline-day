@@ -11,14 +11,16 @@ import { expectedVersion, needsWrittenNotes, toChangelogVersion } from "./releas
  * Sets the version of a pull request about to be opened, by the rules CI checks
  * (scripts/check-version.ts): the next version after the base's when the change
  * touches the game, the base's otherwise. Writes it to package.json and to
- * CURRENT_VERSION, and starts a changelog entry for it: with no notes for a
+ * CURRENT_VERSION, and starts an entry for it in the history file: with no notes for a
  * feat or a fix, which a test refuses until the player-facing notes are
  * written; with the stock TECHNICAL_CHANGES_NOTE for anything else.
  * Uncommitted changes count.
  */
 const PACKAGE_FILE = "package.json";
-const CHANGELOG_FILE = "src/data/changelog.ts";
-const CHANGELOG_START = "export const CHANGELOG: readonly ChangelogEntry[] = [\n";
+const VERSION_FILE = "src/data/changelog.ts";
+const CHANGELOG_FILE = "src/data/changelog.json";
+// The newest entry goes right under this first line; editing the text keeps the formatter's layout.
+const CHANGELOG_START = "[\n";
 
 const git = (...args: string[]): string => execFileSync("git", args, { encoding: "utf8" });
 
@@ -39,14 +41,17 @@ const main = (): void => {
 
   const changelogVersion = toChangelogVersion(version);
   const baseChangelogVersion = toChangelogVersion(basePackage.version);
-  const text = readFileSync(CHANGELOG_FILE, "utf8").replace(
+  const versionText = readFileSync(VERSION_FILE, "utf8").replace(
     /export const CURRENT_VERSION = "[^"]*";/u,
     `export const CURRENT_VERSION = "${changelogVersion}";`
   );
-  const top = /version: "([^"]+)",/u.exec(text.slice(text.indexOf(CHANGELOG_START)))?.[1];
+  writeFileSync(VERSION_FILE, versionText);
+
+  const text = readFileSync(CHANGELOG_FILE, "utf8");
+  const top = /"version": "([^"]+)"/u.exec(text)?.[1];
   const date = new Date().toISOString().slice(0, 10);
   const notes = needsWrittenNotes(title) ? "" : JSON.stringify(TECHNICAL_CHANGES_NOTE);
-  const entry = `  {\n    version: "${changelogVersion}",\n    date: "${date}",\n    notes: [${notes}],\n  },\n`;
+  const entry = `  {\n    "version": "${changelogVersion}",\n    "date": "${date}",\n    "notes": [${notes}]\n  },\n`;
   // The newest entry is this branch's own when it is not the base's: bumped again for another title
   // (fix to feat), it takes the new number and keeps its notes.
   const ownEntry = top !== undefined && top !== baseChangelogVersion;
@@ -54,7 +59,7 @@ const main = (): void => {
     version === basePackage.version || top === changelogVersion
       ? text
       : ownEntry
-        ? text.replace(`version: "${top}",`, `version: "${changelogVersion}",`)
+        ? text.replace(`"version": "${top}"`, `"version": "${changelogVersion}"`)
         : text.replace(CHANGELOG_START, `${CHANGELOG_START}${entry}`);
   writeFileSync(CHANGELOG_FILE, changelog);
 

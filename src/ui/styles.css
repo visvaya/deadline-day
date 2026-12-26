@@ -747,14 +747,15 @@ button.dd-player-tile:hover {
    Both edges rather than one: everything else in this tile is centred, so a
    single-sided bar would be the one thing in it that is not.
 
-   Absolutely positioned pseudo-elements rather than a border, for two reasons.
-   A border cannot have rounded ends - border-radius on a box with only side
-   borders tapers them to a point instead. And being out of flow, these take no
-   width from the row at all, so the numbers keep their positions and the ovr
-   its centre line without any margin arithmetic to compensate.
+   Absolutely positioned pseudo-elements rather than a border: being out of
+   flow, these take no width from the row at all, so the numbers keep their
+   positions and the ovr its centre line without any margin arithmetic to
+   compensate.
 
    -5px reaches through the tile's own side padding, putting each bar on the
-   tile's edge - a mark at the boundary of the thing it marks. */
+   tile's edge - a mark at the boundary of the thing it marks. Square ends: with
+   the inner side rounded, a bar as short as a row read as a half circle cut off
+   by the tile. */
 .dd-player-rating.is-offer {
   position: relative;
 }
@@ -769,22 +770,7 @@ button.dd-player-tile:hover {
   content: "";
 }
 
-/* Rounded on the inner side only - the side facing the numbers - and left
-   straight where it meets the tile edge, so the bar reads as a rule running
-   along that edge rather than a lozenge floating beside the numbers.
-
-   Elliptical radii, 4px across by 6px down. A circular radius cannot exceed the
-   bar's own width, so at 2px the arc spanned two pixels of screen and read as a
-   straight line at 100%.
-
-   Six down, not the twelve tried first: a rating row is 16.5px tall for a
-   substitute and 23px for a starter, so two 12px radii overflowed it and the
-   browser scaled them to fit, leaving the bar made entirely of curve and
-   touching its full width at a single point. Two 6px arcs leave a straight run
-   even on the shortest row, so the weight is stated by a flat section rather
-   than by the apex of an arc.
-
-   4px across is a judgement, not a fix. The rendering was measured off
+/* 4px across is a judgement, not a fix. The rendering was measured off
    screenshots at device scale 1, 1.25, 1.5, 1.75 and 2: the two bars come out
    with identical column profiles to within 0.03px at every one, at 3px as well
    as at 4px, so the left bar reading heavier is not something the raster is
@@ -793,12 +779,10 @@ button.dd-player-tile:hover {
    simply less susceptible to that. Product owner's call, 2026-08-22. */
 .dd-player-rating.is-offer::before {
   left: -5px;
-  border-radius: 0 4px 4px 0 / 0 6px 6px 0;
 }
 
 .dd-player-rating.is-offer::after {
   right: -5px;
-  border-radius: 4px 0 0 4px / 6px 0 0 6px;
 }
 
 .dd-player-rating.is-reserve {
@@ -1146,7 +1130,7 @@ button.dd-player-tile:hover {
 
 .dd-offer-clock span {
   margin-top: 1px;
-  color: var(--text-faint);
+  color: var(--text-meta);
   font-size: 10px;
   font-weight: 700;
   line-height: 1;
@@ -1319,7 +1303,7 @@ button.dd-player-tile:hover {
 
 .dd-offer-rating > .dd-offer-rating-label {
   grid-area: 1 / 1;
-  color: var(--text-label);
+  color: var(--text-caption);
   font-size: 10.5px;
 }
 
@@ -1357,7 +1341,7 @@ button.dd-player-tile:hover {
 
 .dd-offer-club {
   margin: 1px 0 0;
-  color: var(--text-label);
+  color: var(--text-caption);
   font-size: 12.5px;
 }
 
@@ -1475,7 +1459,7 @@ button.dd-player-tile:hover {
 
 .dd-offer-effects span {
   margin-top: 1px;
-  color: var(--text-label);
+  color: var(--text-meta);
   font-size: 10px;
   line-height: 1.35;
 }
@@ -1605,6 +1589,18 @@ button.dd-player-tile:hover {
   width: 78px;
 }
 
+/* Quiet text that the squad drawer shares, darkened on the offer card only:
+   the lightest token that reaches 4.5:1 on white. Ages and the marks beside
+   them and beside a rating keep their grey. */
+.dd-offer-card .dd-offer-section-label,
+.dd-offer-card .dd-player-position,
+.dd-offer-card .dd-player-bench,
+.dd-offer-card .dd-player-rating.is-expiring strong,
+.dd-offer-card .dd-metric-separator,
+.dd-offer-card .dd-rail-end {
+  color: var(--text-caption);
+}
+
 .dd-analyst-lines {
   margin-top: 7px;
   color: var(--text-secondary);
@@ -1704,6 +1700,11 @@ button.dd-player-tile:hover {
 
 .dd-staff-confidence .dd-star {
   color: var(--text-muted);
+}
+
+/* Words that wrap take all the room they can, which would leave the leader two dots. */
+.dd-staff-confidence .dd-staff-leader {
+  min-width: 24px;
 }
 
 /* Analyst report metrics */
@@ -4240,6 +4241,11 @@ button.dd-player-tile:hover {
   margin-left: 3px;
 }
 
+/* The word before a mark and the mark itself. */
+.dd-info-popover-tail {
+  white-space: nowrap;
+}
+
 .dd-info-popover-trigger {
   /* `vertical-align: middle` puts the circle's centre at half the x-height,
      which reads low. Like a crest in a line, it sits between the lowercase
@@ -4282,6 +4288,13 @@ button.dd-player-tile:hover {
 .dd-info-popover-trigger > span {
   display: block;
   line-height: 1;
+}
+
+/* The mark is 13 px; a finger gets 25 px around it (WCAG 2.2 AA 2.5.8 asks for 24). */
+.dd-info-popover-trigger::after {
+  position: absolute;
+  inset: -7px;
+  content: "";
 }
 
 .dd-info-popover-trigger:focus-visible {

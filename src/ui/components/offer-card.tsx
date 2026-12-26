@@ -504,15 +504,17 @@ export const OfferCard = ({
       <div className="dd-offer-sender">
         {senderVisual && <SenderClubMark visual={senderVisual} />}
         <span className="dd-st">
-          {sender}
-          {offer.replacesPurchase && (
+          {offer.replacesPurchase ? (
             /* Keyed by the offer, so an open panel does not carry over to the next card. */
             <InfoPopover
               key={offer.zawodnik.id}
+              after={sender}
               text={PURCHASE_SWAP_MESSAGE}
               label="Dlaczego ta oferta"
               action="zamiana-objasnienie"
             />
+          ) : (
+            sender
           )}
         </span>
         {timer && (

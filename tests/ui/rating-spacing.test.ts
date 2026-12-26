@@ -137,25 +137,14 @@ describe("rating spacing", () => {
 
     // Out of flow, so the bars take no width from the row: the numbers keep
     // their positions and the ovr its centre line, with no compensating
-    // margins to get wrong. And a border cannot have rounded ends - with only
-    // side borders, border-radius tapers them to a point.
+    // margins to get wrong.
     const bars = ruleBody(css, ".dd-player-rating.is-offer::before");
     expect(bars).toContain("position: absolute");
-    // Rounded on the inner side only - the side facing the numbers - and
-    // straight where it meets the tile edge, so it reads as a rule along that
-    // edge rather than a lozenge floating beside the numbers.
-    // A circular radius cannot exceed the bar's own width, so at 2px the arc
-    // spanned two pixels and read as a straight line at 100%.
-    //
-    // The vertical radius stays under half the shortest row - 16.5px for a
-    // substitute - so the arcs never overflow and get scaled to fit. When they
-    // did, the bar was made entirely of curve and reached full width at one
-    // point, with no flat section to state its weight.
     expect(bars).toContain("width: 4px");
-    expect(bars).toContain("border-radius: 0 4px 4px 0 / 0 6px 6px 0");
-    expect(ruleBody(css, ".dd-player-rating.is-offer::after")).toContain(
-      "border-radius: 4px 0 0 4px / 6px 0 0 6px"
-    );
+    // Square ends: a bar as short as a row, rounded on its inner side, read as
+    // a half circle cut off by the tile.
+    expect(bars).not.toContain("border-radius");
+    expect(ruleBody(css, ".dd-player-rating.is-offer::after")).not.toContain("border-radius");
     expect(ruleBody(css, ".dd-player-rating.is-offer")).not.toContain("border-left");
   });
 

@@ -42,7 +42,7 @@ const render = (props: { assessment: StaffAssessment; currentOvr: number }): HTM
   document.body.appendChild(container);
   const root = createRoot(container);
   mounted.push({ container, root });
-  act(() => root.render(<StaffConfidenceHelp {...props} />));
+  act(() => root.render(<StaffConfidenceHelp after="Pewność raportu" {...props} />));
   return container;
 };
 
@@ -62,6 +62,9 @@ const pointer = (type: string, pointerType: string): Event => {
   Object.defineProperty(event, "pointerType", { value: pointerType });
   return event;
 };
+
+/** The click that ends a press; `element.click()` is one that no press made. */
+const pressClick = (): Event => new MouseEvent("click", { bubbles: true, detail: 1 });
 
 describe("StaffConfidenceHelp", () => {
   test("the trigger and its description are wired together", () => {
@@ -99,22 +102,21 @@ describe("StaffConfidenceHelp", () => {
     act(() => {
       trigger.dispatchEvent(pointer("pointerover", "mouse"));
       trigger.dispatchEvent(pointer("pointerdown", "mouse"));
-      trigger.click();
+      trigger.dispatchEvent(pressClick());
     });
 
     expect(help.dataset["open"]).toBe("true");
   });
 
   test("one tap opens it, the next closes it", () => {
-    // A tap emits pointerdown, then focus, then click. Opening on any of those
-    // and toggling on click spent the whole tap opening and closing again, and
-    // the popover needed a second tap to stay - which is what a phone showed.
+    // A tap emits pointerdown, then focus, then click. Focus opens it, so a click that only
+    // toggled would close it again within the same tap.
     const { trigger, help } = parts(render({ assessment: assessment(), currentOvr: 64 }));
 
     act(() => {
       trigger.dispatchEvent(pointer("pointerdown", "touch"));
       trigger.focus();
-      trigger.click();
+      trigger.dispatchEvent(pressClick());
     });
     expect(help.dataset["open"]).toBe("true");
     expect(trigger.getAttribute("aria-expanded")).toBe("true");
@@ -122,9 +124,47 @@ describe("StaffConfidenceHelp", () => {
     // Second tap: the button already holds focus, so no focus event re-opens it.
     act(() => {
       trigger.dispatchEvent(pointer("pointerdown", "touch"));
-      trigger.click();
+      trigger.dispatchEvent(pressClick());
     });
     expect(help.dataset["open"]).toBe("false");
+  });
+
+  test("a tap beside the mark, handed to the button only as a click, opens and closes it", () => {
+    // Where the finger lands just off the mark, pointerdown goes to the text next to it and the
+    // browser still gives the click to the button. Safari also gives a tapped button no focus.
+    const { trigger, help } = parts(render({ assessment: assessment(), currentOvr: 64 }));
+    const tapBeside = () => {
+      act(() => {
+        document.body.dispatchEvent(pointer("pointerdown", "touch"));
+      });
+      act(() => {
+        trigger.dispatchEvent(pressClick());
+      });
+    };
+
+    tapBeside();
+    expect(help.dataset["open"]).toBe("true");
+
+    tapBeside();
+    expect(help.dataset["open"]).toBe("false");
+  });
+
+  test("a touch elsewhere leaves nothing behind for a later click without a pointer", () => {
+    // Enter on the focused mark, or an assistive technology: a click that no press preceded.
+    const { trigger, help } = parts(render({ assessment: assessment(), currentOvr: 64 }));
+    act(() => {
+      trigger.dispatchEvent(pointer("pointerdown", "touch"));
+      trigger.dispatchEvent(pressClick());
+    });
+    expect(help.dataset["open"]).toBe("true");
+    act(() => {
+      document.body.dispatchEvent(pointer("pointerdown", "touch"));
+    });
+
+    act(() => trigger.focus());
+    act(() => trigger.click());
+
+    expect(help.dataset["open"]).toBe("true");
   });
 
   test("keyboard focus opens it and blur closes it", () => {
@@ -160,6 +200,7 @@ describe("StaffConfidenceHelp", () => {
     const { trigger, help } = parts(render({ assessment: assessment(), currentOvr: 64 }));
     act(() => {
       trigger.dispatchEvent(pointer("pointerdown", "touch"));
+      trigger.dispatchEvent(pressClick());
     });
     expect(help.dataset["open"]).toBe("true");
 

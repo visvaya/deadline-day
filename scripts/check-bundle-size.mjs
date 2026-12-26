@@ -24,7 +24,9 @@ import { pathToFileURL } from "node:url";
 // flags (JS 143 431 bytes when raised, 144 790 with the whole feature, mostly
 // the sixty-club visual table); 142 to 143 KiB on 2026-12-24 for the season-end
 // explanations (JS 145 387 bytes before them, 21 under the budget, 145 528
-// with them). The release notes ship in the bundle and grow with every version.
+// with them). The release notes, which grew with every version, left the bundle
+// on 2026-12-25: they are src/data/changelog.json, a file of its own that this
+// check does not count.
 export const BUNDLE_SIZE_BUDGETS = {
   jsGzipBytesBudget: 143 * 1024,
   cssGzipBytesBudget: 12 * 1024,

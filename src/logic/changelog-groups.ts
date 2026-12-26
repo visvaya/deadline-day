@@ -10,6 +10,25 @@ export type ChangelogGroup = {
   readonly notes: readonly string[];
 };
 
+const isEntry = (value: unknown): value is ChangelogEntry =>
+  typeof value === "object" &&
+  value !== null &&
+  "version" in value &&
+  typeof value.version === "string" &&
+  "date" in value &&
+  typeof value.date === "string" &&
+  "notes" in value &&
+  Array.isArray(value.notes) &&
+  value.notes.every((note) => typeof note === "string");
+
+/** The entries of the history file (src/data/changelog.json), or an error when it holds something else. */
+export const parseChangelog = (data: unknown): readonly ChangelogEntry[] => {
+  if (!Array.isArray(data) || !data.every(isEntry)) {
+    throw new Error("the change history is not a list of releases");
+  }
+  return data;
+};
+
 const onlyTechnical = (entry: ChangelogEntry, technicalNote: string): boolean =>
   entry.notes.length === 1 && entry.notes[0] === technicalNote;
 

@@ -6,6 +6,8 @@ import path from "node:path";
 
 import { expect, test, type Page } from "@playwright/test";
 
+import { CLUB_VISUALS } from "../../src/data/club-visuals";
+
 /**
  * The installable, offline game: the service worker (scripts/service-worker-template.js) and the manifest.
  * The worker's life cycle across releases is checked without a browser in
@@ -65,6 +67,46 @@ test("a crest fetched once is still drawn when the game starts without a network
       offlineCrest.evaluate((img) => (img instanceof HTMLImageElement ? img.naturalWidth : 0))
     )
     .toBeGreaterThan(0);
+});
+
+test("the second visit stores every crest, the ones no screen has shown yet included", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await offlineReady(page);
+  await page.reload();
+
+  await expect
+    .poll(() =>
+      page.evaluate(async () => {
+        const names = await caches.keys();
+        const name = names.find((entry) => entry.endsWith("-crests"));
+        return name === undefined ? 0 : (await (await caches.open(name)).keys()).length;
+      })
+    )
+    .toBe(Object.keys(CLUB_VISUALS).length);
+});
+
+test("the change history opens without a network, from the file the worker keeps", async ({
+  page,
+  context,
+}) => {
+  await page.goto("/");
+  await offlineReady(page);
+  await context.setOffline(true);
+
+  const requested: string[] = [];
+  page.on("request", (request) => {
+    if (/\/assets\/changelog-[^/]+\.json$/.test(request.url())) requested.push(request.url());
+  });
+  await page.reload();
+  const rows = page.locator(".dd-changelog > li");
+  await expect(rows).toHaveCount(1);
+  expect(requested).toEqual([]);
+
+  await page.locator('[data-dd-action="historia-zmian"]').click();
+  await expect.poll(() => rows.count()).toBeGreaterThan(1);
+  expect(requested).toHaveLength(1);
 });
 
 // The control for the test above: the same steps with the worker blocked must find no game.
