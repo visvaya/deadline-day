@@ -111,7 +111,9 @@ describe("font coverage", () => {
           face.points.has(code) && face.ranges.some(([from, to]) => code >= from && code <= to)
       );
     const missing = new Map<string, string>();
-    for (const file of [...globSync("src/**/*.{ts,tsx,css}"), "index.html"]) {
+    // The refused words are compared with a typed name and never printed.
+    const printed = globSync("src/**/*.{ts,tsx,css}", { exclude: ["src/data/profanity.ts"] });
+    for (const file of [...printed, "index.html"]) {
       for (const character of printedText(file)) {
         const code = character.codePointAt(0)!;
         if (code > 127 && !covered(code)) {

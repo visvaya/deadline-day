@@ -1,6 +1,6 @@
 {
   "name": "deadline-day",
-  "version": "0.42.16",
+  "version": "0.43.0",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@12.30.1",
@@ -67,8 +67,8 @@
     "check:bundle": "node scripts/check-bundle-size.mjs",
     "verify:fast": "pnpm lint && pnpm format:check",
     "verify": "pnpm verify:fast && pnpm check:text && pnpm lint:comment-language && pnpm lint:md && pnpm check:conventions && pnpm check:doc-links && pnpm typecheck && pnpm check:career-handicap-anchors && pnpm check:python && pnpm test:coverage && pnpm test:statistical && pnpm quality:duplicates && pnpm quality:dead && pnpm quality:dead:production",
-    "test:coverage": "vitest run --coverage --exclude \"**/*.statistical.test.ts\"",
-    "test:statistical": "vitest run .statistical.test",
+    "test:coverage": "vitest run --coverage --project engine --project isolated",
+    "test:statistical": "vitest run --project statistical",
     "quality:dead": "cross-env KNIP_DISABLE_RAW_TRANSFER=1 knip",
     "quality:dead:production": "cross-env KNIP_DISABLE_RAW_TRANSFER=1 knip --production --include files,dependencies",
     "mutation": "stryker run"

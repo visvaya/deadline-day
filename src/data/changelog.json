@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.43",
+    "date": "2026-12-26",
+    "notes": [
+      "Formularz menedżera odrzuca więcej wulgarnych słów, także w innych językach. Nazwiska takie jak Kokot czy Fiut dalej przechodzą."
+    ]
+  },
+  {
     "version": "0.42.16",
     "date": "2026-12-26",
     "notes": ["Drobne poprawki techniczne."]

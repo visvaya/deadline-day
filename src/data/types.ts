@@ -548,7 +548,7 @@ export type GameState = {
  * The manager's chosen identity, carried by START_GAME and re-carried by
  * START_CAREER. The type here is `ManagerIdentity`, but that alone never
  * substitutes for `validateManagerIdentity`: the shape check it does not
- * capture (length, allowed characters, profanity) still has to run on
+ * capture (length, allowed characters) still has to run on
  * every dispatch, because the type only says the value HAS a firstName and
  * lastName, not that they are valid ones - and a caller that bypasses the
  * setup form can send anything shaped like the type.
