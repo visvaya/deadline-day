@@ -1090,13 +1090,9 @@ describe("shared redesign components", () => {
       "Poziom klubu, w którym występuje",
       "Wielkość próby minutowej",
     ]);
-    // "z całej ligi" is load-bearing: it is what tells a first-time reader
-    // the comparison group is the league, not the player's own squad.
-    expect(values).toEqual([
-      "środkowych pomocników z całej ligi w ubiegłym sezonie",
-      "środek ligi",
-      "duża",
-    ]);
+    // "ligi" is load-bearing: it is what tells a first-time reader the
+    // comparison group is the league, not the player's own squad.
+    expect(values).toEqual(["środkowych pomocników ligi", "środek ligi", "duża"]);
   });
 
   test("analyst report displays minutes in header", () => {

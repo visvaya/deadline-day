@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.43.3",
+    "date": "2026-12-26",
+    "notes": [
+      "Raport analityka mieści się na wąskich telefonach. Na najwęższych ekranach długa nazwa statystyki przechodzi do drugiego wiersza, zamiast się urywać."
+    ]
+  },
+  {
     "version": "0.43.2",
     "date": "2026-12-26",
     "notes": [
