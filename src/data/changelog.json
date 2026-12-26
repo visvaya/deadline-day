@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.42.12",
+    "date": "2026-12-26",
+    "notes": [
+      "„Szukaj aktualizacji” daje odpowiedź także wtedy, gdy sieć stanie w połowie sprawdzania."
+    ]
+  },
+  {
     "version": "0.42.11",
     "date": "2026-12-26",
     "notes": [
