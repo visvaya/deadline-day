@@ -2,7 +2,7 @@ name: Monitor
 
 # Checks the deployed game from outside its host, once a day: the address serves a release.json, and every
 # file its service worker lists is served with the bytes it lists, which is the install the players'
-# browsers attempt. It only reads; nothing here publishes, rolls back or needs a credential. A failed run is
+# browsers attempt; the response headers are the ones public/_headers names. It only reads; nothing here publishes, rolls back or needs a credential. A failed run is
 # the alarm: GitHub notifies whoever last changed the schedule, or whoever started the run.
 on:
   schedule:
@@ -35,7 +35,8 @@ jobs:
           node-version-file: .nvmrc
           check-latest: true # newest patch of the .nvmrc line; no bot updates .nvmrc
           package-manager-cache: false
-      - name: The deployed game is served whole
+      - name: The deployed game is served whole, with its headers
         run: |
           if [ -z "$PRODUCTION_URL" ]; then echo "The repository variable PRODUCTION_URL is not set."; exit 1; fi
           node scripts/served-release.mjs check "$PRODUCTION_URL" --wait-s 120
+          node scripts/served-release.mjs headers "$PRODUCTION_URL" --wait-s 120

@@ -396,10 +396,10 @@ jobs:
           if [ -z "$id" ]; then echo "::warning::No version id in the output of wrangler; find it in the dashboard for a rollback."; fi
           echo "version_id=$id" >> "$GITHUB_OUTPUT"
       # Every file the served worker lists, with its bytes, and release.json from this commit: what the
-      # players' browsers will install. Retried, since the host can mix old and new files for a while.
-      # Also when nothing was published because the host already serves this content: then the release
-      # is checked whole without its commit, and the release job can still create a release an earlier
-      # run left missing.
+      # players' browsers will install; then the response headers against public/_headers. Retried, since
+      # the host can mix old and new files for a while. Also when nothing was published because the host
+      # already serves this content: then the release is checked whole without its commit, and the
+      # release job can still create a release an earlier run left missing.
       - name: The served game is this release, whole
         id: served
         if: steps.publish.outcome == 'success' || steps.compare.outputs.same_content == 'true'
@@ -409,7 +409,7 @@ jobs:
           commit=()
           if [ "$PUBLISHED" = "success" ]; then commit=(--source-sha "$GITHUB_SHA"); fi
           node scripts/served-release.mjs check "$PRODUCTION_URL" "${commit[@]}" --wait-s 180
-          curl -fsSI "$PRODUCTION_URL/" | grep -i '^content-security-policy:'
+          node scripts/served-release.mjs headers "$PRODUCTION_URL" --wait-s 180
           # The worker does not keep security.txt, so the check above does not read it.
           curl -fsS --retry 5 --retry-all-errors --output "$RUNNER_TEMP/security.txt" "$PRODUCTION_URL/.well-known/security.txt"
           grep '^Contact:' "$RUNNER_TEMP/security.txt"
