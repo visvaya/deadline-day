@@ -84,6 +84,7 @@ const buildReport = (overrides: Partial<Report> = {}): Report => ({
 test("section 1 renders the haggle share and the haggle-reachable failure count", () => {
   const markdown = renderReport(buildReport());
   expect(markdown).toContain("share with haggling");
+  expect(markdown).toContain("no useful offer");
   expect(markdown).toContain("failed on price, reachable by haggling");
   // shareWithUsefulHaggle 0.75 rendered as a percentage with a decimal point.
   expect(markdown).toContain("75.0%");

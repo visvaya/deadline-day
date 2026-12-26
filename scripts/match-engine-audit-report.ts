@@ -115,8 +115,8 @@ const qualifiesOutcomeVariant = (
 };
 
 /**
- * Prints the fitted constants verbatim, without toFixed: this is input for source code, not for prose, and a rounded
- * factor is not the number to paste into balance.ts.
+ * Prints the fitted constants verbatim, without toFixed: this is input for source code, not for
+ * prose, and a rounded factor is not the number to paste into balance.ts.
  */
 export const renderLambdaFitSection = (fit: CalibratedLambdaFit): string =>
   [

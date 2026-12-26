@@ -21,7 +21,7 @@ Every sentence meets all of these rules:
 5. The lasting context may concern a championship, a promotion, participation in Europe or the ownership model. It does not use form after a few rounds or transfer rumours.
 6. The sentence gives no exact place, points or amount, because those stand next to it and may go stale. The name of a competition is allowed.
 7. It does not use the labels `łatwy` (easy), `średni` (medium), `trudny` (hard) or a synonym that is a designer's verdict.
-8. It does not ascribe to the club a strategy the game does not model. In particular, historical transfer income does not mean the club will sell players on the player's behalf.
+8. It does not ascribe to the club a strategy the game does not model. In particular, historical transfer income does not mean the club will sell footballers on behalf of the person playing.
 9. A fact about an owner or sponsor may describe money already put into the current squad. It promises additional starting cash only when the active budget formula has an explicit, binding `backerSupportFloor`. The floor works only when a career is created; it is not a yearly transfer.
 10. After a change to `TEAM_RATINGS`, cups, finances or the reinvestment formula, all eighteen sentences go through a new audit, even if the data diff touched only one club.
 

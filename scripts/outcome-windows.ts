@@ -40,8 +40,7 @@ const KNOWN_FLAGS = ["--md"];
 /** Frozen decision 5: |z| > 2 is described as an outlier, |z| <= 2 is not. */
 const OUTLIER_Z = 2;
 
-const fixed = (value: number, digits: number): string => value.toFixed(digits);
-const percent = (fraction: number): string => `${fixed(fraction * 100, 2)}%`;
+const percent = (fraction: number): string => `${(fraction * 100).toFixed(2)}%`;
 
 type Window = { label: string; seasons: readonly string[] };
 
@@ -81,13 +80,13 @@ const windowTable = (
         window.label,
         String(summary.seasons),
         String(summary.matches),
-        fixed(summary.pooled.goalsPerMatch, 4),
-        fixed(summary.pooled.homeGoalsPerMatch, 4),
-        fixed(summary.pooled.awayGoalsPerMatch, 4),
+        summary.pooled.goalsPerMatch.toFixed(4),
+        summary.pooled.homeGoalsPerMatch.toFixed(4),
+        summary.pooled.awayGoalsPerMatch.toFixed(4),
         percent(summary.pooled.homeWinRate),
         percent(summary.pooled.drawRate),
         percent(summary.pooled.awayWinRate),
-        fixed(summary.pooled.homePointAdvantage, 4),
+        summary.pooled.homePointAdvantage.toFixed(4),
       ];
     }),
     format
@@ -130,11 +129,11 @@ const seasonTable = (
     reference.map((season) => [
       season.season,
       String(season.matches),
-      fixed(season.goals / season.matches, 3),
+      (season.goals / season.matches).toFixed(3),
       percent(season.homeWins / season.matches),
       percent(season.draws / season.matches),
       percent(season.awayWins / season.matches),
-      fixed((3 * (season.homeWins - season.awayWins)) / season.matches, 3),
+      ((3 * (season.homeWins - season.awayWins)) / season.matches).toFixed(3),
       String(season.scorelines.zeroZero),
       String(season.scorelines.oneZero),
       String(season.scorelines.zeroOne),
@@ -155,10 +154,10 @@ const pandemicDiagnostics = (reference: readonly MatchOutcomeSeasonReference[]):
   const z = (homeAdvantage(pandemic) - average) / spread;
   const verdict = Math.abs(z) > OUTLIER_Z ? "is an outlier" : "is not an outlier";
   return [
-    `- home advantage in ${PANDEMIC_SEASON}: **${fixed(homeAdvantage(pandemic), 4)}** pts/match`,
-    `- mean of the other nine seasons: **${fixed(average, 4)}** pts/match`,
-    `- standard deviation between those seasons: **${fixed(spread, 4)}**`,
-    `- **z = ${fixed(z, 2)}**; at the threshold |z| > ${OUTLIER_Z} the season **${verdict}**`,
+    `- home advantage in ${PANDEMIC_SEASON}: **${homeAdvantage(pandemic).toFixed(4)}** pts/match`,
+    `- mean of the other nine seasons: **${average.toFixed(4)}** pts/match`,
+    `- standard deviation between those seasons: **${spread.toFixed(4)}**`,
+    `- **z = ${z.toFixed(2)}**; at the threshold |z| > ${OUTLIER_Z} the season **${verdict}**`,
   ].join("\n");
 };
 

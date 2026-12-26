@@ -84,7 +84,7 @@ const renderFirstWindowSection = (rows: readonly FirstWindowRow[]): string =>
       "share met",
       "share with haggling",
       "median",
-      "failed on target",
+      "no useful offer",
       "failed on price",
       "failed on price, reachable by haggling",
       "share gate",
