@@ -50,7 +50,7 @@ describe("KLUB Z CZOŁÓWKI never names the player's own club", () => {
 });
 
 test("addresses the player in lower case mid-sentence, as the design system requires", () => {
-  // docs/decisions/design-system.md, "Język": the game is not correspondence,
+  // docs/decisions/design-system.md, "Language": the game is not correspondence,
   // so the courtesy capital ("Cię") never appears after the first word.
   const verdict = topClubVerdict(1, "gornik-zabrze");
   expect(verdict.opis).toMatch(/ wykupuje cię z kontraktu\.$/);
