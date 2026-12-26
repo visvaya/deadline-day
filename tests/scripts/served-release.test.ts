@@ -11,6 +11,7 @@ import {
   contentIdOf,
   filesOfWorker,
 } from "../../scripts/served-release.mjs";
+import { headerRules, headersForPath } from "../../scripts/static-headers.ts";
 import { makeTestTempDir } from "../temp-dir";
 import { precacheOf, renderServiceWorker, workerOf } from "../../scripts/write-service-worker.mjs";
 
@@ -101,12 +102,24 @@ describe("the command line against a host", () => {
   const release = { version: "0.35.2", contentId: "old", sourceSha: "aaa" };
   const worker = renderServiceWorker(
     readFileSync("scripts/service-worker-template.js", "utf8"),
-    []
+    precacheOf([{ path: "assets/index-1.js", sha256: "b" }])
   );
+  const rules = headerRules(readFileSync("public/_headers", "utf8"));
+  // What a test changes in the headers of one path; null takes a header away.
+  let altered: { path: string; headers: Record<string, string | null> } | undefined;
   let releaseStatus = 200;
   let requests = 0;
   const server = createServer((request, response) => {
     requests += 1;
+    const url = request.url ?? "/";
+    const served = {
+      ...headersForPath(rules, url),
+      ...(altered?.path === url ? altered.headers : {}),
+    };
+    for (const [name, value] of Object.entries(served)) {
+      // Lower case: header names compare without case.
+      if (value !== null) response.setHeader(name.toLowerCase(), value);
+    }
     if (request.url === "/release.json") {
       response.writeHead(releaseStatus).end(JSON.stringify(release));
     } else {
@@ -176,4 +189,29 @@ describe("the command line against a host", () => {
       expect(requests).toBe(0);
     }
   );
+
+  test("headers accepts a host that serves what public/_headers says", async () => {
+    releaseStatus = 200;
+    altered = undefined;
+    const result = await run("headers", address);
+    expect(result.stderr).toBe("");
+    expect(result.code).toBe(0);
+  });
+
+  test.each([
+    ["a missing header", "/", "X-Content-Type-Options", null],
+    ["a changed policy", "/assets/index-1.js", "Content-Security-Policy", "default-src *"],
+    ["another cache rule", "/sw.js", "Cache-Control", "max-age=60"],
+    ["another manifest type", "/manifest.webmanifest", "Content-Type", "application/json"],
+    ["a cached release.json", "/release.json", "Cache-Control", "max-age=60"],
+  ])("headers reports %s", async (_, urlPath, name, value) => {
+    releaseStatus = 200;
+    altered = { path: urlPath, headers: { [name]: value } };
+    const result = await run("headers", address);
+    const expected = headersForPath(rules, urlPath)[name];
+    expect(result.code).toBe(1);
+    expect(result.stderr.trim()).toBe(
+      `served-release: ${urlPath}: ${name}: expected "${expected}", served ${value === null ? "nothing" : `"${value}"`}`
+    );
+  });
 });
