@@ -41,7 +41,7 @@ const FLAGS = [
   "--help",
 ] as const;
 
-const HELP = `pnpm fit:opening-budget — opening-budget and reinvestment fit
+const HELP = `pnpm fit:opening-budget – opening-budget and reinvestment fit
 
 Required:
   --control-seasons <csv>  season dump of the --finance-control run
@@ -100,21 +100,21 @@ const namedSlices = (front: readonly VariantResult[]): NamedSlice[] => {
   const middle = at(byDelta, Math.floor(byDelta.length / 2), "middle front variant");
   return [
     {
-      label: "zachowawczy",
+      label: "conservative",
       rationale:
-        "Najmniejsza suma różnic wobec dzisiejszych budżetów na całym froncie — najmniej rusza to, co już zmierzone.",
+        "The smallest sum of differences from today's budgets on the whole front – it moves what is already measured the least.",
       variant: conservative,
     },
     {
-      label: "środkowy",
+      label: "middle",
       rationale:
-        "Mediana frontu po tej samej osi: ani najmniejsza, ani największa zmiana budżetów.",
+        "The median of the front on the same axis: neither the smallest nor the largest change of budgets.",
       variant: middle,
     },
     {
-      label: "hojny",
+      label: "generous",
       rationale:
-        "Największa suma różnic na froncie — najwięcej pieniędzy w pierwszym oknie, i największa dalsza kalibracja do wykonania.",
+        "The largest sum of differences on the front – the most money in the first window, and the largest further calibration to carry out.",
       variant: generous,
     },
   ];
@@ -219,7 +219,7 @@ export const main = (argv: readonly string[]): number => {
       { path: basename(activeRawPath), sha256: sha256(activeRawPath) },
       { path: basename(baselinePath), sha256: sha256(baselinePath) },
     ],
-    baseSha: flags.get("--base-sha") ?? "nie podano",
+    baseSha: flags.get("--base-sha") ?? "not given",
     engineVersions: [...new Set(activeSeasons.map((row) => row.engineVersion))],
     careers: activeCareers.length,
     seasons: activeSeasons.length,
