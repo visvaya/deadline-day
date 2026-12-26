@@ -158,20 +158,27 @@ const findLine = (releases, cycle) => {
     .reduce((best, release) => (best === undefined || release.name.length > best.name.length ? release : best), undefined);
 };
 
+const isAbsent = (date) => date === null || date === undefined;
+
 /** The outcome that a line's end date alone forces when it cannot be read; undefined to judge it further. */
 const undatedEndResult = (line) => {
   if (!Number.isNaN(Date.parse(line.eolFrom ?? ''))) return undefined;
   // endoflife.date marks some old lines out of support without a date (Node 3, 2026-12-12).
   if (line.isEol === true) return { status: 'outdated', text: `line ${line.name} out of support (no readable end date)` };
-  if (line.eolFrom === null || line.eolFrom === undefined) return undefined;
+  if (isAbsent(line.eolFrom)) return undefined;
   return { status: 'unreadable', text: `line ${line.name} has an end date that cannot be read: ${line.eolFrom}` };
 };
 
 /** The first date of a line that is judged and given but cannot be read; undefined when there is none. */
 const unreadableDate = (release, lts) =>
   [release.eolFrom, lts ? release.ltsFrom : undefined, release.releaseDate].find(
-    (date) => date !== null && date !== undefined && Number.isNaN(Date.parse(date)),
+    (date) => !isAbsent(date) && Number.isNaN(Date.parse(date)),
   );
+
+const currentText = (line, endsSoon, successor) => {
+  if (isAbsent(line.eolFrom)) return `line ${line.name} has no announced end date`;
+  return endsSoon ? `line ${line.name} support ends ${line.eolFrom}, ${successor}` : `line ${line.name} supported until ${line.eolFrom}`;
+};
 
 /**
  * Outcome of a release line against endoflife.date (releases newest first): out of support is outdated; within
@@ -192,12 +199,13 @@ export const eolResult = ({ cycle, releases, nowMs, leadDays, newerAfterDays }) 
     .slice(0, releases.indexOf(line))
     .filter((release) => release.isEol !== true && (!lts || release.isLts === true));
   const candidates = moves.filter(
-    (release) => release.eolFrom === null || release.eolFrom === undefined || Date.parse(release.eolFrom) > nowMs,
+    (release) => isAbsent(release.eolFrom) || Date.parse(release.eolFrom) > nowMs,
   );
   const newer = candidates[0];
   const kind = lts ? 'LTS line' : 'line';
   const successor = newer === undefined ? `no newer supported ${kind} yet` : `newest supported ${newer.name}`;
-  if (line.eolFrom !== null && line.eolFrom !== undefined && Date.parse(line.eolFrom) <= nowMs)
+  const hasEnd = !isAbsent(line.eolFrom);
+  if (hasEnd && Date.parse(line.eolFrom) <= nowMs)
     return { status: 'outdated', text: `line ${line.name} out of support since ${line.eolFrom}, ${successor}` };
   // The oldest newer line decides: a fresh newest line must not hide one that has long been out.
   const since = (release) => (lts ? (release.ltsFrom ?? release.releaseDate) : release.releaseDate);
@@ -210,7 +218,6 @@ export const eolResult = ({ cycle, releases, nowMs, leadDays, newerAfterDays }) 
       status: 'outdated',
       text: `line ${line.name} still supported, but ${settled.name} is ${lts ? 'LTS' : 'out'} since ${since(settled)}, ${successor}`,
     };
-  const hasEnd = line.eolFrom !== null && line.eolFrom !== undefined;
   const endsSoon = hasEnd && Date.parse(line.eolFrom) - nowMs <= leadDays * DAY_MS;
   if (endsSoon && newer !== undefined)
     return { status: 'outdated', text: `line ${line.name} support ends ${line.eolFrom}, ${successor}` };
@@ -218,11 +225,7 @@ export const eolResult = ({ cycle, releases, nowMs, leadDays, newerAfterDays }) 
   const garbled = moves.find((release) => unreadableDate(release, lts) !== undefined);
   if (garbled !== undefined)
     return { status: 'unreadable', text: `newer line ${garbled.name} has a date that cannot be read: ${unreadableDate(garbled, lts)}` };
-  if (!hasEnd) return { status: 'ok', text: `line ${line.name} has no announced end date` };
-  return {
-    status: 'ok',
-    text: endsSoon ? `line ${line.name} support ends ${line.eolFrom}, ${successor}` : `line ${line.name} supported until ${line.eolFrom}`,
-  };
+  return { status: 'ok', text: currentText(line, endsSoon, successor) };
 };
 
 /** 2 when a request failed, else 1 when an item is not current, else 0. */
