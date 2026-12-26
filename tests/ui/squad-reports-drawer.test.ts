@@ -136,12 +136,17 @@ describe("entering the drawer", () => {
     ).map((node) => node.textContent);
 
     expect(statuses.length).toBeGreaterThan(0);
-    expect(statuses.every((s) => s === "podstawowy" || s === "rezerwowy")).toBe(true);
+    expect(statuses.every((s) => s === "podstawowy" || / zmiennik$/u.test(s ?? ""))).toBe(true);
     // Starters come first, in the order the automatic XI uses.
     expect(statuses.indexOf("podstawowy")).toBe(0);
     const lastStarter = statuses.lastIndexOf("podstawowy");
-    const firstReserve = statuses.indexOf("rezerwowy");
-    if (firstReserve !== -1) expect(firstReserve).toBeGreaterThan(lastStarter);
+    // Substitutes follow, each with his place in the queue.
+    expect(statuses.slice(lastStarter + 1)).toEqual(
+      ["pierwszy zmiennik", "drugi zmiennik", "trzeci zmiennik"].slice(
+        0,
+        statuses.length - lastStarter - 1
+      )
+    );
   });
 });
 
@@ -177,9 +182,9 @@ describe("the header row", () => {
     const container = await openReportsFromSquad();
     const subtitle = drawer(container)?.querySelector(".dd-squad-drawer-heading p")?.textContent;
 
-    // "1 rezerwowych" was wrong; pluralPl gets the singular right.
-    expect(subtitle).not.toMatch(/(^|\s)1 (podstawowych|rezerwowych)(\s|$)/u);
-    expect(subtitle).toMatch(/\d+ (podstawowy|podstawowych) · \d+ (rezerwowy|rezerwowych)/u);
+    // "1 zmienników" was wrong; pluralPl gets the singular right.
+    expect(subtitle).not.toMatch(/(^|\s)1 (podstawowych|zmienników)(\s|$)/u);
+    expect(subtitle).toMatch(/\d+ (podstawowy|podstawowych) · \d+ (zmiennik|zmienników)/u);
   });
 
   test("the grab bar and the heading are one drag surface", async () => {

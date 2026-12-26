@@ -20,6 +20,7 @@ import {
   type SeasonChangePeriod,
 } from "./player-tile-utils";
 import { PlayerReports } from "./player-reports";
+import { positionRole } from "./position-summary";
 
 /**
  * Air left above a freshly expanded row so it does not read as clipped.
@@ -81,7 +82,7 @@ const PlayerRow = ({
   player: Player;
   /** Named `status`, not `role`: a JSX prop called `role` is an ARIA role
    * as far as tooling is concerned, and this is a squad status. */
-  status: "podstawowy" | "rezerwowy";
+  status: string;
   playingTime: PlayingTime;
   period: ReportPeriod;
   contextOvr: number;
@@ -232,7 +233,7 @@ export const PositionReports = ({
         <PlayerRow
           key={player.id}
           player={player}
-          status="podstawowy"
+          status={positionRole(player, squad, formation)}
           playingTime={playingTime.get(player.id) ?? "starter"}
           period={period}
           contextOvr={contextOvr}
@@ -248,7 +249,7 @@ export const PositionReports = ({
         <PlayerRow
           key={player.id}
           player={player}
-          status="rezerwowy"
+          status={positionRole(player, squad, formation)}
           playingTime={playingTime.get(player.id) ?? "reserve"}
           period={period}
           contextOvr={contextOvr}

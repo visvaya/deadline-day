@@ -19,7 +19,7 @@ import type {
 import { ord, pl, pluralFormPl, YEAR_FORMS, money } from "../../logic/format";
 import { PURCHASE_SWAP_MESSAGE } from "../../logic/decision-messages";
 import { xiInOrder, substitutes } from "../../logic/squad";
-import { positionDepth, positionQuality } from "./position-summary";
+import { positionDepth, positionQuality, positionRole } from "./position-summary";
 import {
   getAgeTrend,
   getOvrTone,
@@ -261,7 +261,7 @@ const PlayerKit = ({ offer, currentClubName }: { offer: Offer; currentClubName: 
 };
 
 /**
- * Where the offered player would slot in on his position, by visible OVR.
+ * Where the offered player would slot in on his position.
  *
  * The single most useful thing this block can say: it answers "what does this
  * transfer actually change" without the player comparing tiles himself, under
@@ -276,18 +276,12 @@ const transferRole = (
   squad: readonly Player[],
   formation: Formation
 ): { label: string; value: string } => {
-  const position = offer.zawodnik.poz;
-  const onPosition = squad
-    .filter((player) => player.poz === position && player.id !== offer.zawodnik.id)
-    .map((player) => player.ovr)
-    .sort((a, b) => b - a);
-  const slots = formation.pozycje.find((slot) => slot.kod === position)?.xi ?? 1;
-  const rank = onPosition.filter((ovr) => ovr > offer.zawodnik.ovr).length;
-  const value =
-    rank < slots ? "podstawowy" : rank === slots ? "pierwszy zmiennik" : "uzupełnienie kadry";
   const own = offer.typ === "SPRZEDAZ" || offer.typ === "PRZEDLUZENIE";
 
-  return { label: own ? "Obecny status zawodnika" : "Status zawodnika po transferze", value };
+  return {
+    label: own ? "Obecny status zawodnika" : "Status zawodnika po transferze",
+    value: positionRole(offer.zawodnik, squad, formation),
+  };
 };
 
 /**

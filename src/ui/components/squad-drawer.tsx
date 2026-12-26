@@ -8,10 +8,9 @@ import type {
   StaffMemo,
 } from "../../data/types";
 import type { SeasonChangePeriod } from "./player-tile-utils";
-import { pluralPl } from "../../logic/format";
 import { startingXi, substitutes } from "../../logic/squad";
 import { at } from "../../logic/invariant";
-import { positionQuality } from "../../logic/position-quality";
+import { positionDepth, positionQuality } from "./position-summary";
 import { PositionReports } from "./position-reports";
 import { SquadGrid } from "./squad-grid";
 import { useScrollLock } from "../use-scroll-lock";
@@ -21,7 +20,7 @@ const FOCUSABLE =
 
 const CLOSE_DRAG_THRESHOLD = 96;
 
-/** "1 podstawowy · 1 rezerwowy · Jakość pozycji: średnia" for the subtitle.
+/** "1 podstawowy · 1 zmiennik · Jakość pozycji: średnia" for the subtitle.
  *
  * Spelled out rather than bare "Jakość", which in a panel titled "Raporty
  * zawodników" could be read as the quality of the report.
@@ -39,8 +38,7 @@ const positionCount = (
   const starters = startingXi(squad, formation).filter((player) => player.poz === position).length;
   const bench = substitutes(squad, formation).filter((player) => player.poz === position).length;
   return [
-    pluralPl(starters, ["podstawowy", "podstawowych", "podstawowych"]),
-    pluralPl(bench, ["rezerwowy", "rezerwowych", "rezerwowych"]),
+    positionDepth(starters, bench),
     `Jakość pozycji: ${positionQuality(squad, formation, position, inEurope)}`,
   ].join(" · ");
 };

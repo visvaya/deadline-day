@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.43.2",
+    "date": "2026-12-26",
+    "notes": [
+      "Karta oferty i lista zawodników mówią tak samo o miejscu w składzie: podstawowy, pierwszy zmiennik, drugi zmiennik i dalej. Przy równej ocenie pierwszeństwo ma młodszy, tak jak przy wyborze jedenastki."
+    ]
+  },
+  {
     "version": "0.43.1",
     "date": "2026-12-26",
     "notes": ["Drobne poprawki techniczne."]
