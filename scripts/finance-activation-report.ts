@@ -27,7 +27,6 @@ import { ENGINE_REVISION } from "../src/logic/engine-version";
 import { initialClubBudget } from "../src/logic/finance";
 import { marketValue } from "../src/logic/player";
 import { baseWage } from "../src/logic/wages";
-import { pl } from "../src/logic/format";
 import { ACTIVE_CLUBS } from "./balance-cli";
 import { parseFlags } from "./cli-args";
 import { parseCsvLine } from "./csv";
@@ -261,7 +260,7 @@ const main = (argv: readonly string[]): number => {
   gates.push({
     name: "money scale",
     passed: scale.withinTolerance,
-    detail: `median of the club median balances ${num(scale.balanceMedian)} million (tolerance 0,25); implied D ${Math.round(scale.dCandidate)}`,
+    detail: `median of the club median balances ${num(scale.balanceMedian)} million (tolerance 0.25); implied D ${Math.round(scale.dCandidate)}`,
   });
 
   const drift = cashDrift(controlSeasons);
@@ -588,7 +587,7 @@ const renderReport = (summary: {
   lines.push("## Money scale");
   lines.push("");
   lines.push(
-    `Median of the club median annual balances without transfers and cups: **${pl(scale.balanceMedian)} million €**.`
+    `Median of the club median annual balances without transfers and cups: **${num(scale.balanceMedian, 2)} million €**.`
   );
   lines.push(
     `The same median converted to PLN: ${Math.round(scale.scalableMedianPln)}; implied \`D\` = ${Math.round(scale.dCandidate)}.`
@@ -597,11 +596,11 @@ const renderReport = (summary: {
 
   lines.push("## Cash drift after five seasons");
   lines.push("");
-  lines.push("| club | careers | median residual | within tolerance 0,50 |");
+  lines.push("| club | careers | median residual | within tolerance 0.50 |");
   lines.push("| --- | ---: | ---: | --- |");
   for (const row of summary.metrics.cashDrift) {
     lines.push(
-      `| ${row.clubShortName} | ${row.careers} | ${pl(row.medianResidual)} | ${row.withinTolerance ? "yes" : "**no**"} |`
+      `| ${row.clubShortName} | ${row.careers} | ${num(row.medianResidual, 2)} | ${row.withinTolerance ? "yes" : "**no**"} |`
     );
   }
   lines.push("");
@@ -612,7 +611,7 @@ const renderReport = (summary: {
   lines.push("| --- | ---: | ---: | ---: | ---: |");
   for (const row of summary.metrics.ladderShares) {
     lines.push(
-      `| ${row.clubShortName} | ${pl(row.recurringRevenue)} | ${pl(row.shareAsChampion * 100, 1)}% | ${pl(row.shareAsLast * 100, 1)}% | ${pl(row.medianSeasonBalance)} |`
+      `| ${row.clubShortName} | ${num(row.recurringRevenue, 2)} | ${num(row.shareAsChampion * 100, 1)}% | ${num(row.shareAsLast * 100, 1)}% | ${num(row.medianSeasonBalance, 2)} |`
     );
   }
   lines.push("");
@@ -623,7 +622,7 @@ const renderReport = (summary: {
   lines.push(
     `Careers: ${lengths.careers}. Median seasons played: ${lengths.medianSeasons}, lower quartile ${lengths.p25Seasons}.`
   );
-  lines.push(`Share of careers cut short by relegation: ${pl(lengths.shareCutShort * 100, 1)}%.`);
+  lines.push(`Share of careers cut short by relegation: ${num(lengths.shareCutShort * 100, 1)}%.`);
   lines.push("");
 
   lines.push("## Starting budgets and playability");
@@ -632,7 +631,7 @@ const renderReport = (summary: {
   lines.push("| --- | ---: | ---: | --- |");
   for (const row of summary.metrics.playability) {
     lines.push(
-      `| ${row.clubShortName} | ${pl(row.budget)} | ${Number.isFinite(row.medianFirstYearCost) ? pl(row.medianFirstYearCost) : "–"} | ${row.affordable ? "yes" : "**no**"} |`
+      `| ${row.clubShortName} | ${num(row.budget, 2)} | ${Number.isFinite(row.medianFirstYearCost) ? num(row.medianFirstYearCost, 2) : "–"} | ${row.affordable ? "yes" : "**no**"} |`
     );
   }
   lines.push("");
@@ -659,7 +658,7 @@ const renderReport = (summary: {
   lines.push("| --- | ---: | ---: | ---: |");
   for (const row of summary.metrics.reach) {
     lines.push(
-      `| ${row.clubShortName} | ${pl(row.budget)} | ${row.highestByFee ?? "–"} | ${row.highestByFirstYear ?? "–"} |`
+      `| ${row.clubShortName} | ${num(row.budget, 2)} | ${row.highestByFee ?? "–"} | ${row.highestByFirstYear ?? "–"} |`
     );
   }
   const noReach = summary.metrics.reach.filter((row) => row.highestByFee === null).length;
@@ -690,10 +689,10 @@ const renderReport = (summary: {
     lines.push("| quantity | before | after |");
     lines.push("| --- | ---: | ---: |");
     lines.push(
-      `| median final cash | ${pl(shift.medianCashBefore)} | ${pl(shift.medianCashAfter)} |`
+      `| median final cash | ${num(shift.medianCashBefore, 2)} | ${num(shift.medianCashAfter, 2)} |`
     );
     lines.push(
-      `| contribution of \`kasa × VERDICT_KASA\` to \`ocena\` | ${pl(shift.contributionBefore, 1)} | ${pl(shift.contributionAfter, 1)} |`
+      `| contribution of \`kasa × VERDICT_KASA\` to \`ocena\` | ${num(shift.contributionBefore, 1)} | ${num(shift.contributionAfter, 1)} |`
     );
     for (const row of shift.distribution) {
       lines.push(`| careers: ${row.title} | ${row.before} | ${row.after} |`);
@@ -743,12 +742,12 @@ const renderReport = (summary: {
     lines.push("## Wage burden of the WOLNY (free agent) card");
     lines.push("");
     lines.push(
-      "| policy | signings | median unit share | overpayment / fee | within the 0,40–0,60 band |"
+      "| policy | signings | median unit share | overpayment / fee | within the 0.40–0.60 band |"
     );
     lines.push("| --- | ---: | ---: | ---: | --- |");
     for (const row of summary.metrics.freeAgents) {
       lines.push(
-        `| ${row.policyName} | ${row.signings} | ${pl(row.medianUnitShare, 4)} | ${pl(row.achievedRatio, 4)} | ${row.withinBand ? "yes" : "**no**"} |`
+        `| ${row.policyName} | ${row.signings} | ${num(row.medianUnitShare, 4)} | ${num(row.achievedRatio, 4)} | ${row.withinBand ? "yes" : "**no**"} |`
       );
     }
     lines.push("");
@@ -763,7 +762,7 @@ const renderReport = (summary: {
     lines.push("| --- | ---: | ---: | ---: | ---: | ---: |");
     for (const row of summary.metrics.legacy) {
       lines.push(
-        `| \`${row.quantity}\` | ${pl(row.historicalProduct, 4)} | ${pl(row.newMedian, 4)} | ${pl(row.multiplier, 4)} | ${pl(row.rebuiltProduct, 4)} | ${pl(row.relativeError * 100, 2)}% |`
+        `| \`${row.quantity}\` | ${num(row.historicalProduct, 4)} | ${num(row.newMedian, 4)} | ${num(row.multiplier, 4)} | ${num(row.rebuiltProduct, 4)} | ${num(row.relativeError * 100, 2)}% |`
       );
     }
     lines.push("");

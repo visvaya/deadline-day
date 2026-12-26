@@ -16,7 +16,6 @@ import { clubIdForShortName } from "../src/data/clubs";
 import { ENGINE_REVISION } from "../src/logic/engine-version";
 import { openingBudgetComponentsForClub } from "../src/logic/opening-budget";
 import { representativeUsefulPurchaseCost } from "../src/logic/opening-budget-model";
-import { pl } from "../src/logic/format";
 import { ACTIVE_CLUBS } from "./balance-cli";
 import { parseFlags } from "./cli-args";
 import {
@@ -115,6 +114,8 @@ never \`passed\`.
 
 Exit codes: 0 measurement done, 1 input error or incomplete measurement under
 --require-feasible, 2 a gate not met under --require-feasible.`;
+
+const num = (value: number, digits = 2): string => value.toFixed(digits);
 
 const sha256Of = (path: string): string =>
   createHash("sha256").update(readFileSync(path)).digest("hex");
@@ -329,12 +330,12 @@ const buildSummary = (input: {
     {
       name: "money scale",
       status: scale.withinTolerance ? "passed" : "failed",
-      detail: `median of the club median balances ${pl(scale.balanceMedianOfClubMedians, 4)} million, tolerance ±${pl(MONEY_SCALE_TOLERANCE)}`,
+      detail: `median of the club median balances ${num(scale.balanceMedianOfClubMedians, 4)} million, tolerance ±${num(MONEY_SCALE_TOLERANCE)}`,
     },
     {
       name: "cash drift",
       status: drift.every((row) => row.withinTolerance) ? "passed" : "failed",
-      detail: `${drift.filter((row) => row.withinTolerance).length}/${drift.length} clubs within ${pl(CASH_DRIFT_TOLERANCE)} million of sum(forecast × ${pl(BOARD_REINVESTMENT_RATE)})`,
+      detail: `${drift.filter((row) => row.withinTolerance).length}/${drift.length} clubs within ${num(CASH_DRIFT_TOLERANCE)} million of sum(forecast × ${num(BOARD_REINVESTMENT_RATE)})`,
     },
     {
       name: "playability",
@@ -349,7 +350,7 @@ const buildSummary = (input: {
     {
       name: "cash units",
       status: verdictUnit.withinTolerance && legacyUnitCash.withinTolerance ? "passed" : "failed",
-      detail: `VERDICT_KASA error ${pl(verdictUnit.relativeError * 100, 2)}%, LEGACY_KASA error ${pl(legacyUnitCash.relativeError * 100, 2)}%, tolerance ±${pl(LEGACY_TOLERANCE * 100)}%`,
+      detail: `VERDICT_KASA error ${num(verdictUnit.relativeError * 100, 2)}%, LEGACY_KASA error ${num(legacyUnitCash.relativeError * 100, 2)}%, tolerance ±${num(LEGACY_TOLERANCE * 100)}%`,
     },
     {
       name: "RNG attribution",
@@ -488,7 +489,7 @@ const renderMarkdown = (summary: Summary): string => {
   const affordable = new Map(summary.playability.map((row) => [row.clubShortName, row.affordable]));
   for (const row of summary.budgets) {
     lines.push(
-      `| ${row.clubShortName} | ${pl(row.budget, 3)} | ${pl(row.cost, 3)} | ${affordable.get(row.clubShortName) ? "yes" : "NO"} |`
+      `| ${row.clubShortName} | ${num(row.budget, 3)} | ${num(row.cost, 3)} | ${affordable.get(row.clubShortName) ? "yes" : "NO"} |`
     );
   }
   lines.push("");
@@ -504,7 +505,7 @@ const renderMarkdown = (summary: Summary): string => {
   const yesNo = (value: boolean | null): string => (value === null ? "–" : value ? "yes" : "no");
   for (const row of summary.backedClubs) {
     lines.push(
-      `| ${row.clubShortName} | ${row.budget === null ? "–" : pl(row.budget, 3)} | ${yesNo(row.hasBackerFloor)} | ${yesNo(row.backerFloorBinds)} | ${yesNo(row.absoluteFloorBinds)} |`
+      `| ${row.clubShortName} | ${row.budget === null ? "–" : num(row.budget, 3)} | ${yesNo(row.hasBackerFloor)} | ${yesNo(row.backerFloorBinds)} | ${yesNo(row.absoluteFloorBinds)} |`
     );
   }
   lines.push("");
@@ -515,7 +516,7 @@ const renderMarkdown = (summary: Summary): string => {
   lines.push("| --- | ---: | ---: | ---: |");
   for (const row of summary.europeanStarters) {
     lines.push(
-      `| ${row.clubShortName} | ${row.budget === null ? "–" : pl(row.budget, 3)} | ${row.medianSeasonBalance === null ? "–" : pl(row.medianSeasonBalance, 3)} | ${row.medianBudgetChange === null ? "–" : pl(row.medianBudgetChange, 3)} |`
+      `| ${row.clubShortName} | ${row.budget === null ? "–" : num(row.budget, 3)} | ${row.medianSeasonBalance === null ? "–" : num(row.medianSeasonBalance, 3)} | ${row.medianBudgetChange === null ? "–" : num(row.medianBudgetChange, 3)} |`
     );
   }
   lines.push("");
@@ -531,10 +532,10 @@ const renderMarkdown = (summary: Summary): string => {
   );
   lines.push("| --- | ---: | ---: | ---: | ---: | ---: |");
   lines.push(
-    `| cash (\`kasa\`) at the verdict | ${summary.cashUnits.pooledMedianCashAtHandover} | ${summary.cashUnits.verdictKasaCandidate} | ${summary.constants.VERDICT_KASA} | ${summary.cashUnits.verdictUnit.rebuiltProduct} | ${pl(summary.cashUnits.verdictUnit.relativeError * 100, 2)}% |`
+    `| cash (\`kasa\`) at the verdict | ${summary.cashUnits.pooledMedianCashAtHandover} | ${summary.cashUnits.verdictKasaCandidate} | ${summary.constants.VERDICT_KASA} | ${summary.cashUnits.verdictUnit.rebuiltProduct} | ${num(summary.cashUnits.verdictUnit.relativeError * 100, 2)}% |`
   );
   lines.push(
-    `| cash after the epilogue | ${summary.cashUnits.pooledMedianFinalCash} | ${summary.cashUnits.legacyKasaCandidate} | ${summary.constants.LEGACY_KASA} | ${summary.cashUnits.legacyUnit.rebuiltProduct} | ${pl(summary.cashUnits.legacyUnit.relativeError * 100, 2)}% |`
+    `| cash after the epilogue | ${summary.cashUnits.pooledMedianFinalCash} | ${summary.cashUnits.legacyKasaCandidate} | ${summary.constants.LEGACY_KASA} | ${summary.cashUnits.legacyUnit.rebuiltProduct} | ${num(summary.cashUnits.legacyUnit.relativeError * 100, 2)}% |`
   );
   lines.push("");
 
@@ -544,7 +545,7 @@ const renderMarkdown = (summary: Summary): string => {
     );
   } else {
     lines.push(
-      `Shift of \`wartoscKadryMoj\` (value of the squad players signed by the user; reported, not a gate): new median ${summary.squadValue.pooledMedian}, product ${summary.squadValue.rebuiltProduct} against the historical ${summary.squadValue.historicalProduct}, that is ${pl(summary.squadValue.relativeShift * 100, 2)}%. \`LEGACY_WARTOSC_KADRY\` stays bit-identical.`
+      `Shift of \`wartoscKadryMoj\` (value of the squad players signed by the user; reported, not a gate): new median ${summary.squadValue.pooledMedian}, product ${summary.squadValue.rebuiltProduct} against the historical ${summary.squadValue.historicalProduct}, that is ${num(summary.squadValue.relativeShift * 100, 2)}%. \`LEGACY_WARTOSC_KADRY\` stays bit-identical.`
     );
   }
   lines.push("");
@@ -555,7 +556,7 @@ const renderMarkdown = (summary: Summary): string => {
   lines.push("| --- | ---: | ---: | --- |");
   for (const row of summary.cashDrift) {
     lines.push(
-      `| ${row.clubShortName} | ${row.careers} | ${pl(row.medianResidual, 3)} | ${row.withinTolerance ? "yes" : "NO"} |`
+      `| ${row.clubShortName} | ${row.careers} | ${num(row.medianResidual, 3)} | ${row.withinTolerance ? "yes" : "NO"} |`
     );
   }
   lines.push("");

@@ -199,6 +199,7 @@ describe("partial mode", () => {
     ]) {
       expect(md).toContain(name);
     }
+    expect(md).not.toMatch(/[0-9],[0-9]/);
     expect(md).toContain("not measured");
     expect(md).toContain("Clubs with a backer tier");
     expect(md).toContain("Starting European entrants");

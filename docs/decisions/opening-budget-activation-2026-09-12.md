@@ -7,11 +7,11 @@ Nothing here is simulated again: every number comes from a saved file or from a 
 
 | gate | result | details |
 | --- | --- | --- |
-| money scale | yes | median of the club median balances -0,0200 million, tolerance ±0,25 |
-| cash drift | yes | 18/18 clubs within 0,50 million of sum(forecast × 0,30) |
+| money scale | yes | median of the club median balances -0.0200 million, tolerance ±0.25 |
+| cash drift | yes | 18/18 clubs within 0.50 million of sum(forecast × 0.30) |
 | playability | yes | 18/18 clubs can afford a representative upgrade with the first year of wage |
 | floor | yes | MIN_INITIAL_BUDGET binds at 5 clubs, expected 5 (Śląsk, Piast, Radomiak, Motor, Wisła K.) |
-| cash units | yes | VERDICT_KASA error 0,00%, LEGACY_KASA error 0,00%, tolerance ±5,00% |
+| cash units | yes | VERDICT_KASA error 0.00%, LEGACY_KASA error 0.00%, tolerance ±5.00% |
 | RNG attribution | yes | 17668 identical, 332 attributed to the verdict class, 0 unattributed |
 
 ## Deployed values
@@ -30,24 +30,24 @@ Nothing here is simulated again: every number comes from a saved file or from a 
 
 | club | budget | upgrade cost | affordable |
 | --- | ---: | ---: | --- |
-| Legia | 1,870 | 1,533 | yes |
-| Lech | 1,750 | 1,748 | yes |
-| Widzew | 1,530 | 1,533 | yes |
-| Wieczysta | 1,380 | 0,399 | yes |
-| Cracovia | 1,340 | 1,343 | yes |
-| Górnik | 1,180 | 1,176 | yes |
-| Raków | 1,030 | 1,029 | yes |
-| Wisła P. | 0,900 | 0,899 | yes |
-| Pogoń | 0,880 | 0,785 | yes |
-| Jagiellonia | 0,790 | 0,785 | yes |
-| Korona | 0,790 | 0,785 | yes |
-| Zagłębie | 0,790 | 0,785 | yes |
-| GKS | 0,790 | 0,785 | yes |
-| Śląsk | 0,750 | 0,349 | yes |
-| Piast | 0,750 | 0,399 | yes |
-| Radomiak | 0,750 | 0,305 | yes |
-| Motor | 0,750 | 0,599 | yes |
-| Wisła K. | 0,750 | 0,399 | yes |
+| Legia | 1.870 | 1.533 | yes |
+| Lech | 1.750 | 1.748 | yes |
+| Widzew | 1.530 | 1.533 | yes |
+| Wieczysta | 1.380 | 0.399 | yes |
+| Cracovia | 1.340 | 1.343 | yes |
+| Górnik | 1.180 | 1.176 | yes |
+| Raków | 1.030 | 1.029 | yes |
+| Wisła P. | 0.900 | 0.899 | yes |
+| Pogoń | 0.880 | 0.785 | yes |
+| Jagiellonia | 0.790 | 0.785 | yes |
+| Korona | 0.790 | 0.785 | yes |
+| Zagłębie | 0.790 | 0.785 | yes |
+| GKS | 0.790 | 0.785 | yes |
+| Śląsk | 0.750 | 0.349 | yes |
+| Piast | 0.750 | 0.399 | yes |
+| Radomiak | 0.750 | 0.305 | yes |
+| Motor | 0.750 | 0.599 | yes |
+| Wisła K. | 0.750 | 0.399 | yes |
 
 The `MIN_INITIAL_BUDGET` floor binds at 5 clubs: Śląsk, Piast, Radomiak, Motor, Wisła K..
 
@@ -55,20 +55,20 @@ The `MIN_INITIAL_BUDGET` floor binds at 5 clubs: Śląsk, Piast, Radomiak, Motor
 
 | club | budget | has a backer floor | backing binds | absolute floor binds |
 | --- | ---: | --- | --- | --- |
-| Widzew | 1,530 | yes | no | no |
-| Wieczysta | 1,380 | yes | yes | no |
-| Korona | 0,790 | yes | no | no |
-| Motor | 0,750 | no | no | yes |
+| Widzew | 1.530 | yes | no | no |
+| Wieczysta | 1.380 | yes | yes | no |
+| Korona | 0.790 | yes | no | no |
+| Motor | 0.750 | no | no | yes |
 
 ## Starting European entrants
 
 | club | budget | median season balance | median budget change |
 | --- | ---: | ---: | ---: |
-| Lech | 1,750 | 2,438 | 0,731 |
-| Górnik | 1,180 | -0,483 | -0,145 |
-| Jagiellonia | 0,790 | 0,634 | 0,190 |
-| Raków | 1,030 | 0,626 | 0,188 |
-| GKS | 0,790 | -0,946 | -0,284 |
+| Lech | 1.750 | 2.438 | 0.731 |
+| Górnik | 1.180 | -0.483 | -0.145 |
+| Jagiellonia | 0.790 | 0.634 | 0.190 |
+| Raków | 1.030 | 0.626 | 0.188 |
+| GKS | 0.790 | -0.946 | -0.284 |
 
 ## Cash units
 
@@ -76,33 +76,33 @@ Historical product read from the baseline: **16.55**.
 
 | quantity | new median | multiplier candidate | entered constant | product | error |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| cash (`kasa`) at the verdict | 0.87 | 19.022988505747126 | 19.022988505747126 | 16.55 | 0,00% |
-| cash after the epilogue | 0.92 | 17.98913043478261 | 17.98913043478261 | 16.55 | 0,00% |
+| cash (`kasa`) at the verdict | 0.87 | 19.022988505747126 | 19.022988505747126 | 16.55 | 0.00% |
+| cash after the epilogue | 0.92 | 17.98913043478261 | 17.98913043478261 | 16.55 | 0.00% |
 
-Shift of `wartoscKadryMoj` (value of the squad players signed by the user; reported, not a gate): new median 1.352815704587367, product 4.319494983831753 against the historical 3.9864753148485743, that is 8,35%. `LEGACY_WARTOSC_KADRY` stays bit-identical.
+Shift of `wartoscKadryMoj` (value of the squad players signed by the user; reported, not a gate): new median 1.352815704587367, product 4.319494983831753 against the historical 3.9864753148485743, that is 8.35%. `LEGACY_WARTOSC_KADRY` stays bit-identical.
 
 ## Cash drift
 
 | club | careers | median residual | within limit |
 | --- | ---: | ---: | --- |
-| Cracovia | 1000 | -0,043 | yes |
-| GKS | 1000 | -0,009 | yes |
-| Górnik | 1000 | -0,063 | yes |
-| Jagiellonia | 1000 | -0,033 | yes |
-| Korona | 1000 | -0,019 | yes |
-| Lech | 1000 | -0,063 | yes |
-| Legia | 1000 | -0,067 | yes |
-| Motor | 1000 | -0,014 | yes |
-| Piast | 1000 | 0,013 | yes |
-| Pogoń | 1000 | -0,045 | yes |
-| Radomiak | 1000 | 0,015 | yes |
-| Raków | 1000 | -0,075 | yes |
-| Śląsk | 1000 | 0,017 | yes |
-| Widzew | 1000 | -0,074 | yes |
-| Wieczysta | 1000 | 0,012 | yes |
-| Wisła K. | 1000 | 0,005 | yes |
-| Wisła P. | 1000 | -0,003 | yes |
-| Zagłębie | 1000 | 0,005 | yes |
+| Cracovia | 1000 | -0.043 | yes |
+| GKS | 1000 | -0.009 | yes |
+| Górnik | 1000 | -0.063 | yes |
+| Jagiellonia | 1000 | -0.033 | yes |
+| Korona | 1000 | -0.019 | yes |
+| Lech | 1000 | -0.063 | yes |
+| Legia | 1000 | -0.067 | yes |
+| Motor | 1000 | -0.014 | yes |
+| Piast | 1000 | 0.013 | yes |
+| Pogoń | 1000 | -0.045 | yes |
+| Radomiak | 1000 | 0.015 | yes |
+| Raków | 1000 | -0.075 | yes |
+| Śląsk | 1000 | 0.017 | yes |
+| Widzew | 1000 | -0.074 | yes |
+| Wieczysta | 1000 | 0.012 | yes |
+| Wisła K. | 1000 | 0.005 | yes |
+| Wisła P. | 1000 | -0.003 | yes |
+| Zagłębie | 1000 | 0.005 | yes |
 
 ## RNG attribution
 

@@ -14,7 +14,7 @@ every number comes from a saved dump listed below.
 
 | gate | result | details |
 | --- | --- | --- |
-| money scale | OK | median of the club median balances -0.020 million (tolerance 0,25); implied D 15488096 |
+| money scale | OK | median of the club median balances -0.020 million (tolerance 0.25); implied D 15488096 |
 | cash drift | OK | Legia -0.230; Wieczysta 0.040; Wisła K. 0.020; Zagłębie 0.000 |
 | rng attribution | OK | 12922/18000 identical; 4810 from the season 1 cup, 268 from the verdict branch; 0 unexplained, 0 missing, 0 tenure changes without a cup |
 | free agent overpay | OK | alwaysHaggle 0.499; alwaysTake 0.500; mixed 0.488 |
@@ -58,82 +58,82 @@ every number comes from a saved dump listed below.
 
 ## Money scale
 
-Median of the club median annual balances without transfers and cups: **-0,02 million €**.
+Median of the club median annual balances without transfers and cups: **-0.02 million €**.
 The same median converted to PLN: 17036905; implied `D` = 15488096.
 
 ## Cash drift after five seasons
 
-| club | careers | median residual | within tolerance 0,50 |
+| club | careers | median residual | within tolerance 0.50 |
 | --- | ---: | ---: | --- |
-| Cracovia | 1000 | -0,15 | yes |
-| GKS | 1000 | -0,04 | yes |
-| Górnik | 1000 | -0,22 | yes |
-| Jagiellonia | 1000 | -0,11 | yes |
-| Korona | 1000 | -0,07 | yes |
-| Lech | 1000 | -0,22 | yes |
-| Legia | 1000 | -0,23 | yes |
-| Motor | 1000 | -0,05 | yes |
-| Piast | 1000 | 0,04 | yes |
-| Pogoń | 1000 | -0,15 | yes |
-| Radomiak | 1000 | 0,04 | yes |
-| Raków | 1000 | -0,26 | yes |
-| Śląsk | 1000 | 0,04 | yes |
-| Widzew | 1000 | -0,25 | yes |
-| Wieczysta | 1000 | 0,04 | yes |
-| Wisła K. | 1000 | 0,02 | yes |
-| Wisła P. | 1000 | -0,02 | yes |
-| Zagłębie | 1000 | 0,00 | yes |
+| Cracovia | 1000 | -0.15 | yes |
+| GKS | 1000 | -0.04 | yes |
+| Górnik | 1000 | -0.22 | yes |
+| Jagiellonia | 1000 | -0.11 | yes |
+| Korona | 1000 | -0.07 | yes |
+| Lech | 1000 | -0.22 | yes |
+| Legia | 1000 | -0.23 | yes |
+| Motor | 1000 | -0.05 | yes |
+| Piast | 1000 | 0.04 | yes |
+| Pogoń | 1000 | -0.15 | yes |
+| Radomiak | 1000 | 0.04 | yes |
+| Raków | 1000 | -0.26 | yes |
+| Śląsk | 1000 | 0.04 | yes |
+| Widzew | 1000 | -0.25 | yes |
+| Wieczysta | 1000 | 0.04 | yes |
+| Wisła K. | 1000 | 0.02 | yes |
+| Wisła P. | 1000 | -0.02 | yes |
+| Zagłębie | 1000 | 0.00 | yes |
 
 ## Share of the prize ladder in season revenue
 
 | club | recurring revenue | share as champion | share as 18th | median balance |
 | --- | ---: | ---: | ---: | ---: |
-| Legia | 9,34 | 3,8% | 0,2% | 6,01 |
-| Lech | 6,50 | 5,4% | 0,3% | 2,44 |
-| Pogoń | 4,40 | 7,7% | 0,5% | 1,59 |
-| Raków | 3,87 | 8,7% | 0,5% | 0,63 |
-| Widzew | 3,49 | 9,5% | 0,6% | 0,11 |
-| Jagiellonia | 3,35 | 9,9% | 0,6% | 0,63 |
-| Cracovia | 2,86 | 11,4% | 0,7% | -0,22 |
-| Zagłębie | 2,83 | 11,5% | 0,7% | 0,21 |
-| Wisła K. | 2,83 | 11,5% | 0,7% | 0,36 |
-| Górnik | 2,64 | 12,2% | 0,8% | -0,48 |
-| Śląsk | 2,41 | 13,2% | 0,8% | 0,14 |
-| Motor | 2,40 | 13,3% | 0,8% | -0,15 |
-| Piast | 2,01 | 15,5% | 1,0% | -0,25 |
-| GKS | 1,70 | 17,8% | 1,2% | -0,95 |
-| Korona | 1,57 | 19,0% | 1,3% | -1,10 |
-| Radomiak | 1,39 | 20,9% | 1,4% | -0,81 |
-| Wieczysta | 1,14 | 24,4% | 1,8% | -1,18 |
-| Wisła P. | 0,94 | 28,1% | 2,1% | -1,73 |
+| Legia | 9.34 | 3.8% | 0.2% | 6.01 |
+| Lech | 6.50 | 5.4% | 0.3% | 2.44 |
+| Pogoń | 4.40 | 7.7% | 0.5% | 1.59 |
+| Raków | 3.87 | 8.7% | 0.5% | 0.63 |
+| Widzew | 3.49 | 9.5% | 0.6% | 0.11 |
+| Jagiellonia | 3.35 | 9.9% | 0.6% | 0.63 |
+| Cracovia | 2.86 | 11.4% | 0.7% | -0.22 |
+| Zagłębie | 2.83 | 11.5% | 0.7% | 0.21 |
+| Wisła K. | 2.83 | 11.5% | 0.7% | 0.36 |
+| Górnik | 2.64 | 12.2% | 0.8% | -0.48 |
+| Śląsk | 2.41 | 13.2% | 0.8% | 0.14 |
+| Motor | 2.40 | 13.3% | 0.8% | -0.15 |
+| Piast | 2.01 | 15.5% | 1.0% | -0.25 |
+| GKS | 1.70 | 17.8% | 1.2% | -0.95 |
+| Korona | 1.57 | 19.0% | 1.3% | -1.10 |
+| Radomiak | 1.39 | 20.9% | 1.4% | -0.81 |
+| Wieczysta | 1.14 | 24.4% | 1.8% | -1.18 |
+| Wisła P. | 0.94 | 28.1% | 2.1% | -1.73 |
 
 ## Career length
 
 Careers: 18000. Median seasons played: 5, lower quartile 2.
-Share of careers cut short by relegation: 39,7%.
+Share of careers cut short by relegation: 39.7%.
 
 ## Starting budgets and playability
 
 | club | budget | median KUPNO (purchase) card with wage | affordable |
 | --- | ---: | ---: | --- |
-| Raków | 0,75 | 0,58 | yes |
-| Jagiellonia | 0,75 | 0,58 | yes |
-| Górnik | 0,75 | 0,58 | yes |
-| Cracovia | 0,75 | 0,58 | yes |
-| Widzew | 0,75 | 0,58 | yes |
-| Śląsk | 0,75 | 0,58 | yes |
-| Piast | 0,75 | 0,58 | yes |
-| Radomiak | 0,75 | 0,58 | yes |
-| Korona | 0,75 | 0,58 | yes |
-| Motor | 0,75 | 0,58 | yes |
-| Zagłębie | 0,75 | 0,58 | yes |
-| Wisła K. | 0,75 | 0,58 | yes |
-| Wieczysta | 0,75 | 0,58 | yes |
-| GKS | 0,75 | 0,58 | yes |
-| Wisła P. | 0,75 | 0,58 | yes |
-| Pogoń | 0,79 | 0,58 | yes |
-| Lech | 1,17 | 0,58 | yes |
-| Legia | 1,68 | 0,58 | yes |
+| Raków | 0.75 | 0.58 | yes |
+| Jagiellonia | 0.75 | 0.58 | yes |
+| Górnik | 0.75 | 0.58 | yes |
+| Cracovia | 0.75 | 0.58 | yes |
+| Widzew | 0.75 | 0.58 | yes |
+| Śląsk | 0.75 | 0.58 | yes |
+| Piast | 0.75 | 0.58 | yes |
+| Radomiak | 0.75 | 0.58 | yes |
+| Korona | 0.75 | 0.58 | yes |
+| Motor | 0.75 | 0.58 | yes |
+| Zagłębie | 0.75 | 0.58 | yes |
+| Wisła K. | 0.75 | 0.58 | yes |
+| Wieczysta | 0.75 | 0.58 | yes |
+| GKS | 0.75 | 0.58 | yes |
+| Wisła P. | 0.75 | 0.58 | yes |
+| Pogoń | 0.79 | 0.58 | yes |
+| Lech | 1.17 | 0.58 | yes |
+| Legia | 1.68 | 0.58 | yes |
 
 ## Reach of the `KUPNO` band – an observation without a threshold
 
@@ -145,24 +145,24 @@ and a pinned position profile. **No threshold** – where the top of the band sh
 
 | club | budget | highest OVR (fee only) | highest OVR (with annual wage) |
 | --- | ---: | ---: | ---: |
-| Raków | 0,75 | 68 | 67 |
-| Jagiellonia | 0,75 | 68 | 67 |
-| Górnik | 0,75 | 68 | 67 |
-| Cracovia | 0,75 | 68 | 67 |
-| Widzew | 0,75 | 68 | 67 |
-| Śląsk | 0,75 | 68 | 67 |
-| Piast | 0,75 | 68 | 67 |
-| Radomiak | 0,75 | 68 | 67 |
-| Korona | 0,75 | 68 | 67 |
-| Motor | 0,75 | 68 | 67 |
-| Zagłębie | 0,75 | 68 | 67 |
-| Wisła K. | 0,75 | 68 | 67 |
-| Wieczysta | 0,75 | 68 | 67 |
-| GKS | 0,75 | 68 | 67 |
-| Wisła P. | 0,75 | 68 | 67 |
-| Pogoń | 0,79 | 69 | 68 |
-| Lech | 1,17 | 72 | 70 |
-| Legia | 1,68 | 74 | 73 |
+| Raków | 0.75 | 68 | 67 |
+| Jagiellonia | 0.75 | 68 | 67 |
+| Górnik | 0.75 | 68 | 67 |
+| Cracovia | 0.75 | 68 | 67 |
+| Widzew | 0.75 | 68 | 67 |
+| Śląsk | 0.75 | 68 | 67 |
+| Piast | 0.75 | 68 | 67 |
+| Radomiak | 0.75 | 68 | 67 |
+| Korona | 0.75 | 68 | 67 |
+| Motor | 0.75 | 68 | 67 |
+| Zagłębie | 0.75 | 68 | 67 |
+| Wisła K. | 0.75 | 68 | 67 |
+| Wieczysta | 0.75 | 68 | 67 |
+| GKS | 0.75 | 68 | 67 |
+| Wisła P. | 0.75 | 68 | 67 |
+| Pogoń | 0.79 | 69 | 68 |
+| Lech | 1.17 | 72 | 70 |
+| Legia | 1.68 | 74 | 73 |
 
 Clubs that reach **no** OVR in the band: **0** of 18.
 
@@ -175,24 +175,24 @@ correct. The number below is a baseline: when the cap is gone, the same measurem
 
 | club | budget | OVRs in the band cut by the cap | deepest cut |
 | --- | ---: | ---: | ---: |
-| Raków | 0,75 | 8 / 12 | 63,7% |
-| Jagiellonia | 0,75 | 8 / 12 | 63,7% |
-| Górnik | 0,75 | 8 / 12 | 63,7% |
-| Cracovia | 0,75 | 8 / 12 | 63,7% |
-| Widzew | 0,75 | 8 / 12 | 63,7% |
-| Śląsk | 0,75 | 8 / 12 | 63,7% |
-| Piast | 0,75 | 8 / 12 | 63,7% |
-| Radomiak | 0,75 | 8 / 12 | 63,7% |
-| Korona | 0,75 | 8 / 12 | 63,7% |
-| Motor | 0,75 | 8 / 12 | 63,7% |
-| Zagłębie | 0,75 | 8 / 12 | 63,7% |
-| Wisła K. | 0,75 | 8 / 12 | 63,7% |
-| Wieczysta | 0,75 | 8 / 12 | 63,7% |
-| GKS | 0,75 | 8 / 12 | 63,7% |
-| Wisła P. | 0,75 | 8 / 12 | 63,7% |
-| Pogoń | 0,79 | 8 / 12 | 61,6% |
-| Lech | 1,17 | 5 / 12 | 43,4% |
-| Legia | 1,68 | 2 / 12 | 18,6% |
+| Raków | 0.75 | 8 / 12 | 63.7% |
+| Jagiellonia | 0.75 | 8 / 12 | 63.7% |
+| Górnik | 0.75 | 8 / 12 | 63.7% |
+| Cracovia | 0.75 | 8 / 12 | 63.7% |
+| Widzew | 0.75 | 8 / 12 | 63.7% |
+| Śląsk | 0.75 | 8 / 12 | 63.7% |
+| Piast | 0.75 | 8 / 12 | 63.7% |
+| Radomiak | 0.75 | 8 / 12 | 63.7% |
+| Korona | 0.75 | 8 / 12 | 63.7% |
+| Motor | 0.75 | 8 / 12 | 63.7% |
+| Zagłębie | 0.75 | 8 / 12 | 63.7% |
+| Wisła K. | 0.75 | 8 / 12 | 63.7% |
+| Wieczysta | 0.75 | 8 / 12 | 63.7% |
+| GKS | 0.75 | 8 / 12 | 63.7% |
+| Wisła P. | 0.75 | 8 / 12 | 63.7% |
+| Pogoń | 0.79 | 8 / 12 | 61.6% |
+| Lech | 1.17 | 5 / 12 | 43.4% |
+| Legia | 1.68 | 2 / 12 | 18.6% |
 
 ## `VERDICT_KASA` – a measurement and the later unit decision
 
@@ -204,8 +204,8 @@ that turns this into a decision to be made, not an oversight.
 
 | quantity | before | after |
 | --- | ---: | ---: |
-| median final cash | 3,31 | 0,84 |
-| contribution of `kasa × VERDICT_KASA` to `ocena` | 16,6 | 4,2 |
+| median final cash | 3.31 | 0.84 |
+| contribution of `kasa × VERDICT_KASA` to `ocena` | 16.6 | 4.2 |
 | careers: ROZWIĄZANIE KONTRAKTU | 8656 | 8704 |
 | careers: BRANCH WITH A DRAW | 9344 | 9296 |
 
@@ -222,24 +222,24 @@ but not those three from each other. The number above is therefore a **floor** o
 exact value – a career that moved from the second branch to the third is invisible here.
 
 **Decision closed 2026-09-11:** `VERDICT_KASA` is a unit of cash. The budget and reinvestment correction
-converts it in its atomic commit by the historical product `16,55`, before the joint calibration
+converts it in its atomic commit by the historical product `16.55`, before the joint calibration
 touches `handicapKadencja` (tenure handicap) or `PROGI_WERDYKTU`. This report remains the proof of why leaving it out
 was not neutral, but it is no longer the place of an open question.
 
 ## Wage burden of the WOLNY (free agent) card
 
-| policy | signings | median unit share | overpayment / fee | within the 0,40–0,60 band |
+| policy | signings | median unit share | overpayment / fee | within the 0.40–0.60 band |
 | --- | ---: | ---: | ---: | --- |
-| alwaysHaggle | 30338 | 0,5334 | 0,4987 | yes |
-| alwaysTake | 46812 | 0,5348 | 0,5000 | yes |
-| mixed | 24051 | 0,5221 | 0,4881 | yes |
+| alwaysHaggle | 30338 | 0.5334 | 0.4987 | yes |
+| alwaysTake | 46812 | 0.5348 | 0.5000 | yes |
+| mixed | 24051 | 0.5221 | 0.4881 | yes |
 
 ## Legacy unit
 
 | quantity | historical product | new median | multiplier | rebuilt product | error |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `kasa` | 16,5500 | 0,8400 | 19,7024 | 16,5500 | 0,00% |
-| `wartoscKadryMoj` | 3,9865 | 1,2485 | 3,1930 | 3,9865 | 0,00% |
+| `kasa` | 16.5500 | 0.8400 | 19.7024 | 16.5500 | 0.00% |
+| `wartoscKadryMoj` | 3.9865 | 1.2485 | 3.1930 | 3.9865 | 0.00% |
 
 `kasa` = cash; `wartoscKadryMoj` = value of the squad players signed by the user.
 
