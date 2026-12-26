@@ -33,7 +33,7 @@ const main = (): void => {
   process.stdout.write(`${ascii}\n`);
   if (cli.md) {
     writeFileSync(cli.md, `${renderComparison(cells, "markdown")}\n`, "utf8");
-    process.stdout.write(`\nZapisano raport: ${cli.md}\n`);
+    process.stdout.write(`\nReport written to: ${cli.md}\n`);
   }
 };
 

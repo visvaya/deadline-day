@@ -51,7 +51,7 @@ const main = async (): Promise<void> => {
       `  clubs: [\n${rows}\n  ] as readonly TeamRating[],\n} as const;\n`,
     "utf8"
   );
-  console.log(`Zapisano ${OUTPUT.pathname}`);
+  console.log(`Written ${OUTPUT.pathname}`);
 };
 
 main().catch((error: unknown) => {

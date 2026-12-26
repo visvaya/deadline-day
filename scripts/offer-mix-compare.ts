@@ -34,7 +34,7 @@ const main = (): void => {
   process.stdout.write(`${report}\n`);
   if (cli.md) {
     writeFileSync(cli.md, `${report}\n`, "utf8");
-    process.stdout.write(`\nZapisano raport: ${cli.md}\n`);
+    process.stdout.write(`\nReport written to: ${cli.md}\n`);
   }
 };
 
