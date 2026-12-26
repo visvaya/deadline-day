@@ -83,10 +83,10 @@ describe("paired balance comparison", () => {
 
     // The core holds 0.5 +/- 0.5 as a fraction; the report must convert both
     // halves, never just one of them.
-    expect(rendered).toContain("+50,00 p.p.");
-    expect(rendered).toContain("± 50,00 p.p.");
+    expect(rendered).toContain("+50.00 p.p.");
+    expect(rendered).toContain("± 50.00 p.p.");
     // Legacy is not a rate: +10 points stays +10, and must never become +1000.
-    expect(rendered).toContain("+10,00");
+    expect(rendered).toContain("+10.00");
     expect(rendered).not.toContain("+1000");
   });
 });

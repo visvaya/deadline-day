@@ -31,11 +31,11 @@ const parseSalesSummaryCli = (argv: string[]): Cli => {
   return cli;
 };
 
-const pl = (value: number, digits = 2): string => value.toFixed(digits).replace(".", ",");
-const pct = (value: number): string => `${pl(value * 100, 1)}%`;
-const money = (value: number | null): string => (value === null ? "–" : `${pl(value)} mln`);
+const fixed = (value: number, digits = 2): string => value.toFixed(digits);
+const pct = (value: number): string => `${fixed(value * 100, 1)}%`;
+const money = (value: number | null): string => (value === null ? "–" : `${fixed(value)} mln`);
 const diff = (before: number | null, after: number | null): string =>
-  before === null || after === null ? "–" : pl(after - before);
+  before === null || after === null ? "–" : fixed(after - before);
 
 const cellKey = (row: SalesSummaryRow): string => `${row.clubId}|${row.policyName}`;
 
@@ -71,28 +71,28 @@ export const renderSalesSummary = (
   const table = renderTable(
     [
       "clubId",
-      "polityka",
-      "zagranica ofert (przed)",
-      "zagranica ofert (po)",
-      "zagranica transakcji (przed)",
-      "zagranica transakcji (po)",
-      "mediana ceny oferty (przed)",
-      "mediana ceny oferty (po)",
-      "Δ mediana ceny oferty",
-      "mediana zrealizowanej kwoty (przed)",
-      "mediana zrealizowanej kwoty (po)",
-      "Δ mediana zrealizowanej kwoty",
+      "policy",
+      "foreign share of offers (before)",
+      "foreign share of offers (after)",
+      "foreign share of deals (before)",
+      "foreign share of deals (after)",
+      "median offer price (before)",
+      "median offer price (after)",
+      "Δ median offer price",
+      "median realised fee (before)",
+      "median realised fee (after)",
+      "Δ median realised fee",
     ],
     rows,
     format
   );
 
   return [
-    "# Podsumowanie obserwatora sprzedaży: przed / po",
+    "# Sales observer summary: before / after",
     "",
     table,
     "",
-    "Mediany zrealizowanych kwot są liczone na próbach wyselekcjonowanych przez politykę i odrzucenia; nie porównuje się pojedynczych kart po indeksie.",
+    "Median realised fees are computed on samples selected by the policy and by rejections; single cards are not compared by index.",
   ].join("\n");
 };
 
@@ -106,7 +106,7 @@ const main = (): void => {
 
   if (cli.md) {
     writeFileSync(cli.md, `${renderSalesSummary(before, after, "markdown")}\n`, "utf8");
-    process.stdout.write(`\nZapisano raport: ${cli.md}\n`);
+    process.stdout.write(`\nReport written: ${cli.md}\n`);
   }
 };
 

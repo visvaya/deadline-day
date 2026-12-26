@@ -23,11 +23,12 @@ const main = async (): Promise<void> => {
     .filter((club) => !clubShortNames.includes(club.krotko))
     .map((club) => club.krotko);
 
-  console.log(`Pobrano ${clubs.length} klubow ze zrodla.`);
-  if (missing.length > 0) console.log(`Brak w modelu (sa w CLUBS): ${missing.join(", ")}`);
-  if (added.length > 0) console.log(`Nowe w modelu (brak w CLUBS): ${added.join(", ")}`);
+  console.log(`Fetched ${clubs.length} clubs from the source.`);
+  if (missing.length > 0)
+    console.log(`Missing from the model (present in CLUBS): ${missing.join(", ")}`);
+  if (added.length > 0) console.log(`New in the model (missing from CLUBS): ${added.join(", ")}`);
   if (missing.length > 0 || added.length > 0) {
-    console.log("CLUBS zmienia sie osobnym, recznym commitem - patrz spec, rozdzial 3.");
+    console.log("CLUBS changes in a separate, manual commit - see the spec, chapter 3.");
   }
 
   const rows = clubs

@@ -418,32 +418,32 @@ const main = (): void => {
 
   const render = (format: TableFormat): string =>
     [
-      "== Dziedzictwo (rozklad) ==",
+      "== Legacy (distribution) ==",
       renderSummaryTable(cells, format),
       "",
-      "== Rozbicie dziedzictwa (mediana skladnika, % udzialu w medianie) ==",
+      "== Legacy breakdown (component median, % share of the median) ==",
       renderBreakdownTable(cells, format),
       "",
-      "== Rozklad tytulow (pasm dziedzictwa) ==",
+      "== Titles (legacy tiers) ==",
       renderTytulTable(cells, format),
       "",
-      "== Rozklad werdyktow kadencji ==",
+      "== Tenure verdicts ==",
       renderWerdyktTable(cells, format),
       "",
-      "== Ryzyko i aktywnosc ==",
+      "== Risk and activity ==",
       renderRiskTable(cells, format),
       "",
-      "== Polityka vs alwaysPass (sparowane po ziarnie) ==",
+      "== Policy vs alwaysPass (paired by seed) ==",
       vsPassRows.length > 0
         ? renderVsPassTable(vsPassRows, format)
-        : "Brak danych (alwaysPass nie w zestawie polityk).",
+        : "No data (alwaysPass is not in the set of policies).",
       "",
-      "== Dylemat wiekowy: youngOnly vs primeOnly/veteranOnly ==",
+      "== Age dilemma: youngOnly vs primeOnly/veteranOnly ==",
       ageDilemmaRows.length > 0
         ? renderAgeDilemmaTable(ageDilemmaRows, format)
-        : "Brak danych (youngOnly/primeOnly/veteranOnly nie w zestawie polityk).",
+        : "No data (youngOnly/primeOnly/veteranOnly are not in the set of policies).",
       "",
-      "== Bledy ==",
+      "== Errors ==",
       renderErrorSummary(errors),
       "",
       renderFooter(info),
@@ -454,7 +454,7 @@ const main = (): void => {
 
   if (cli.md) {
     writeFileSync(cli.md, render("markdown"), "utf8");
-    console.log(`\nRaport markdown zapisany do ${cli.md}`);
+    console.log(`\nMarkdown report written to ${cli.md}`);
   }
 
   // A career that threw is a missing observation, not a rounding error: the
