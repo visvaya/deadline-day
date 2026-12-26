@@ -34,6 +34,12 @@ describe("positionRole", () => {
     ]);
   });
 
+  test("counts a player once when an offer carries a copy of him", () => {
+    const starter = keeper("a", 70);
+
+    expect(positionRole({ ...starter }, [starter, keeper("b", 66)], formation)).toBe("podstawowy");
+  });
+
   test("places an offered player among the ones already in the squad", () => {
     const squad = [keeper("a", 70), keeper("b", 66)];
 

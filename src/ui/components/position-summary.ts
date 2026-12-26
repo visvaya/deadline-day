@@ -3,14 +3,17 @@ import { pluralPl } from "../../logic/format";
 import { bySquadPriority } from "../../logic/squad";
 
 /**
- * The two things worth knowing about a position before opening anything: how
- * many bodies are on it, and whether it is in good shape.
+ * What is worth knowing about a position before opening anything: how many
+ * bodies are on it, whether it is in good shape, and where a player stands in
+ * its queue.
  *
  * Shared by the offer card's preview block and the reports drawer, so the
  * same position cannot be described one way on the card and another in the
  * drawer that opens from it.
  *
- * Visible OVR only, so neither opens a channel of its own.
+ * Depth and quality read visible OVR only; the queue follows bySquadPriority
+ * (visible OVR, age and name, the id only as a tie-break). None reads the
+ * ceiling, so none opens a channel of its own.
  */
 
 export { positionQuality } from "../../logic/position-quality";
@@ -46,7 +49,7 @@ export const positionRole = (
     ...squad.filter((other) => other.poz === player.poz && other.id !== player.id),
     player,
   ].sort(bySquadPriority);
-  const slots = formation.pozycje.find((slot) => slot.kod === player.poz)?.xi ?? 1;
+  const slots = formation.pozycje.find((slot) => slot.kod === player.poz)?.xi ?? 0;
   const place = queue.indexOf(player) - slots;
   return place < 0 ? "podstawowy" : `${SUBSTITUTE_ORDER[place] ?? "kolejny"} zmiennik`;
 };

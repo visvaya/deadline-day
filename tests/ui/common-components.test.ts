@@ -118,7 +118,8 @@ const renderOfferCard = (
   sourceClub: string | null = null,
   seasonal: { changes: Record<string, number>; period?: SeasonChangePeriod } = { changes: {} },
   staffOverride?: Partial<Offer["staffAssessment"]>,
-  buyerOverride?: Offer["buyer"]
+  buyerOverride?: Offer["buyer"],
+  teammateRatings: readonly number[] = []
 ): HTMLElement => {
   const player: Player = {
     id: "offer-player",
@@ -169,7 +170,10 @@ const renderOfferCard = (
   const markup = renderToStaticMarkup(
     createElement(OfferCard, {
       offer,
-      squad: [player],
+      squad: [
+        player,
+        ...teammateRatings.map((ovr, index) => ({ ...player, id: `teammate-${index}`, ovr })),
+      ],
       formation: FORMACJE["4-3-3"],
       europeanCup: null,
       marketState: "pusty",
@@ -443,7 +447,7 @@ describe("shared redesign components", () => {
     expect(lines[1]![0]).toBe("Jakość pozycji");
     expect(lines[1]![1]).toMatch(/^(dobra|średnia|słaba)$/u);
     expect(lines[2]![0]).toBe("Obecny status zawodnika");
-    expect(lines[2]![1]).toMatch(/^(podstawowy|(pierwszy|drugi) zmiennik)$/u);
+    expect(lines[2]![1]).toBe("podstawowy");
     // "rozwiń" promised in-place expansion; a drawer opens instead.
     expect(block?.querySelector(".dd-offer-section-label")?.textContent).toBe("Kadracała kadra›");
     // Named by what it shows (WCAG 2.5.3): an aria-label used to replace the
@@ -460,8 +464,17 @@ describe("shared redesign components", () => {
     const roleValue = lines[2]?.querySelector(".dd-metadata-value")?.textContent;
 
     expect(roleLabel).toBe("Status zawodnika po transferze");
-    expect(roleValue).toMatch(/^(podstawowy|(pierwszy|drugi) zmiennik)$/u);
+    expect(roleValue).toBe("podstawowy");
     expect(card.querySelector(".dd-offer-squad-cue")?.textContent).toBe("cała kadra›");
+  });
+
+  test("an offered player is told his place behind better ones", () => {
+    const slots = FORMACJE["4-3-3"].pozycje.find((slot) => slot.kod === "ŚP")!.xi;
+    const better = Array.from({ length: slots + 1 }, () => 75);
+    const card = renderOfferCard("KUPNO", undefined, null, undefined, undefined, undefined, better);
+    const values = card.querySelectorAll(".dd-offer-position-line .dd-metadata-value");
+
+    expect(values[2]?.textContent).toBe("drugi zmiennik");
   });
 
   test("names the club a signing would come from", () => {
