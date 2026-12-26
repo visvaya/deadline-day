@@ -20,6 +20,7 @@ import { FinalScreen } from "./screens/final-screen";
 import { ArchiveScreen } from "./screens/archive-screen";
 import { UiPreferencesProvider } from "./ui-preferences";
 import { archiveEntryId, saveFinishedGame } from "./game-archive";
+import { preloadCrests } from "./preload-crests";
 import {
   clearPendingTimeoutNotice,
   dropResetParam,
@@ -780,8 +781,14 @@ const Game = () => {
   );
 };
 
-export const App = () => (
-  <UiPreferencesProvider>
-    <Game />
-  </UiPreferencesProvider>
-);
+export const App = () => {
+  // After the first render: in WebKit, images asked for before it hold it back.
+  useEffect(() => {
+    void preloadCrests(navigator);
+  }, []);
+  return (
+    <UiPreferencesProvider>
+      <Game />
+    </UiPreferencesProvider>
+  );
+};

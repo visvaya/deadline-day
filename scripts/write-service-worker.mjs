@@ -21,11 +21,10 @@ const NOT_PRECACHED_FILES = new Set([
   "release.json",
   ".well-known/security.txt",
 ]);
-// Club crests are fetched on demand into the worker's runtime cache on first
-// use: the sixty files are about 2 MB together,
-// while most screens show one or two. Keeping them out of the install keeps
-// the offline package small; flags and competition logos are tiny and stay
-// precached.
+// Club crests are kept out of the install: the sixty files are about 2 MB
+// together, and an install fails as a whole. The page fetches them ahead of the
+// cards (src/ui/preload-crests.ts) and the worker keeps each in its runtime
+// cache; flags and competition logos are tiny and stay precached.
 const NOT_PRECACHED_PREFIXES = ["crests/"];
 const RELEASE_PLACEHOLDER = "self.DEADLINE_DAY_RELEASE_PLACEHOLDER";
 export const CACHE_PREFIX = "deadline-day-release-";
