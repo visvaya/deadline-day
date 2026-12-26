@@ -91,7 +91,10 @@ const strandedMarks = (page: Page) =>
       const range = document.createRange();
       range.setStart(text, end - 1);
       range.setEnd(text, end);
-      const letter = [...range.getClientRects()].at(-1);
+      // A clipped name's last letter is out of sight: the mark follows the box it is cut to.
+      const host = text.parentElement;
+      const clipped = host && host.clientHeight > 0 && getComputedStyle(host).overflow === "hidden";
+      const letter = clipped ? host.getBoundingClientRect() : [...range.getClientRects()].at(-1);
       const box = mark.getBoundingClientRect();
       const middle = box.top + box.height / 2;
       return letter !== undefined && middle > letter.top && middle < letter.bottom;
@@ -150,6 +153,44 @@ for (const width of [360, 320]) {
     expect(replaced.stranded).toEqual([]);
   });
 }
+
+/** The report's rows that reach past its right edge. */
+const outsideReport = (page: Page) =>
+  page.locator(".dd-offer-card .dd-analyst-report").evaluate((report) => {
+    const edge = report.getBoundingClientRect().right + 0.5;
+    const parts = report.querySelectorAll(
+      ".dd-analyst-report-header > span, .dd-metric-name, .dd-metric-result, .dd-metadata-label, .dd-metadata-value"
+    );
+    return [...parts]
+      .filter((part) => part.getBoundingClientRect().right > edge)
+      .map((part) => part.textContent);
+  });
+
+test("keeps the analyst report inside narrow screens", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await openGame(page);
+  await openOffer(page);
+  // The longest of the metric names, whichever this card deals.
+  const name = page.locator(".dd-offer-card .dd-metric-label-text").first();
+  await name.evaluate((element) => {
+    element.textContent = "Pass Completion Ratio Under High Pressure";
+  });
+  const shape = () =>
+    name.evaluate((element) => ({
+      oneLine:
+        element.getBoundingClientRect().height <
+        1.5 * Number.parseFloat(getComputedStyle(element.parentElement ?? element).lineHeight),
+      complete:
+        element.scrollWidth <= element.clientWidth &&
+        element.scrollHeight <= element.clientHeight + 1,
+    }));
+
+  // An inline box has no client size, so it counts as complete once it wraps.
+  expect(await shape()).toEqual({ oneLine: true, complete: false });
+  await page.setViewportSize({ width: 320, height: 800 });
+  expect(await shape()).toEqual({ oneLine: false, complete: true });
+  expect(await outsideReport(page)).toEqual([]);
+});
 
 /** The baseline of the first line of an element, in CSS pixels. */
 const baselineOf = (line: Locator) =>

@@ -45,13 +45,6 @@ const CONTEXT_TIER_LABELS: Record<string, string> = {
   top: "czołówka ligi",
 };
 
-/* Locative, so the line reads as one phrase: "na tle napastnikow w ubieglym
-   sezonie" rather than two fragments joined by a separator. */
-const REPORT_PERIOD_LABELS: Record<string, string> = {
-  summer: "w ubiegłym sezonie",
-  winter: "w rundzie jesiennej",
-};
-
 /** Map analyst position groups to Polish text for comparison context. */
 const ANALYST_POSITION_GROUP_LABELS: Record<string, string> = {
   goalkeeper: "bramkarzy",
@@ -194,7 +187,6 @@ const AnalystReportSection = ({
   const reportLabelId = useId();
   const comparisonPositionGroup = analystPositionGroup(position);
   const positionGroupText = ANALYST_POSITION_GROUP_LABELS[comparisonPositionGroup];
-  const period = REPORT_PERIOD_LABELS[report.period.window];
   const contextTier = CONTEXT_TIER_LABELS[report.contextTier];
   const sampleNote = SAMPLE_TIER_LABELS[report.sampleTier];
 
@@ -262,12 +254,14 @@ const AnalystReportSection = ({
               <div className="dd-metric-header">
                 <span className="dd-metric-name">
                   <span className="dd-metric-symbol" aria-hidden="true"></span>
-                  <span className="dd-metric-label-text">{def.label}</span>
-                  <InfoPopover
-                    text={def.helpText}
-                    label={`Co oznacza metryka ${def.label}`}
-                    action="metric-help"
-                  />
+                  <span className="dd-metric-text">
+                    <span className="dd-metric-label-text">{def.label}</span>
+                    <InfoPopover
+                      text={def.helpText}
+                      label={`Co oznacza metryka ${def.label}`}
+                      action="metric-help"
+                    />
+                  </span>
                 </span>
                 <span className="dd-metric-result" aria-label={ariaLabel}>
                   <span>{formatMetricValue(result.value, result.metricId)}</span>
@@ -309,11 +303,9 @@ const AnalystReportSection = ({
         <p>
           <span className="dd-metadata-label">Percentyle na tle</span>
           <span className="dd-metadata-leader" aria-hidden="true" />
-          {/* "z całej ligi" spelled out: without it the row reads as though the
+          {/* "ligi" spelled out: without it the row reads as though the
               comparison group might be the player's own club. */}
-          <span className="dd-metadata-value">
-            {positionGroupText} z całej ligi {period}
-          </span>
+          <span className="dd-metadata-value">{positionGroupText} ligi</span>
         </p>
         <p>
           <span className="dd-metadata-label">

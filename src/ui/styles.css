@@ -1753,15 +1753,23 @@ button.dd-player-tile:hover {
   background: var(--text-primary);
 }
 
-/* Clip the canonical label, but keep both its marker and help trigger visible. */
-.dd-metric-label-text {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+/* The label and its help trigger stand in the row as two items of their own. */
+.dd-metric-text {
+  display: contents;
 }
 
-.dd-metric-name > .dd-info-popover {
+/* Clip the canonical label, but keep both its marker and help trigger visible.
+   A one-line clamp rather than text-overflow, which cuts at any character and
+   leaves a space before the ellipsis when the cut falls between two words. */
+.dd-metric-label-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.dd-metric-text > .dd-info-popover {
   flex: 0 0 auto;
 }
 
@@ -1802,6 +1810,43 @@ button.dd-player-tile:hover {
 .dd-metric-name::after {
   content: "";
   margin-left: 6px;
+}
+
+/* On the narrowest phones the whole name wraps instead. */
+@media (max-width: 339.98px) {
+  .dd-metric-header,
+  .dd-metric-name {
+    align-items: last baseline;
+  }
+
+  /* One block of text, so the help trigger follows the last word. */
+  .dd-metric-text {
+    display: block;
+    min-width: 0;
+    text-wrap: balance;
+  }
+
+  /* Room for the trigger is part of the last word, and the trigger takes none
+     of its own, so it never wraps to a line without that word. */
+  .dd-metric-label-text {
+    display: inline;
+    padding-right: 16px;
+  }
+
+  .dd-metric-text > .dd-info-popover {
+    margin-left: -13px;
+  }
+
+  /* The marker stays with the first line, the leader goes to the last. */
+  .dd-metric-symbol {
+    align-self: flex-start;
+    top: 5px;
+  }
+
+  .dd-metric-name::after {
+    align-self: flex-end;
+    margin-bottom: 6px;
+  }
 }
 
 .dd-metric-result {
