@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { REQUEST_TIMEOUT_MS } from "./request-timeout";
+
 /**
  * A new release of the game, as the start screen shows it. The service worker (scripts/service-worker-template.js)
  * stores a new release in the background and lets it wait until every window of the game is closed; here the
@@ -165,7 +167,11 @@ const currentRegistration = async (): Promise<RegistrationLike | undefined> =>
 
 /** Whether the server answers at all. HEAD, which the worker leaves to the network, and never a stored copy. */
 const serverAnswers = (): Promise<boolean> =>
-  fetch("/sw.js", { method: "HEAD", cache: "no-store" }).then(
+  fetch("/sw.js", {
+    method: "HEAD",
+    cache: "no-store",
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  }).then(
     (response) => response.ok,
     () => false
   );

@@ -41,6 +41,7 @@ afterEach(() => {
   unmount();
   Reflect.deleteProperty(navigator, "serviceWorker");
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 const click = async (container: HTMLElement, action: string): Promise<void> => {
@@ -84,6 +85,30 @@ describe("the update controls", () => {
     const container = await mount(undefined);
     await click(container, "sprawdz-aktualizacje");
     expect(statusText(container)).toBe("Nie można teraz sprawdzić.");
+  });
+
+  test("a server that never answers is given up after ten seconds, and the check can be repeated", async () => {
+    const deadline = new AbortController();
+    const timeout = vi.spyOn(AbortSignal, "timeout").mockReturnValue(deadline.signal);
+    // As fetch does: it settles only when the signal it was given aborts.
+    vi.stubGlobal(
+      "fetch",
+      (_url: string, init: RequestInit) =>
+        new Promise((_resolve, reject) => {
+          init.signal?.addEventListener("abort", () => reject(new Error("aborted")));
+        })
+    );
+    const container = await mount(makeRegistration({ active: makeWorker("activated") }));
+
+    await click(container, "sprawdz-aktualizacje");
+    expect(statusText(container)).toBe("Sprawdzam…");
+    await act(async () => deadline.abort());
+    expect(timeout).toHaveBeenCalledExactlyOnceWith(10_000);
+    expect(statusText(container)).toBe("Brak połączenia: nie można sprawdzić.");
+
+    vi.stubGlobal("fetch", () => Promise.resolve({ ok: true }));
+    await click(container, "sprawdz-aktualizacje");
+    expect(statusText(container)).toBe("Masz najnowszą wersję.");
   });
 
   test("a first install that fails during a check is not reported as no network", async () => {
