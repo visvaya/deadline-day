@@ -261,7 +261,7 @@ const smallResult = (over: Partial<MoneyScaleResult> = {}): MoneyScaleResult => 
   ],
   budgetPolicies: [
     {
-      label: "dziś: udział 0,18, bez podłogi",
+      label: "today: share 0.18, no floor",
       minShare: 0.18,
       floor: 0,
       playableClubs: 3,
@@ -355,67 +355,67 @@ describe("renderReport", () => {
   test("leads with the status and calls the numbers candidates", () => {
     const report = renderReport(smallResult());
     const head = report.split("\n").slice(0, 12).join("\n");
-    expect(head).toContain("**Status: ZMIERZONE.**");
-    expect(head).toContain("**kandydatami**, nie stałymi gotowymi do wpisania");
+    expect(head).toContain("**Status: MEASURED.**");
+    expect(head).toContain("**candidates**, not constants ready to be entered");
   });
 
   test("a blocked result says so first and lists what blocks it", () => {
     const report = renderReport(
       smallResult({ status: "blocked", blockers: ["no slope meets both criteria"] })
     );
-    expect(report.split("\n").slice(0, 5).join("\n")).toContain("**Status: ZABLOKOWANE.**");
-    expect(report).toContain("## Co blokuje aktywację");
+    expect(report.split("\n").slice(0, 5).join("\n")).toContain("**Status: BLOCKED.**");
+    expect(report).toContain("## What blocks activation");
     expect(report).toContain("no slope meets both criteria");
   });
 
   test("names the two shares separately, one reported and one estimated", () => {
     const report = renderReport(smallResult());
-    expect(report).toContain("Pierwszy udział jest **raportowany**");
-    expect(report).toContain("drugi **estymowany**");
+    expect(report).toContain("The first share is **reported**");
+    expect(report).toContain("the second is **estimated**");
   });
 
   test("refuses to call the wage residual a club deficit", () => {
     const report = renderReport(smallResult());
-    expect(report).toContain("**nie jest bilansem finansowym klubu**");
-    expect(report).not.toMatch(/deficyt klubu/i);
+    expect(report).toContain("**is not the club's financial balance**");
+    expect(report).not.toMatch(/club deficit/i);
   });
 
   test("prints both squad models and both populations", () => {
     const report = renderReport(smallResult());
     expect(report).toContain("`screen-projection`");
-    expect(report).toContain("Wrażliwość (raportowani i grywalni");
-    expect(report).toContain("Wyłączeni:");
+    expect(report).toContain("Sensitivity (reported and playable");
+    expect(report).toContain("Excluded:");
   });
 
   test("reports a boundary minimum as limited by the range", () => {
     const report = renderReport(smallResult());
     expect(report).toContain(
-      `**na brzegu zakresu ${String.fromCodePoint(0x2014)} ograniczone zakresem, nie globalne**`
+      `**at the edge of the range ${String.fromCodePoint(0x2013)} bounded by the range, not global**`
     );
   });
 
   test("names the pair of clubs that decides the maximum criterion", () => {
     const report = renderReport(smallResult());
-    expect(report).toContain("**Alfa** kontra");
+    expect(report).toContain("**Alfa** versus");
     expect(report).toContain("**Beta**");
   });
 
   test("marks the sum-normalised level as a diagnostic that identifies nothing", () => {
     const report = renderReport(smallResult());
-    expect(report).toContain("Diagnostyka A");
-    expect(report).toContain("**Sama zgodność sumy nie identyfikuje nachylenia**");
+    expect(report).toContain("Diagnostic A");
+    expect(report).toContain("**Matching the sum alone does not identify the slope**");
   });
 
   test("says the money scale is a starting approximation, not chapter 12.2", () => {
     const report = renderReport(smallResult());
-    expect(report).toContain("**To przybliżenie startowe, nie dowód spełnienia §12.2.**");
+    expect(report).toContain("**This is a starting approximation, not proof that §12.2 is met.**");
   });
 
-  test("keeps the legacy product at full precision and warns about 2 x 1,99", () => {
+  test("keeps the legacy product at full precision and warns about 2 x 1.99", () => {
     const report = renderReport(smallResult());
     expect(report).toContain("1.9932376574242872");
     expect(report).toContain("3.9864753148485743");
-    expect(report).toContain("dałoby 3,98");
+    expect(report).toContain("would give 3.98");
   });
 
   test("prints the pinned legacy dump provenance in the report", () => {
@@ -429,18 +429,18 @@ describe("renderReport", () => {
 
   test("marks the free-agent cohort as signings rather than offers", () => {
     const report = renderReport(smallResult());
-    expect(report).toContain("**To są podpisania, nie oferty.**");
+    expect(report).toContain("**These are signings, not offers.**");
     expect(report).toContain("youngOnly");
   });
 
   test("adds no cap the free-agent criterion never implies", () => {
     const report = renderReport(smallResult());
-    expect(report).toContain("**Premia < 2 nie wynika z tego kryterium.**");
+    expect(report).toContain("**A premium < 2 does not follow from this criterion.**");
   });
 
   test("ends with the decisions that are still open", () => {
     const report = renderReport(smallResult());
-    expect(report).toContain("## Decyzje wymagane przed krokiem 4");
+    expect(report).toContain("## Decisions required before step 4");
     expect(report).toContain("Chapter 4's wage criteria stay with the product owner.");
   });
 
@@ -530,7 +530,7 @@ describe("exit codes", () => {
     // covers the paths that reach it.
     const blocked = smallResult({ status: "blocked", blockers: ["x"] });
     expect(blocked.status).not.toBe("measured");
-    expect(renderReport(blocked)).toContain("ZABLOKOWANE");
+    expect(renderReport(blocked)).toContain("BLOCKED");
   });
 });
 
@@ -572,27 +572,27 @@ describe("option A and budget policy sections", () => {
   });
   test("the slope table says the aggregate cannot pick a slope on its own", () => {
     const report = renderReport(smallResult());
-    expect(report).toContain("### Opcja A po nachyleniach");
-    expect(report).toMatch(/trafia w sumę populacji dopasowania dokładnie/);
-    expect(report).toMatch(/Narzędzie nie wybiera wiersza/);
+    expect(report).toContain("### Option A across slopes");
+    expect(report).toMatch(/hits the sum of the fit population exactly/);
+    expect(report).toMatch(/The tool does not pick a row/);
   });
 
   test("the slope table carries a single player's wage, not just club aggregates", () => {
     const report = renderReport(smallResult());
     for (const ovr of [60, 70, 80, 90]) expect(report, `ovr ${ovr}`).toContain(`OVR ${ovr}`);
-    expect(report).toMatch(/przychodu najbogatszego i najuboższego klubu/);
+    expect(report).toMatch(/annual revenue of the richest and of the poorest club/);
   });
 
   test("the budget table shows the share and the floor side by side", () => {
     const report = renderReport(smallResult());
-    expect(report).toMatch(/Warianty polityki budżetowej/);
-    expect(report).toMatch(/ponad sufit/);
+    expect(report).toMatch(/Budget policy variants/);
+    expect(report).toMatch(/above ceiling/);
     expect(report).toMatch(/MAX_BUDGET_SHARE/);
   });
 
   test("says the budget variants leave the money scale alone", () => {
     // They change the starting-budget rule only, so unlike the fixed-cost
     // variants they do not invalidate D or the ladder.
-    expect(renderReport(smallResult())).toMatch(/nie rusza przychodu ani `D`/);
+    expect(renderReport(smallResult())).toMatch(/touches revenue or `D`/);
   });
 });
