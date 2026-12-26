@@ -243,13 +243,22 @@ describe("validateManagerIdentity", () => {
     validateManagerIdentityFields(firstName, lastName).ok;
 
   it("refuses a crude word in any case, with diacritics and in either field", () => {
-    for (const name of ["Kurwa", "KURWA", "Chuj", "Jebac", "Skurwysyn", "Fuck", "Arschloch"]) {
+    for (const name of [
+      "Kurwa",
+      "KURWA",
+      "Chuj",
+      "Jebac",
+      "Jebać",
+      "Skurwysyn",
+      "Fuck",
+      "Arschloch",
+    ]) {
       expect(typed(name), name).toBe(false);
     }
     expect(typed("Jan", "Pizda")).toBe(false);
     // The Polish l with a stroke has no combining mark to strip.
     expect(typed(`Zajeba${String.fromCodePoint(0x142)}`)).toBe(false);
-    // Folding strips the Japanese sound marks too, from the list as well.
+    // A Japanese word keeps its voicing mark and still matches.
     expect(typed(String.fromCodePoint(0x3061, 0x3093, 0x307d))).toBe(false);
   });
 
@@ -259,9 +268,25 @@ describe("validateManagerIdentity", () => {
   });
 
   it("accepts names that only contain a crude word, and real names that look like one", () => {
-    for (const name of ["Kurwanowski", "Szczepan", "Kutschera", "Kokot", "Fiut", "Peder", "Fick"]) {
+    for (const name of [
+      "Kurwanowski",
+      "Szczepan",
+      "Kutschera",
+      "Kokot",
+      "Fiut",
+      "Peder",
+      "Fick",
+      "Ficken",
+      "Wichser",
+      "Wanker",
+      "Connard",
+      "Kutasy",
+      "Kyrpa",
+    ]) {
       expect(typed(name), name).toBe(true);
     }
+    // Mango: only the voicing mark tells it from a listed word.
+    expect(typed(String.fromCodePoint(0x307e, 0x3093, 0x3054))).toBe(true);
   });
 
   it("accepts every name the game draws itself", () => {

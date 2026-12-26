@@ -91,7 +91,8 @@ const Game = () => {
     if (draft.step === "club") {
       // START_GAME is the reducer's own pure, idempotent transform (see
       // game-reducer.ts) - reused here rather than re-implemented, so this
-      // stays a single source of manager validation. An invalid draft name
+      // stays a single source of the shape rules (crude words are checked only
+      // in the form, which a draft at this step has passed). An invalid draft name
       // (still mid-typing when the page last closed) simply leaves `base`
       // unchanged: `faza` stays "start", exactly the step the player would
       // land on if the live form rejected the same input.

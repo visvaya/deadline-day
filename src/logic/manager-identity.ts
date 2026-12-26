@@ -91,9 +91,19 @@ export const normalizeManagerName = (value: string): string =>
 /** The Polish l with a stroke does not come apart into a letter and a mark. */
 const STROKED_L = String.fromCodePoint(0x142);
 
+/** The Japanese voicing marks make a different consonant, so they are not diacritics. */
+const VOICING_MARKS: ReadonlySet<string> = new Set([
+  String.fromCodePoint(0x3099),
+  String.fromCodePoint(0x309a),
+]);
+
 /** Lowercases and strips diacritics, so a crude word matches with or without them. */
 const foldForProfanityMatch = (value: string): string =>
-  value.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replaceAll(STROKED_L, "l");
+  value
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/\p{M}/gu, (mark) => (VOICING_MARKS.has(mark) ? mark : ""))
+    .replaceAll(STROKED_L, "l");
 
 const PROFANITY: ReadonlySet<string> = new Set(MANAGER_PROFANITY_WORDS.map(foldForProfanityMatch));
 

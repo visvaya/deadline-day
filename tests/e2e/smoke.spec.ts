@@ -102,8 +102,8 @@ const applyGameSeed = async (page: Page, seed: number) => {
 test("blocks every class of manager-name validation error before accepting a valid pair", async ({
   page,
 }) => {
-  // One case per branch in validateNameField (manager-identity.ts), in the
-  // order that function checks them: control/bidi character, length, shape,
+  // One case per branch in validateTypedNameField (manager-identity.ts), in
+  // the order it checks them: control/bidi character, length, shape,
   // profanity token. Each is fixed before the next is introduced, so every
   // click of "dalej" here is blocked by exactly one cause.
   await page.goto("/");
