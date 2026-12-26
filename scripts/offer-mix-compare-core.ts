@@ -210,34 +210,34 @@ export const compareOfferMix = (beforeText: string, afterText: string): OfferMix
   });
 };
 
-const pl = (value: number, digits = 2): string => value.toFixed(digits).replace(".", ",");
+const fixed = (value: number, digits = 2): string => value.toFixed(digits);
 
 /** Renders the comparison as Markdown. Fractions become percentage points
  * here and nowhere else - see the unit contract at the top of this file. */
 export const renderOfferMix = (cells: readonly OfferMixComparison[]): string => {
   const lines = [
-    "# Miks pokazanych ofert - porównanie sparowane",
+    "# Mix of shown offers - paired comparison",
     "",
-    "Udział liczony **per partia** (typ / wszystkie karty tej partii), a dopiero potem",
-    "uśredniony, więc kariera skrócona spadkiem nie waży mniej od dogranej do końca.",
-    "Delta jest sparowana po seedzie; jednostka to punkty procentowe.",
+    "The share is computed **per game** (type / all cards of that game) and only then",
+    "averaged, so a career cut short by relegation weighs no less than one played to the end.",
+    "The delta is paired by seed; the unit is percentage points.",
     "",
   ];
   for (const cell of cells) {
     lines.push(`## ${cell.klub ?? cell.poziom} / ${cell.polityka}`, "");
-    lines.push(`Sparowanych partii: ${cell.pairedSeeds}.`);
+    lines.push(`Paired games: ${cell.pairedSeeds}.`);
     if (cell.droppedSeeds.length) {
-      lines.push(`Porzucone ziarna: ${cell.droppedSeeds.join(", ")}.`);
+      lines.push(`Dropped seeds: ${cell.droppedSeeds.join(", ")}.`);
     }
     lines.push(
       "",
-      "| typ | udział przed | udział po | Δ ± SE |",
+      "| type | share before | share after | Δ ± SE |",
       "| --- | ---: | ---: | ---: |",
       ...OFFER_TYPES.map((type) => {
         const share = cell.shares[type];
-        return `| ${type} | ${pl(share.meanBefore * 100)}% | ${pl(share.meanAfter * 100)}% | ${pl(
+        return `| ${type} | ${fixed(share.meanBefore * 100)}% | ${fixed(share.meanAfter * 100)}% | ${fixed(
           share.meanDiff * 100
-        )} ± ${pl(share.standardError * 100)} pp |`;
+        )} ± ${fixed(share.standardError * 100)} pp |`;
       }),
       ""
     );

@@ -96,8 +96,8 @@ test("the report prints sample size, standard errors and both league cohorts", (
   const audit = runMatchEngineAudit({ runs: 6, batches: 3, seed: 0x87654321 });
   const report = renderMatchEngineAudit(audit);
 
-  expect(report).toContain("Statyczny snapshot");
-  expect(report).toContain("Po jednym cyklu awansów i spadków");
+  expect(report).toContain("Static snapshot");
+  expect(report).toContain("After one cycle of promotions and relegations");
   expect(report).toContain("SE");
   expect(report).toContain("n = 6");
 });
@@ -125,11 +125,11 @@ test("the optional outcome experiment reports paired gameplay costs", () => {
   );
 
   const report = renderMatchEngineAudit(audit);
-  expect(report).toContain("Eksperyment rozkładu wyniku meczu");
+  expect(report).toContain("Match result distribution experiment");
   expect(report).toContain("Dixon–Coles");
-  expect(report).toContain("wspólny Poisson");
+  expect(report).toContain("shared Poisson");
   expect(report).toContain("Spearman");
-  expect(report).toContain("2704 meczów");
+  expect(report).toContain("2704 matches");
 });
 
 test("paired lever probes move the intended match outcome", () => {

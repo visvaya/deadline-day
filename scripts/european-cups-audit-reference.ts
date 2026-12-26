@@ -56,14 +56,14 @@ export const EUROPEAN_REFERENCE: readonly EuropeanReferencePoint[] = [
     kind: "projection",
     cup: "LK",
     season: "2026/27",
-    entryRound: "II runda eliminacji",
+    entryRound: "second qualifying round",
     eventDefinition:
-      "awans z II rundy eliminacji Ligi Konferencji do fazy ligowej (trzy dwumecze: Q2, Q3, play-off)",
+      "advancing from the Conference League second qualifying round to the league phase (three two-legged ties: Q2, Q3, play-off)",
     value: 0.189,
     caveat:
-      "projekcja jednego klubu z cyklu o dwóch miejscach LK; nie wykazano, że klub reprezentuje przeciętną kadrę Ekstraklasy ani jak jego siła mapuje się na skalę strength",
+      "projection of one club from a cycle with two LK places; it has not been shown that the club represents an average Ekstraklasa squad, nor how its strength maps onto the strength scale",
     usableAsThreshold: false,
-    source: "zrzut ekranu zewnętrznej symulacji kwalifikacji 2026/27",
+    source: "screenshot of an external 2026/27 qualifying simulation",
     accessedAt: "2026-09-02",
   },
   {
@@ -71,28 +71,28 @@ export const EUROPEAN_REFERENCE: readonly EuropeanReferencePoint[] = [
     kind: "projection",
     cup: "LK",
     season: "2026/27",
-    entryRound: "II runda eliminacji",
+    entryRound: "second qualifying round",
     eventDefinition:
-      "awans z II rundy eliminacji Ligi Konferencji do fazy ligowej (trzy dwumecze: Q2, Q3, play-off)",
+      "advancing from the Conference League second qualifying round to the league phase (three two-legged ties: Q2, Q3, play-off)",
     value: 0.457,
     caveat:
-      "jak wyżej; dwa punkty z jednego cyklu nie wyznaczają nachylenia, a przypisanie klubom wartości strength w usuniętym docs/puchary.md było zmyślone (rozdział 2 audytu)",
+      "as above; two points from one cycle do not determine a slope, and the strength values assigned to the clubs in the deleted docs/puchary.md were invented (chapter 2 of the audit)",
     usableAsThreshold: false,
-    source: "zrzut ekranu zewnętrznej symulacji kwalifikacji 2026/27",
+    source: "screenshot of an external 2026/27 qualifying simulation",
     accessedAt: "2026-09-02",
   },
 ];
 
 export type AccessListRow = {
   spot: string;
-  cup: EuropeanCup | "—";
+  cup: EuropeanCup | "–";
   entryRound: string;
   tiesToLeaguePhase: number | null;
   source: string;
 };
 
 /**
- * Prowizoryczna access lista 2027/28 - the cycle the game's season 2026/27
+ * Provisional 2027/28 access list - the cycle the game's season 2026/27
  * feeds into. Chapter 1 of docs/decisions/european-cups-audit.md establishes that UEFA's own
  * Annex A for this cycle is NOT published yet, so every row here is
  * secondary and provisional. It exists to let the report say how many ties
@@ -100,37 +100,37 @@ export type AccessListRow = {
  */
 export const ACCESS_LIST_2027_28: readonly AccessListRow[] = [
   {
-    spot: "mistrz",
+    spot: "champion",
     cup: "LM",
-    entryRound: "runda play-off (ścieżka mistrzowska)",
+    entryRound: "play-off round (champions path)",
     tiesToLeaguePhase: 1,
     source: "https://en.wikipedia.org/wiki/2027%E2%80%9328_UEFA_Champions_League",
   },
   {
-    spot: "wicemistrz",
+    spot: "runner-up",
     cup: "LM",
-    entryRound: "II runda eliminacji (ścieżka ligowa)",
+    entryRound: "second qualifying round (league path)",
     tiesToLeaguePhase: 3,
     source: "https://en.wikipedia.org/wiki/2027%E2%80%9328_UEFA_Champions_League",
   },
   {
-    spot: "zdobywca Pucharu Polski",
+    spot: "Polish Cup winner",
     cup: "LE",
-    entryRound: "runda play-off",
+    entryRound: "play-off round",
     tiesToLeaguePhase: 1,
     source: "https://en.wikipedia.org/wiki/2027%E2%80%9328_UEFA_Europa_League",
   },
   {
-    spot: "3. miejsce",
+    spot: "3rd place",
     cup: "LE",
-    entryRound: "nieustalona - access lista nieopublikowana",
+    entryRound: "not settled - access list not published",
     tiesToLeaguePhase: null,
-    source: "brak źródła pierwotnego (documents.uefa.com ma tylko cykl 2026/27)",
+    source: "no primary source (documents.uefa.com has only the 2026/27 cycle)",
   },
   {
-    spot: "4. miejsce",
+    spot: "4th place",
     cup: "LK",
-    entryRound: "II runda eliminacji",
+    entryRound: "second qualifying round",
     tiesToLeaguePhase: 3,
     source: "https://en.wikipedia.org/wiki/2027%E2%80%9328_UEFA_Conference_League",
   },

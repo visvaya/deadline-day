@@ -51,7 +51,7 @@ export const renderTable = (headers: string[], rows: string[][], format: TableFo
 
 export const renderSummaryTable = (cells: readonly CellAggregate[], format: TableFormat): string =>
   renderTable(
-    ["klub", "polityka", "n", "min", "P25", "mediana", "P75", "max", "srednia"],
+    ["club", "policy", "n", "min", "P25", "median", "P75", "max", "mean"],
     cells.map((c) => [
       c.klub,
       c.policyName,
@@ -72,15 +72,15 @@ export const renderBreakdownTable = (
 ): string =>
   renderTable(
     [
-      "klub",
-      "polityka",
+      "club",
+      "policy",
       "pktA",
       "pktB",
-      "trofea",
-      `kasa*${LEGACY_KASA}`,
+      "trophies",
+      `cash*${LEGACY_KASA}`,
       `wartoscKadryMoj*${LEGACY_WARTOSC_KADRY}`,
-      `-spadki*${LEGACY_SPADEK}`,
-      "mojKadry/Kadry",
+      `-relegations*${LEGACY_SPADEK}`,
+      "own/squad value",
     ],
     cells.map((c) => [
       c.klub,
@@ -98,7 +98,7 @@ export const renderBreakdownTable = (
 
 export const renderTytulTable = (cells: readonly CellAggregate[], format: TableFormat): string =>
   renderTable(
-    ["klub", "polityka", ...TYTULY],
+    ["club", "policy", ...TYTULY],
     cells.map((c) => [
       c.klub,
       c.policyName,
@@ -109,7 +109,7 @@ export const renderTytulTable = (cells: readonly CellAggregate[], format: TableF
 
 export const renderWerdyktTable = (cells: readonly CellAggregate[], format: TableFormat): string =>
   renderTable(
-    ["klub", "polityka", ...WERDYKTY, "ocenaKadencjaMediana"],
+    ["club", "policy", ...WERDYKTY, "medianTenureRating"],
     cells.map((c) => [
       c.klub,
       c.policyName,
@@ -122,17 +122,17 @@ export const renderWerdyktTable = (cells: readonly CellAggregate[], format: Tabl
 export const renderRiskTable = (cells: readonly CellAggregate[], format: TableFormat): string =>
   renderTable(
     [
-      "klub",
-      "polityka",
-      "spadek%",
-      "kasa<0%",
-      ">=1 mistrz%",
-      "srednie bierz%",
-      "miejsce s1-5",
-      "miejsce s6-10",
-      "kadra S5",
-      "kadra koniec",
-      "sezony",
+      "club",
+      "policy",
+      "relegation%",
+      "cash<0%",
+      ">=1 champion%",
+      "mean take%",
+      "place s1-5",
+      "place s6-10",
+      "squad S5",
+      "squad at end",
+      "seasons",
     ],
     cells.map((c) => [
       c.klub,
@@ -158,7 +158,7 @@ export type PolicyVsPassRow = {
 
 export const renderVsPassTable = (rows: readonly PolicyVsPassRow[], format: TableFormat): string =>
   renderTable(
-    ["klub", "polityka", "n sparowane", "mediana roznicy dziedzictwa", "% wygranych z alwaysPass"],
+    ["club", "policy", "n paired", "median legacy difference", "% wins vs alwaysPass"],
     rows.map((r) => [
       r.klub,
       r.policyName,
@@ -184,14 +184,14 @@ export const renderAgeDilemmaTable = (
 ): string =>
   renderTable(
     [
-      "klub",
-      "polityka",
+      "club",
+      "policy",
       "vs",
       "n",
-      "dziedzictwo: mediana roznicy",
-      "dziedzictwo: % wygranych",
-      "pktA: mediana roznicy",
-      "pktB: mediana roznicy",
+      "legacy: median difference",
+      "legacy: % wins",
+      "pktA: median difference",
+      "pktB: median difference",
     ],
     rows.map((r) => [
       r.klub,
@@ -207,12 +207,12 @@ export const renderAgeDilemmaTable = (
   );
 
 export const renderErrorSummary = (errors: readonly RunError[]): string => {
-  if (errors.length === 0) return "Brak bledow.";
+  if (errors.length === 0) return "No errors.";
   const lines = errors
     .slice(0, 20)
-    .map((e) => `  seed=${e.seed} klub=${e.klub} polityka=${e.polityka}: ${e.komunikat}`);
-  const more = errors.length > 20 ? `\n  ... i ${errors.length - 20} kolejnych` : "";
-  return `${errors.length} bledow:\n${lines.join("\n")}${more}`;
+    .map((e) => `  seed=${e.seed} club=${e.klub} policy=${e.polityka}: ${e.komunikat}`);
+  const more = errors.length > 20 ? `\n  ... and ${errors.length - 20} more` : "";
+  return `${errors.length} errors:\n${lines.join("\n")}${more}`;
 };
 
 export type RunInfo = {
@@ -225,11 +225,11 @@ export type RunInfo = {
 
 export const renderFooter = (info: RunInfo): string =>
   [
-    `Partii rozegranych: ${info.totalGames}`,
-    `Ziarno bazowe: 0x${info.seedBase.toString(16)}`,
+    `Games played: ${info.totalGames}`,
+    `Base seed: 0x${info.seedBase.toString(16)}`,
     `--runs: ${info.runsPerCell}`,
-    `Bledow: ${info.errorCount}`,
-    `Czas: ${info.durationSeconds.toFixed(1)}s`,
+    `Errors: ${info.errorCount}`,
+    `Time: ${info.durationSeconds.toFixed(1)}s`,
   ].join("\n");
 
 export const groupCellsByComparability = (

@@ -98,16 +98,16 @@ const main = (): void => {
 
   const multiplierList: Multiplier[] = ["current", ...cli.multipliers];
 
-  console.log(`Wejscie: ${cli.input} (${allRows.length} wierszy, ${rows.length} po wykluczeniach)`);
-  console.log(`Wykluczone polityki: ${cli.excludePolicies.join(", ") || "brak"}`);
+  console.log(`Input: ${cli.input} (${allRows.length} rows, ${rows.length} after exclusions)`);
+  console.log(`Excluded policies: ${cli.excludePolicies.join(", ") || "none"}`);
   console.log(
-    `Handicapy: domyslnie buildCareerBaseline(clubId).legacyHandicap${
+    `Handicaps: by default buildCareerBaseline(clubId).legacyHandicap${
       cli.handicapOverrides.size > 0
-        ? `, nadpisania: ${[...cli.handicapOverrides.entries()].map(([id, v]) => `${id}=${v}`).join(", ")}`
+        ? `, overrides: ${[...cli.handicapOverrides.entries()].map(([id, v]) => `${id}=${v}`).join(", ")}`
         : ""
     }`
   );
-  console.log(`Progi bazowe: ${cli.thresholds.join(", ")}`);
+  console.log(`Base thresholds: ${cli.thresholds.join(", ")}`);
   console.log("");
 
   for (const m of multiplierList) {
@@ -117,7 +117,7 @@ const main = (): void => {
     const pctRow = PERCENTILES.map(
       ({ label, p }) => `${label}=${quantile(adjusted, p).toFixed(1)}`
     );
-    console.log(`Percentyle (po handicapie): ${pctRow.join(" ")}`);
+    console.log(`Percentiles (after handicap): ${pctRow.join(" ")}`);
 
     const tiers = adjusted.map((v) => tierFor(v, cli.thresholds));
     const tierCounts = distribution(tiers);
@@ -132,7 +132,7 @@ const main = (): void => {
       list.push(r);
       byClubPolicy.set(key, list);
     }
-    console.log("  mediana raw (bez handicapu), obecna vs hipotetyczna, per klub/polityka:");
+    console.log("  raw median (without handicap), current vs hypothetical, per club/policy:");
     for (const [key, group] of [...byClubPolicy.entries()].sort(([a], [b]) =>
       a < b ? -1 : a > b ? 1 : 0
     )) {

@@ -236,17 +236,19 @@ export const compareRuns = (beforeText: string, afterText: string): ComparisonCe
   });
 };
 
-const pl = (value: number, digits = 2): string => value.toFixed(digits).replace(".", ",");
-const signed = (value: number, digits = 2): string => `${value < 0 ? "" : "+"}${pl(value, digits)}`;
+const fixed = (value: number, digits = 2): string => value.toFixed(digits);
+const signed = (value: number, digits = 2): string =>
+  `${value < 0 ? "" : "+"}${fixed(value, digits)}`;
 
 /** Points, never a rate: legacy stays in legacy points on both sides. */
-const points = (diff: PairedDiff): string => `${signed(diff.meanDiff)} ± ${pl(diff.standardError)}`;
+const points = (diff: PairedDiff): string =>
+  `${signed(diff.meanDiff)} ± ${fixed(diff.standardError)}`;
 
 /** The single place a fraction becomes percentage points - and it converts the
  * standard error too, so the value and its error never leave in different
  * units. */
 const percentagePoints = (diff: PairedDiff): string =>
-  `${signed(diff.meanDiff * 100)} p.p. ± ${pl(diff.standardError * 100)} p.p.`;
+  `${signed(diff.meanDiff * 100)} p.p. ± ${fixed(diff.standardError * 100)} p.p.`;
 
 export const renderComparison = (
   cells: readonly ComparisonCell[],
@@ -259,13 +261,13 @@ export const renderComparison = (
   const scopeLabel = (cell: ComparisonCell): string => cell.klub ?? cell.poziom;
   const mainTable = renderTable(
     [
-      "klub/poziom",
-      "polityka",
-      "n par",
-      "Δ dziedzictwo",
-      "Δ spadek",
-      "mediana sezonów przed",
-      "mediana sezonów po",
+      "club/level",
+      "policy",
+      "n pairs",
+      "Δ legacy",
+      "Δ relegation",
+      "median seasons before",
+      "median seasons after",
     ],
     cells.map((cell) => [
       scopeLabel(cell),
@@ -273,13 +275,13 @@ export const renderComparison = (
       String(cell.pairedSeeds),
       points(cell.dziedzictwo),
       percentagePoints(cell.spadekRate),
-      pl(cell.sezonyRozegraneMedianBefore, 1),
-      pl(cell.sezonyRozegraneMedianAfter, 1),
+      fixed(cell.sezonyRozegraneMedianBefore, 1),
+      fixed(cell.sezonyRozegraneMedianAfter, 1),
     ]),
     format
   );
   const titleTable = renderTable(
-    ["klub/poziom", "polityka", ...titles.map((title) => `Δ ${title}`)],
+    ["club/level", "policy", ...titles.map((title) => `Δ ${title}`)],
     cells.map((cell) => [
       scopeLabel(cell),
       cell.polityka,
@@ -295,26 +297,26 @@ export const renderComparison = (
     .filter((cell) => cell.droppedSeeds.length > 0)
     .map(
       (cell) =>
-        `- ${cell.klub ?? cell.poziom} / ${cell.polityka}: ${cell.droppedSeeds.length} porzuconych ziaren — ${cell.droppedSeeds.join(", ")}`
+        `- ${cell.klub ?? cell.poziom} / ${cell.polityka}: ${cell.droppedSeeds.length} dropped seeds: ${cell.droppedSeeds.join(", ")}`
     );
 
   return [
-    "# Sparowane porównanie dwóch przebiegów balansu",
+    "# Paired comparison of two balance runs",
     "",
-    "Różnice liczone po ziarnie jako `po − przed`, więc dodatnia Δ spadku znaczy „po zmianie spada więcej klubów”. Stopy są w punktach procentowych wraz z ich błędem standardowym; dziedzictwo jest w punktach dziedzictwa i nie podlega przeliczeniu.",
+    'Differences are computed by seed as `after − before`, so a positive relegation Δ means "more clubs are relegated after the change". Rates are in percentage points with their standard error; legacy is in legacy points and is not converted.',
     "",
-    "## Dziedzictwo, spadek i długość kadencji",
+    "## Legacy, relegation and tenure length",
     "",
     mainTable,
     "",
-    "## Pasma tytułów",
+    "## Title tiers",
     "",
     titleTable,
     "",
-    "## Porzucone ziarna",
+    "## Dropped seeds",
     "",
     droppedLines.length > 0
       ? droppedLines.join("\n")
-      : "Brak — każda komórka sparowała komplet ziaren z obu przebiegów.",
+      : "None: every cell paired the full set of seeds from both runs.",
   ].join("\n");
 };

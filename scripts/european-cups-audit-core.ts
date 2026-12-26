@@ -88,7 +88,7 @@ export const loweringVariant = (target: number): Variant => {
     Math.round((target - EUROPEAN_ADVANCE_ODDS.LK.pQualifySlope * edge) * 100) / 100;
   return {
     id: `lk${Math.round(target * 100)}`,
-    opis: `LK ok. ${Math.round(target * 100)}% przy sile ${LK_ENTRANT_STRENGTH}, nachylenie bez zmian (pQualifyBase ${pQualifyBase.toFixed(2)})`,
+    opis: `LK about ${Math.round(target * 100)}% at strength ${LK_ENTRANT_STRENGTH}, slope unchanged (pQualifyBase ${pQualifyBase.toFixed(2)})`,
     odds: {
       ...EUROPEAN_ADVANCE_ODDS,
       LK: { ...EUROPEAN_ADVANCE_ODDS.LK, pQualifyBase },
@@ -103,12 +103,12 @@ export const loweringVariant = (target: number): Variant => {
 export const VARIANTS: readonly Variant[] = [
   {
     id: "baseline",
-    opis: "EUROPEAN_ADVANCE_ODDS bez zmian (src/data/balance.ts)",
+    opis: "EUROPEAN_ADVANCE_ODDS unchanged (src/data/balance.ts)",
     odds: EUROPEAN_ADVANCE_ODDS,
   },
   {
     id: "A",
-    opis: "LK pQualifyBase 0,15 / pQualifySlope 0,80 - fit z usuniętego docs/puchary.md",
+    opis: "LK pQualifyBase 0.15 / pQualifySlope 0.80 - fit from the deleted docs/puchary.md",
     odds: {
       ...EUROPEAN_ADVANCE_ODDS,
       LK: { ...EUROPEAN_ADVANCE_ODDS.LK, pQualifyBase: 0.15, pQualifySlope: 0.8 },
@@ -116,7 +116,7 @@ export const VARIANTS: readonly Variant[] = [
   },
   {
     id: "B",
-    opis: "LK pQualifyBase 0,20, nachylenie bez zmian - eksperyment jednoparametrowy",
+    opis: "LK pQualifyBase 0.20, slope unchanged - one-parameter experiment",
     odds: {
       ...EUROPEAN_ADVANCE_ODDS,
       LK: { ...EUROPEAN_ADVANCE_ODDS.LK, pQualifyBase: 0.2 },
@@ -469,11 +469,11 @@ export const runChecks = (cells: readonly CellAudit[], runs: number): Check[] =>
   );
   checks.push({
     id: "zakres",
-    opis: "pQualify i pKnockout w [0, 1] na całej siatce (bez klampowania wyniku)",
+    opis: "pQualify and pKnockout in [0, 1] over the whole grid (without clamping the result)",
     passed: outOfRange.length === 0,
     detail:
       outOfRange.length === 0
-        ? "wszystkie wartości w zakresie"
+        ? "all values in range"
         : outOfRange
             .map(
               (c) =>
@@ -490,9 +490,9 @@ export const runChecks = (cells: readonly CellAudit[], runs: number): Check[] =>
     const series: [string, number[]][] = [
       ["pQualify", byStrength.map((c) => c.analytic.pQualify)],
       ["pKnockout", byStrength.map((c) => c.analytic.pKnockout)],
-      ["fazaLigowa", byStrength.map((c) => c.analytic.reachLeague)],
+      ["leaguePhase", byStrength.map((c) => c.analytic.reachLeague)],
       ["knockout", byStrength.map((c) => c.analytic.reachKnockout)],
-      ["przychód", byStrength.map((c) => c.analytic.expectedIncome)],
+      ["income", byStrength.map((c) => c.analytic.expectedIncome)],
     ];
     for (const [name, values] of series) {
       if (!isMonotone(values)) nonMonotone.push(`${cup}/${name}`);
@@ -500,20 +500,20 @@ export const runChecks = (cells: readonly CellAudit[], runs: number): Check[] =>
   }
   checks.push({
     id: "monotonicznosc",
-    opis: "monotoniczność po sile dla obu prawdopodobieństw, obu agregatów kaskady i przychodu",
+    opis: "monotonicity in strength for both probabilities, both cascade aggregates and income",
     passed: nonMonotone.length === 0,
-    detail: nonMonotone.length === 0 ? "wszystkie serie rosnące" : nonMonotone.join(", "),
+    detail: nonMonotone.length === 0 ? "all series increasing" : nonMonotone.join(", "),
   });
 
   const lkDraws = cells.filter((c) => c.analytic.cup === "LK");
   const badDraws = lkDraws.filter((c) => c.empirical.minDraws !== 1 || c.empirical.maxDraws !== 1);
   checks.push({
     id: "losowania-lk",
-    opis: "start w LK pobiera dokładnie jedno losowanie, niezależnie od siły",
+    opis: "a start in the LK takes exactly one draw, regardless of strength",
     passed: badDraws.length === 0,
     detail:
       badDraws.length === 0
-        ? `min = max = 1 w ${lkDraws.length} komórkach`
+        ? `min = max = 1 in ${lkDraws.length} cells`
         : badDraws
             .map((c) => `${c.analytic.strength}: ${c.empirical.minDraws}-${c.empirical.maxDraws}`)
             .join("; "),
@@ -537,11 +537,11 @@ export const runChecks = (cells: readonly CellAudit[], runs: number): Check[] =>
   });
   checks.push({
     id: "analityka-vs-empiria",
-    opis: "wartości analityczne zgodne z empirycznymi w granicy 4 błędów standardowych",
+    opis: "analytical values agree with empirical ones within 4 standard errors",
     passed: mismatched.length === 0,
     detail:
       mismatched.length === 0
-        ? `zgodność w ${cells.length} komórkach przy n=${runs}`
+        ? `agreement in ${cells.length} cells at n=${runs}`
         : mismatched.map((c) => `${c.analytic.cup}@${c.analytic.strength}`).join(", "),
   });
 
@@ -550,11 +550,11 @@ export const runChecks = (cells: readonly CellAudit[], runs: number): Check[] =>
     const broken = parityCells.filter((c) => c.engineParity === false);
     checks.push({
       id: "parytet-silnika",
-      opis: "lokalna symulacja zgodna z resolveEuropeanCampaign noga po nodze na tych samych ziarnach",
+      opis: "the local simulation agrees with resolveEuropeanCampaign leg by leg on the same seeds",
       passed: broken.length === 0,
       detail:
         broken.length === 0
-          ? `zgodność w ${parityCells.length} komórkach`
+          ? `agreement in ${parityCells.length} cells`
           : broken.map((c) => `${c.analytic.cup}@${c.analytic.strength}`).join(", "),
     });
   }

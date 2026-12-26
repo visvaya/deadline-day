@@ -36,11 +36,11 @@ const ANCHORS: readonly string[] = [
   "wieczysta-krakow",
 ];
 
-export const pl = (value: number | null, digits = 2): string =>
-  value === null ? "brak obserwacji" : value.toFixed(digits).replace(".", ",");
-export const pct = (value: number | null, digits = 1): string =>
-  value === null ? "brak obserwacji" : `${pl(value * 100, digits)}%`;
-const yesNo = (value: boolean): string => (value ? "spełnione" : "niespełnione");
+const fixed = (value: number | null, digits = 2): string =>
+  value === null ? "no observations" : value.toFixed(digits);
+const pct = (value: number | null, digits = 1): string =>
+  value === null ? "no observations" : `${fixed(value * 100, digits)}%`;
+const yesNo = (value: boolean): string => (value ? "met" : "not met");
 
 /** Anchors first, in their own fixed order, then the rest alphabetically -
  * the ordering the report's own tables must follow. Rows without an anchor
@@ -76,26 +76,26 @@ const section = (
 
 const renderFirstWindowSection = (rows: readonly FirstWindowRow[]): string =>
   section(
-    "1. Bramka pierwszego okna (punkt przed spekiem 5)",
-    `Progi: udział okien z użyteczną i tanią ofertą KUPNO >= ${pl(FIRST_WINDOW_SHARE_GATE)}; mediana użytecznych i tanich ofert w przedziale [${FIRST_WINDOW_MEDIAN_GATE[0]}, ${FIRST_WINDOW_MEDIAN_GATE[1]}]. Kolumna z targowaniem jest górną granicą osiągalności (targowanie może się nie udać).`,
+    "1. First-window gate (the point before spec 5)",
+    `Thresholds: share of windows with a useful and affordable KUPNO (purchase) offer >= ${fixed(FIRST_WINDOW_SHARE_GATE)}; median of useful and affordable offers in the range [${FIRST_WINDOW_MEDIAN_GATE[0]}, ${FIRST_WINDOW_MEDIAN_GATE[1]}]. The column with haggling is an upper bound of what is reachable (haggling can fail).`,
     [
       "clubId",
-      "okna",
-      "udział spełnionych",
-      "udział z targowaniem",
-      "mediana",
-      "brak celu",
-      "brak ceny",
-      "brak ceny, osiągalne targowaniem",
-      "bramka udziału",
-      "bramka mediany",
+      "windows",
+      "share met",
+      "share with haggling",
+      "median",
+      "no useful offer",
+      "failed on price",
+      "failed on price, reachable by haggling",
+      "share gate",
+      "median gate",
     ],
     byAnchor(rows, (row) => row.clubId).map((row) => [
       row.clubId,
       String(row.windows),
       pct(row.shareWithUseful),
       pct(row.shareWithUsefulHaggle),
-      pl(row.medianUsefulAffordable),
+      fixed(row.medianUsefulAffordable),
       String(row.failedOnTargeting),
       String(row.failedOnPrice),
       String(row.failedOnPriceButHaggleReachable),
@@ -108,11 +108,7 @@ const renderFirstWindowSection = (rows: readonly FirstWindowRow[]): string =>
 // Section 2: affordable-strengthening share
 // --------------------------------------------------------------------------
 
-const SHARE_HEADERS: readonly string[] = [
-  "klucz",
-  "karty zewnętrzne",
-  "udział użytecznych i tanich",
-];
+const SHARE_HEADERS: readonly string[] = ["key", "external cards", "share useful and affordable"];
 
 const shareTableRow = (row: ShareRow): readonly string[] => [
   row.key,
@@ -127,13 +123,13 @@ const renderAffordableShareSection = (rows: readonly ShareRow[]): string => {
   );
   const policyRows = rows.filter((row) => row.dimension === "policy");
   return [
-    "## 2. Udział ofert zewnętrznych w cenowym zasięgu (obserwacja bez progu)",
+    "## 2. Share of external offers within price reach (observation, no threshold)",
     "",
-    "### Kluby",
+    "### Clubs",
     "",
     table(SHARE_HEADERS, clubRows.map(shareTableRow)),
     "",
-    "### Polityki",
+    "### Policies",
     "",
     table(SHARE_HEADERS, policyRows.map(shareTableRow)),
   ].join("\n");
@@ -145,21 +141,16 @@ const renderAffordableShareSection = (rows: readonly ShareRow[]): string => {
 
 const renderPressureSection = (rows: readonly PressureRow[]): string =>
   section(
-    "3. Presja finansowa: przekroczenie stałego progu zakupu (obserwacja bez progu)",
-    "Wskaźnik zastępczy dla dylematu (ii) z par. 12.2: liczy przekroczenia stałego progu zakupu, nie odpowiada, czy sprzedaż była konieczna.",
-    [
-      "clubId",
-      "udział okien pod presją",
-      "przekroczenia / 100 sprzedaży",
-      "przekroczenia / karierę",
-    ],
+    "3. Financial pressure: crossing the fixed purchase threshold (observation, no threshold)",
+    "A proxy for dilemma (ii) of section 12.2: it counts crossings of the fixed purchase threshold, it does not answer whether the sale was necessary.",
+    ["clubId", "share of windows under pressure", "crossings / 100 sales", "crossings / career"],
     byAnchor(rows, (row) => row.clubId).map((row) => [
       row.clubId,
       pct(row.windowsUnderPressureShare),
       row.thresholdCrossingSalesPer100Sales === null
-        ? "brak obserwacji"
-        : pl(row.thresholdCrossingSalesPer100Sales, 1),
-      pl(row.thresholdCrossingSalesPerCareer, 2),
+        ? "no observations"
+        : fixed(row.thresholdCrossingSalesPer100Sales, 1),
+      fixed(row.thresholdCrossingSalesPerCareer, 2),
     ])
   );
 
@@ -169,25 +160,25 @@ const renderPressureSection = (rows: readonly PressureRow[]): string =>
 
 const renderStarSection = (rows: readonly StarRow[]): string =>
   section(
-    "4. Dylemat sprzedaży gwiazdy (obserwacja bez progu)",
-    `Założenie pomiaru: gwiazda = własny transfer (moj) w pierwszej trójce kadry wg bySquadPriority, OWN_STAR_RANK = ${OWN_STAR_RANK}.`,
+    "4. The star-sale dilemma (observation, no threshold)",
+    `Measurement assumption: a star = an own signing (moj) among the top three of the squad by bySquadPriority, OWN_STAR_RANK = ${OWN_STAR_RANK}.`,
     [
       "clubId",
-      "sparowane ziarna",
-      "kariery ze sprzedażą",
-      "dziedzictwo delta",
-      "dziedzictwo delta (sprzedano)",
-      "kasa delta",
+      "paired seeds",
+      "careers with a sale",
+      "legacy delta",
+      "legacy delta (sold)",
+      "cash delta",
     ],
     byAnchor(rows, (row) => row.clubId).map((row) => [
       row.clubId,
       String(row.pairedSeeds),
       String(row.careersWithStarSale),
-      `${pl(row.legacy.meanDiff)} +/- ${pl(row.legacy.standardError)}`,
+      `${fixed(row.legacy.meanDiff)} +/- ${fixed(row.legacy.standardError)}`,
       row.legacyWhenSold.pairedSeeds === 0
-        ? "brak obserwacji"
-        : `${pl(row.legacyWhenSold.meanDiff)} +/- ${pl(row.legacyWhenSold.standardError)}`,
-      `${pl(row.cash.meanDiff)} +/- ${pl(row.cash.standardError)}`,
+        ? "no observations"
+        : `${fixed(row.legacyWhenSold.meanDiff)} +/- ${fixed(row.legacyWhenSold.standardError)}`,
+      `${fixed(row.cash.meanDiff)} +/- ${fixed(row.cash.standardError)}`,
     ])
   );
 
@@ -197,23 +188,23 @@ const renderStarSection = (rows: readonly StarRow[]): string =>
 
 const renderFreeAgentSection = (rows: readonly FreeAgentCostRow[]): string =>
   section(
-    "5. Koszt płacowy wolnych agentów (obserwacja bez progu)",
-    "Nadpłata w stałym horyzoncie dwóch lat i stosunek 0,40-0,60 liczy pnpm audit:finance-activation; poniżej diagnostyka dodatkowa.",
+    "5. Wage cost of free agents (observation, no threshold)",
+    "The premium over a fixed two-year horizon and the 0.40-0.60 ratio are computed by pnpm audit:finance-activation; additional diagnostics below.",
     [
-      "polityka",
-      "podpisania",
-      "mediana rocznej płacy",
-      "udział w przychodzie klubu",
-      "mediana kosztu do rozliczenia",
-      "mediana sezonów na liście płac",
+      "policy",
+      "signings",
+      "median annual wage",
+      "share of club revenue",
+      "median wage cost to handover",
+      "median seasons on payroll",
     ],
     rows.map((row) => [
       row.policyName,
       String(row.signings),
-      pl(row.medianAnnualWage),
+      fixed(row.medianAnnualWage),
       pct(row.medianAnnualWageShareOfRecurringRevenue),
-      pl(row.medianWageCostToHandover),
-      pl(row.medianSeasonsOnPayroll),
+      fixed(row.medianWageCostToHandover),
+      fixed(row.medianSeasonsOnPayroll),
     ])
   );
 
@@ -223,14 +214,14 @@ const renderFreeAgentSection = (rows: readonly FreeAgentCostRow[]): string =>
 
 const renderReinvestmentSection = (rows: readonly ReinvestmentRow[]): string =>
   section(
-    "6. Wynik surowy kontra zmiana budżetu (obserwacja bez progu)",
+    "6. Raw result against budget change (observation, no threshold)",
     null,
-    ["clubId", "mediana sumy wyniku surowego", "mediana zmiany budżetu", "mediana reszty stopy"],
+    ["clubId", "median sum of raw result", "median budget change", "median rate residual"],
     byAnchor(rows, (row) => row.clubId).map((row) => [
       row.clubId,
-      pl(row.medianRawResultSum),
-      pl(row.medianBudgetChange),
-      pl(row.medianRateResidual),
+      fixed(row.medianRawResultSum),
+      fixed(row.medianBudgetChange),
+      fixed(row.medianRateResidual),
     ])
   );
 
@@ -242,16 +233,16 @@ const renderQuartileSection = (groups: readonly QuartileRow[]): string => {
   const titleKeys = distinctSorted(groups.flatMap((group) => Object.keys(group.titles)));
   const shareHeaders = titleKeys.map((title) => `${title} %`);
   return section(
-    "7. Tytuły wg kwartyla advantageScore (obserwacja bez progu)",
-    "Rozkład jest pulą wszystkich 15 polityk naraz, nie osobnym pomiarem na politykę; grupy Q1-Q2 i Q3-Q4 mają różną liczbę klubów, więc porównywać należy udziały, nie surowe liczby.",
-    ["grupa", "kluby", "kariery", ...titleKeys, ...shareHeaders],
+    "7. Titles by advantageScore quartile (observation, no threshold)",
+    "The distribution pools all 15 policies at once, it is not a separate measurement per policy; groups Q1-Q2 and Q3-Q4 have different numbers of clubs, so compare shares, not raw counts.",
+    ["group", "clubs", "careers", ...titleKeys, ...shareHeaders],
     groups.map((group) => [
       group.label,
       group.clubIds.join(", "),
       String(group.careers),
       ...titleKeys.map((title) => String(group.titles[title] ?? 0)),
       ...titleKeys.map((title) =>
-        group.careers === 0 ? "brak obserwacji" : pct(group.titleShares[title] ?? 0)
+        group.careers === 0 ? "no observations" : pct(group.titleShares[title] ?? 0)
       ),
     ])
   );
@@ -262,10 +253,11 @@ const renderQuartileSection = (groups: readonly QuartileRow[]): string => {
 // --------------------------------------------------------------------------
 
 export const renderReport = (report: Report): string => {
-  const modeNote = report.measurementMode === "smoke" ? " (tryb dymu: measurementMode: smoke)" : "";
+  const modeNote =
+    report.measurementMode === "smoke" ? " (smoke mode: measurementMode: smoke)" : "";
 
   return [
-    `# Pomiar kontrolny speka 4${modeNote}`,
+    `# Spec 4 control measurement${modeNote}`,
     renderFirstWindowSection(report.firstWindow),
     renderAffordableShareSection(report.affordableShare),
     renderPressureSection(report.pressure),

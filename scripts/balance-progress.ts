@@ -5,11 +5,11 @@
  * the format itself is unit-testable without running a career.
  */
 
-/** Formats a duration in milliseconds as Polish "Xh Ym Zs"-style text,
+/** Formats a duration in milliseconds as "Xh Ym Zs"-style text,
  * dropping leading zero units (a duration under a minute prints only
  * seconds, one under an hour only minutes and seconds). Zero itself prints
  * as "0 s" rather than an empty string. */
-export const formatDurationPl = (ms: number): string => {
+export const formatDuration = (ms: number): string => {
   const totalSeconds = Math.round(Math.max(0, ms) / 1000);
   const hours = Math.floor(totalSeconds / 3600);
   const minutes = Math.floor((totalSeconds % 3600) / 60);
@@ -48,10 +48,10 @@ export const formatProgress = (
     dot,
     policyName,
     dot,
-    `${(cellMs / 1000).toFixed(1)} s`.replace(".", ","),
+    `${(cellMs / 1000).toFixed(1)} s`,
     dot,
-    `minęło ${formatDurationPl(elapsedMs)}`,
+    `elapsed ${formatDuration(elapsedMs)}`,
     dot,
-    `zostało ~${formatDurationPl(remaining)}`,
+    `remaining ~${formatDuration(remaining)}`,
   ].join(" ");
 };

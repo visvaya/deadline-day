@@ -49,19 +49,19 @@ const VALUELESS_FLAGS = ["--smoke", "--help"];
 
 const HELP = `pnpm audit:spec4-control --raw <csv> --dilemmas <csv> --signings <csv> --control-seasons <csv>
 
-Raport pomiaru kontrolnego speka 4: siedem sekcji zbudowanych wyłącznie z
-zapisanych dumpów "pnpm balance" (kariery, dylematy, podpisania) oraz
-"pnpm balance --finance-control" (sezony). Niczego nie symuluje.
+Spec 4 control measurement report: seven sections built only from saved
+"pnpm balance" dumps (careers, dilemmas, signings) and
+"pnpm balance --finance-control" (seasons). Simulates nothing.
 
-  --raw <csv>              dump karier (schema 5)
-  --dilemmas <csv>         dump dylematów (dilemmaSchemaVersion 1)
-  --signings <csv>         dump podpisań
-  --control-seasons <csv>  dump sezonów przebiegu --finance-control
-  --md <plik>              zapisuje raport markdown
-  --json <plik>            zapisuje surowe wyniki jako JSON
-  --smoke                  dopuszcza mniejszy, ale nadal kompletny prostokąt
-                            klub x polityka x seed; oznacza measurementMode: smoke
-  --help                   ten tekst`;
+  --raw <csv>              career dump (schema 5)
+  --dilemmas <csv>         dilemma dump (dilemmaSchemaVersion 1)
+  --signings <csv>         signings dump
+  --control-seasons <csv>  season dump of a --finance-control run
+  --md <file>              writes the markdown report
+  --json <file>            writes the raw results as JSON
+  --smoke                  allows a smaller but still complete rectangle of
+                            club x policy x seed; marks measurementMode: smoke
+  --help                   this text`;
 
 type Cli = {
   raw: string;
@@ -127,11 +127,11 @@ const main = (argv: readonly string[]): number => {
 
   if (cli.md) {
     writeFileSync(cli.md, `${markdown}\n`, "utf8");
-    process.stdout.write(`\nZapisano raport: ${cli.md}\n`);
+    process.stdout.write(`\nReport written to: ${cli.md}\n`);
   }
   if (cli.json) {
     writeFileSync(cli.json, `${JSON.stringify(report, null, 2)}\n`, "utf8");
-    process.stdout.write(`\nZapisano JSON: ${cli.json}\n`);
+    process.stdout.write(`\nJSON written to: ${cli.json}\n`);
   }
 
   return 0;

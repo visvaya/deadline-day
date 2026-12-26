@@ -183,10 +183,10 @@ export type QuartileRow = {
 const QUARTILE_SIZES: readonly number[] = [5, 5, 4, 4];
 
 const QUARTILE_LABELS: readonly string[] = [
-  "Q1 (najniższy advantageScore)",
+  "Q1 (lowest advantageScore)",
   "Q2",
   "Q3",
-  "Q4 (najwyższy advantageScore)",
+  "Q4 (highest advantageScore)",
 ];
 
 /**

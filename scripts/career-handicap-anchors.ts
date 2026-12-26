@@ -257,10 +257,10 @@ const VALUELESS_FLAGS = ["--check", "--help"];
 const HELP = `pnpm exec tsx scripts/career-handicap-anchors.ts --out src/data/career-handicap-anchors.ts
 pnpm exec tsx scripts/career-handicap-anchors.ts --check
 
-Wyprowadza z aktywnej ekonomii advantageScore trzech dawnych pul trudnosci i
-zapisuje je jako kotwice interpolacji tenureHandicap/legacyHandicap. --check
-regeneruje plik w pamieci i porownuje bajt po bajcie z ${DEFAULT_OUTPUT_PATH};
-nic nie zapisuje.`;
+Derives from the active economy the advantageScore of the three former difficulty
+pools and writes them as interpolation anchors for tenureHandicap/legacyHandicap.
+--check regenerates the file in memory and compares it byte for byte with ${DEFAULT_OUTPUT_PATH};
+it writes nothing.`;
 
 const main = (argv: readonly string[]): void => {
   const flags = parseFlags([...argv], KNOWN_FLAGS, VALUELESS_FLAGS);
@@ -285,7 +285,7 @@ const main = (argv: readonly string[]): void => {
 
   const outPath = flags.get("--out") ?? DEFAULT_OUTPUT_PATH;
   writeFileSync(outPath, content, "utf8");
-  console.log(`Zapisano ${outPath}`);
+  console.log(`Written ${outPath}`);
 };
 
 /** Nothing runs on import: the test builds a small fixture by hand and must

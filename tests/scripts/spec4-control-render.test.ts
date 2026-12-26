@@ -64,7 +64,7 @@ const buildReport = (overrides: Partial<Report> = {}): Report => ({
   ],
   quartiles: [
     {
-      label: "Q1 (najniższy advantageScore)",
+      label: "Q1 (lowest advantageScore)",
       clubIds: ["legia-warszawa"],
       careers: 4,
       titles: { MISTRZ: 2, ARCHITEKT: 2 },
@@ -83,26 +83,27 @@ const buildReport = (overrides: Partial<Report> = {}): Report => ({
 
 test("section 1 renders the haggle share and the haggle-reachable failure count", () => {
   const markdown = renderReport(buildReport());
-  expect(markdown).toContain("udział z targowaniem");
-  expect(markdown).toContain("brak ceny, osiągalne targowaniem");
-  // shareWithUsefulHaggle 0.75 rendered as a percentage with a comma.
-  expect(markdown).toContain("75,0%");
+  expect(markdown).toContain("share with haggling");
+  expect(markdown).toContain("no useful offer");
+  expect(markdown).toContain("failed on price, reachable by haggling");
+  // shareWithUsefulHaggle 0.75 rendered as a percentage with a decimal point.
+  expect(markdown).toContain("75.0%");
 });
 
-test("section 1's threshold note uses a Polish decimal comma, not a dot", () => {
+test("section 1's threshold note uses a decimal point, not a comma", () => {
   const markdown = renderReport(buildReport());
   const section1 = markdown.split("## 2.")[0];
-  expect(section1).toContain("0,75");
-  expect(section1).not.toMatch(/>= 0\.75/);
+  expect(section1).toContain(">= 0.75");
+  expect(section1).not.toContain("0,75");
 });
 
 test("section 2 renders clubs and policies as two separate tables", () => {
   const markdown = renderReport(buildReport());
   const section2 = markdown.split("## 2.")[1]!.split("## 3.")[0];
-  expect(section2).toContain("### Kluby");
-  expect(section2).toContain("### Polityki");
-  const clubHeadingIndex = section2!.indexOf("### Kluby");
-  const policyHeadingIndex = section2!.indexOf("### Polityki");
+  expect(section2).toContain("### Clubs");
+  expect(section2).toContain("### Policies");
+  const clubHeadingIndex = section2!.indexOf("### Clubs");
+  const policyHeadingIndex = section2!.indexOf("### Policies");
   const clubRowIndex = section2!.indexOf("legia-warszawa");
   const policyRowIndex = section2!.indexOf("alwaysPass");
   expect(clubHeadingIndex).toBeLessThan(clubRowIndex);
@@ -110,31 +111,31 @@ test("section 2 renders clubs and policies as two separate tables", () => {
   expect(policyHeadingIndex).toBeLessThan(policyRowIndex);
 });
 
-test("section 3 renders a missing pressure share as 'brak obserwacji', not a zero", () => {
+test("section 3 renders a missing pressure share as 'no observations', not a zero", () => {
   const markdown = renderReport(buildReport());
   const section3 = markdown.split("## 3.")[1]!.split("## 4.")[0];
-  expect(section3).toContain("brak obserwacji");
+  expect(section3).toContain("no observations");
 });
 
 test("section 7 reports per-group careers and title shares, and notes the pooling", () => {
   const markdown = renderReport(buildReport());
   const section7 = markdown.split("## 7.")[1];
-  expect(section7).toContain("pulą wszystkich 15 polityk");
-  expect(section7).toContain("kariery");
+  expect(section7).toContain("pools all 15 policies");
+  expect(section7).toContain("careers");
   // Q1: 4 careers, 2 MISTRZ -> 50,0%.
-  expect(section7).toContain("50,0%");
-  // Q3 has zero careers: shares render as "brak obserwacji", not "0,0%".
+  expect(section7).toContain("50.0%");
+  // Q3 has zero careers: shares render as "no observations", not "0.0%".
   const q3Row = section7!
     .split("\n")
     .find((line) => line.includes("| Q3 |") || line.startsWith("| Q3 "));
   expect(q3Row).toBeDefined();
-  expect(q3Row).toContain("brak obserwacji");
+  expect(q3Row).toContain("no observations");
 });
 
 test("a full-mode report has no mode note and no doubled blank line under the title", () => {
   const markdown = renderReport(buildReport({ measurementMode: "full" }));
   const lines = markdown.split("\n");
-  expect(lines[0]).toBe("# Pomiar kontrolny speka 4");
+  expect(lines[0]).toBe("# Spec 4 control measurement");
   expect(lines[1]).toBe("");
   expect(lines[2]).not.toBe("");
   expect(markdown).not.toContain("\n\n\n");
@@ -143,6 +144,6 @@ test("a full-mode report has no mode note and no doubled blank line under the ti
 test("a smoke-mode report appends the mode note to the title line only", () => {
   const markdown = renderReport(buildReport({ measurementMode: "smoke" }));
   const lines = markdown.split("\n");
-  expect(lines[0]).toBe("# Pomiar kontrolny speka 4 (tryb dymu: measurementMode: smoke)");
+  expect(lines[0]).toBe("# Spec 4 control measurement (smoke mode: measurementMode: smoke)");
   expect(lines[1]).toBe("");
 });
