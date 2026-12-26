@@ -49,11 +49,24 @@ const checkOutcome = (
   if (active === null && installing === null && waiting === null) return "notStored";
   // A stored release can be installed with or without a network.
   if (active !== null && waiting !== null) return "waiting";
-  if (!reached) return "unreachable";
+  // What is still arriving is worth more to the player than a check that got no answer.
+  if (!reached && installing === null) return "unreachable";
   // A first visit: the game is still being stored, so there is nothing to compare with yet.
   if (active === null) return "saving";
   return installing === null ? "latest" : "downloading";
 };
+
+/** Whether the browser finished its check in time; it can wait for a stalled download without end. */
+const checkFinishes = (registration: RegistrationLike): Promise<boolean> =>
+  Promise.race([
+    registration.update().then(
+      () => true,
+      () => false
+    ),
+    new Promise<boolean>((resolve) => {
+      setTimeout(() => resolve(false), REQUEST_TIMEOUT_MS);
+    }),
+  ]);
 
 /**
  * Looks for a new release now and says what was found. `serverAnswers` asks the server directly first:
@@ -66,12 +79,7 @@ export const checkForUpdate = async (
 ): Promise<UpdateStatus> => {
   if (registration === undefined) return "unavailable";
   // The browser does not tell a missing network from a server that did not answer.
-  const reached =
-    (await serverAnswers()) &&
-    (await registration.update().then(
-      () => true,
-      () => false
-    ));
+  const reached = (await serverAnswers()) && (await checkFinishes(registration));
   return checkOutcome(registration, reached);
 };
 

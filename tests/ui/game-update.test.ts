@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 
 import {
   checkForUpdate,
@@ -65,6 +65,36 @@ describe("checking for a new release", () => {
   test("a first install that failed during the check is not still being stored", async () => {
     // The browser leaves the registration with no worker at all.
     expect(await checkForUpdate(makeRegistration(), online)).toBe("notStored");
+  });
+});
+
+describe("a check the browser never finishes", () => {
+  afterEach(() => void vi.useRealTimers());
+
+  test.each([
+    ["with nothing arriving, is no connection", { active: "activated" }, "unreachable"],
+    [
+      "while a release is being stored, says that",
+      { active: "activated", installing: "installing" },
+      "downloading",
+    ],
+    ["while the first visit stores the game, says that", { installing: "installing" }, "saving"],
+  ])("%s", async (_case, workers: { active?: string; installing?: string }, expected) => {
+    vi.useFakeTimers();
+    const registration = makeRegistration(
+      {
+        ...(workers.active === undefined ? {} : { active: makeWorker(workers.active) }),
+        ...(workers.installing === undefined ? {} : { installing: makeWorker(workers.installing) }),
+      },
+      () => new Promise(() => undefined)
+    );
+    const statuses: UpdateStatus[] = [];
+    void checkForUpdate(registration, online).then((status) => statuses.push(status));
+
+    await vi.advanceTimersByTimeAsync(9_999);
+    expect(statuses).toEqual([]);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(statuses).toEqual([expected]);
   });
 });
 
