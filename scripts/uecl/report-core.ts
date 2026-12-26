@@ -41,7 +41,7 @@ export const rateOf = (label: string, rows: readonly CohortRow[]): Rate | null =
 };
 
 export type BootstrapResult = {
-  /** Which unit was resampled - "sezon" or "związek". */
+  /** Which unit was resampled - "season" or "association". */
   unit: string;
   replications: number;
   clusters: number;

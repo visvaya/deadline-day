@@ -27,9 +27,8 @@ import {
   REAL_LEAGUE_PHASE_PRIZE,
 } from "./european-cups-audit-reference";
 
-/** Polish decimal comma, as everywhere else the game prints a number. */
-const pl = (value: number, digits = 2): string => value.toFixed(digits).replace(".", ",");
-const pct = (value: number, digits = 1): string => `${pl(value * 100, digits)}%`;
+const fixed = (value: number, digits = 2): string => value.toFixed(digits);
+const pct = (value: number, digits = 1): string => `${fixed(value * 100, digits)}%`;
 
 const cellOf = (cells: readonly CellAudit[], cup: string, strength: number): CellAudit => {
   const found = cells.find((c) => c.analytic.cup === cup && c.analytic.strength === strength);
@@ -40,11 +39,11 @@ const cellOf = (cells: readonly CellAudit[], cup: string, strength: number): Cel
 const directTable = (audit: EuropeanCupsAudit): string =>
   renderTable(
     [
-      "siła",
+      "strength",
       ...CUPS.flatMap((cup) => [
-        `${cup} pQ analit.`,
+        `${cup} pQ analyt.`,
         `${cup} pQ empir.`,
-        `${cup} pKO analit.`,
+        `${cup} pKO analyt.`,
         `${cup} pKO empir.`,
       ]),
     ],
@@ -67,16 +66,16 @@ const cascadeTable = (audit: EuropeanCupsAudit): string =>
   renderTable(
     [
       "start",
-      "siła",
-      "faza ligowa (analit.)",
-      "faza ligowa (empir.)",
-      "knockout (analit.)",
+      "strength",
+      "league phase (analyt.)",
+      "league phase (empir.)",
+      "knockout (analyt.)",
       "knockout (empir.)",
-      "przychód (analit.)",
-      "przychód (empir.)",
-      "losowania (analit.)",
-      "losowania (empir.)",
-      "nogi 1/2/3",
+      "income (analyt.)",
+      "income (empir.)",
+      "draws (analyt.)",
+      "draws (empir.)",
+      "legs 1/2/3",
     ],
     CUPS.flatMap((cup) =>
       STRENGTH_GRID.map((strength) => {
@@ -89,10 +88,10 @@ const cascadeTable = (audit: EuropeanCupsAudit): string =>
           pct(c.empirical.reachLeague),
           pct(c.analytic.reachKnockout),
           pct(c.empirical.reachKnockout),
-          pl(c.analytic.expectedIncome),
-          `${pl(c.empirical.meanIncome)} ± ${pl(c.empirical.seIncome, 3)}`,
-          pl(c.analytic.expectedDraws, 3),
-          pl(c.empirical.meanDraws, 3),
+          fixed(c.analytic.expectedIncome),
+          `${fixed(c.empirical.meanIncome)} ± ${fixed(c.empirical.seIncome, 3)}`,
+          fixed(c.analytic.expectedDraws, 3),
+          fixed(c.empirical.meanDraws, 3),
           legs.join(" / "),
         ];
       })
@@ -102,7 +101,7 @@ const cascadeTable = (audit: EuropeanCupsAudit): string =>
 
 const variantComparisonTable = (): string =>
   renderTable(
-    ["siła", ...VARIANTS.map((v) => `LK pQualify (${v.id})`)],
+    ["strength", ...VARIANTS.map((v) => `LK pQualify (${v.id})`)],
     STRENGTH_GRID.map((strength) => [
       String(strength),
       ...VARIANTS.map((v) => pct(rawAdvance(v.odds, "LK", strength).pQualify)),
@@ -112,12 +111,12 @@ const variantComparisonTable = (): string =>
 
 const variantIncomeTable = (): string =>
   renderTable(
-    ["start", "siła", ...VARIANTS.map((v) => `przychód (${v.id})`)],
+    ["start", "strength", ...VARIANTS.map((v) => `income (${v.id})`)],
     CUPS.flatMap((cup) =>
       STRENGTH_GRID.map((strength) => [
         cup,
         String(strength),
-        ...VARIANTS.map((v) => pl(analyticCell(v.odds, cup, strength).expectedIncome)),
+        ...VARIANTS.map((v) => fixed(analyticCell(v.odds, cup, strength).expectedIncome)),
       ])
     ),
     "markdown"
@@ -125,13 +124,13 @@ const variantIncomeTable = (): string =>
 
 const strengthTable = (audit: EuropeanCupsAudit): string =>
   renderTable(
-    ["klub", "n", "P25", "mediana", "P75"],
+    ["club", "n", "P25", "median", "P75"],
     audit.strength.clubs.map((club) => [
       club.krotko,
       String(club.n),
-      pl(club.p25, 1),
-      pl(club.median, 1),
-      pl(club.p75, 1),
+      fixed(club.p25, 1),
+      fixed(club.median, 1),
+      fixed(club.p75, 1),
     ]),
     "markdown"
   );
@@ -139,10 +138,10 @@ const strengthTable = (audit: EuropeanCupsAudit): string =>
 /** What the model says at one strength, whatever that strength came from. */
 const modelAtTable = (audit: EuropeanCupsAudit, strength: number): string =>
   renderTable(
-    ["puchar", "pQualify", "pKnockout", "faza ligowa po kaskadzie", "przychód"],
+    ["cup", "pQualify", "pKnockout", "league phase after the cascade", "income"],
     CUPS.map((cup) => {
       const c = analyticCell(audit.variant.odds, cup, strength);
-      return [cup, pct(c.pQualify), pct(c.pKnockout), pct(c.reachLeague), pl(c.expectedIncome)];
+      return [cup, pct(c.pQualify), pct(c.pKnockout), pct(c.reachLeague), fixed(c.expectedIncome)];
     }),
     "markdown"
   );
@@ -154,28 +153,28 @@ const distributionRow = (
 ): string[] => [
   d.label,
   String(d.n),
-  pl(d.p25, 1),
-  pl(d.median, 1),
-  pl(d.p75, 1),
-  pl(d.mean, 1),
+  fixed(d.p25, 1),
+  fixed(d.median, 1),
+  fixed(d.p75, 1),
+  fixed(d.mean, 1),
   pct(rawAdvance(audit.variant.odds, cup, d.median).pQualify),
   pct(d.qualifiedShare),
 ];
 
 const DISTRIBUTION_HEADERS = [
-  "grupa",
-  "n kampanii",
-  "P25 siły",
-  "mediana siły",
-  "P75 siły",
-  "średnia siły",
-  "`pQualify` modelu przy medianie",
-  "obserwowany udział awansów",
+  "group",
+  "n campaigns",
+  "strength P25",
+  "median strength",
+  "strength P75",
+  "mean strength",
+  "model `pQualify` at the median",
+  "observed share of advances",
 ];
 
 const campaignTable = (audit: EuropeanCupsAudit, run: CareerRun): string =>
   renderTable(
-    ["puchar", ...DISTRIBUTION_HEADERS.slice(1)],
+    ["cup", ...DISTRIBUTION_HEADERS.slice(1)],
     CUPS.flatMap((cup) => {
       const d = distributionOf(
         cup,
@@ -187,8 +186,8 @@ const campaignTable = (audit: EuropeanCupsAudit, run: CareerRun): string =>
   );
 
 /** One breakdown table per cup, split by whatever the caller groups on. The
- * split is the point: a single median hides that a `trudny` club and a
- * `latwy` club are not the same entrant, and that season 5 is not season 1. */
+ * split is the point: a single median hides that a `trudny` (hard) club and a
+ * `latwy` (easy) club are not the same entrant, and that season 5 is not season 1. */
 const breakdownTable = (
   audit: EuropeanCupsAudit,
   run: CareerRun,
@@ -206,59 +205,50 @@ const breakdownTable = (
       const d = distributionOf(String(value), observations);
       return d
         ? [distributionRow(audit, cup, d)]
-        : [[String(value), "0", "—", "—", "—", "—", "—", "—"]];
+        : [[String(value), "0", "–", "–", "–", "–", "–", "–"]];
     }),
     "markdown"
   );
 
 const referenceTable = (): string =>
   renderTable(
-    [
-      "punkt",
-      "rodzaj",
-      "puchar",
-      "sezon",
-      "runda wejścia",
-      "mierzone zdarzenie",
-      "wartość",
-      "próg?",
-    ],
+    ["point", "kind", "cup", "season", "entry round", "measured event", "value", "threshold?"],
     EUROPEAN_REFERENCE.map((point) => [
       point.label,
       point.kind === "projection"
-        ? "projekcja"
+        ? "projection"
         : point.kind === "historical"
-          ? "wynik historyczny"
-          : "szacunek modelowy",
+          ? "historical result"
+          : "model estimate",
       point.cup,
       point.season,
       point.entryRound,
       point.eventDefinition,
       pct(point.value),
-      "NIE",
+      "NO",
     ]),
     "markdown"
   );
 
 const accessTable = (): string =>
   renderTable(
-    ["miejsce", "puchar", "runda wejścia", "dwumeczów do fazy ligowej"],
+    ["place", "cup", "entry round", "two-legged ties to the league phase"],
     ACCESS_LIST_2027_28.map((row) => [
       row.spot,
       row.cup,
       row.entryRound,
-      row.tiesToLeaguePhase === null ? "—" : String(row.tiesToLeaguePhase),
+      row.tiesToLeaguePhase === null ? "–" : String(row.tiesToLeaguePhase),
     ]),
     "markdown"
   );
 
 const checksTable = (audit: EuropeanCupsAudit): string =>
   renderTable(
-    ["próg", "opis", "wynik", "szczegóły"],
+    ["check", "description", "result", "details"],
     audit.checks.map((check) => [
       check.id,
       check.opis,
-      check.passed ? "ZIELONY" : "CZERWONY",
+      check.passed ? "GREEN" : "RED",
       check.detail,
     ]),
     "markdown"
@@ -268,81 +258,81 @@ export const renderEuropeanCupsAudit = (audit: EuropeanCupsAudit): string => {
   const failed = audit.checks.filter((c) => !c.passed);
   const lines: string[] = [];
 
-  lines.push(`# Audyt europejskich pucharów — wariant \`${audit.variant.id}\``);
+  lines.push(`# Audit of the European cups: variant \`${audit.variant.id}\``);
   lines.push("");
   lines.push(
-    `Narzędzie z rozdziału 9 \`docs/decisions/european-cups-audit.md\`. Offline, read-only: żadna stała balansowa nie jest zmieniana, warianty żyją w \`scripts/european-cups-audit-core.ts\`.`
+    `The tool from chapter 9 of \`docs/decisions/european-cups-audit.md\`. Offline, read-only: no balance constant is changed, the variants live in \`scripts/european-cups-audit-core.ts\`.`
   );
   lines.push("");
   lines.push(
-    `Wariant: **${audit.variant.id}** — ${audit.variant.opis}. Kampanii na komórkę: ${audit.cli.runs}. Ziarno: \`0x${audit.cli.seed.toString(16)}\`. Kadr startowych na klub: ${audit.strength.samplesPerClub}.`
+    `Variant: **${audit.variant.id}**: ${audit.variant.opis}. Campaigns per cell: ${audit.cli.runs}. Seed: \`0x${audit.cli.seed.toString(16)}\`. Starting squads per club: ${audit.strength.samplesPerClub}.`
   );
   lines.push("");
   lines.push(
-    `**Progi wewnętrzne: ${failed.length === 0 ? "wszystkie zielone" : `${failed.length} CZERWONYCH`}.** Progi sprawdzają wyłącznie, czy model robi to, co o sobie mówi. Żaden nie porównuje gry ze światem zewnętrznym — audyt ustalił, że nie ma liczby zewnętrznej nadającej się na próg.`
+    `**Internal checks: ${failed.length === 0 ? "all green" : `${failed.length} RED`}.** The checks test only whether the model does what it says about itself. None compares the game with the outside world: the audit found that there is no external number fit to be a threshold.`
   );
   lines.push("");
   lines.push(checksTable(audit));
 
   lines.push("");
-  lines.push("## 1. Prawdopodobieństwa bezpośrednie");
+  lines.push("## 1. Direct probabilities");
   lines.push("");
   lines.push(
-    "`pQualify` z pierwszej nogi, `pKnockout` warunkowe na przejściu eliminacji — po jednej kolumnie analitycznej i empirycznej. Rozjazd większy niż szum próby oznacza błąd implementacji, nie błąd stałej."
+    "`pQualify` from the first leg, `pKnockout` conditional on getting through qualifying: one analytical and one empirical column each. A divergence larger than sampling noise means an implementation error, not an error in a constant."
   );
   lines.push("");
   lines.push(directTable(audit));
 
   lines.push("");
-  lines.push("## 2. Po kaskadzie: fazy, przychód, losowania");
+  lines.push("## 2. After the cascade: phases, income, draws");
   lines.push("");
   lines.push(
-    "`faza ligowa` to dotarcie do fazy ligowej **dowolnej** z rozgrywek, do których klub może spaść. `losowania` to zmierzona liczba wywołań `rng.next()` w kampanii — kontrakt RNG z rozdziału 7, liczony licznikiem opinającym strumień, a nie wyprowadzany z tego samego wzoru, który jest badany."
+    "`league phase` means reaching the league phase of **any** of the competitions the club can drop into. `draws` is the measured number of `rng.next()` calls in a campaign: the RNG contract from chapter 7, counted by a counter wrapping the stream, not derived from the same formula that is being examined."
   );
   lines.push("");
   lines.push(cascadeTable(audit));
 
   lines.push("");
-  lines.push("## 3. Kto naprawdę gra w Europie i z jaką siłą");
+  lines.push("## 3. Who really plays in Europe, and with what strength");
   lines.push("");
   if (audit.campaigns === null) {
     lines.push(
-      "**Warstwa karier wyłączona (`--careers 0`).** Bez niej ten raport nie ma czym odpowiedzieć na pytanie o siłę uczestnika pucharów — rozkład kadr startowych z podrozdziału niżej **nie jest** jego zamiennikiem."
+      "**Career layer switched off (`--careers 0`).** Without it this report has nothing to answer the question about the strength of a cup entrant with: the distribution of starting squads in the subsection below **is not** a substitute for it."
     );
   } else {
     const run = audit.campaigns;
     lines.push(
-      `Pomiar na pełnych, headlessowych karierach: ${run.careers} partii (${audit.cli.careers} na komórkę \`klub × polityka\`, ${CAREER_CLUBS.length} kluby × ${Object.keys(CAREER_POLICIES).length} polityk), z których wypadło ${run.observations.length} kampanii europejskich. Siła to **dokładna wartość \`sila\` zapisana przez silnik** na linii sezonu — ta sama liczba, którą \`playRound\` podało do \`resolveSeasonalEuropeanOutcome\`, ważona ławką dla faktycznie granego pucharu i wzięta z kadry po transferach i rozwoju. Żadnego mapowania rang siły na miejsca w tabeli.`
+      `Measurement on full, headless careers: ${run.careers} games (${audit.cli.careers} per \`club × policy\` cell, ${CAREER_CLUBS.length} clubs × ${Object.keys(CAREER_POLICIES).length} policies), from which ${run.observations.length} European campaigns came. Strength is **the exact \`sila\` (strength) value recorded by the engine** on the season line: the same number that \`playRound\` passed to \`resolveSeasonalEuropeanOutcome\`, weighted by the bench for the cup actually played and taken from the squad after transfers and development. No mapping of strength ranks onto table places.`
     );
     const [firstError] = run.errors;
     if (firstError !== undefined) {
       lines.push("");
       lines.push(
-        `**${run.errors.length} karier rzuciło wyjątkiem i nie weszło do rozkładu** — pierwsza: ${firstError.clubId}/${firstError.policy}/${firstError.seed}: ${firstError.message}`
+        `**${run.errors.length} careers threw an exception and did not enter the distribution**; the first: ${firstError.clubId}/${firstError.policy}/${firstError.seed}: ${firstError.message}`
       );
     }
     lines.push("");
     lines.push(campaignTable(audit, run));
     lines.push("");
     lines.push(
-      "Sezon 1 nigdy nie ma kampanii — klub wchodzi do gry bez pucharu, więc rozkłady poniżej zaczynają się od sezonu 2. Ostatnia kolumna to **obserwowany** udział kampanii, które przeszły eliminacje w pucharze startowym. Nie jest niezależnym dowodem: te kariery rozegrał ten sam model, więc mierzy spójność implementacji, nie trafność stałych."
+      "Season 1 never has a campaign: the club enters the game without a cup, so the distributions below start at season 2. The last column is the **observed** share of campaigns that got through qualifying in the starting cup. It is not independent evidence: these careers were played by the same model, so it measures the consistency of the implementation, not the accuracy of the constants."
     );
     lines.push("");
     lines.push(
-      "Sparowana różnica między obserwacją a modelem przy **zmierzonej** sile każdej kampanii:"
+      "Paired difference between observation and model at the **measured** strength of each campaign:"
     );
     lines.push("");
     lines.push(
       renderTable(
-        ["puchar", "próba", "kampanie", "ziarna", "obserwacja − model (p.p.)"],
+        ["cup", "sample", "campaigns", "seeds", "observation − model (p.p.)"],
         CUPS.flatMap((cup) => {
           const all = run.observations.filter((o) => o.cup === cup);
           const model = (o: CampaignObservation): number =>
             Math.min(1, rawAdvance(audit.variant.odds, cup, o.strength).pQualify);
           const rows: string[][] = [];
           for (const [label, sample] of [
-            ["wszystkie kampanie", all],
-            ["pierwsza w karierze", firstCampaignPerCareer(all)],
+            ["all campaigns", all],
+            ["first in the career", firstCampaignPerCareer(all)],
           ] as const) {
             const residual = qualifyResidual(sample, model);
             if (residual) {
@@ -351,7 +341,7 @@ export const renderEuropeanCupsAudit = (audit: EuropeanCupsAudit): string => {
                 label,
                 String(residual.observations),
                 String(residual.clusters),
-                `${pl(residual.mean * 100, 1)} ± ${pl(residual.se * 100, 1)}`,
+                `${fixed(residual.mean * 100, 1)} ± ${fixed(residual.se * 100, 1)}`,
               ]);
             }
           }
@@ -362,30 +352,30 @@ export const renderEuropeanCupsAudit = (audit: EuropeanCupsAudit): string => {
     );
     lines.push("");
     lines.push(
-      "Błąd standardowy jest **klastrowany po ziarnie**, nie po karierze ani po kampanii. Każde ziarno wraca we wszystkich komórkach `klub × polityka` i losuje tam tę samą formację i ten sam rynek, więc kariery z jednego ziarna też nie są niezależne. Poziom klastra nie jest tu drobiazgiem: klastrowanie po karierze dawało dla LM −2,8 ± 1,2 p.p., co czyta się jak realny rozjazd, a po ziarnie −1,9 ± 1,5 p.p., czyli szum. Traktowanie każdej kampanii jako niezależnej zaciska przedział jeszcze mocniej i myli jeszcze bardziej."
+      "The standard error is **clustered by seed**, not by career or by campaign. Every seed returns in all `club × policy` cells and draws the same formation and the same market there, so careers from one seed are not independent either. The cluster level is not a detail here: clustering by career gave −2.8 ± 1.2 p.p. for the LM, which reads like a real divergence, and clustering by seed −1.9 ± 1.5 p.p., that is noise. Treating every campaign as independent tightens the interval even more and misleads even more."
     );
     lines.push("");
     lines.push(
-      "Drugi wiersz każdego pucharu bierze **wyłącznie pierwszą kampanię danej kariery**. Liczba kampanii w karierze zależy od ich wyników — awans w LM płaci, bogatszy klub zostaje w czołowej dwójce i gra tam znowu — więc uśrednianie po wszystkich kampaniach próbkuje sukcesy i porażki w różnym tempie. To, czy **pierwsza** kampania w ogóle istnieje, nie może zależeć od jej własnego wyniku, więc ta próba jest wolna od tego efektu, kosztem mniejszego n."
+      "The second row of each cup takes **only the first campaign of a given career**. The number of campaigns in a career depends on their results (advancing in the LM pays, the richer club stays in the top two and plays there again), so averaging over all campaigns samples successes and failures at different rates. Whether the **first** campaign exists at all cannot depend on its own result, so this sample is free of that effect, at the cost of a smaller n."
     );
     for (const cup of CUPS) {
       lines.push("");
-      lines.push(`### ${cup} — rozkład według sezonu, klubu i polityki`);
+      lines.push(`### ${cup}: distribution by season, club and policy`);
       lines.push("");
-      lines.push("Sezon:");
+      lines.push("Season:");
       lines.push("");
       lines.push(breakdownTable(audit, run, cup, (o) => o.sezon, [1, 2, 3, 4, 5]));
       lines.push("");
-      lines.push("Klub:");
+      lines.push("Club:");
       lines.push("");
       lines.push(breakdownTable(audit, run, cup, (o) => o.clubId, CAREER_CLUBS));
       lines.push("");
-      lines.push("Polityka gracza:");
+      lines.push("Player policy:");
       lines.push("");
       lines.push(breakdownTable(audit, run, cup, (o) => o.policy, Object.keys(CAREER_POLICIES)));
     }
     lines.push("");
-    lines.push("### Model przy medianie siły uczestnika LK");
+    lines.push("### The model at the median strength of an LK entrant");
     lines.push("");
     const lk = distributionOf(
       "LK",
@@ -393,29 +383,29 @@ export const renderEuropeanCupsAudit = (audit: EuropeanCupsAudit): string => {
     );
     if (lk) {
       lines.push(
-        `Mediana siły klubu, który faktycznie gra w LK: **${pl(lk.median, 1)}** (n = ${lk.n}, P25–P75 ${pl(lk.p25, 1)}–${pl(lk.p75, 1)}). To jest punkt, w którym trzeba czytać \`pQualify\` — nie kotwica \`strength = 62\`, która jest punktem konstrukcyjnym modelu, a nie zmierzoną średnią uczestnika.`
+        `Median strength of a club that actually plays in the LK: **${fixed(lk.median, 1)}** (n = ${lk.n}, P25–P75 ${fixed(lk.p25, 1)}–${fixed(lk.p75, 1)}). This is the point at which \`pQualify\` has to be read, not the anchor \`strength = 62\`, which is a construction point of the model and not a measured average of entrants.`
       );
       lines.push("");
       lines.push(modelAtTable(audit, lk.median));
     }
   }
   lines.push("");
-  lines.push("### Rozkład siły początkowych kadr — materiał pomocniczy");
+  lines.push("### Strength distribution of starting squads: supporting material");
   lines.push("");
   lines.push(
-    `Kadry startowe sezonu 1, generowane ścieżką \`CHOOSE_DIFFICULTY\`, ważone ławką jak dla klubu **bez** pucharów. Mediana klubowych median: **${pl(audit.strength.leagueMedian, 1)}**. Tabela mówi wyłącznie, jak szeroka jest stawka na starcie; **nie przypisuje klubom miejsc pucharowych** — kto zagra w Europie, rozstrzyga rozegrany sezon, nie ranga siły kadry.`
+    `Season 1 starting squads, generated by the \`CHOOSE_DIFFICULTY\` path, weighted by the bench as for a club **without** cups. Median of the club medians: **${fixed(audit.strength.leagueMedian, 1)}**. The table says only how wide the field is at the start; **it does not assign cup places to clubs**: who plays in Europe is settled by the season played, not by the rank of squad strength.`
   );
   lines.push("");
   lines.push(strengthTable(audit));
   lines.push("");
   lines.push(
-    `Kotwica modelu \`edge = 0\` przy sile 62 jest **punktem konstrukcyjnym**, nie potwierdzoną średnią ligi: mediana kadry startowej wypada na ${pl(audit.strength.leagueMedian, 1)}, a kluby grające w pucharach są wyraźnie mocniejsze od obu tych liczb.`
+    `The model anchor \`edge = 0\` at strength 62 is a **construction point**, not a confirmed league average: the median starting squad comes out at ${fixed(audit.strength.leagueMedian, 1)}, and the clubs playing in the cups are clearly stronger than both of these numbers.`
   );
   lines.push("");
-  lines.push("## 4. Warianty — wyłącznie analiza wrażliwości");
+  lines.push("## 4. Variants: sensitivity analysis only");
   lines.push("");
   lines.push(
-    "Ani A, ani B nie jest rekomendacją. Tabele pokazują, co każdy zestaw stałych zrobiłby z `pQualify` w LK i z przychodem wszystkich trzech ścieżek (LM i LE zmieniają się wyłącznie ogonem kaskady)."
+    "Neither A nor B is a recommendation. The tables show what each set of constants would do to `pQualify` in the LK and to the income of all three paths (LM and LE change only through the tail of the cascade)."
   );
   lines.push("");
   lines.push(variantComparisonTable());
@@ -423,74 +413,74 @@ export const renderEuropeanCupsAudit = (audit: EuropeanCupsAudit): string => {
   lines.push(variantIncomeTable());
 
   lines.push("");
-  lines.push("## 5. Materiał zewnętrzny — przypięty, bez werdyktu");
+  lines.push("## 5. External material: pinned, without a verdict");
   lines.push("");
   lines.push(
-    "Każdy punkt niesie rodzaj, rundę wejścia i dokładną definicję zdarzenia, bo dokładnie tego brakowało w usuniętym docs/puchary.md. Kolumna `próg?` jest twardo `NIE` dla wszystkich."
+    "Each point carries its kind, entry round and the exact definition of the event, because that is exactly what was missing in the deleted docs/puchary.md. The `threshold?` column is a hard `NO` for all of them."
   );
   lines.push("");
   lines.push(referenceTable());
   lines.push("");
   for (const point of EUROPEAN_REFERENCE) {
     lines.push(
-      `- **${point.label}** — ${point.caveat}. Źródło: ${point.source} (dostęp ${point.accessedAt}).`
+      `- **${point.label}**: ${point.caveat}. Source: ${point.source} (accessed ${point.accessedAt}).`
     );
   }
   lines.push("");
-  lines.push("### Prowizoryczna access lista 2027/28");
+  lines.push("### Provisional 2027/28 access list");
   lines.push("");
   lines.push(
-    "Gra rozstrzyga każdą ścieżkę jednym losowaniem, niezależnie od liczby dwumeczów. Tabela jest miarą tego uproszczenia, a nie propozycją modelowania rund."
+    "The game resolves each path with a single draw, regardless of the number of two-legged ties. The table is a measure of that simplification, not a proposal to model rounds."
   );
   lines.push("");
   lines.push(accessTable());
 
   lines.push("");
-  lines.push("## 6. Etap `knockout` — czego nadal nie da się skalibrować");
+  lines.push("## 6. The `knockout` stage: what still cannot be calibrated");
   lines.push("");
   lines.push(
     renderTable(
       [
-        "puchar",
-        "realna premia za fazę ligową (mln €)",
-        "gra: faza ligowa",
-        "gra: knockout",
-        "gra: knockout / faza ligowa",
-        "realna premia za knockout",
+        "cup",
+        "real league-phase prize (mln €)",
+        "game: league phase",
+        "game: knockout",
+        "game: knockout / league phase",
+        "real knockout prize",
       ],
       CUPS.map((cup) => [
         cup,
-        pl(REAL_LEAGUE_PHASE_PRIZE[cup]),
-        pl(EUROPEAN_PRIZE_MONEY[cup].league),
-        pl(EUROPEAN_PRIZE_MONEY[cup].knockout),
-        pl(EUROPEAN_PRIZE_MONEY[cup].knockout / EUROPEAN_PRIZE_MONEY[cup].league),
-        "**brak przypiętej kwoty**",
+        fixed(REAL_LEAGUE_PHASE_PRIZE[cup]),
+        fixed(EUROPEAN_PRIZE_MONEY[cup].league),
+        fixed(EUROPEAN_PRIZE_MONEY[cup].knockout),
+        fixed(EUROPEAN_PRIZE_MONEY[cup].knockout / EUROPEAN_PRIZE_MONEY[cup].league),
+        "**no pinned amount**",
       ]),
       "markdown"
     )
   );
   lines.push("");
   lines.push(
-    "Ostatnia kolumna jest pusta w całym repozytorium. Dopóki taka pozostaje, proporcji `knockout / faza ligowa` nie ma z czym skonfrontować i `pKnockoutBase` / `pKnockoutSlope` pozostają poza kalibracją — rozdział 5 audytu."
+    "The last column is empty throughout the repository. As long as it stays so, there is nothing to confront the `knockout / league phase` ratio with, and `pKnockoutBase` / `pKnockoutSlope` remain outside calibration (chapter 5 of the audit)."
   );
 
   lines.push("");
-  lines.push("## Czego ten przebieg nie ustala");
+  lines.push("## What this run does not establish");
   lines.push("");
   lines.push(
-    "- Nie mówi, czy stałe LK należy zmienić. Rozdział 3 podaje, **przy jakiej sile** trzeba czytać krzywą, ale sama krzywa pozostaje modelem: do rozstrzygnięcia `pQualifyBase` potrzebna jest obserwowana częstość awansu porównywalnej kadry na porównywalnej ścieżce, której nie ma."
+    "- It does not say whether the LK constants should be changed. Chapter 3 states **at what strength** the curve has to be read, but the curve itself remains a model: settling `pQualifyBase` needs an observed rate of advancing of a comparable squad on a comparable path, which does not exist."
   );
   lines.push(
-    "- Nie identyfikuje `pQualifySlope`. Dwa punkty projekcyjne bez mapowania na skalę `strength` nie wyznaczają nachylenia — rozdział 2 audytu pokazał rozrzut 3,4× przy przesunięciach o 2 punkty siły."
+    "- It does not identify `pQualifySlope`. Two projection points without a mapping onto the `strength` scale do not determine a slope: chapter 2 of the audit showed a 3.4× spread with shifts of 2 strength points."
   );
   lines.push(
-    "- Nie mierzy wpływu na karierę. To robią `pnpm balance --dump-raw` i `pnpm balance:compare`, według listy z rozdziału 10."
+    "- It does not measure the effect on a career. That is what `pnpm balance --dump-raw` and `pnpm balance:compare` do, following the list in chapter 10."
   );
   lines.push(
-    "- Nie mapuje siły na realne kluby. Rozkład z rozdziału 3 jest rozkładem uczestnika **w tej grze**; przełożenie go na Lecha czy GKS Katowice wymagałoby osi, której nikt nie zbudował — i której zmyślenie było błędem usuniętego docs/puchary.md."
+    "- It does not map strength onto real clubs. The distribution in chapter 3 is the distribution of an entrant **in this game**; translating it to Lech or GKS Katowice would require an axis that nobody has built, and inventing it was the mistake of the deleted docs/puchary.md."
   );
   lines.push(
-    "- Nie obejmuje kampanii z epilogu. Sezony 6–8 dziedziczą klub, ale ich kampanie nie mają linii sezonu w śladzie, więc rozkład opisuje kadencję gracza, nie całą historię klubu."
+    "- It does not cover campaigns from the epilogue. Seasons 6–8 inherit the club, but their campaigns have no season line in the trace, so the distribution describes the player's tenure, not the whole history of the club."
   );
 
   return lines.join("\n");

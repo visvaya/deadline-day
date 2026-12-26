@@ -92,25 +92,23 @@ const main = (): void => {
 `,
       "utf8"
     );
-    console.log(`Zapisano ${profiles.length} klubów do ${clubsOut}`);
+    console.log(`Written ${profiles.length} clubs to ${clubsOut}`);
   }
 
-  console.log(
-    `Zapisano ${rows.length} wierszy do ${out} (dostęp do źródeł: ${UECL_ACCESSED_AT})\n`
-  );
+  console.log(`Written ${rows.length} rows to ${out} (sources accessed: ${UECL_ACCESSED_AT})\n`);
   for (const ledger of ledgers) {
     console.log(
-      `${ledger.season}: wejść do Q2 ${ledger.q2Entries} → kohorta ${ledger.cohort}` +
-        ` | wykluczono transferów ${ledger.excludedTransfers.length}` +
-        ` (${ledger.excludedTransfers.map((entry) => `${entry.club} ${entry.marker}`).join(", ") || "brak"})` +
-        ` | ścieżka mistrzowska Q2 ${ledger.excludedChampionsPath}` +
-        ` | Q2 ścieżki głównej razem ${ledger.q2MainPathTeams}` +
-        ` | faza główna ${ledger.mainPhaseClubs}`
+      `${ledger.season}: Q2 entries ${ledger.q2Entries} → cohort ${ledger.cohort}` +
+        ` | transfers excluded ${ledger.excludedTransfers.length}` +
+        ` (${ledger.excludedTransfers.map((entry) => `${entry.club} ${entry.marker}`).join(", ") || "none"})` +
+        ` | champions path Q2 ${ledger.excludedChampionsPath}` +
+        ` | main path Q2 total ${ledger.q2MainPathTeams}` +
+        ` | main phase ${ledger.mainPhaseClubs}`
     );
     for (const [label, list] of [
-      ["bez podstawy krajowej", ledger.missingDomesticBasis],
-      ["bez rozstawienia", ledger.missingSeeding],
-      ["bez rangi związku", ledger.missingAssociationRank],
+      ["without domestic basis", ledger.missingDomesticBasis],
+      ["without seeding", ledger.missingSeeding],
+      ["without association rank", ledger.missingAssociationRank],
     ] as const) {
       if (list.length > 0) console.log(`    ${label}: ${list.join(", ")}`);
     }

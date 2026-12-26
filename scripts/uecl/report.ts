@@ -38,8 +38,8 @@ Defaults:
 
 Offline: reads the pinned CSV only. Rebuild that with pnpm data:parse-uecl.`;
 
-const pl = (value: number, digits = 1): string => value.toFixed(digits).replace(".", ",");
-const pct = (value: number, digits = 1): string => `${pl(value * 100, digits)}%`;
+const fixed = (value: number, digits = 1): string => value.toFixed(digits);
+const pct = (value: number, digits = 1): string => `${fixed(value * 100, digits)}%`;
 
 const rateRow = (rate: Rate): string[] => [
   rate.label,
@@ -49,14 +49,14 @@ const rateRow = (rate: Rate): string[] => [
   `${pct(rate.wilsonLower)} – ${pct(rate.wilsonUpper)}`,
 ];
 
-const RATE_HEADERS = ["grupa", "n", "awansowało", "udział", "przedział Wilsona"];
+const RATE_HEADERS = ["group", "n", "advanced", "share", "Wilson interval"];
 
 const rateTable = (groups: readonly { label: string; rows: CohortRow[] }[]): string =>
   renderTable(
     RATE_HEADERS,
     groups.flatMap((group) => {
       const rate = rateOf(group.label, group.rows);
-      return rate ? [rateRow(rate)] : [[group.label, "0", "0", "—", "—"]];
+      return rate ? [rateRow(rate)] : [[group.label, "0", "0", "–", "–"]];
     }),
     "markdown"
   );
@@ -90,39 +90,39 @@ const main = (): void => {
   const seasons = [...new Set(all.map((row) => row.season))].sort();
   const modernSeasons = [...new Set(modern.map((row) => row.season))].sort();
 
-  const headline = rateOf("2024/25–2026/27 (36 klubów)", modern)!;
-  const legacyRate = rateOf("2021/22–2023/24 (32 kluby)", legacy)!;
-  const pooled = rateOf("wszystkie sześć edycji", all)!;
+  const headline = rateOf("2024/25–2026/27 (36 clubs)", modern)!;
+  const legacyRate = rateOf("2021/22–2023/24 (32 clubs)", legacy)!;
+  const pooled = rateOf("all six editions", all)!;
 
   const bySeasonBootstrap = clusterBootstrap(
     modern,
-    "sezon",
+    "season",
     (row) => row.season,
     replications,
     seed
   );
   const byAssociationBootstrap = clusterBootstrap(
     modern,
-    "związek",
+    "association",
     (row) => row.association,
     replications,
     seed ^ 0x5eed
   );
   const unique = oneSeasonPerClub(modern);
-  const uniqueRate = rateOf("jedna edycja na klub", unique)!;
+  const uniqueRate = rateOf("one edition per club", unique)!;
   const repeats = repeatedClubs(modern);
 
   const lines: string[] = [];
-  lines.push("# Obserwowana częstość awansu z Q2 Ligi Konferencji");
+  lines.push("# Observed rate of advancing from Conference League Q2");
   lines.push("");
   lines.push(
-    `Zdarzenie: klub wchodzi do Ligi Konferencji w **II rundzie eliminacji ścieżki głównej** i dociera do fazy głównej — trzy dwumecze, ta sama liczba co dla polskiego uczestnika LK w cyklu, który odwzorowuje gra. Dane przypięte w \`scripts/data/uecl-q2-cohort.csv\`, zbudowane przez \`pnpm data:parse-uecl\` z lokalnych kopii stron (dostęp ${UECL_ACCESSED_AT}). Ten raport niczego nie pobiera i nie zmienia żadnej stałej.`
+    `Event: a club enters the Conference League at the **Main Path second qualifying round** and reaches the main phase: three two-legged ties, the same number as for a Polish LK entrant in the cycle that the game reproduces. Data pinned in \`scripts/data/uecl-q2-cohort.csv\`, built by \`pnpm data:parse-uecl\` from local copies of the pages (accessed ${UECL_ACCESSED_AT}). This report downloads nothing and changes no constant.`
   );
   lines.push("");
-  lines.push("## Wynik główny");
+  lines.push("## Main result");
   lines.push("");
   lines.push(
-    `**${pct(headline.share)}** (${headline.advanced}/${headline.n}) w sezonach ${modernSeasons.join(", ")} — format 36-klubowej fazy ligowej, ten sam co w grze.`
+    `**${pct(headline.share)}** (${headline.advanced}/${headline.n}) in seasons ${modernSeasons.join(", ")}: the 36-club league-phase format, the same as in the game.`
   );
   lines.push("");
   lines.push(
@@ -134,88 +134,88 @@ const main = (): void => {
   );
   lines.push("");
   lines.push(
-    "Starszy format (32 kluby w fazie grupowej) ma tę samą liczbę dwumeczów, ale mniej miejsc po drugiej stronie sita, więc jest **analizą wrażliwości, nie częścią wyniku głównego**."
+    "The older format (32 clubs in the group stage) has the same number of two-legged ties but fewer places on the far side of the sieve, so it is a **sensitivity analysis, not part of the main result**."
   );
 
   lines.push("");
-  lines.push("## Zawężanie kohorty — najbliższa strukturalnie obserwowalna");
+  lines.push("## Narrowing the cohort: the structurally closest observable one");
   lines.push("");
   lines.push(
-    `Szeroka kohorta jest **benchmarkiem, nie celem**: miesza mistrza Andory z trzecią drużyną Holandii. Gra odwzorowuje **jedno** miejsce LK, należące do związku z okolic dwunastej rangi, a jego klub jest w tym losowaniu rozstawiony. Każdy krok niżej to osobne twierdzenie o porównywalności, więc każdy ma własne \`n\`.
+    `The broad cohort is **a benchmark, not a target**: it mixes the champion of Andorra with the third team of the Netherlands. The game reproduces **one** LK place, belonging to an association ranked around twelfth, and its club is seeded in this draw. Each step below is a separate claim of comparability, so each has its own \`n\`.
 
-Dopasowane jest wyłącznie **położenie na access liście** — ranga związku, runda wejścia, rozstawienie. Stąd nazwa „najbliższa strukturalnie obserwowalna kohorta”, a nie „kohorta polskiego typu” czy „najbliższa grze”: twierdzenie, że te kluby przypominają to, co gra wysyła do Europy, wymagałoby mapowania na oś \`strength\`, którego nie ma. To najbliższa kohorta, jaką da się **zaobserwować**, nie najbliższa, jaką da się **porównać**.`
+Only the **position on the access list** is matched: association rank, entry round, seeding. Hence the name "structurally closest observable cohort", not "cohort of the Polish type" or "closest to the game": the claim that these clubs resemble what the game sends to Europe would require a mapping onto the \`strength\` axis, which does not exist. It is the closest cohort that can be **observed**, not the closest that can be **compared**.`
   );
   lines.push("");
   const observable = modern.filter(isClosestObservable);
   lines.push(
     rateTable([
-      { label: "wszyscy wchodzący w Q2 (szeroki benchmark)", rows: modern },
+      { label: "all clubs entering at Q2 (broad benchmark)", rows: modern },
       {
-        label: `związek rangi ${OBSERVABLE_COHORT_RANKS.from}–${OBSERVABLE_COHORT_RANKS.to}`,
+        label: `association ranked ${OBSERVABLE_COHORT_RANKS.from}–${OBSERVABLE_COHORT_RANKS.to}`,
         rows: observable,
       },
       {
-        label: `ranga ${OBSERVABLE_COHORT_RANKS.from}–${OBSERVABLE_COHORT_RANKS.to} i rozstawiony — najbliższa strukturalnie obserwowalna kohorta`,
+        label: `rank ${OBSERVABLE_COHORT_RANKS.from}–${OBSERVABLE_COHORT_RANKS.to} and seeded: the structurally closest observable cohort`,
         rows: observable.filter((row) => row.seeded === true),
       },
       {
-        label: "kluby polskie (wszystkie sześć edycji)",
+        label: "Polish clubs (all six editions)",
         rows: all.filter((row) => row.association === "POL"),
       },
     ])
   );
   lines.push("");
   lines.push(
-    "Rozstawienie i współczynnik klubowy są ustalone **przed** rundą — rozstawienie jest wręcz z współczynnika wyprowadzone — więc oba są legalnymi predyktorami tego zdarzenia. Nie są natomiast odpowiednikiem siły kadry w grze."
+    "Seeding and the club coefficient are fixed **before** the round (seeding is even derived from the coefficient), so both are legitimate predictors of this event. They are not, however, the equivalent of squad strength in the game."
   );
   lines.push("");
   lines.push(
-    "**Rozstawienie niemal rozstrzyga to zdarzenie.** W formacie 36-klubowym awansowało 30 z 93 rozstawionych i **0 z 71 nierozstawionych**; przez wszystkie sześć edycji nierozstawiony awansował raz na 147 prób. Wchodzący w Q2 nierozstawiony to najsłabszy z bezpośrednich uczestników, który musi wygrać trzy dwumecze — a uczestnik z rangi 10–15 zwykle nim nie jest."
+    "**Seeding almost decides this event.** In the 36-club format 30 of 93 seeded clubs advanced and **0 of 71 unseeded ones**; across all six editions an unseeded club advanced once in 147 attempts. An unseeded club entering at Q2 is the weakest of the direct entrants and has to win three two-legged ties, and an entrant from rank 10–15 usually is not one."
   );
   lines.push("");
-  lines.push("Polskie kluby w tej rundzie, wszystkie sześć edycji:");
+  lines.push("Polish clubs in this round, all six editions:");
   lines.push("");
   lines.push(
     renderTable(
-      ["sezon", "klub", "podstawa krajowa", "rozstawiony", "faza główna"],
+      ["season", "club", "domestic basis", "seeded", "main phase"],
       all
         .filter((row) => row.association === "POL")
         .map((row) => [
           row.season,
           row.club,
-          row.domesticBasis ?? "—",
-          row.seeded === null ? "—" : row.seeded ? "tak" : "nie",
-          row.reachedLeaguePhase ? "tak" : "nie",
+          row.domesticBasis ?? "–",
+          row.seeded === null ? "–" : row.seeded ? "yes" : "no",
+          row.reachedLeaguePhase ? "yes" : "no",
         ]),
       "markdown"
     )
   );
   lines.push("");
   lines.push(
-    "Dwanaście obserwacji to za mało na własny przedział, ale pokazują kształt: polskie miejsce trafia tu i rozstawione, i nierozstawione, a **żaden nierozstawiony polski klub nie awansował**."
+    "Twelve observations are too few for an interval of their own, but they show the shape: the Polish place gets here both seeded and unseeded, and **no unseeded Polish club advanced**."
   );
 
   lines.push("");
-  lines.push("## Niepewność");
+  lines.push("## Uncertainty");
   lines.push("");
   lines.push(
-    "Przedział Wilsona opisuje udział przy założeniu niezależnych obserwacji, którego te dane **nie spełniają**: kluby z jednego sezonu dzielą to samo losowanie i tę samą stawkę, związki wracają co roku, a część klubów pojawia się w kilku edycjach. Dlatego obok niego stoi bootstrap losujący **całe klastry**."
+    "The Wilson interval describes a share under the assumption of independent observations, which these data **do not meet**: clubs of one season share the same draw and the same field, associations return every year, and some clubs appear in several editions. That is why a bootstrap resampling **whole clusters** stands next to it."
   );
   lines.push("");
   lines.push(
     renderTable(
-      ["metoda", "jednostka", "klastrów", "replikacji", "środek", "przedział 95%"],
+      ["method", "unit", "clusters", "replications", "centre", "95% interval"],
       [
         [
-          "Wilson (opisowy)",
-          "—",
-          "—",
-          "—",
+          "Wilson (descriptive)",
+          "–",
+          "–",
+          "–",
           pct(headline.share),
           `${pct(headline.wilsonLower)} – ${pct(headline.wilsonUpper)}`,
         ],
         [
-          "bootstrap klastrowy",
+          "cluster bootstrap",
           bySeasonBootstrap.unit,
           String(bySeasonBootstrap.clusters),
           String(bySeasonBootstrap.replications),
@@ -223,7 +223,7 @@ Dopasowane jest wyłącznie **położenie na access liście** — ranga związku
           `${pct(bySeasonBootstrap.lower)} – ${pct(bySeasonBootstrap.upper)}`,
         ],
         [
-          "bootstrap klastrowy",
+          "cluster bootstrap",
           byAssociationBootstrap.unit,
           String(byAssociationBootstrap.clusters),
           String(byAssociationBootstrap.replications),
@@ -236,18 +236,18 @@ Dopasowane jest wyłącznie **położenie na access liście** — ranga związku
   );
   lines.push("");
   lines.push(
-    `Bootstrap po sezonie ma tylko ${bySeasonBootstrap.clusters} klastry — to jest **jego własne ograniczenie**, nie miara precyzji: przy trzech sezonach przedział percentylowy odtwarza garść możliwych średnich, a nie gładki rozkład. Bootstrap po związku (${byAssociationBootstrap.clusters} klastrów) jest pod tym względem lepiej ugruntowany, ale ignoruje zależność w obrębie sezonu.`
+    `The bootstrap by season has only ${bySeasonBootstrap.clusters} clusters, which is **its own limitation**, not a measure of precision: with three seasons the percentile interval reproduces a handful of possible means, not a smooth distribution. The bootstrap by association (${byAssociationBootstrap.clusters} clusters) is better grounded in this respect, but ignores dependence within a season.`
   );
   lines.push("");
-  lines.push("### Odporność na powtarzające się kluby");
+  lines.push("### Robustness to repeated clubs");
   lines.push("");
   lines.push(
-    `Ten sam klub wchodzi tą ścieżką rok po roku, więc udział zbiorczy po części mierzy, jak często wracają te same nazwy. Licząc **każdy klub raz** (najwcześniejsza edycja): **${pct(uniqueRate.share)}** (${uniqueRate.advanced}/${uniqueRate.n}), Wilson ${pct(uniqueRate.wilsonLower)} – ${pct(uniqueRate.wilsonUpper)}.`
+    `The same club enters by this path year after year, so the pooled share partly measures how often the same names return. Counting **each club once** (earliest edition): **${pct(uniqueRate.share)}** (${uniqueRate.advanced}/${uniqueRate.n}), Wilson ${pct(uniqueRate.wilsonLower)} – ${pct(uniqueRate.wilsonUpper)}.`
   );
   if (repeats.length > 0) {
     lines.push("");
     lines.push(
-      `Kluby w więcej niż jednej edycji (${repeats.length}): ${repeats
+      `Clubs in more than one edition (${repeats.length}): ${repeats
         .slice(0, 12)
         .map((entry) => `${entry.club} ×${entry.seasons}`)
         .join(", ")}${repeats.length > 12 ? ", …" : ""}.`
@@ -255,13 +255,13 @@ Dopasowane jest wyłącznie **położenie na access liście** — ranga związku
   }
 
   lines.push("");
-  lines.push("## Rozbicia");
+  lines.push("## Breakdowns");
   lines.push("");
-  lines.push("Sezon:");
+  lines.push("Season:");
   lines.push("");
   lines.push(rateTable(groupBy(all, (row) => row.season, seasons)));
   lines.push("");
-  lines.push("Ranga związku (wynik główny, 36 klubów):");
+  lines.push("Association rank (main result, 36 clubs):");
   lines.push("");
   lines.push(
     rateTable(
@@ -274,64 +274,64 @@ Dopasowane jest wyłącznie **położenie na access liście** — ranga związku
   );
   lines.push("");
   lines.push(
-    "**Pasmo 10–15 jest tym, które odpowiada grze** — Polska siedzi w tym cyklu koło dwunastego miejsca. Pozostałe pasma pokazują gradient; uśrednianie po wszystkich mieszałoby mistrza Andory z trzecią drużyną Holandii."
+    "**The 10–15 band is the one that corresponds to the game**: Poland sits around twelfth place in this cycle. The other bands show the gradient; averaging over all of them would mix the champion of Andorra with the third team of the Netherlands."
   );
   lines.push("");
-  lines.push("Rozstawienie w losowaniu Q2 (wynik główny):");
+  lines.push("Seeding in the Q2 draw (main result):");
   lines.push("");
   lines.push(
     rateTable([
-      { label: "rozstawiony", rows: modern.filter((row) => row.seeded === true) },
-      { label: "nierozstawiony", rows: modern.filter((row) => row.seeded === false) },
-      { label: "brak danych", rows: modern.filter((row) => row.seeded === null) },
+      { label: "seeded", rows: modern.filter((row) => row.seeded === true) },
+      { label: "unseeded", rows: modern.filter((row) => row.seeded === false) },
+      { label: "no data", rows: modern.filter((row) => row.seeded === null) },
     ])
   );
   lines.push("");
-  lines.push("Podstawa krajowa (wynik główny, grupy o n ≥ 5):");
+  lines.push("Domestic basis (main result, groups with n ≥ 5):");
   lines.push("");
-  const bases = [...new Set(modern.map((row) => row.domesticBasis ?? "brak danych"))]
+  const bases = [...new Set(modern.map((row) => row.domesticBasis ?? "no data"))]
     .map((label) => ({
       label,
-      rows: modern.filter((row) => (row.domesticBasis ?? "brak danych") === label),
+      rows: modern.filter((row) => (row.domesticBasis ?? "no data") === label),
     }))
     .filter((group) => group.rows.length >= 5)
     .sort((a, b) => b.rows.length - a.rows.length);
   lines.push(rateTable(bases));
 
   lines.push("");
-  lines.push("## Zestawienie z modelem gry — z zastrzeżeniem");
+  lines.push("## Comparison with the game model, with a caveat");
   lines.push("");
   lines.push(
     renderTable(
-      ["wielkość", "wartość"],
+      ["quantity", "value"],
       [
         [
-          "obserwowany awans, szeroki benchmark (36 klubów)",
+          "observed advances, broad benchmark (36 clubs)",
           `${pct(headline.share)} (n=${headline.n})`,
         ],
         [
-          "obserwowany awans, najbliższa strukturalnie obserwowalna kohorta (ranga 10–15, rozstawiony)",
+          "observed advances, structurally closest observable cohort (rank 10–15, seeded)",
           (() => {
             const rate = rateOf(
-              "kohorta obserwowalna",
+              "observable cohort",
               modern.filter((row) => isClosestObservable(row) && row.seeded === true)
             );
-            return rate ? `${pct(rate.share)} (n=${rate.n})` : "—";
+            return rate ? `${pct(rate.share)} (n=${rate.n})` : "–";
           })(),
         ],
         [
-          "obserwowany awans, kluby polskie (sześć edycji)",
+          "observed advances, Polish clubs (six editions)",
           (() => {
             const rate = rateOf(
               "POL",
               all.filter((row) => row.association === "POL")
             );
-            return rate ? `${pct(rate.share)} (n=${rate.n})` : "—";
+            return rate ? `${pct(rate.share)} (n=${rate.n})` : "–";
           })(),
         ],
-        ["`pQualifyBase` LK w grze (siła 62)", pct(EUROPEAN_ADVANCE_ODDS.LK.pQualifyBase)],
+        ["`pQualifyBase` LK in the game (strength 62)", pct(EUROPEAN_ADVANCE_ODDS.LK.pQualifyBase)],
         [
-          "model gry przy zmierzonej medianie uczestnika LK (68,4)",
+          "game model at the measured median of an LK entrant (68.4)",
           pct(
             EUROPEAN_ADVANCE_ODDS.LK.pQualifyBase +
               EUROPEAN_ADVANCE_ODDS.LK.pQualifySlope * ((68.4 - 62) / 18)
@@ -343,24 +343,24 @@ Dopasowane jest wyłącznie **położenie na access liście** — ranga związku
   );
   lines.push("");
   lines.push(
-    "**To nie jest jeszcze porównanie dwóch liczb tej samej wielkości.** Ścieżka jest porównywalna — trzy dwumecze do fazy głównej, ta sama runda wejścia. Siła nie: model czyta prawdopodobieństwo z osi `strength` swojej własnej gry, a kohorta nie została na tę oś zmapowana. Wiersz najbliższej strukturalnie obserwowalnej kohorty, a nie szeroki benchmark, jest właściwym punktem odniesienia — nadal jednak jako **mocna przesłanka**, że dzisiejsze stałe LK są za wysokie, a nie jako wynik kalibracji. Nawet ten wiersz mówi o połowie tego, co obiecuje model."
+    "**This is not yet a comparison of two numbers of the same quantity.** The path is comparable: three two-legged ties to the main phase, the same entry round. Strength is not: the model reads the probability from the `strength` axis of its own game, and the cohort has not been mapped onto that axis. The row of the structurally closest observable cohort, not the broad benchmark, is the proper reference point, but still as a **strong premise** that today's LK constants are too high, not as a calibration result. Even that row speaks of half of what the model promises."
   );
 
   lines.push("");
-  lines.push("## Kompletność próby");
+  lines.push("## Completeness of the sample");
   lines.push("");
   lines.push(
-    "UEFA podaje liczbę klubów wchodzących do Q2 ścieżki głównej. Każda różnica między tą liczbą a kohortą jest wykluczeniem z jawnym powodem — parser zlicza je i przerywa, gdy kontrola się nie zgadza."
+    "UEFA states the number of clubs entering Main Path Q2. Every difference between that number and the cohort is an exclusion with an explicit reason: the parser counts them and stops when the check does not agree."
   );
   lines.push("");
   lines.push(
     renderTable(
-      ["sezon", "format", "kohorta", "kluby fazy głównej", "źródło (rewizja)"],
+      ["season", "format", "cohort", "main-phase clubs", "source (revision)"],
       UECL_SOURCES.map((source) => {
         const rows = all.filter((row) => row.season === source.season);
         return [
           source.season,
-          source.format === "leaguePhase36" ? "36 (faza ligowa)" : "32 (faza grupowa)",
+          source.format === "leaguePhase36" ? "36 (league phase)" : "32 (group stage)",
           String(rows.length),
           String(source.mainPhaseClubs),
           `${source.qualifying.tier} / ${source.qualifying.revision}`,
@@ -371,14 +371,14 @@ Dopasowane jest wyłącznie **położenie na access liście** — ranga związku
   );
   lines.push("");
   lines.push(
-    "Wykluczani są wyłącznie ci, którzy weszli do tej rundy **spadkiem z innych rozgrywek** (znacznik `UEL MP Q1` i pokrewne) — przegrali eliminacje Ligi Europy i wpadli tu w trakcie, więc nie mają polskiej ścieżki. Ścieżka mistrzowska jest osobnym losowaniem o innej puli rywali i nie wchodzi do kohorty w ogóle."
+    "Only those are excluded who entered this round **by dropping from another competition** (marker `UEL MP Q1` and related): they lost Europa League qualifying and landed here midway, so they do not have the Polish path. The champions path is a separate draw with a different pool of opponents and does not enter the cohort at all."
   );
   lines.push("");
-  lines.push("Kontrole wobec liczb opublikowanych przez UEFA:");
+  lines.push("Checks against numbers published by UEFA:");
   lines.push("");
   lines.push(
     renderTable(
-      ["sezon", "co podaje UEFA", "wartość", "źródło"],
+      ["season", "what UEFA states", "value", "source"],
       UECL_CROSS_CHECKS.map((check) => [
         check.season,
         check.statement,
@@ -390,26 +390,26 @@ Dopasowane jest wyłącznie **położenie na access liście** — ranga związku
   );
 
   lines.push("");
-  lines.push("## Czego ten pomiar nie ustala");
+  lines.push("## What this measurement does not establish");
   lines.push("");
   lines.push(
-    "- **Nie mapuje siły klubów na skalę gry.** Bez tego obserwowanego udziału nie wolno wstawić wprost jako `pQualifyBase`: model czyta krzywą przy sile uczestnika, a nie przy średniej całej kohorty."
+    "- **It does not map club strength onto the game scale.** Without that the observed share must not be inserted directly as `pQualifyBase`: the model reads the curve at the strength of an entrant, not at the mean of the whole cohort."
   );
   lines.push(
-    "- **Nie identyfikuje nachylenia.** Jeden udział to jeden punkt; `pQualifyBase` i `pQualifySlope` to dwie niewiadome. Rozbicie po randze związku pokazuje gradient, ale ranga związku nie jest siłą kadry."
+    "- **It does not identify the slope.** One share is one point; `pQualifyBase` and `pQualifySlope` are two unknowns. The breakdown by association rank shows a gradient, but association rank is not squad strength."
   );
   lines.push(
-    "- **Nie rozstrzyga o `pKnockout*`.** Etap pucharowy pozostaje poza zakresem, bo repozytorium nie ma przypiętej realnej premii za ten etap."
+    "- **It does not settle `pKnockout*`.** The knockout stage stays out of scope, because the repository has no pinned real prize for that stage."
   );
   lines.push(
-    "- **Nie zastępuje access listy.** Rangi związku i podstawy krajowe pochodzą ze źródła wtórnego, oznaczonego w manifeście; kontrole UEFA obejmują liczby uczestników i klubów fazy głównej, nie każdy pojedynczy wiersz."
+    "- **It does not replace the access list.** Association ranks and domestic bases come from a secondary source, marked in the manifest; the UEFA checks cover the numbers of entrants and main-phase clubs, not every single row."
   );
 
   const report = lines.join("\n");
   console.log(report);
   if (md) {
     writeFileSync(md, `${report}\n`, "utf8");
-    console.log(`\nRaport markdown zapisany do ${md}`);
+    console.log(`\nMarkdown report written to ${md}`);
   }
 };
 
