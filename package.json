@@ -89,7 +89,7 @@
     "eslint-plugin-playwright": "2.12.3",
     "jscpd": "5.4.4",
     "jsdom": "31.3.0",
-    "knip": "6.56.2",
+    "knip": "6.57.0",
     "markdownlint-cli2": "0.25.0",
     "oxc-parser": "0.163.0",
     "oxfmt": "0.83.0",
