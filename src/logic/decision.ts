@@ -245,7 +245,7 @@ export const decide = (
   // updater form: setLog((l) => [wpis, ...l].slice(0, 6))
   next.log = withLogEntry(base, withNote(outcome.message));
   // A decision can add a player (signing, academy refill after a departure)
-  // and remove one (sale, refused extension, a squad-depth cut). Rebuilding
+  // and remove one (sale, a squad-depth cut). Rebuilding
   // the memory here does both: departures lose their entry, arrivals get one.
   // The signing already has his, seeded from the scout's own card verdict,
   // and rememberSquad leaves a memo for THIS season alone - so the coach

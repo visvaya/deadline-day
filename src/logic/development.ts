@@ -86,8 +86,8 @@ export const formAdjustment = (rng: Rng, played: boolean, overperformed: boolean
  * Mirrors prototype's starzenieKadry :101-113, but no longer replaces a
  * retiree 1:1 - a position only gets a fresh academy debutant if it ends
  * the season completely empty, via squad.ts's fillEmptyPositions.
- * Players who declined a
- * PRZEDLUZENIE card (wygasa) leave first, before develop() runs - they
+ * Players whose PRZEDLUZENIE card was
+ * declined or lost in a haggle (wygasa) leave first, before develop() runs - they
  * don't age, they just go. Squad size after that filter drives
  * the number of develop() draws - one per remaining player, in array order.
  * Do not reorder.
