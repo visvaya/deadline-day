@@ -8,6 +8,7 @@ The package manager is **pnpm**, never `npm` or `npx`. Lockfile: `pnpm-lock.yaml
 
 - **`pnpm install`** – installs dependencies and activates git hooks (`prepare` → `scripts/install-git-hooks.mjs` sets `core.hooksPath`; outside a work tree and under `CI` the step is skipped).
 - **`pnpm dev`** – Vite development server.
+- **`pnpm crests:thumbnails`** – `scripts/crest-thumbnails.ts`: redraws the club list's small crests (`public/crests/list/`) and records their sources in `scripts/data/crest-thumbnail-sources.json`. Run after changing a league crest. Requires Chromium (`pnpm exec playwright install chromium`).
 - **`pnpm screenshot:readme`** – `scripts/readme-screenshot.ts`: builds the image for the README (`docs/screenshots/offer-card.png`) from the bundle with a fixed seed; it builds the game itself first. Requires Chromium (`pnpm exec playwright install chromium`).
 - **`pnpm mutation`** – Stryker on the engine per `stryker.config.json`; scope and cost: `docs/decisions/ci-and-supply-chain.md`.
 - **`pnpm typecheck`** – `tsc --noEmit` (TypeScript 7, native compiler) on the whole repo, with `noUncheckedIndexedAccess`.

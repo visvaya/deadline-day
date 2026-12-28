@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { CLUBS, ratingForClubId } from "../../data/clubs";
-import { clubVisual } from "../../data/club-visuals";
+import { LIST_CREST_MEDIA, clubVisual, listCrestSrcSet } from "../../data/club-visuals";
 import { initialEuropeanBerth } from "../../data/european-berths-2026";
 import type { ClubRecord, ManagerIdentity } from "../../data/types";
 import {
@@ -232,9 +232,12 @@ const RatingDotsRow = ({ value }: { value: number }) => (
 const RADIO_GROUP_NAME = "club-select";
 const CLUB_DETAIL_PANEL_ID = "club-detail-panel";
 
-const ClubBadge = ({ club }: { club: ClubRecord }) => (
+const ClubBadge = ({ club, small = false }: { club: ClubRecord; small?: boolean }) => (
   <span className="dd-club-badge">
-    <img src={clubVisual(club.clubId)?.crest} alt="" />
+    <picture>
+      {small && <source media={LIST_CREST_MEDIA} srcSet={listCrestSrcSet(club.clubId)} />}
+      <img src={clubVisual(club.clubId)?.crest} alt="" />
+    </picture>
   </span>
 );
 
@@ -562,7 +565,7 @@ export const ClubSelectScreen = ({
                     // never cleared back to null.
                     aria-controls={CLUB_DETAIL_PANEL_ID}
                   />
-                  <ClubBadge club={club} />
+                  <ClubBadge club={club} small />
                   <span className="dd-club-radio-name">{club.shortName}</span>
                   <span className="dd-club-radio-points dd-secondary-figure">
                     ({pl(mapAt(pointsByClubId, club.clubId, "expected points"), 1)} xPts)

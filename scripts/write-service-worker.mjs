@@ -21,11 +21,13 @@ const NOT_PRECACHED_FILES = new Set([
   "release.json",
   ".well-known/security.txt",
 ]);
-// Club crests are kept out of the install: the sixty files are about 2 MB
+// Full club crests are kept out of the install: the sixty files are about 2 MB
 // together, and an install fails as a whole. The page fetches them ahead of the
 // cards (src/ui/preload-crests.ts) and the worker keeps each in its runtime
-// cache; flags and competition logos are tiny and stay precached.
-const NOT_PRECACHED_PREFIXES = ["crests/"];
+// cache; flags, competition logos and the club list's small crests are tiny and
+// stay precached, the small crests in every density, because a zoom offline can
+// ask for one the page never fetched.
+const FULL_CRESTS = /^crests\/(?!list\/)/;
 const RELEASE_PLACEHOLDER = "self.DEADLINE_DAY_RELEASE_PLACEHOLDER";
 export const CACHE_PREFIX = "deadline-day-release-";
 const CACHE_ID_LENGTH_CHARS = 16;
@@ -34,7 +36,7 @@ const TEMPLATE_FILE = fileURLToPath(new URL("service-worker-template.js", import
 export const sha256Hex = (content) => createHash("sha256").update(content).digest("hex");
 
 const byPath = (a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
-const isOnDemand = (file) => NOT_PRECACHED_PREFIXES.some((prefix) => file.path.startsWith(prefix));
+const isOnDemand = (file) => FULL_CRESTS.test(file.path);
 
 /**
  * What the worker keeps: every file the browser can ask for, sorted by path. The start page is fetched at

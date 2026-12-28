@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.43.7",
+    "date": "2026-12-28",
+    "notes": [
+      "Karta oferty mówi teraz wprost, co zmienia rynek: przy zakupie i sprzedaży „wysokie ceny” albo „niskie ceny”, a na pozostałych kartach „trudniejsze negocjacje” albo „łatwiejsze negocjacje”.",
+      "Małe herby na liście klubów są wyraźniejsze na ekranach laptopów."
+    ]
+  },
+  {
     "version": "0.43.6",
     "date": "2026-12-26",
     "notes": ["Drobne poprawki techniczne."]

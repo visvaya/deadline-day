@@ -210,6 +210,7 @@ describe("the release written into the worker", () => {
       // Large club crests are loaded on demand, not part of the install.
       "crests/lech-poznan.svg",
       "crests/ajax.png",
+      "crests/list/lech-poznan-20.png",
       // A copy kept by an old release would go on serving its old expiry date.
       ".well-known/security.txt",
     ].map((path) => ({
@@ -220,6 +221,7 @@ describe("the release written into the worker", () => {
       { url: "/assets/a.css", sha256: "assets/a.css" },
       { url: "/assets/b.js", sha256: "assets/b.js" },
       { url: "/competitions/ucl.svg", sha256: "competitions/ucl.svg" },
+      { url: "/crests/list/lech-poznan-20.png", sha256: "crests/list/lech-poznan-20.png" },
       { url: "/flags/germany.svg", sha256: "flags/germany.svg" },
       { url: "/", sha256: "index.html" },
     ]);
