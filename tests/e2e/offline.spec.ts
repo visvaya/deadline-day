@@ -7,6 +7,7 @@ import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 
 import { CLUB_VISUALS } from "../../src/data/club-visuals";
+import { CLUBS } from "../../src/data/clubs";
 
 /**
  * The installable, offline game: the service worker (scripts/service-worker-template.js) and the manifest.
@@ -84,7 +85,8 @@ test("the second visit stores every crest, the ones no screen has shown yet incl
         return name === undefined ? 0 : (await (await caches.open(name)).keys()).length;
       })
     )
-    .toBe(Object.keys(CLUB_VISUALS).length);
+    // The full crests and, at this density, the club list's small ones.
+    .toBe(Object.keys(CLUB_VISUALS).length + CLUBS.length);
 });
 
 test("the change history opens without a network, from the file the worker keeps", async ({
