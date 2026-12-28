@@ -186,8 +186,6 @@ export type Offer = {
   sourceClub: string | null;
   /** Non-null exactly for SPRZEDAZ. */
   buyer: SaleBuyer | null;
-  /** Dealt in place of a purchase the club cannot pay for. */
-  replacesPurchase?: boolean;
 };
 
 export type ScheduleStep =

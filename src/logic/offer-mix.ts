@@ -14,8 +14,6 @@ export type CardMix = {
   weights: OfferWeights;
   /** No attempt at this card has been thrown away yet. */
   firstAttempt: boolean;
-  /** A purchase was thrown away because the club cannot pay for it. */
-  replacesPurchase: boolean;
 };
 
 /** The types a card can be at all: an extension needs someone to extend, and a
@@ -29,7 +27,6 @@ export const openingMix = (lastCard: boolean, canExtend: boolean, cash: number):
       ([type]) => (type !== "PRZEDLUZENIE" || canExtend) && (type !== "WOLNY" || cash >= 0)
     ),
     firstAttempt: true,
-    replacesPurchase: false,
   };
 };
 
@@ -83,6 +80,5 @@ export const mixAfterRejection = (
     ...mix,
     weights: instead ? [["WOLNY", 1]] : without(kept, ["KUPNO", "PANIC"]),
     firstAttempt: false,
-    replacesPurchase: true,
   };
 };

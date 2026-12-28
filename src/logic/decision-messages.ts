@@ -134,8 +134,3 @@ export const stallMessage = (
   const summary = terms.join(", ");
   return `Przeciągnąłeś negocjacje: ${playerFacts(player)}. ${summary.charAt(0).toUpperCase()}${summary.slice(1)}.`;
 };
-
-// --- The card itself ---------------------------------------------------------
-
-/** On a card dealt in place of a purchase the club cannot pay for. */
-export const PURCHASE_SWAP_MESSAGE = "Nie stać cię na zakup, więc zamiast niego ta oferta.";

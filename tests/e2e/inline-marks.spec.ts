@@ -103,7 +103,7 @@ const strandedMarks = (page: Page) =>
       (mark) => mark.checkVisibility()
     );
     const stranded = marks.flatMap((mark) => {
-      const line = mark.closest<HTMLElement>(".dd-staff-confidence, .dd-st, .dd-metric-name, dt");
+      const line = mark.closest<HTMLElement>(".dd-staff-confidence, .dd-metric-name, dt");
       if (!line) throw new Error("A help button stands in an unknown kind of line");
       const found: string[] = [];
       for (let width = Math.ceil(line.getBoundingClientRect().width); width >= 90; width -= 1) {
@@ -116,19 +116,6 @@ const strandedMarks = (page: Page) =>
     const actions = new Set(marks.map((mark) => String(mark.dataset["ddAction"])));
     return { actions: [...actions].sort((a, b) => a.localeCompare(b)), stranded };
   });
-
-/** Turns the saved offer into one that replaced a purchase, whose sender line says why. */
-const resumeWithReplacedPurchase = async (page: Page) => {
-  await page.evaluate(() => {
-    const key = "deadline-day:game-save";
-    const save = JSON.parse(localStorage.getItem(key) ?? "null");
-    save.state.karta.replacesPurchase = true;
-    localStorage.setItem(key, JSON.stringify(save));
-  });
-  await page.reload();
-  await expect(page.locator(".dd-offer-card")).toBeVisible();
-  await page.evaluate(() => document.fonts.ready);
-};
 
 for (const width of [360, 320]) {
   test(`never leaves a "?" alone on a line at ${width} px`, async ({ page }) => {
@@ -146,11 +133,6 @@ for (const width of [360, 320]) {
 
     await openPlayerReport(page);
     expect((await strandedMarks(page)).stranded).toEqual([]);
-
-    await resumeWithReplacedPurchase(page);
-    const replaced = await strandedMarks(page);
-    expect(replaced.actions).toContain("zamiana-objasnienie");
-    expect(replaced.stranded).toEqual([]);
   });
 }
 
