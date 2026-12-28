@@ -15,7 +15,7 @@ import {
   groupVersionLabel,
   parseChangelog,
 } from "../../src/logic/changelog-groups";
-import type { Offer, Player } from "../../src/data/types";
+import type { MarketState, Offer, Player } from "../../src/data/types";
 import { FORMACJE } from "../../src/data/positions";
 import { ACTION_BAR_COMPACT_QUERY } from "../../src/ui/action-bar-query";
 import { App } from "../../src/ui/app";
@@ -119,7 +119,8 @@ const renderOfferCard = (
   seasonal: { changes: Record<string, number>; period?: SeasonChangePeriod } = { changes: {} },
   staffOverride?: Partial<Offer["staffAssessment"]>,
   buyerOverride?: Offer["buyer"],
-  teammateRatings: readonly number[] = []
+  teammateRatings: readonly number[] = [],
+  marketState: MarketState = "pusty"
 ): HTMLElement => {
   const player: Player = {
     id: "offer-player",
@@ -176,7 +177,7 @@ const renderOfferCard = (
       ],
       formation: FORMACJE["4-3-3"],
       europeanCup: null,
-      marketState: "pusty",
+      marketState,
       price: offerType === "WOLNY" ? 0 : 0.94,
       wage: 0.24,
       cash: 1.5,
@@ -603,6 +604,10 @@ describe("shared redesign components", () => {
     expect(card.querySelector(".dd-offer-sender")?.textContent).toContain(
       "Borussia Dortmund chce kupić twojego zawodnika."
     );
+    // The market line says "wysokie ceny" of prices, not of the buyer; everything else is searched.
+    const marketLine = card.querySelector(".dd-offer-market");
+    expect(marketLine?.textContent).toBe("Rynek: wysokie ceny");
+    marketLine?.remove();
     expect(card.innerHTML).not.toMatch(/wysoki|bardzo wysoki|legendarny|sufit|ceiling/i);
   });
 
@@ -1762,33 +1767,62 @@ test("an extension card states the tenure alone: the header already names the cl
 });
 
 describe("market label on the offer card", () => {
-  test("a sale reads the market from the seller's side", () => {
-    // A glut cuts a sale fee to x0.78 and stiffens the buyer: never a green
-    // "okazja". A shortage lifts it to x1.4: good news for the seller.
-    expect(marketLabel("SPRZEDAZ", "obfity")).toEqual({
-      label: "zaniżona",
+  // Only these two types have their fee multiplied by the market (src/logic/offers.ts).
+  test("a purchase and a sale name the same prices and colour them for the player", () => {
+    expect(marketLabel("KUPNO", "pusty")).toEqual({
+      label: "wysokie ceny",
       className: "is-negative",
     });
     expect(marketLabel("SPRZEDAZ", "pusty")).toEqual({
-      label: "korzystna",
+      label: "wysokie ceny",
       className: "is-positive",
     });
-    expect(marketLabel("SPRZEDAZ", "spokoj").className).toBe("is-neutral");
+    expect(marketLabel("KUPNO", "obfity")).toEqual({
+      label: "niskie ceny",
+      className: "is-positive",
+    });
+    expect(marketLabel("SPRZEDAZ", "obfity")).toEqual({
+      label: "niskie ceny",
+      className: "is-negative",
+    });
+    for (const offerType of ["KUPNO", "SPRZEDAZ"] as const) {
+      expect(marketLabel(offerType, "spokoj")).toEqual({
+        label: "zwykłe ceny",
+        className: "is-neutral",
+      });
+    }
   });
 
-  test.each(["KUPNO", "PANIC", "WOLNY", "PRZEDLUZENIE"] as const)(
-    "%s keeps the buyer's reading",
+  test.each(["PANIC", "WOLNY", "PRZEDLUZENIE"] as const)(
+    "%s speaks of haggling, the only thing the market changes there",
     (offerType) => {
       expect(marketLabel(offerType, "obfity")).toEqual({
-        label: "okazja",
+        label: "łatwiejsze negocjacje",
         className: "is-positive",
       });
       expect(marketLabel(offerType, "pusty")).toEqual({
-        label: "zawyżona",
+        label: "trudniejsze negocjacje",
         className: "is-negative",
       });
+      expect(marketLabel(offerType, "spokoj")).toBeNull();
     }
   );
+
+  test("a card the market does not touch has no market line", () => {
+    const calmLine = (offerType: Offer["typ"]) =>
+      renderOfferCard(
+        offerType,
+        undefined,
+        null,
+        { changes: {} },
+        undefined,
+        undefined,
+        [],
+        "spokoj"
+      ).querySelector(".dd-offer-market");
+    expect(calmLine("WOLNY")).toBeNull();
+    expect(calmLine("KUPNO")?.textContent).toBe("Rynek: zwykłe ceny");
+  });
 });
 
 test("transfer log keys stay unique and keep their value as entries arrive", () => {

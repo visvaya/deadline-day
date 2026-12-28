@@ -173,27 +173,42 @@ const POSITION_NOUN_ACCUSATIVE: Record<PositionCode, string> = {
 
 type MarketLabel = { label: string; className: string };
 
-/** The club is buying (or keeping) here: a glutted market is good news. */
-const BUYER_MARKET_LABELS: Record<MarketState, MarketLabel> = {
-  obfity: { label: "okazja", className: "is-positive" },
-  spokoj: { label: "regularny", className: "is-neutral" },
-  pusty: { label: "zawyżona", className: "is-negative" },
+const HIGH_PRICES = "wysokie ceny";
+const LOW_PRICES = "niskie ceny";
+const USUAL_PRICES: MarketLabel = { label: "zwykłe ceny", className: "is-neutral" };
+
+/** The market multiplies the fee: the words say what prices do, the colour whether that is good for the player. */
+const PURCHASE_MARKET_LABELS: Record<MarketState, MarketLabel> = {
+  obfity: { label: LOW_PRICES, className: "is-positive" },
+  spokoj: USUAL_PRICES,
+  pusty: { label: HIGH_PRICES, className: "is-negative" },
+};
+const SALE_MARKET_LABELS: Record<MarketState, MarketLabel> = {
+  obfity: { label: LOW_PRICES, className: "is-negative" },
+  spokoj: USUAL_PRICES,
+  pusty: { label: HIGH_PRICES, className: "is-positive" },
 };
 
-/**
- * The club is selling: the same market reads the other way round. A glut
- * takes the fee down (x0.78) and makes the buyer harder to haggle with; a
- * shortage pushes it up (x1.4) and makes him easier. Without the switch a
- * sale in a glut showed a green "okazja" over a cut price.
- */
-const SELLER_MARKET_LABELS: Record<MarketState, MarketLabel> = {
-  obfity: { label: "zaniżona", className: "is-negative" },
-  spokoj: { label: "regularny", className: "is-neutral" },
-  pusty: { label: "korzystna", className: "is-positive" },
+/** On the other cards the market moves no amount, only the risk of losing a haggle (`marketHaggleShift`). */
+const HAGGLE_MARKET_LABELS: Record<MarketState, MarketLabel | null> = {
+  obfity: { label: "łatwiejsze negocjacje", className: "is-positive" },
+  spokoj: null,
+  pusty: { label: "trudniejsze negocjacje", className: "is-negative" },
 };
 
-export const marketLabel = (offerType: Offer["typ"], marketState: MarketState): MarketLabel =>
-  (offerType === "SPRZEDAZ" ? SELLER_MARKET_LABELS : BUYER_MARKET_LABELS)[marketState];
+const MARKET_LABELS: Record<Offer["typ"], Record<MarketState, MarketLabel | null>> = {
+  KUPNO: PURCHASE_MARKET_LABELS,
+  SPRZEDAZ: SALE_MARKET_LABELS,
+  PANIC: HAGGLE_MARKET_LABELS,
+  WOLNY: HAGGLE_MARKET_LABELS,
+  PRZEDLUZENIE: HAGGLE_MARKET_LABELS,
+};
+
+/** Null when the market changes nothing on this card. */
+export const marketLabel = (
+  offerType: Offer["typ"],
+  marketState: MarketState
+): MarketLabel | null => MARKET_LABELS[offerType][marketState];
 
 /* A 32x32 shirt: round collar, set-in sleeves and a slightly curved hem. */
 const SHIRT_PATH =
@@ -569,7 +584,9 @@ export const OfferCard = ({
           >
             {!isOwnPlayer && <i style={{ width: `${share}%` }} />}
           </div>
-          <div className={`dd-offer-market ${market.className}`}>Rynek: {market.label}</div>
+          {market && (
+            <div className={`dd-offer-market ${market.className}`}>Rynek: {market.label}</div>
+          )}
           <div className="dd-offer-effects">
             <div>
               <strong className={cashAfter < 0 ? "is-negative" : ""}>{pl(cashAfter)}</strong>
