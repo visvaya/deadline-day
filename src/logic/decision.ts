@@ -60,7 +60,7 @@ const lostHaggleMessage = (karta: Offer): string =>
     : karta.typ === "WOLNY"
       ? freeAgentWentElsewhereMessage(karta.zawodnik)
       : karta.typ === "PRZEDLUZENIE"
-        ? extensionWalkoutMessage(karta.zawodnik, playerWage(karta.zawodnik))
+        ? extensionWalkoutMessage(karta.zawodnik)
         : purchaseLostMessage(karta.zawodnik);
 
 /** "Albo lepiej, albo przepada": one roll against the two improvement outcomes. */
@@ -229,7 +229,7 @@ export const decide = (
   }
 
   const outcome: CardOutcome = !terms.accepted
-    ? refuseOffer(rng, base, karta, askedPrice, terms.walkout)
+    ? refuseOffer(base, karta, askedPrice, terms.walkout)
     : karta.typ === "SPRZEDAZ"
       ? sellPlayer(rng, base, karta, price, incomeMode)
       : karta.typ === "PRZEDLUZENIE"

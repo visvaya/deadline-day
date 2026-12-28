@@ -119,22 +119,21 @@ test("declining flags wygasa, and the player leaves only once the season ends", 
   expect(after.wynikSezonu!.odeszli.some((z) => z.id === "target")).toBe(true);
 });
 
-test("a lost haggle removes the player immediately, before koniecSezonu", () => {
-  let after: GameState | null = null;
-  for (let seed = 0; seed < 3000; seed += 1) {
-    const before = stateMidWindow({ rngState: seed });
-    const attempt = gameReducer(before, { type: "DECIDE", choice: "haggle" });
-    const lastDecision = [...attempt.trace].reverse().find((e) => e.type === "decision");
-    if (lastDecision?.type === "decision" && lastDecision.wynik === "PRZEPADL") {
-      after = attempt;
-      break;
-    }
+test("a lost haggle costs what a decline does: the player stays until the season ends", () => {
+  let lost: GameState | null = null;
+  for (let seed = 0; seed < 3000 && lost === null; seed += 1) {
+    const attempt = gameReducer(stateMidWindow({ rngState: seed }), {
+      type: "DECIDE",
+      choice: "haggle",
+    });
+    const decision = [...attempt.trace].reverse().find((entry) => entry.type === "decision");
+    if (decision?.type === "decision" && decision.wynik === "PRZEPADL") lost = attempt;
   }
-  expect(after).not.toBeNull();
-  // Still in the same window (unlike a plain decline, which only flags
-  // wygasa and leaves at season end) - the removal already happened.
-  expect(after!.faza).toBe("okno");
-  expect(after!.kadra.some((z) => z.id === "target")).toBe(false);
+
+  const declined = gameReducer(stateMidWindow(), { type: "DECIDE", choice: "pass" });
+  expect(lost?.faza).toBe("okno");
+  expect(lost?.kadra).toEqual(declined.kadra);
+  expect(lost?.kadra.find((z) => z.id === "target")?.wygasa).toBe(true);
 });
 
 test("stalling grows the wage ask by KARA_PLACA per step, not KARA_CENA", () => {

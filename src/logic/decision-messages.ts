@@ -58,8 +58,8 @@ export const freeAgentWentElsewhereMessage = (player: Player): string =>
 export const purchaseLostMessage = (player: Player): string =>
   `Przeciągnąłeś strunę. ${playerFacts(player)} przepadł.`;
 
-export const extensionWalkoutMessage = (player: Player, wage: number): string =>
-  `${playerFacts(player)} odchodzi od razu, nie czekając na koniec sezonu. Płace spadły o ${perYear(wage)}.`;
+export const extensionWalkoutMessage = (player: Player): string =>
+  `Negocjacje nieudane. ${playerFacts(player)} odejdzie za darmo po sezonie.`;
 
 // --- Failed and declined offers ----------------------------------------------
 

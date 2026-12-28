@@ -36,26 +36,26 @@ seed=268435471 clubId=cracovia club=Cracovia budget=1.34 formation=4-2-3-1 tenur
 == S4 LATO ruchy=4
    19 KUPNO        PO  ovr=69 wiek=26 ceiling=70 cena=0.72 -> BIERZ:BRAK_SRODKOW cena=0.72 kasa=0.62 season=4 payrollBefore=3.68 payrollAfter=3.68 signedPlayerId=brak signedAnnualWage=brak signedBaseAnnualWage=brak
    20 KUPNO        ŚPO ovr=57 wiek=20 ceiling=57 cena=0.27 -> PAS:OK cena=0.27 kasa=0.62 season=4 payrollBefore=3.68 payrollAfter=3.68 signedPlayerId=brak signedAnnualWage=brak signedBaseAnnualWage=brak
-   21 PRZEDLUZENIE LS  ovr=63 wiek=34 ceiling=70 cena=0.28 -> TARG:PRZEPADL cena=0.28 kasa=0.62 season=4 payrollBefore=3.68 payrollAfter=3.50 signedPlayerId=brak signedAnnualWage=brak signedBaseAnnualWage=brak
-   22 WOLNY        LO  ovr=80 wiek=34 ceiling=80 cena=0.00 -> BIERZ:OK cena=0.00 kasa=0.62 season=4 payrollBefore=3.50 payrollAfter=4.23 signedPlayerId=3jmlt5w signedAnnualWage=0.72 signedBaseAnnualWage=0.37
+   21 PRZEDLUZENIE LS  ovr=63 wiek=34 ceiling=70 cena=0.28 -> TARG:PRZEPADL cena=0.28 kasa=0.62 season=4 payrollBefore=3.68 payrollAfter=3.68 signedPlayerId=brak signedAnnualWage=brak signedBaseAnnualWage=brak
+   22 WOLNY        LO  ovr=80 wiek=34 ceiling=80 cena=0.00 -> BIERZ:OK cena=0.00 kasa=0.62 season=4 payrollBefore=3.68 payrollAfter=4.40 signedPlayerId=3jmlt5w signedAnnualWage=0.72 signedBaseAnnualWage=0.37
 == S4 R1 pkt=35 bz=24 bs=15
 == S4 ZIMA ruchy=2
-   23 SPRZEDAZ     PO  ovr=67 wiek=33 ceiling=71 cena=0.19 -> PAS:OK cena=0.19 kasa=0.62 season=4 payrollBefore=4.23 payrollAfter=4.23 signedPlayerId=brak signedAnnualWage=brak signedBaseAnnualWage=brak buyer=widzew-lodz
-   24 SPRZEDAZ     ŚPO ovr=63 wiek=28 ceiling=67 cena=0.36 -> TARG:PRZEPADL cena=0.36 kasa=0.62 season=4 payrollBefore=4.23 payrollAfter=4.23 signedPlayerId=brak signedAnnualWage=brak signedBaseAnnualWage=brak buyer=lks-lodz
-== S4 KONIEC miejsce=1 pkt=71 bilans=-1.80 place=4.23 puchar=nie europa=LM kampania=brak kasaEuro=0.00 kasa=0.08 sila=70.77 emeryci=1 bz=45 bs=29 superpuchar=wygrany rngDraws=6534
+   23 SPRZEDAZ     PO  ovr=67 wiek=33 ceiling=71 cena=0.19 -> PAS:OK cena=0.19 kasa=0.62 season=4 payrollBefore=4.40 payrollAfter=4.40 signedPlayerId=brak signedAnnualWage=brak signedBaseAnnualWage=brak buyer=widzew-lodz
+   24 SPRZEDAZ     ŚPO ovr=63 wiek=28 ceiling=67 cena=0.36 -> TARG:PRZEPADL cena=0.36 kasa=0.62 season=4 payrollBefore=4.40 payrollAfter=4.40 signedPlayerId=brak signedAnnualWage=brak signedBaseAnnualWage=brak buyer=lks-lodz
+== S4 KONIEC miejsce=1 pkt=71 bilans=-1.97 place=4.40 puchar=nie europa=LM kampania=brak kasaEuro=0.00 kasa=0.03 sila=71.37 emeryci=1 bz=45 bs=29 superpuchar=wygrany rngDraws=6534
 == S5 PROGNOZA miejsce=4 europa=3.27 przychod=2.86 place=3.58 bilans=-1.51
 == S5 LATO ruchy=4
-   25 SPRZEDAZ     ŚPO ovr=58 wiek=25 ceiling=64 cena=0.20 -> PAS:OK cena=0.20 kasa=0.08 season=5 payrollBefore=3.58 payrollAfter=3.58 signedPlayerId=brak signedAnnualWage=brak signedBaseAnnualWage=brak buyer=podbeskidzie-bielsko-biala
-   26 SPRZEDAZ     BR  ovr=75 wiek=27 ceiling=77 cena=1.24 -> PAS:OK cena=1.24 kasa=0.08 season=5 payrollBefore=3.58 payrollAfter=3.58 signedPlayerId=brak signedAnnualWage=brak signedBaseAnnualWage=brak buyer=gornik-zabrze
-   27 PRZEDLUZENIE ŚO  ovr=75 wiek=25 ceiling=75 cena=0.33 -> TARG:UTARG_PLACA cena=0.26 kasa=0.08 season=5 payrollBefore=3.58 payrollAfter=3.59 signedPlayerId=brak signedAnnualWage=brak signedBaseAnnualWage=brak
-   28 PRZEDLUZENIE LO  ovr=68 wiek=33 ceiling=72 cena=0.19 -> BIERZ:OK cena=0.19 kasa=0.08 season=5 payrollBefore=3.59 payrollAfter=3.64 signedPlayerId=brak signedAnnualWage=brak signedBaseAnnualWage=brak
+   25 SPRZEDAZ     ŚPO ovr=58 wiek=25 ceiling=64 cena=0.20 -> PAS:OK cena=0.20 kasa=0.03 season=5 payrollBefore=3.58 payrollAfter=3.58 signedPlayerId=brak signedAnnualWage=brak signedBaseAnnualWage=brak buyer=podbeskidzie-bielsko-biala
+   26 SPRZEDAZ     BR  ovr=75 wiek=27 ceiling=77 cena=1.24 -> PAS:OK cena=1.24 kasa=0.03 season=5 payrollBefore=3.58 payrollAfter=3.58 signedPlayerId=brak signedAnnualWage=brak signedBaseAnnualWage=brak buyer=gornik-zabrze
+   27 PRZEDLUZENIE ŚO  ovr=75 wiek=25 ceiling=75 cena=0.33 -> TARG:UTARG_PLACA cena=0.26 kasa=0.03 season=5 payrollBefore=3.58 payrollAfter=3.59 signedPlayerId=brak signedAnnualWage=brak signedBaseAnnualWage=brak
+   28 PRZEDLUZENIE LO  ovr=68 wiek=33 ceiling=72 cena=0.19 -> BIERZ:OK cena=0.19 kasa=0.03 season=5 payrollBefore=3.59 payrollAfter=3.64 signedPlayerId=brak signedAnnualWage=brak signedBaseAnnualWage=brak
 == S5 R1 pkt=33 bz=24 bs=14
 == S5 ZIMA ruchy=2
-   29 SPRZEDAZ     N   ovr=54 wiek=33 ceiling=58 cena=0.04 -> PAS:OK cena=0.04 kasa=0.08 season=5 payrollBefore=3.64 payrollAfter=3.64 signedPlayerId=brak signedAnnualWage=brak signedBaseAnnualWage=brak buyer=podbeskidzie-bielsko-biala
-   30 SPRZEDAZ     PS  ovr=64 wiek=34 ceiling=74 cena=0.10 -> TARG:PRZEPADL cena=0.10 kasa=0.08 season=5 payrollBefore=3.64 payrollAfter=3.64 signedPlayerId=brak signedAnnualWage=brak signedBaseAnnualWage=brak buyer=lks-nieciecza
-== S5 KONIEC miejsce=3 pkt=59 bilans=0.65 place=3.64 puchar=nie europa=LE kampania=LM/qualifying>LE/league kasaEuro=2.20 kasa=0.28 sila=69.24 emeryci=3 bz=46 bs=28 superpuchar=brak rngDraws=8179
-== WERDYKT ocena=301 tytul=KLUB Z DOŁU TABELI
+   29 SPRZEDAZ     N   ovr=54 wiek=33 ceiling=58 cena=0.04 -> PAS:OK cena=0.04 kasa=0.03 season=5 payrollBefore=3.64 payrollAfter=3.64 signedPlayerId=brak signedAnnualWage=brak signedBaseAnnualWage=brak buyer=podbeskidzie-bielsko-biala
+   30 SPRZEDAZ     PS  ovr=64 wiek=34 ceiling=74 cena=0.10 -> TARG:PRZEPADL cena=0.10 kasa=0.03 season=5 payrollBefore=3.64 payrollAfter=3.64 signedPlayerId=brak signedAnnualWage=brak signedBaseAnnualWage=brak buyer=lks-nieciecza
+== S5 KONIEC miejsce=3 pkt=59 bilans=0.65 place=3.64 puchar=nie europa=LE kampania=LM/qualifying>LE/league kasaEuro=2.20 kasa=0.23 sila=69.24 emeryci=3 bz=46 bs=28 superpuchar=brak rngDraws=8179
+== WERDYKT ocena=300 tytul=KLUB Z DOŁU TABELI
 == EPILOG s6 miejsce=9 pkt=48 [SEZON_BEZ_HISTORII]
 == EPILOG s7 miejsce=12 pkt=39 [PUCHAR]
 == EPILOG s8 miejsce=11 pkt=46 [SEZON_BEZ_HISTORII]
-== KONIEC dziedzictwo=473 kasa=1.13 tytul=SOLIDNA ROBOTA nastepny=521.4410811626957
+== KONIEC dziedzictwo=472 kasa=1.08 tytul=SOLIDNA ROBOTA nastepny=521.4410811626957

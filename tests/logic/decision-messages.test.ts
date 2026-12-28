@@ -70,8 +70,8 @@ describe("decision sentences", () => {
     ["purchase lost", purchaseLostMessage(p), `Przeciągnąłeś strunę. ${facts} przepadł.`],
     [
       "extension walkout",
-      extensionWalkoutMessage(p, 0.3),
-      `${facts} odchodzi od razu, nie czekając na koniec sezonu. Płace spadły o ${money(0.3)}/rok.`,
+      extensionWalkoutMessage(p),
+      `Negocjacje nieudane. ${facts} odejdzie za darmo po sezonie.`,
     ],
     [
       "no funds",
