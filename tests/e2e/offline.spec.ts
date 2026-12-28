@@ -38,35 +38,43 @@ test("after one visit the game starts without a network, fonts included", async 
   expect(figtreeFaces).toBeGreaterThan(0);
 });
 
-test("a crest fetched once is still drawn when the game starts without a network", async ({
-  page,
-  context,
-}) => {
-  await page.goto("/");
-  await offlineReady(page);
-  // The first page is not controlled by the worker yet; reload online so the crest request passes through it.
-  await page.reload();
-  await page.locator('[data-dd-action="losuj"]').click();
-  await page.locator('[data-dd-action="dalej"]').click();
-  await expect(page.locator(".dd-root")).toHaveAttribute("data-dd-screen", "wybor");
+test.describe("on a screen whose club list draws the full crests", () => {
+  test.use({ deviceScaleFactor: 2 });
 
-  const crest = page.locator(".dd-club-badge img").first();
-  await expect(crest).toBeVisible();
-  await expect
-    .poll(() => crest.evaluate((img) => (img instanceof HTMLImageElement ? img.naturalWidth : 0)))
-    .toBeGreaterThan(0);
+  test("a crest fetched once is still drawn when the game starts without a network", async ({
+    page,
+    context,
+  }) => {
+    await page.goto("/");
+    await offlineReady(page);
+    // The first page is not controlled by the worker yet; reload online so the crest request passes through it.
+    await page.reload();
+    await page.locator('[data-dd-action="losuj"]').click();
+    await page.locator('[data-dd-action="dalej"]').click();
+    await expect(page.locator(".dd-root")).toHaveAttribute("data-dd-screen", "wybor");
 
-  await context.setOffline(true);
-  await page.reload();
+    const crest = page.locator(".dd-club-badge img").first();
+    await expect(crest).toBeVisible();
+    await expect
+      .poll(() => crest.evaluate((img) => (img instanceof HTMLImageElement ? img.naturalWidth : 0)))
+      .toBeGreaterThan(0);
+    // The runtime cache holds only the full crests; the small ones are part of the install.
+    expect(
+      await crest.evaluate((img) => (img instanceof HTMLImageElement ? img.currentSrc : ""))
+    ).not.toContain("/crests/list/");
 
-  await expect(page.locator(".dd-root")).toHaveAttribute("data-dd-screen", "wybor");
-  const offlineCrest = page.locator(".dd-club-badge img").first();
-  await expect(offlineCrest).toBeVisible();
-  await expect
-    .poll(() =>
-      offlineCrest.evaluate((img) => (img instanceof HTMLImageElement ? img.naturalWidth : 0))
-    )
-    .toBeGreaterThan(0);
+    await context.setOffline(true);
+    await page.reload();
+
+    await expect(page.locator(".dd-root")).toHaveAttribute("data-dd-screen", "wybor");
+    const offlineCrest = page.locator(".dd-club-badge img").first();
+    await expect(offlineCrest).toBeVisible();
+    await expect
+      .poll(() =>
+        offlineCrest.evaluate((img) => (img instanceof HTMLImageElement ? img.naturalWidth : 0))
+      )
+      .toBeGreaterThan(0);
+  });
 });
 
 test("the second visit stores every crest, the ones no screen has shown yet included", async ({
