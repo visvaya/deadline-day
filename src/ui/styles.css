@@ -3130,11 +3130,23 @@ button.dd-player-tile:hover {
   height: 20px;
 }
 
+.dd-club-badge picture {
+  display: contents;
+}
+
 .dd-club-badge img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
+}
+
+/* A thumbnail made for this density (LIST_CREST_MEDIA) is drawn pixel for
+   pixel: a row that starts between two pixels would otherwise blur it. */
+@media (resolution: 1dppx), (resolution: 1.25dppx), (resolution: 1.5dppx) {
+  .dd-club-badge source + img {
+    image-rendering: pixelated;
+  }
 }
 
 /* Screen-reader-only utility (a11y fix, 2026-09-16): visually removed via

@@ -1,7 +1,7 @@
 // Fetches the club crests before any card asks for them, so a crest is drawn together with its card. A career
 // can show every one of them (the club screen, the club an offered player comes from, the buyer), so all are
 // fetched: the league's first, which the club screen shows at once, then the rest.
-import { CLUB_VISUALS, clubVisual } from "../data/club-visuals";
+import { CLUB_VISUALS, LIST_CREST_MEDIA, clubVisual, listCrestSrcSet } from "../data/club-visuals";
 import { CLUBS } from "../data/clubs";
 
 const LEAGUE_CRESTS = CLUBS.flatMap((club) => clubVisual(club.clubId)?.crest ?? []);
@@ -14,13 +14,13 @@ const OTHER_CRESTS = Object.values(CLUB_VISUALS)
 const held: HTMLImageElement[] = [];
 
 /** Resolves when the image has arrived or failed; a card that shows a failed one asks for it again. */
-const fetchImage = (url: string): Promise<void> =>
+const fetchImage = (candidates: { src: string } | { srcset: string }): Promise<void> =>
   new Promise((settle) => {
     const image = new Image();
     image.fetchPriority = "low";
     image.addEventListener("load", () => settle(), { once: true });
     image.addEventListener("error", () => settle(), { once: true });
-    image.src = url;
+    Object.assign(image, candidates);
     held.push(image);
   });
 
@@ -35,8 +35,18 @@ const savesData = (device: object): boolean =>
 /**
  * @param device the browser's `navigator`
  */
-export const preloadCrests = async (device: object, fetchCrest = fetchImage): Promise<void> => {
+export const preloadCrests = async (
+  device: object,
+  drawsSmallCrests = window.matchMedia(LIST_CREST_MEDIA).matches,
+  fetchCrest = fetchImage
+): Promise<void> => {
   if (savesData(device)) return;
-  await Promise.all(LEAGUE_CRESTS.map((crest) => fetchCrest(crest)));
-  await Promise.all(OTHER_CRESTS.map((crest) => fetchCrest(crest)));
+  await Promise.all([
+    ...LEAGUE_CRESTS.map((src) => fetchCrest({ src })),
+    // The club list's small crests, in the one density this screen uses.
+    ...(drawsSmallCrests
+      ? CLUBS.map(({ clubId }) => fetchCrest({ srcset: listCrestSrcSet(clubId) }))
+      : []),
+  ]);
+  await Promise.all(OTHER_CRESTS.map((src) => fetchCrest({ src })));
 };

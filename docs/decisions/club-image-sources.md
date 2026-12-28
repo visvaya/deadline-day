@@ -9,6 +9,9 @@ licence mark shown there then. Where the mark is "Fair use" the file is non-free
 identification in the game. For the Ekstraklasa logo the file page says both "PD" and non-free; it is
 treated as non-free.
 
+`public/crests/list/` holds reduced, sharpened copies of the league crests for the club list, made from the
+files below by `pnpm crests:thumbnails`.
+
 The five PNG crests are **scaled down to at most 128 px** on the longer side: the game draws them at 36 px
 at most, and the originals (up to 2500 px) made the club list download several hundred kilobytes.
 

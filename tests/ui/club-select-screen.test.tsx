@@ -298,6 +298,9 @@ describe("club select screen", () => {
     for (const badge of badges) {
       const image = badge.querySelector("img");
       expect(image?.getAttribute("src")).toMatch(/^\/crests\/[a-z0-9-]+\.(svg|png)$/);
+      expect(badge.querySelector("source")?.getAttribute("srcset")).toMatch(
+        /^\/crests\/list\/[a-z0-9-]+-20\.png 1x, /
+      );
       expect(image?.getAttribute("alt")).toBe("");
       expect(badge.textContent).toBe("");
     }

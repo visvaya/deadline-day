@@ -150,6 +150,29 @@ export const CLUB_VISUALS: Readonly<Record<string, ClubVisual>> = Object.fromEnt
   })
 );
 
+/** The club list draws crests in a box this wide (`.dd-club-badge`). */
+const LIST_CREST_WIDTH_PX = 20;
+/** One thumbnail per screen density of 1, 1.25 and 1.5; denser screens draw the full crest well. */
+export const CREST_THUMBNAIL_SIZES_PX = [20, 25, 30] as const;
+
+export const crestThumbnailPath = (clubId: string, sizePx: number): string =>
+  `/crests/list/${clubId}-${sizePx}.png`;
+
+/**
+ * The screens that draw the thumbnails: only those a file fits pixel for pixel, because a scaled one looks
+ * worse than the full crest. styles.css repeats the condition. A condition rather than the full crest as a 2x candidate: Chromium
+ * takes a denser candidate it already holds, and the page holds every full crest (src/ui/preload-crests.ts).
+ */
+export const LIST_CREST_MEDIA = CREST_THUMBNAIL_SIZES_PX.map(
+  (sizePx) => `(resolution: ${sizePx / LIST_CREST_WIDTH_PX}dppx)`
+).join(", ");
+
+/** The `srcset` of a league club's crest in the club list; the files come from `pnpm crests:thumbnails`. */
+export const listCrestSrcSet = (clubId: string): string =>
+  CREST_THUMBNAIL_SIZES_PX.map(
+    (sizePx) => `${crestThumbnailPath(clubId, sizePx)} ${sizePx / LIST_CREST_WIDTH_PX}x`
+  ).join(", ");
+
 const ALL_CLUBS = [...CLUBS, ...FIRST_DIVISION, ...FOREIGN_CLUBS];
 
 /** The visual record of a club, or undefined for an id outside the sixty
