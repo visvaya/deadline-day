@@ -229,7 +229,7 @@ The shirt appears **only where a specific player is meant**. In the squad view i
 
 ## Explanatory popover (`InfoPopover`, 2026-08-26)
 
-A shared, reusable component `src/ui/components/info-popover.tsx`: a small `?` that explains the rule stated next to it. It is used by the confidence row in the staff assessment, every canonical metric name in the analyst report, the forecast in the number bar and the sender sentence on a card that replaced a purchase. A metric keeps its English name, but the panel text is in Polish and explains the definition, unit and direction of the result. Every further report row that states a rule instead of a number must use the same component; a second hand-written copy would drift exactly on what is easiest to break – touch handling and the accessible wiring.
+A shared, reusable component `src/ui/components/info-popover.tsx`: a small `?` that explains the rule stated next to it. It is used by the confidence row in the staff assessment, every canonical metric name in the analyst report and the forecast in the number bar. A metric keeps its English name, but the panel text is in Polish and explains the definition, unit and direction of the result. Every further report row that states a rule instead of a number must use the same component; a second hand-written copy would drift exactly on what is easiest to break – touch handling and the accessible wiring.
 
 **What the component owns:** opening with a mouse (hover), a keyboard (focus) and **one** tap; closing by moving the mouse away, losing focus, `Escape`, a second tap and **any pointer outside it** (which includes switching to another player's report); `aria-describedby`.
 

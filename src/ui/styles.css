@@ -4110,6 +4110,7 @@ button.dd-player-tile:hover {
   height: 13px;
   padding: 0;
   border: 0;
+  border-radius: 50%;
   background: none;
   font: inherit;
   font-size: 8.5px;
@@ -4141,7 +4142,7 @@ button.dd-player-tile:hover {
 /* The mark is 13 px; a finger gets 25 px around it (WCAG 2.2 AA 2.5.8 asks for 24). */
 .dd-info-popover-trigger::after {
   position: absolute;
-  inset: -7px;
+  inset: -6px;
   content: "";
 }
 
