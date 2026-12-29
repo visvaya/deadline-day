@@ -75,6 +75,31 @@ test("keeps every mark in a line of text level with it", async ({ page }) => {
 });
 
 /**
+ * The ring and the "?" have to be one drawing: a browser rounds a text and a
+ * border to the screen's pixels separately, which put the "?" up to a pixel off.
+ */
+test("keeps the question mark in the centre of its ring", async ({ page }) => {
+  await openGame(page);
+  await openOffer(page);
+
+  const marks = page.locator(".dd-info-popover-trigger:visible");
+  await expect(marks.first()).toBeVisible();
+  const offCentre = await marks.evaluateAll((buttons) =>
+    buttons.map((button) => {
+      const ring = button.querySelector("svg > circle");
+      const glyph = button.querySelector("svg > path");
+      if (!ring || !glyph) throw new Error("The ring and the question mark are not one drawing");
+      const [outer, inner] = [ring.getBoundingClientRect(), glyph.getBoundingClientRect()];
+      return Math.hypot(
+        inner.x + inner.width / 2 - (outer.x + outer.width / 2),
+        inner.y + inner.height / 2 - (outer.y + outer.height / 2)
+      );
+    })
+  );
+  expect(Math.max(...offCentre)).toBeLessThan(0.05);
+});
+
+/**
  * The "?" marks on the screen, and those that leave the line of the word before
  * them. The box each one stands in is narrowed pixel by pixel, so that every
  * place where its line can break is tried, whatever the words are.
