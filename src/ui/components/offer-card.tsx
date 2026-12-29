@@ -17,7 +17,6 @@ import type {
   PositionCode,
 } from "../../data/types";
 import { ord, pl, pluralFormPl, YEAR_FORMS, money } from "../../logic/format";
-import { PURCHASE_SWAP_MESSAGE } from "../../logic/decision-messages";
 import { xiInOrder, substitutes } from "../../logic/squad";
 import { positionDepth, positionQuality, positionRole } from "./position-summary";
 import {
@@ -29,7 +28,6 @@ import {
 } from "./player-tile-utils";
 import { Tile } from "./tile";
 import { PlayerReports } from "./player-reports";
-import { InfoPopover } from "./info-popover";
 
 const OFFER_DETAILS: Record<
   Offer["typ"],
@@ -512,20 +510,7 @@ export const OfferCard = ({
     <article className={`dd-offer-card ${details.className}`} aria-labelledby="offer-player-name">
       <div className="dd-offer-sender">
         {senderVisual && <SenderClubMark visual={senderVisual} />}
-        <span className="dd-st">
-          {offer.replacesPurchase ? (
-            /* Keyed by the offer, so an open panel does not carry over to the next card. */
-            <InfoPopover
-              key={offer.zawodnik.id}
-              after={sender}
-              text={PURCHASE_SWAP_MESSAGE}
-              label="Dlaczego ta oferta"
-              action="zamiana-objasnienie"
-            />
-          ) : (
-            sender
-          )}
-        </span>
+        <span className="dd-st">{sender}</span>
         {timer && (
           <span className="dd-offer-clock">
             <strong>{timer.current}</strong>

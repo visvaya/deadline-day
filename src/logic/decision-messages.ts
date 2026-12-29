@@ -58,8 +58,8 @@ export const freeAgentWentElsewhereMessage = (player: Player): string =>
 export const purchaseLostMessage = (player: Player): string =>
   `Przeciągnąłeś strunę. ${playerFacts(player)} przepadł.`;
 
-export const extensionWalkoutMessage = (player: Player, wage: number): string =>
-  `${playerFacts(player)} odchodzi od razu, nie czekając na koniec sezonu. Płace spadły o ${perYear(wage)}.`;
+export const extensionWalkoutMessage = (player: Player): string =>
+  `Negocjacje nieudane. ${playerFacts(player)} odejdzie za darmo po sezonie.`;
 
 // --- Failed and declined offers ----------------------------------------------
 
@@ -134,8 +134,3 @@ export const stallMessage = (
   const summary = terms.join(", ");
   return `Przeciągnąłeś negocjacje: ${playerFacts(player)}. ${summary.charAt(0).toUpperCase()}${summary.slice(1)}.`;
 };
-
-// --- The card itself ---------------------------------------------------------
-
-/** On a card dealt in place of a purchase the club cannot pay for. */
-export const PURCHASE_SWAP_MESSAGE = "Nie stać cię na zakup, więc zamiast niego ta oferta.";

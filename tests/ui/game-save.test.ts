@@ -374,12 +374,6 @@ describe("game-save schema 17: guard rejections", () => {
     expect(readGameSave()?.state).toEqual(state);
   });
 
-  test("rejects a card whose purchase-swap mark is not a flag", () => {
-    const state = reachOpenOffer(1);
-    storeCurrent({ ...state, karta: { ...state.karta!, replacesPurchase: "yes" } });
-    expect(readGameSave()).toBeNull();
-  });
-
   test("rejects a save without the window's list of shown players", () => {
     const state = reachOpenOffer(1);
     storeCurrent({ ...state, shownPlayerIds: undefined });

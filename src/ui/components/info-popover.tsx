@@ -173,6 +173,10 @@ const boundToLastWord = (words: string, mark: ReactNode) => {
   );
 };
 
+/** Figtree's "?" at weight 500 and 8.5 px, its ink centred in a 13 px box. */
+const QUESTION_MARK =
+  "M5.87 7.84 5.85 6.33 6.34 6.31Q6.87 6.29 7.21 6Q7.54 5.71 7.54 5.21Q7.54 4.75 7.23 4.45Q6.91 4.15 6.41 4.15Q6.04 4.15 5.77 4.33Q5.5 4.5 5.4 4.76L4.65 4.53Q4.82 4.03 5.28 3.72Q5.74 3.41 6.41 3.41Q6.98 3.41 7.41 3.64Q7.85 3.87 8.1 4.28Q8.35 4.68 8.35 5.21Q8.35 5.68 8.14 6.05Q7.93 6.42 7.55 6.64Q7.17 6.87 6.67 6.91L6.66 7.84ZM6.26 9.59Q6.04 9.59 5.89 9.43Q5.73 9.28 5.73 9.06Q5.73 8.83 5.89 8.68Q6.04 8.53 6.26 8.53Q6.49 8.53 6.64 8.68Q6.79 8.83 6.79 9.06Q6.79 9.28 6.64 9.43Q6.49 9.59 6.26 9.59Z";
+
 export const InfoPopover = ({
   text,
   label,
@@ -278,7 +282,10 @@ export const InfoPopover = ({
         onFocus={() => setOpen(true)}
         onBlur={close}
       >
-        <span aria-hidden="true">?</span>
+        <svg viewBox="0 0 13 13" aria-hidden="true" focusable="false">
+          <circle cx="6.5" cy="6.5" r="6" />
+          <path d={QUESTION_MARK} />
+        </svg>
       </button>
       {/* Never removed from the DOM and never hidden from the accessibility
           tree - it fades with opacity alone, so aria-describedby keeps
