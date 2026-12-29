@@ -4111,7 +4111,16 @@ button.dd-player-tile:hover {
   padding: 0;
   border: 0;
   background: none;
+  font: inherit;
+  font-size: 8.5px;
+  line-height: 1;
   cursor: pointer;
+}
+
+/* A drawing has no baseline of its own, and the metric rows align by it. This
+   zero-width character gives the mark the baseline a "?" typed here would have. */
+.dd-info-popover-trigger::before {
+  content: "\200b";
 }
 
 /* The ring and the "?" are one drawing. As a border around text they were
