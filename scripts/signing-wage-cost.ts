@@ -39,7 +39,7 @@ const PAYROLL_TOLERANCE = 0.005;
  *   `ageSquad`, so the wage a renewed contract landed on carries over as-is;
  * - adds back this season's retirees (`wynikSezonu.emeryci`, already stored
  *   at "the ovr he actually played", per development.ts) and the players who
- *   left after declining a renewal (`wynikSezonu.odeszli`) - both are gone
+ *   left without a renewal (`wynikSezonu.odeszli`) - both are gone
  *   from `after.kadra` but were still on the payroll `place` charged.
  *
  * Falls back to `after.kadra` untouched when `wynikSezonu`/`ovrChange` do not

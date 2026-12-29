@@ -299,7 +299,7 @@ const rejection = (
  * position would be handed a run of ever-better candidates until one cleared
  * the bar, quietly inflating offer quality exactly where the squad is
  * deepest. After a dropped purchase the next attempts are no purchases at all
- * (mixAfterRejection), and the card says why (replacesPurchase).
+ * (mixAfterRejection).
  *
  * After MAX_DISPLAYABLE_OFFER_ATTEMPTS the fallback forces a SPRZEDAZ, which
  * is always useful and always has a candidate - the game never lets the whole
@@ -326,12 +326,11 @@ export const rollOffer = (
   const draw = (forcedType?: OfferType): Offer =>
     rollOfferCandidate(rng, { ...table, weights: mix.weights }, forcedType);
 
-  const card = selectDisplayableOffer(draw, (offer) => {
+  return selectDisplayableOffer(draw, (offer) => {
     const why = rejection(offer, kadra, formation, kasa);
     if (why !== null) mix = mixAfterRejection(rng, mix, offer.typ, why === "money");
     return why !== null;
   });
-  return mix.replacesPurchase ? { ...card, replacesPurchase: true } : card;
 };
 
 /** Mirrors prototype's cenaKupna/cenaSprzedazy :410-411. */

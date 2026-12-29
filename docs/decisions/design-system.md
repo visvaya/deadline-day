@@ -77,7 +77,7 @@ Radii: **6 px** for small elements, **7–8 px** for tiles and pills, **9 px** f
 
 **No shadows** except three, all on floating layers. The action bar casts one upwards (`0 -5px 14px rgba(15,20,24,.05)`), because it must be visible that content scrolls underneath it. The notification (`0 8px 20px`, 12%) and the help panel of `InfoPopover` (`0 6px 18px`, 12%) cast one downwards. The `box-shadow` of a marker on the percentile chart is a 1 px ring, not a shadow.
 
-**No icons in the interface.** The only graphic marks in the control layer are characters of the game's fonts (see „Typeface”), such as the age carets, the confirmation tick, the stars and the chevron of „cała kadra ›”, and two small inline drawings: the back chevron of the squad drawer and the rating dots on the club selection screen. This rule concerns **interface iconography** and it stays: an arrow, a cog or a bin as a file does not get in, because the aesthetic of a transfer tool rests on typography, not on pictures.
+**No icons in the interface.** The only graphic marks in the control layer are characters of the game's fonts (see „Typeface”), such as the age carets, the confirmation tick, the stars and the chevron of „cała kadra ›”, and three small inline drawings: the back chevron of the squad drawer, the rating dots on the club selection screen and the „?” mark in its circle (the outline is the font’s own). This rule concerns **interface iconography** and it stays: an arrow, a cog or a bin as a file does not get in, because the aesthetic of a transfer tool rests on typography, not on pictures.
 
 **The ban on image files was lifted on 2026-09-03**, and **real crests, competition logos and flags came in on 2026-12-23** (the product owner's decision). The owner knowingly accepted the trademark risk: the game shows real club crests from `public/crests/`, competition logos from `public/competitions/` and country flags from `public/flags/`. Crests are no longer a drawn monogram or an SVG pasted into the markup – crests and logos go through `<img>` with an empty `alt=""` (the text name stands next to them), and the flag beside a foreign buyer has an `alt` with the Polish name of the country (see „Crests and shirts”).
 
@@ -122,7 +122,7 @@ The club name and the European competitions stand above the HUD as **words**, so
 One grammar for all four types, in this order:
 
 ```text
-sender strip: crest of the buying club on a sale (and a flag for a foreign one) + sentence (and possibly „?”) + clock
+sender strip: crest of the buying club on a sale (and a flag for a foreign one) + sentence + clock
 ─────────────────────────────────────────
 [shirt]  type · position (short code: ŚPD, ŚO, N)     „ocena” [rating] · change
          surname                                      rating (large number)
@@ -132,8 +132,6 @@ squad at this position  →  cała kadra › [full squad]
 staff assessment – always present, semantics depend on age
 analyst report – two metrics
 ```
-
-**A card that replaced a purchase** (one the club cannot afford) has a „?” mark next to the sender sentence. Behind it: „Nie stać cię na zakup, więc zamiast niego ta oferta.” [You cannot afford a purchase, so here is this offer instead.] The sentence does not stand above the card and does not enlarge the strip (the owner's decision of 2026-12-24). The panel opens downwards, because the card clips whatever goes outside it.
 
 **The top of the card has three columns** (the owner's decision of 2026-12-24): the shirt, who it is, and the two numbers for judging. The rating is large and in the colour of its band. Above it is the word „ocena” [rating], on one line with the offer type; below it the age with the arrow (the owner's decision of 2026-12-24). The rating change of one's own player stands next to the word „ocena”, not next to the number, because a two-digit change would stick out past the card edge there. At 340 px and narrower the surname is 23 px. The line under the surname is the club with its crest, and for a free agent „ostatnio X” [last at X] (the type label already says there is no club). On cards of one's own players the name of our club is not repeated: sale and extension show only the length of service (sale since 2026-12-24). The large number sits on the baseline of the surname, and the age on the baseline of the line below it, also at 340 px and narrower (2026-12-24).
 
@@ -231,7 +229,7 @@ The shirt appears **only where a specific player is meant**. In the squad view i
 
 ## Explanatory popover (`InfoPopover`, 2026-08-26)
 
-A shared, reusable component `src/ui/components/info-popover.tsx`: a small `?` that explains the rule stated next to it. It is used by the confidence row in the staff assessment, every canonical metric name in the analyst report, the forecast in the number bar and the sender sentence on a card that replaced a purchase. A metric keeps its English name, but the panel text is in Polish and explains the definition, unit and direction of the result. Every further report row that states a rule instead of a number must use the same component; a second hand-written copy would drift exactly on what is easiest to break – touch handling and the accessible wiring.
+A shared, reusable component `src/ui/components/info-popover.tsx`: a small `?` that explains the rule stated next to it. It is used by the confidence row in the staff assessment, every canonical metric name in the analyst report and the forecast in the number bar. A metric keeps its English name, but the panel text is in Polish and explains the definition, unit and direction of the result. Every further report row that states a rule instead of a number must use the same component; a second hand-written copy would drift exactly on what is easiest to break – touch handling and the accessible wiring.
 
 **What the component owns:** opening with a mouse (hover), a keyboard (focus) and **one** tap; closing by moving the mouse away, losing focus, `Escape`, a second tap and **any pointer outside it** (which includes switching to another player's report); `aria-describedby`.
 
@@ -247,7 +245,7 @@ Measured: at 1070 px a short explanation hits the middle of the mark to the pixe
 
 **Placement.** The `?` stands **in the text flow**, right after the words it explains (`display: inline-flex; vertical-align: middle`). As a flex sibling it was centred vertically against the whole two-line label block and came away from the text. The circle is raised by 0.75 px, so that like a crest in a line it sits between the lowercase and the capitals. The mark never moves to the next line alone: where a row can wrap, the caller passes the words in `after`, and the component ties the last of them to the mark (`.dd-info-popover-tail`). The confidence row also keeps a dot leader at least 24 px long.
 
-**Centring the glyph inside the circle.** Button 13 px, `font-size: 8.5px`, `font-weight: 500`; the inner `span` has `display: block` and `line-height: 1` – and **no optical correction**, which is the result of a measurement, not an oversight. Measured in Figtree at 400 px (at 8.5 px Chrome rounds metrics to integers): the font box is 380 above the baseline and 100 below, and `?` inks from 287.5 above to 6.25 below – the ink centre falls 140.6 above the baseline against 140 for the box. Six tenths of a pixel at 400 px is 0.0016 em, that is, nothing. `display: block` with `line-height: 1` is a necessary condition: it hands flex a box whose centre is the centre of the font. Without either of these declarations the button falls back to the inherited `line-height: 1.4` and the glyph drifts. There is no horizontal correction either – the two side bearings of `?` differ by 0.05 px. Because the correction follows from the font metrics and not from a manual nudge, it holds the same on a phone and on a desktop: the measured deviation of the ink centre from the circle centre is **−0.013 px vertically and 0.000 px horizontally** at 360 px and at 1280 px.
+**Centring the glyph inside the circle.** The 13 px circle and the „?” are one inline SVG in `InfoPopover`; the „?” is the outline of Figtree’s own glyph (weight 500, 8.5 px) with its ink centred in the box. Until 2026-12-28 the „?” was text inside a CSS border: the browser rounded the two to screen pixels separately, so the „?” stood 0.5 to 0.7 px above the centre of the ring in most places and in the HUD at density 1 also 1 px to the right. Measured in Chromium against the drawn ring after the change: at most 0.4 px at density 1 and about 0.2 px at 1.25, 1.5 and 2.
 
 ### Exact confidence explanation texts
 
@@ -376,7 +374,7 @@ The owner's decision: consistency and no omitted data. **Every transfer decision
 
 - **Second person, past tense**: „Kupiłeś” [You bought], „Sprzedałeś” [You sold], „Podpisałeś kontrakt z” [You signed a contract with], „Przedłużyłeś kontrakt z” [You extended the contract with], „Odrzuciłeś ofertę:” [You rejected the offer:], „Zatrzymałeś” [You kept]. A won haggle is a prefix („Utargowałeś niższą kwotę.” [You haggled a lower fee.]) before the ordinary transaction sentence, so the amount and wage are always there. The prefix also stays when after the haggling there was not enough money for the purchase: the player won the haggle and lost the transfer, and the log says both.
 - **A player is always `playerFacts`**: `K. Nowy (73 OVR, 24 lata)` [24 years old], likewise in the sentence about an eviction and about an academy debut.
-- **Every amount goes through `money()`**, a wage as `money()/rok` [per year]. The wage is given for every decision that changes the wage bill (purchase, free agent, sale, extension, departure after a lost haggle), and for a sale it is the wage from the contract, with the multiplier.
+- **Every amount goes through `money()`**, a wage as `money()/rok` [per year]. The wage is given for every decision that changes the wage bill (purchase, free agent, sale, extension), and for a sale it is the wage from the contract, with the multiplier.
 - **The notification adds only the budget forecast**: „Prognozowana zmiana budżetu rośnie do +1,20 mln €.” [The forecast budget change rises to +€1.20 million.], computed from the squad the reducer actually left (eviction and academy debutant included). When the decision did not move it, there is no sentence.
 - **Stalling** is announced immediately (the new terms are known before the reducer) and lists every term that changed: the fee and wage for a purchase, the wage for a free agent and an extension, the fee for a sale.
 

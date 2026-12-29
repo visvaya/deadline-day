@@ -10,7 +10,7 @@ const haggleDetail = (offerType: OfferType, reach: ReturnType<typeof feeReach>):
   if (reach === "none") return "Nawet po obniżce nie wystarczy";
   if (offerType === "SPRZEDAZ") return "Losowo: wyższa kwota transferu albo oferta przepada";
   if (offerType === "WOLNY") return "Losowo: niższa płaca albo wybiera inny klub";
-  if (offerType === "PRZEDLUZENIE") return "Losowo: niższa płaca albo odchodzi od razu";
+  if (offerType === "PRZEDLUZENIE") return "Losowo: niższa płaca albo odchodzi po sezonie";
   return "Losowo: niższa kwota transferu, niższa płaca albo oferta przepada";
 };
 

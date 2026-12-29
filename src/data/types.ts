@@ -124,8 +124,8 @@ export type Player = {
    * starting squad. Drives PRZEDLUZENIE eligibility - see
    * eligibleForExtension in logic/offers.ts. */
   kontraktOd: number;
-  /** Set when the player declined a PRZEDLUZENIE card - leaves at the next
-   * koniecSezonu, stays in the squad until then. */
+  /** Set when a PRZEDLUZENIE card was declined or lost in a haggle - leaves at
+   * the next koniecSezonu, stays in the squad until then. */
   wygasa: boolean;
 };
 
@@ -186,8 +186,6 @@ export type Offer = {
   sourceClub: string | null;
   /** Non-null exactly for SPRZEDAZ. */
   buyer: SaleBuyer | null;
-  /** Dealt in place of a purchase the club cannot pay for. */
-  replacesPurchase?: boolean;
 };
 
 export type ScheduleStep =
@@ -208,7 +206,7 @@ type SeasonResult = {
   spadek: boolean;
   emeryci: Player[];
   debiutanci: Player[];
-  /** Left the squad because a PRZEDLUZENIE card was declined this season. */
+  /** Left the squad because a PRZEDLUZENIE card was declined or lost in a haggle this season. */
   odeszli: Player[];
   /** European qualification earned for next season, or null. */
   europeanCup: EuropeanCup | null;

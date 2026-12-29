@@ -193,7 +193,11 @@ describe("no money", () => {
   ])(
     "a purchase out of reach gives way to a sale or an extension, now and then a free agent",
     ({ lastCard, low, high }) => {
-      const swapped = deals(4000, { cash: 0, lastCard }).filter((offer) => offer.replacesPurchase);
+      // The same seeds with money: where those deal a purchase, this club got something instead.
+      const affordable = deals(4000, { lastCard });
+      const swapped = deals(4000, { cash: 0, lastCard }).filter((_, index) =>
+        ["KUPNO", "PANIC"].includes(affordable[index]!.typ)
+      );
 
       expect(swapped.length).toBeGreaterThan(1000);
       expect(new Set(swapped.map((offer) => offer.typ))).toEqual(
@@ -203,10 +207,6 @@ describe("no money", () => {
       expect(share(swapped, "WOLNY")).toBeLessThan(high);
     }
   );
-
-  test("a club that can pay sees no swap", () => {
-    expect(deals(400).some((offer) => offer.replacesPurchase)).toBe(false);
-  });
 
   test("a club in debt is offered no free agent", () => {
     expect(share(deals(400, { cash: -0.5 }), "WOLNY")).toBe(0);

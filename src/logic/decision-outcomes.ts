@@ -41,12 +41,8 @@ export type CardOutcome = {
 
 /**
  * Refills whatever position a departure emptied and dates the debutants to
- * the current season. Shared by the two ways a player can leave mid-window -
- * sold, or walking away from a refused extension - which need identical
- * treatment: the same academy draw, against the same club strength, over the
- * same formation. Keeping one copy means a change to any of those three
- * cannot land on one path and miss the other. `departure` is the sentence
- * about the player who left; a debut is announced after it.
+ * the current season. `departure` is the sentence about the player who left; a
+ * debut is announced after it.
  */
 const refillAfterDeparture = (
   rng: Rng,
@@ -170,25 +166,18 @@ export const signPlayer = (
  * null when there was none.
  */
 export const refuseOffer = (
-  rng: Rng,
   base: GameState,
   karta: Offer,
   askedPrice: number,
   walkout: string | null
 ): CardOutcome => {
   if (karta.typ === "PRZEDLUZENIE") {
-    // A lost haggle means the player leaves right away (mockup: "ryzyko że
-    // odejdzie od razu"), unlike a plain decline ("Nie przedłużaj"), which
-    // sets wygasa and leaves the squad only at season end.
-    if (walkout !== null) {
-      const { kadra, message } = refillAfterDeparture(rng, base, karta.zawodnik.id, walkout);
-      return { changes: { kadra }, message };
-    }
+    // Declined or lost in a haggle, the contract still runs to the end of the season.
     return {
       changes: {
         kadra: base.kadra.map((z) => (z.id === karta.zawodnik.id ? { ...z, wygasa: true } : z)),
       },
-      message: extensionDeclinedMessage(karta.zawodnik),
+      message: walkout ?? extensionDeclinedMessage(karta.zawodnik),
     };
   }
   const changes: Partial<GameState> =
