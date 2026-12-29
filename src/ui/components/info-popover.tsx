@@ -284,7 +284,7 @@ export const InfoPopover = ({
       >
         <svg viewBox="0 0 13 13" aria-hidden="true" focusable="false">
           <circle cx="6.5" cy="6.5" r="6" />
-          <path d={QUESTION_MARK} />
+          <path d={QUESTION_MARK} transform="translate(0 -0.5)" />
         </svg>
       </button>
       {/* Never removed from the DOM and never hidden from the accessibility
